@@ -46,7 +46,7 @@ The second stage (112 BPM), unlocked by finishing Stage 1. Faster and denser lea
 - **Rewind:** a slow middle section where the music sounds like it is playing backward. One big planet takes a full lap.
 - **Finale:** a fast run to the end, landing on a bright D major chord.
 
-## Stage 3 · Black Hole Swing (블랙홀 스윙)
+## Stage 3 · GraviSling (그래비슬링)
 
 The third stage (124 BPM), unlocked by finishing Stage 2. A tech/core song with two drops, mixing every trick so far.
 
@@ -76,7 +76,9 @@ No music, just orbits that go on forever. See how far you can get.
 
 ## Settings
 
+- **Language:** choose 한국어 (Korean) or English at the top of the settings.
+
 - **Sync offset:** if the music and the timing feel out of step, adjust it in the Settings tab.
 - **Sound:** turn it on or off in the Settings tab.
 
-> The game's text is in Korean.
+> The game can be played in Korean or English (Settings → Language).

@@ -166,6 +166,8 @@ html,body{height:100%;margin:0;background:var(--void);color:var(--ink);overflow:
 .sdesc{margin:0;font-size:12px;line-height:1.5;opacity:.78}
 .sseg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;border-radius:12px;background:rgba(0,0,0,.25)}
 .sseg button{appearance:none;border:0;border-radius:9px;height:34px;background:transparent;color:rgba(255,255,255,.8);font-family:var(--f-num);font-weight:700;font-size:14px;cursor:pointer}
+.lang-seg{grid-template-columns:repeat(2,1fr)}
+.lang-seg button{font-family:var(--f-body);font-size:15px}
 .sseg button[aria-checked="true"]{background:#fff;color:#1a2440;box-shadow:0 2px 0 rgba(0,0,0,.25)}
 .ssync{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:10px}
 .sbtn{appearance:none;border:2px solid rgba(255,255,255,.7);background:rgba(18,40,64,.25);color:#fff;border-radius:12px;height:40px;padding:0 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
@@ -258,6 +260,11 @@ html,body{height:100%;margin:0;background:var(--void);color:var(--ink);overflow:
 .dev-seg button[data-v="locked"][aria-checked="true"]{background:#ffb1c4;color:#3a0a18}
 .dev-seg button:focus-visible,.dev-off:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .dev-fixed{font-size:12px;color:rgba(255,255,255,.7)}
+.dev-rec{grid-template-columns:1fr;grid-template-rows:auto}
+.dev-recctl{display:grid;grid-template-columns:40px 1fr 40px;gap:8px;align-items:center}
+.dev-num{width:100%;box-sizing:border-box;height:40px;border-radius:10px;border:1.5px solid rgba(255,255,255,.35);background:rgba(0,0,0,.3);color:#fff;font-family:var(--f-num);font-size:16px;font-weight:700;text-align:center}
+.dev-back{width:100%;height:36px;font-size:13px}
+.dev-back:disabled{opacity:.4;cursor:default}
 .dev-foot{margin:10px 2px 0;font-size:12px;line-height:1.5;color:rgba(255,255,255,.72)}
 .dev-card.flash{animation:devFlash 1.2s ease-out}
 @keyframes devFlash{0%{transform:scale(.92);box-shadow:0 0 0 0 rgba(255,214,150,.9)}40%{transform:scale(1.03)}100%{transform:none;box-shadow:0 0 18px rgba(255,196,107,.25)}}
@@ -487,8 +494,14 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
         <div class="dev-body" id="devBody"><div class="dev-inner">
           <h4 class="dev-sec">스테이지 잠금</h4>
           <ul class="dev-list" id="devList"></ul>
+          <h4 class="dev-sec">기록 바꾸기</h4>
+          <ul class="dev-list" id="devRecList"></ul>
           <p class="dev-foot">자동은 원래 규칙을 따라요. 개발자 모드를 끄면 모든 스테이지가 원래 규칙으로 돌아가요</p>
         </div></div>
+      </section>
+      <section class="sset" aria-labelledby="hLang">
+        <h3 class="sset-h" id="hLang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Language</h3>
+        <div class="sseg lang-seg" id="langSeg" role="radiogroup" aria-label="Language"><button type="button" role="radio" data-v="ko" lang="ko">한국어</button><button type="button" role="radio" data-v="en" lang="en">English</button></div>
       </section>
       <section class="sset" aria-labelledby="hSnd">
         <h3 class="sset-h" id="hSnd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>소리</h3>
@@ -649,6 +662,305 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (() => {
+/* ---- language: Korean or English (settings → Language). Every Korean string on screen goes through T():
+   T('한국어') for plain strings, T`템플릿 ${x}` for templates (the key has {0}, {1} where the values go).
+   EN maps the Korean text to English; anything missing stays Korean. Changing the language reloads. ---- */
+const LANG = (() => { try { const v = JSON.parse(localStorage.getItem('orbit.settings')); if (v && (v.lang === 'ko' || v.lang === 'en')) return v.lang; } catch (e) {} return /^ko/i.test(navigator.language || 'ko') ? 'ko' : 'en'; })();
+const EN = {
+"낮음": "Low",
+"보통": "Medium",
+"높음": "High",
+"최고": "Best",
+"최대": "Max",
+"배경 효과를 줄이고 해상도를 낮춰요. 오래된 폰이나 배터리를 아낄 때": "Fewer background effects and a lower resolution. For older phones or saving battery",
+"선명함과 배터리 사이의 균형. 배경 일부만 그려요": "A balance of sharpness and battery. Draws part of the background",
+"기본값. 대부분의 폰에서 부드럽고 선명해요": "Default. Smooth and sharp on most phones",
+"가장 선명하고 파티클이 더 많아요. 배터리와 발열이 늘어요": "Sharpest, with more particles. Uses more battery and heat",
+"소리 켜기": "Sound on",
+"소리 끄기": "Sound off",
+"고요한 궤도": "Quiet Orbit",
+"떠도는 쌍성": "Drifting Binaries",
+"소행성 띠": "Asteroid Belt",
+"붕괴하는 세계": "Crumbling Worlds",
+"사건의 지평선": "Event Horizon",
+"심연": "The Abyss",
+"오로라 성운": "Aurora Nebula",
+"유리 행성대": "Glass Planets",
+"잊힌 항로": "Forgotten Lanes",
+"별의 요람": "Star Cradle",
+"끝없는 궤도": "Endless Orbit",
+"끝없는 궤도 {0}": "Endless Orbit {0}",
+"도약 성공!": "Leap!",
+"완벽 ×{0}": "Perfect ×{0}",
+"건너뛰기 +{0}": "Skip +{0}",
+"튕겨나감!": "Thrown off!",
+"금빛 혜성": "Gold Comet",
+"민트 혜성": "Mint Comet",
+"장미 혜성": "Rose Comet",
+"결정 혜성": "Crystal Comet",
+"블랙홀 혜성": "Black Hole Comet",
+"오로라 혜성": "Aurora Comet",
+"무한 혜성": "Infinity Comet",
+"초신성": "Supernova",
+"별빛 혜성": "Starlight Comet",
+"처음부터": "Restart",
+"별 {0}개": "{0} stars",
+"결정 {0}개": "{0} crystals",
+"스테이지 {0} 완주": "Clear stage {0}",
+"무한 모드 {0}점": "{0} pts in Endless",
+"궤도가 좁아져 행성 표면에 추락했습니다.": "The orbit tightened and you hit the surface.",
+"어느 궤도에도 닿지 못하고 깊은 우주로 흘러갔습니다.": "You missed every orbit and drifted into deep space.",
+"떠도는 소행성과 정면으로 부딪혔습니다.": "You hit a drifting asteroid head-on.",
+"블랙홀의 지평선 너머로 빨려 들어갔습니다.": "You were pulled past a black hole's horizon.",
+"완벽 콤보 ×{0}": "Perfect combo ×{0}",
+"구역 {0}": "Zone {0}",
+"최고 {0}": "Best {0}",
+"<span class=\"new\">신기록</span>": "<span class=\"new\">New record</span>",
+"최고 기록 {0}": "Best {0}",
+" · <span class=\"new\">새 혜성 {0}</span>": " · <span class=\"new\">New comet {0}</span>",
+"첫 공전": "First Orbit",
+"스타리버셜": "StarReversal",
+"그래비슬링": "GraviSling",
+"도입": "Intro",
+"첫 박자": "First Beats",
+"엇박의 다리": "Offbeat Bridge",
+"숨 고르기": "Breather",
+"상승 기류": "Updraft",
+"피날레": "Finale",
+"착륙": "Landing",
+"역회전": "Reversal",
+"쌍둥이 별": "Twin Stars",
+"엇갈린 궤도": "Crossed Orbits",
+"되감기": "Rewind",
+"역류": "Undertow",
+"쌍둥이의 춤": "Twin Dance",
+"심장 박동": "Heartbeat",
+"지평선 너머": "Past the Horizon",
+"중력 우물": "Gravity Well",
+"낙하": "The Fall",
+"첫 드롭": "First Drop",
+"특이점": "Singularity",
+"두 번째 낙하": "Second Fall",
+"탈출": "Escape",
+"봇 끄기": "Bot off",
+"봇 켜기": "Bot on",
+"링이 목표 고리에 겹칠 때 탭하세요. 음악의 박자에 맞춰져 있어요": "Tap when the ring meets the target ring. It is timed to the music",
+"이 행성은 한 박자 뒤에 방향이 뒤집혀요. 뒤집힌 다음 화살표에서 탭하세요": "This planet flips its spin one beat after you land. Tap at the arrow after the flip",
+"블랙홀은 한 박자 뒤에 두 배로 빨라져요. 빨라진 다음 화살표에서 탭하세요": "A black hole doubles its speed one beat after you land. Tap at the arrow after it speeds up",
+"Stage {0} · 연습": "Stage {0} · Practice",
+"결정 획득": "Crystal!",
+"피버": "FEVER",
+"피버 끝": "Fever over",
+"{0} 콤보": "{0} combo",
+"완벽": "Perfect",
+"좋음": "Good",
+"아슬": "Close",
+"빠름": "early",
+"느림": "late",
+"체크포인트": "Checkpoint",
+"박자를 놓쳤어요": "Missed the beat",
+"너무 빨랐어요 (−{0}ms)": "Too early (−{0}ms)",
+"{0}ms 빨랐어요": "{0}ms early",
+"{0}ms 늦었어요": "{0}ms late",
+"{0} 완주": "{0} Clear",
+"다음 스테이지 · {0}": "Next stage · {0}",
+"정확도 · 연습": "Accuracy · Practice",
+"정확도 · 최고 {0}% {1}": "Accuracy · Best {0}% {1}",
+"정확도": "Accuracy",
+"연습 모드로 끝까지 왔어요. 이제 연습 모드를 끄고 처음부터 도전해 보세요.": "You made it through in practice. Now turn practice off and try it from the start.",
+"첫 완주예요. 총 {0}번의 시도 끝에 해냈어요.": "Your first clear, after {0} tries.",
+"이번 세션 {0}번째 시도에서 완주했어요.": "Cleared on try {0} of this session.",
+"첫 완주": "First clear",
+"최고 기록 경신": "New best",
+"S 등급": "S rank",
+"전부 완벽": "All perfect",
+"연습 완주": "Practice clear",
+"봇 플레이 · 기록 안 됨": "Bot play · not recorded",
+"스테이지 {0} 열림": "Stage {0} unlocked",
+"결정 {0}개 획득": "{0} crystals collected",
+"연습에서는 결정이 저장되지 않아요": "Crystals are not kept in practice",
+"새 혜성 · {0}": "New comet · {0}",
+"무한 궤도 · {0}점": "Endless Orbit · {0} pts",
+"이어하기를 누르면 3 · 2 · 1 뒤에 지금 행성에서 다시 시작해요": "Resume counts 3 · 2 · 1, then starts again from this planet",
+"이어하기를 누르면 3 · 2 · 1 뒤에 이어서 날아가요": "Resume counts 3 · 2 · 1, then you fly on",
+"30 FPS로 고정해요. 배터리와 발열이 가장 적어요": "Locked to 30 FPS. The least battery and heat",
+"60 FPS로 고정해요. 120Hz 화면에서도 배터리를 아껴요": "Locked to 60 FPS. Saves battery on 120Hz screens",
+"화면이 낼 수 있는 만큼 그려요. 120Hz 폰에서는 가장 부드러워요": "As fast as the screen allows. Smoothest on 120Hz phones",
+"켜짐": "On",
+"꺼짐": "Off",
+"한 번 더 누르면 모든 기록이 지워져요": "Press again to erase all records",
+"기록 초기화": "Reset records",
+"시작": "Start",
+"눌러서 딸깍 소리 켜기": "Press to start the clicks",
+"이 기기에서는 소리를 낼 수 없어서 잴 수 없어요": "This device cannot play sound, so it cannot measure",
+"딸깍 소리에 맞춰 탭": "Tap with the clicks",
+"화면은 보지 말고 소리만 듣고 눌러 보세요": "Don't watch the screen, just listen and tap",
+"ms · 완료": "ms · done",
+"거의 딱 맞아요.": "Almost exactly in sync.",
+"소리가 약 {0}ms 늦게 들려요.": "Sound reaches you about {0}ms late.",
+"탭이 소리보다 약 {0}ms 빨라요.": "Your taps are about {0}ms ahead of the sound.",
+" 계속 누르면 값이 더 다듬어지고, 적용을 누르면 바로 반영돼요.": " Keep tapping to refine it, or press Apply to use it now.",
+"탭 간격이 조금 흔들려요. 서두르지 말고 딸깍 소리에 맞춰 계속 눌러 주세요": "Your taps wander a little. Take it easy and keep tapping with the clicks",
+"좋아요, 계속 눌러 주세요": "Good, keep going",
+"시도 {0}{1}": "Try {0}{1}",
+" · 연습 {0}% 속도": " · practice {0}% speed",
+"피버 · 콤보 {0}": "FEVER · combo {0}",
+"콤보 {0}": "Combo {0}",
+"스윙": "Swing",
+"연습 · 시도 {0}": "Practice · try {0}",
+"시도 {0}": "Try {0}",
+"도착": "Goal",
+"봇 플레이": "Bot play",
+"연습 모드로 완주": "Cleared in practice",
+"{0}번째 시도에 완주": "Cleared on try {0}",
+"궤도 도약 · oblocko.github.io/orbit-leap": "Orbit Leap · oblocko.github.io/orbit-leap",
+"이 브라우저에서는 바로 공유할 수 없어요. 이미지를 저장해서 올려 주세요": "This browser cannot share directly. Save the image and post it",
+"궤도 도약": "Orbit Leap",
+"{0} {1} 등급 · 정확도 {2}%": "{0} rank {1} · accuracy {2}%",
+"이 기기에서는 이미지 공유가 안 돼요. 이미지를 저장해서 올려 주세요": "This device cannot share images. Save the image and post it",
+"공유하지 못했어요. 이미지를 저장해서 올려 주세요": "Could not share. Save the image and post it",
+"스테이지 {0}을 완주하면 열려요": "Clear stage {0} to unlock",
+"무한 궤도": "Endless Orbit",
+"준비 중": "Coming soon",
+"열림": "Open",
+"잠김": "Locked",
+"첫 스테이지는 항상 열려 있어요": "The first stage is always open",
+"아직 만들어지지 않은 스테이지라 열 수 없어요": "This stage isn't made yet, so it can't be opened",
+"스테이지 {0} 잠금": "Stage {0} lock",
+"자동": "Auto",
+"최고 {0}점": "Best {0} pts",
+"음악 없이 끝없이 이어지는 궤도 · 표면 가까이 붙잡히면 콤보": "Endless orbits with their own music · land close to the surface for combos",
+"다음 업데이트에서 열려요": "Opens in a later update",
+"시도 {0}회": "{0} tries",
+"첫 도전": "First try",
+"출발": "Go",
+"스테이지 {0} · {1}": "Stage {0} · {1}",
+" · 최고 {0}%": " · best {0}%",
+"{0} / {1} 열림 · 별 {2} · 결정 {3}": "{0} / {1} open · {2} stars · {3} crystals",
+"사용 중": "In use",
+"고르기": "Choose",
+"등급 {0}{1} · 결정 {2}": "Rank {0}{1} · crystals {2}",
+" · 정확도 {0}%": " · accuracy {0}%",
+"시도 {0}회 · 완주 {1}회{2}": "{0} tries · {1} clears{2}",
+" · 첫 완주까지 {0}회": " · first clear on try {0}",
+"아직 도전 전이에요": "Not tried yet",
+"잠겨 있어요": "Locked",
+"{0}점": "{0} pts",
+"플레이 {0}판": "{0} runs",
+"모은 별": "Stars",
+"스테이지 등급에 따라 별을 모아요. S 등급이면 별 3개": "Stars come from stage ranks. An S rank gives 3",
+"FPS 표시": "Show FPS",
+"개발자 모드": "Developer mode",
+"게임": "Game",
+"게임 화면 왼쪽 아래에 지금 프레임을 보여 줘요": "Shows the frame rate in the bottom left while you play",
+"게임할 때처럼 이어폰을 끼고, 원을 눌러 딸깍 소리를 켠 다음 소리에 맞춰 편하게 계속 탭하세요. 고르게 12번 모이면 끝나요": "Put on your earphones as when you play, press the circle to start the clicks, then keep tapping along. It finishes after 12 even taps",
+"결과 공유": "Share result",
+"결정": "Crystals",
+"공유하기": "Share",
+"구역 2": "Zone 2",
+"궤도 도약 게임 화면": "Orbit Leap game screen",
+"궤도 위 점을 따라가다 화살표에서, 링이 목표 고리에 겹칠 때 누르세요. 너무 일찍 누르면 실패해요": "Follow the dots on the orbit and tap at the arrow, when the ring meets the target ring. Too early fails",
+"궤도 이탈": "Lost orbit",
+"궤도를 벗어나 접선 방향으로 날아갑니다": "Leave the orbit and fly off along the tangent",
+"그래픽 품질": "Graphics quality",
+"그래픽 품질 미리보기": "Graphics quality preview",
+"기록": "Records",
+"기타": "More",
+"끄기": "Turn off",
+"눌러서 시작": "Press to start",
+"느린 속도 · 탭 4번마다 체크포인트 · 기록은 남지 않아요": "Slower · a checkpoint every 4 taps · no records",
+"다가오는 링": "Closing ring",
+"다시 도약": "Leap again",
+"다시 하기": "Play again",
+"다음 경로 미리보기": "Preview the route ahead",
+"다음 고리로 날아갈 순간이 음악의 멜로디에 맞춰져 있어요. 성공한 탭이 곡을 연주합니다": "Each leap is timed to the melody. Your taps play the song",
+"다음 두 행성에서 돌 구간, 박자 점, 도약 화살표를 연하게 보여 줘요": "Faintly shows the next two planets' orbit, beat dots and arrows",
+"다음 스테이지": "Next stage",
+"닫기": "Close",
+"도달 구역": "Zone reached",
+"도약 소리": "Leap sound",
+"메뉴": "Menu",
+"메뉴로": "Menu",
+"모든 소리를 한 번에 켜고 꺼요": "All sound on or off at once",
+"모은 결정": "Crystals",
+"무한 모드": "Endless",
+"무한 모드 최고 기록": "Endless best",
+"바로 처음부터 다시. 연습 모드는 체크포인트에서 다시 시작해요": "Straight back to the start. Practice restarts from a checkpoint",
+"바를 움직이면 그 소리를 바로 들려줘요. 도약 소리는 탭할 때 나는 멜로디예요": "Moving a bar plays that sound. The leap sound is the melody your taps play",
+"박자": "Timing",
+"박자와 판정에 맞춰 화면이 밝게 번쩍여요": "The screen flashes with the beat and your hits",
+"배경 음악": "Music",
+"번쩍이는 효과": "Flashes",
+"설정": "Settings",
+"소리": "Sound",
+"소리가 화면보다 늦게 들리면 +로 올리세요. 블루투스 이어폰은 보통 +100~250ms예요": "If the sound comes after the picture, raise it. Bluetooth earphones are usually +100–250ms",
+"스테이지": "Stages",
+"스테이지 1 · 첫 공전": "Stage 1 · First Orbit",
+"스테이지 2의 분홍 화살표가 감긴 행성은 착지 후 한 박자 뒤에 방향이 뒤집혀요. 뒤집힌 다음 화살표에서 누르세요": "Stage 2's planets with pink arrows flip their spin one beat after you land. Tap at the arrow after the flip",
+"스테이지 3의 블랙홀 행성은 착지 후 한 박자 뒤에 두 배 속도로 휘감겨요. 빨라진 다음 화살표에서 누르세요": "Stage 3's black holes whip you round at double speed one beat after you land. Tap at the arrow after it speeds up",
+"스테이지 잠금": "Stage locks",
+"스페이스 · 엔터로 바로 재시작": "Space · Enter to restart",
+"시도 1": "Try 1",
+"실패하면": "If you fail",
+"싱크 보정": "Sync offset",
+"싱크 보정 10ms 늘리기": "Raise sync offset by 10ms",
+"싱크 보정 10ms 줄이기": "Lower sync offset by 10ms",
+"싱크 자동 맞추기": "Auto sync",
+"연습 모드": "Practice",
+"완벽 · 좋음 · 아슬과 빠름 · 느림을 보여 줘요": "Shows Perfect · Good · Close and early · late",
+"완벽 판정, 역회전, 실패, 완주 때 짧게 떨려요": "A short buzz on perfects, reversals, fails and clears",
+"완벽 판정이나 실패 때 화면이 흔들려요": "The screen shakes on perfects and fails",
+"완주 결과 카드": "Clear result card",
+"우주로 흘러갔습니다.": "You drifted into space.",
+"음악 없이 끝없이 이어지는 궤도. 표면 가까이 붙잡히면 완벽 콤보가 쌓여요": "Endless orbits. Land close to the surface to build perfect combos",
+"이미지 저장": "Save image",
+"이어하기": "Resume",
+"이전 스테이지": "Previous stage",
+"일시정지": "Pause",
+"자동으로 맞추기": "Measure automatically",
+"자동은 원래 규칙을 따라요. 개발자 모드를 끄면 모든 스테이지가 원래 규칙으로 돌아가요": "Auto follows the normal rule. Turning developer mode off returns every stage to it",
+"잠금 해제": "Unlocked",
+"적용": "Apply",
+"전체 음량": "Master",
+"진동": "Vibration",
+"첫 공전 완주": "First Orbit Clear",
+"첫 행성의 궤도는 줄지 않아요. 목표 고리가 파랗게 빛나면 바로 탭하세요": "The first orbit doesn't shrink. Tap when the target ring glows blue",
+"최고 0": "Best 0",
+"최대 콤보": "Max combo",
+"탭 · 스페이스": "Tap · Space",
+"터치하여 시작": "Tap to start",
+"판정 글자": "Hit labels",
+"프레임 미리보기": "Frame preview",
+"프레임 제한": "Frame limit",
+"플레이 방법": "How to play",
+"플레이 방법 보기": "How to play",
+"혜성": "Comets",
+"홈": "Home",
+"화면": "Display",
+"화면 흔들림": "Screen shake",
+"효과음": "Effects",
+"기록 바꾸기": "Change records",
+"바꾼 값": "Changed",
+"실제 기록": "Real",
+"{0} 줄이기": "Minus {0}",
+"{0} 늘리기": "Plus {0}",
+"되돌리기 · 실제 {0}": "Revert · real {0}"
+};
+function T(s, ...v) {
+  if (typeof s === 'string') return LANG === 'en' && EN[s] != null ? EN[s] : s;
+  let key = ''; s.forEach((q, i) => { key += q + (i < v.length ? `{${i}}` : ''); });
+  const out = LANG === 'en' && EN[key] != null ? EN[key] : key;
+  return out.replace(/\{(\d+)\}/g, (m, i) => v[+i]);
+}
+// the page's own text: swap every Korean text node and label the dictionary knows
+function applyLang() {
+  document.documentElement.lang = LANG; document.title = T('궤도 도약');
+  if (LANG === 'ko') return;
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) { const t = n.nodeValue.trim(); if (t && EN[t] != null && n.parentNode.nodeName !== 'SCRIPT') n.nodeValue = n.nodeValue.replace(t, EN[t]); }
+  for (const a of ['aria-label', 'title', 'alt']) for (const el of document.querySelectorAll(`[${a}]`)) { const t = el.getAttribute(a); if (EN[t] != null) el.setAttribute(a, EN[t]); }
+}
+applyLang();
 const $ = id => document.getElementById(id);
 const cv = $('c'), ctx = cv.getContext('2d');
 const FW = 480;              // playfield width in world units
@@ -656,21 +968,22 @@ const TAU = Math.PI * 2;
 let DPR = 1, CW = 0, CH = 0, S = 1, VW = FW, VH = 720, OX = 0;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ---------- settings ---------- */
-const SET_DEF = { vol: { master: 100, music: 100, voice: 100, sfx: 100 }, gfx: 2, fps: 0, showFps: false, shake: true, flash: true, arrows: true, judge: true, buzz: true };
+const SET_DEF = { vol: { master: 100, music: 100, voice: 100, sfx: 100 }, gfx: 2, fps: 0, showFps: false, shake: true, flash: true, arrows: true, judge: true, buzz: true, lang: LANG };
 const SET = (() => {
   let v = null; try { v = JSON.parse(localStorage.getItem('orbit.settings')); } catch (e) {}
   const o = JSON.parse(JSON.stringify(SET_DEF));
   if (v && typeof v === 'object') { for (const k in o) if (k in v && typeof v[k] === typeof o[k]) o[k] = k === 'vol' ? Object.assign(o.vol, v.vol) : v[k]; }
   o.gfx = Math.max(0, Math.min(3, Math.round(o.gfx))); if (![0, 30, 60].includes(o.fps)) o.fps = 0;
+  if (o.lang !== 'ko' && o.lang !== 'en') o.lang = LANG;
   return o;
 })();
 const saveSet = () => { try { localStorage.setItem('orbit.settings', JSON.stringify(SET)); } catch (e) {} };
 // graphics levels: render resolution, particle density, how much of the sky is drawn
 const GFX = [
-  { name: '낮음', dpr: 1, part: 0.35, bd: 0, neb: false, starL: 1, surf: false, menuDpr: 1, desc: '배경 효과를 줄이고 해상도를 낮춰요. 오래된 폰이나 배터리를 아낄 때' },
-  { name: '보통', dpr: 1.5, part: 0.65, bd: 1, neb: true, starL: 2, surf: true, menuDpr: 1.5, desc: '선명함과 배터리 사이의 균형. 배경 일부만 그려요' },
-  { name: '높음', dpr: 2, part: 1, bd: 2, neb: true, starL: 9, surf: true, menuDpr: 2, desc: '기본값. 대부분의 폰에서 부드럽고 선명해요' },
-  { name: '최고', dpr: 3, part: 1.4, bd: 2, neb: true, starL: 9, surf: true, menuDpr: 3, desc: '가장 선명하고 파티클이 더 많아요. 배터리와 발열이 늘어요' }];
+  { name: T('낮음'), dpr: 1, part: 0.35, bd: 0, neb: false, starL: 1, surf: false, menuDpr: 1, desc: T('배경 효과를 줄이고 해상도를 낮춰요. 오래된 폰이나 배터리를 아낄 때') },
+  { name: T('보통'), dpr: 1.5, part: 0.65, bd: 1, neb: true, starL: 2, surf: true, menuDpr: 1.5, desc: T('선명함과 배터리 사이의 균형. 배경 일부만 그려요') },
+  { name: T('높음'), dpr: 2, part: 1, bd: 2, neb: true, starL: 9, surf: true, menuDpr: 2, desc: T('기본값. 대부분의 폰에서 부드럽고 선명해요') },
+  { name: T('최고'), dpr: 3, part: 1.4, bd: 2, neb: true, starL: 9, surf: true, menuDpr: 3, desc: T('가장 선명하고 파티클이 더 많아요. 배터리와 발열이 늘어요') }];
 const gfx = () => GFX[SET.gfx];
 // short taps of vibration where the phone supports it (Android; iPhone browsers ignore it)
 const canBuzz = typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
@@ -790,30 +1103,30 @@ function setMuted(m) {
   muted = m; store.set('orbit.muted', m);
   applyVolumes();
   $('icoOn').hidden = m; $('icoOff').hidden = !m;
-  $('mute').setAttribute('aria-label', m ? '소리 켜기' : '소리 끄기');
+  $('mute').setAttribute('aria-label', m ? T('소리 켜기') : T('소리 끄기'));
 }
 setMuted(muted);
 
 /* ---------- world ---------- */
 /* Zones never run out: after the named ones, a new stretch begins every 45 planets with its own colour. */
 const ZONES_BASE = [
-  { at: 0,   name: '고요한 궤도',   hue: 232 },
-  { at: 8,   name: '떠도는 쌍성',   hue: 205 },
-  { at: 18,  name: '소행성 띠',     hue: 24 },
-  { at: 30,  name: '붕괴하는 세계', hue: 352 },
-  { at: 44,  name: '사건의 지평선', hue: 276 },
-  { at: 62,  name: '심연',          hue: 186 },
-  { at: 85,  name: '오로라 성운',   hue: 150 },
-  { at: 110, name: '유리 행성대',   hue: 198 },
-  { at: 140, name: '잊힌 항로',     hue: 34 },
-  { at: 175, name: '별의 요람',     hue: 318 },
-  { at: 215, name: '끝없는 궤도',   hue: 258 },
+  { at: 0,   name: T('고요한 궤도'),   hue: 232 },
+  { at: 8,   name: T('떠도는 쌍성'),   hue: 205 },
+  { at: 18,  name: T('소행성 띠'),     hue: 24 },
+  { at: 30,  name: T('붕괴하는 세계'), hue: 352 },
+  { at: 44,  name: T('사건의 지평선'), hue: 276 },
+  { at: 62,  name: T('심연'),          hue: 186 },
+  { at: 85,  name: T('오로라 성운'),   hue: 150 },
+  { at: 110, name: T('유리 행성대'),   hue: 198 },
+  { at: 140, name: T('잊힌 항로'),     hue: 34 },
+  { at: 175, name: T('별의 요람'),     hue: 318 },
+  { at: 215, name: T('끝없는 궤도'),   hue: 258 },
 ];
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 const zoneAt = z => {
   if (z < ZONES_BASE.length) return ZONES_BASE[z];
   const k = z - ZONES_BASE.length + 2, last = ZONES_BASE[ZONES_BASE.length - 1];
-  return { at: last.at + (k - 1) * 45, name: `끝없는 궤도 ${ROMAN[k] || k}`, hue: (last.hue + (k - 1) * 47) % 360 };
+  return { at: last.at + (k - 1) * 45, name: T`끝없는 궤도 ${ROMAN[k] || k}`, hue: (last.hue + (k - 1) * 47) % 360 };
 };
 const zoneIndex = idx => { const last = ZONES_BASE.length - 1; if (idx >= ZONES_BASE[last].at) return last + Math.floor((idx - ZONES_BASE[last].at) / 45); let z = 0; for (let i = 0; i <= last; i++) if (idx >= ZONES_BASE[i].at) z = i; return z; };
 // difficulty rises quickly at first, then levels off, so a long run stays playable
@@ -982,12 +1295,12 @@ function capture(p, d) {
     const pts = steps + (perfect ? G.combo : 0);
     G.score += pts;
     if (!G.auto && G.hops === 0) {
-      addText(P.x, P.y - 22, '도약 성공!', '#7fe3ff', 22);
+      addText(P.x, P.y - 22, T('도약 성공!'), '#7fe3ff', 22);
       burst(P.x, P.y, 26, 190); play('star');
-    } else if (perfect) addText(P.x, P.y - 16, `완벽 ×${G.combo}`, '#ffc46b', 20);
+    } else if (perfect) addText(P.x, P.y - 16, T`완벽 ×${G.combo}`, '#ffc46b', 20);
     else addText(P.x, P.y - 16, `+${pts}`, '#eef0ff', 16);
     G.hops++;
-    if (steps > 1) addText(P.x, P.y - 40, `건너뛰기 +${steps}`, '#7fe3ff', 14);
+    if (steps > 1) addText(P.x, P.y - 40, T`건너뛰기 +${steps}`, '#7fe3ff', 14);
     play('capture', Math.min(12, G.combo + steps - 1), perfect);
     burst(P.x, P.y, perfect ? 30 : 14, perfect ? 40 : p.hue);
     if (perfect && G.combo >= 3) G.shake = Math.max(G.shake, reduceMotion ? 0 : 4);
@@ -1005,7 +1318,7 @@ function explodePlanet(p) {
   for (let i = 0; i < 46; i++) { const a = rand(0, TAU), s = rand(40, 240); addPart(p.x + Math.cos(a) * p.r * 0.6, p.y + Math.sin(a) * p.r * 0.6, Math.cos(a) * s, Math.sin(a) * s, rand(0.6, 1.4), i % 3 ? 22 : 40, rand(2, 4.5)); }
   G.shake = Math.max(G.shake, reduceMotion ? 0 : 10);
   play('crumble');
-  if (G.player.p === p && G.player.state === 'orbit') { release(); addText(G.player.x, G.player.y - 18, '튕겨나감!', '#ff6f91', 15); }
+  if (G.player.p === p && G.player.state === 'orbit') { release(); addText(G.player.x, G.player.y - 18, T('튕겨나감!'), '#ff6f91', 15); }
 }
 
 function die(cause) {
@@ -1017,7 +1330,7 @@ function die(cause) {
   for (let i = 0; i < 20; i++) { const a = rand(0, TAU), s = rand(20, 90); addPart(P.x, P.y, Math.cos(a) * s, Math.sin(a) * s, rand(1, 2), 200, rand(1, 2)); }
   G.shake = reduceMotion ? 0 : 18;
   play('die');
-  if (!G.auto && !G.botUsed && G.score > best) { best = G.score; store.set('orbit.best', best); G.newBest = true; }
+  if (!G.auto && G.score > best) { best = G.score; store.set('orbit.best', best); G.newBest = true; }
   if (!G.auto) G.duration = (performance.now() - G.startedAt) / 1000;
 }
 
@@ -1434,26 +1747,26 @@ function drawRock(r) {
 
 /* ---- comet skins: unlocked with stars, crystals, clears and endless records; chosen in the records tab ---- */
 const SKINS = [
-  { id: 'gold', name: '금빛 혜성', trail: [34, 48], head: '#fff8ec', glow: [255, 190, 110] },
-  { id: 'mint', name: '민트 혜성', trail: [158, 184], head: '#effff8', glow: [120, 240, 200], need: { stars: 2 } },
-  { id: 'rose', name: '장미 혜성', trail: [328, 352], head: '#fff0f5', glow: [255, 140, 180], need: { stars: 4 } },
-  { id: 'ice', name: '결정 혜성', trail: [188, 212], head: '#ffffff', glow: [170, 240, 255], need: { gems: 3 } },
-  { id: 'void', name: '블랙홀 혜성', trail: [262, 292], head: '#14081f', ring: true, glow: [190, 150, 255], need: { clear: 3 } },
-  { id: 'aurora', name: '오로라 혜성', rainbow: true, head: '#ffffff', glow: [200, 255, 230], need: { gems: 6 } },
-  { id: 'infinite', name: '무한 혜성', trail: [180, 320], head: '#f4fbff', glow: [160, 200, 255], need: { endless: 100 } },
-  { id: 'nova', name: '초신성', trail: [42, 58], head: '#ffffff', glow: [255, 240, 200], long: true, need: { stars: 9 } },
-  { id: 'star', name: '별빛 혜성', rainbow: true, star: true, head: '#ffffff', glow: [255, 255, 255], long: true, need: { gems: 9 } },
+  { id: 'gold', name: T('금빛 혜성'), trail: [34, 48], head: '#fff8ec', glow: [255, 190, 110] },
+  { id: 'mint', name: T('민트 혜성'), trail: [158, 184], head: '#effff8', glow: [120, 240, 200], need: { stars: 2 } },
+  { id: 'rose', name: T('장미 혜성'), trail: [328, 352], head: '#fff0f5', glow: [255, 140, 180], need: { stars: 4 } },
+  { id: 'ice', name: T('결정 혜성'), trail: [188, 212], head: '#ffffff', glow: [170, 240, 255], need: { gems: 3 } },
+  { id: 'void', name: T('블랙홀 혜성'), trail: [262, 292], head: '#14081f', ring: true, glow: [190, 150, 255], need: { clear: 3 } },
+  { id: 'aurora', name: T('오로라 혜성'), rainbow: true, head: '#ffffff', glow: [200, 255, 230], need: { gems: 6 } },
+  { id: 'infinite', name: T('무한 혜성'), trail: [180, 320], head: '#f4fbff', glow: [160, 200, 255], need: { endless: 100 } },
+  { id: 'nova', name: T('초신성'), trail: [42, 58], head: '#ffffff', glow: [255, 240, 200], long: true, need: { stars: 9 } },
+  { id: 'star', name: T('별빛 혜성'), rainbow: true, star: true, head: '#ffffff', glow: [255, 255, 255], long: true, need: { gems: 9 } },
 ];
 const skinOpen = sk => { const n = sk.need; if (!n) return true;
   if (n.stars) return totalStars() >= n.stars; if (n.gems) return totalGems() >= n.gems;
-  if (n.clear) return !!(STATS[n.clear] && STATS[n.clear].clears > 0); if (n.endless) return best >= n.endless; return false; };
+  if (n.clear) return !!(STATS[n.clear] && STATS[n.clear].clears > 0); if (n.endless) return bestShown() >= n.endless; return false; };
 // skins that opened since last checked (each is announced once)
 function newSkins() {
   const seen = new Set(store.get('orbit.skinsSeen', ['gold'])), fresh = SKINS.filter(sk => skinOpen(sk) && !seen.has(sk.id));
   if (fresh.length) store.set('orbit.skinsSeen', [...seen, ...fresh.map(x => x.id)]);
   return fresh;
 }
-const skinNeed = sk => { const n = sk.need; return !n ? '처음부터' : n.stars ? `별 ${n.stars}개` : n.gems ? `결정 ${n.gems}개` : n.clear ? `스테이지 ${n.clear} 완주` : `무한 모드 ${n.endless}점`; };
+const skinNeed = sk => { const n = sk.need; return !n ? T('처음부터') : n.stars ? T`별 ${n.stars}개` : n.gems ? T`결정 ${n.gems}개` : n.clear ? T`스테이지 ${n.clear} 완주` : T`무한 모드 ${n.endless}점`; };
 let skinId = store.get('orbit.skin', 'gold');
 const skin = () => { const k = SKINS.find(x => x.id === skinId); return k && skinOpen(k) ? k : SKINS[0]; };
 const trailMax = () => skin().long ? 96 : 56;
@@ -1603,24 +1916,24 @@ function draw() {
 
 /* ---------- UI ---------- */
 const CAUSE = {
-  crash: '궤도가 좁아져 행성 표면에 추락했습니다.',
-  drift: '어느 궤도에도 닿지 못하고 깊은 우주로 흘러갔습니다.',
-  rock: '떠도는 소행성과 정면으로 부딪혔습니다.',
-  hole: '블랙홀의 지평선 너머로 빨려 들어갔습니다.',
+  crash: T('궤도가 좁아져 행성 표면에 추락했습니다.'),
+  drift: T('어느 궤도에도 닿지 못하고 깊은 우주로 흘러갔습니다.'),
+  rock: T('떠도는 소행성과 정면으로 부딪혔습니다.'),
+  hole: T('블랙홀의 지평선 너머로 빨려 들어갔습니다.'),
 };
 let lastHud = '';
 function updateHUD() {
   if (G.auto) return;
   $('score').textContent = G.score;
-  const c = G.combo > 0 ? `완벽 콤보 ×${G.combo}` : '';
+  const c = G.combo > 0 ? T`완벽 콤보 ×${G.combo}` : '';
   if (c !== lastHud) { $('combo').textContent = c; lastHud = c; }
 }
 function showBanner(z) {
-  $('bannerEye').textContent = `구역 ${z + 1}`;
+  $('bannerEye').textContent = T`구역 ${z + 1}`;
   $('bannerName').textContent = zoneAt(z).name;
   const b = $('banner'); b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
 }
-function refreshBest() { $('bestTitle').textContent = best; $('bestHud').textContent = `최고 ${best}`; }
+function refreshBest() { $('bestTitle').textContent = bestShown(); $('bestHud').textContent = T`최고 ${bestShown()}`; }
 
 function start() {
   initAudio(); musicStop(false); endlessMusicStart(); stopClearTimers(); $('clearTitle').classList.remove('show'); $('stageHud').classList.remove('done');
@@ -1639,13 +1952,13 @@ function showOver() {
   $('hint').hidden = true;
   $('cause').textContent = CAUSE[G.cause] || CAUSE.drift;
   $('finalScore').textContent = G.score;
-  $('bestLine').innerHTML = G.newBest && G.score > 0 ? '<span class="new">신기록</span>' : `최고 기록 ${best}`;
-  { const ns = newSkins(); if (ns.length) $('bestLine').innerHTML += ` · <span class="new">새 혜성 ${ns.map(x => x.name).join(', ')}</span>`; }
+  $('bestLine').innerHTML = G.newBest && G.score > 0 ? T('<span class="new">신기록</span>') : T`최고 기록 ${bestShown()}`;
+  { const ns = newSkins(); if (ns.length) $('bestLine').innerHTML += T` · <span class="new">새 혜성 ${ns.map(x => x.name).join(', ')}</span>`; }
   $('stZone').textContent = zoneAt(G.zone).name;
   $('stCombo').textContent = `×${G.maxCombo}`;
   $('stStars').textContent = G.starsGot;
   refreshBest();
-  if (!G.botUsed) { endlessPlays++; store.set('orbit.plays', endlessPlays); }
+  endlessPlays++; store.set('orbit.plays', endlessPlays);
   $('over').hidden = false;
   setTimeout(() => { if (mode === 'over') $('retryBtn').focus({ preventScroll: true }); }, 50);
 }
@@ -1696,7 +2009,7 @@ const angDiff = (a, b) => { let d = (a - b) % TAU; if (d > Math.PI) d -= TAU; if
    drums, voice, backdrop and colours). Add both, with the same number, and the menu, records, stars,
    unlocking (finish the stage before) and the developer panel pick it up. */
 const STAGE1 = {
-  name: '첫 공전', bpm: 100, endBeat: 128,
+  name: T('첫 공전'), en: 'First Orbit', bpm: 100, endBeat: 128,
   world: { art: 'dawn', hue: 205, sky: ['#a8dcd9', '#79a9cc', '#3a5688'] },
   early: 0.25, late: 0.28,   // tutorial tolerances: taps further off than this miss
   // tap beats, written as phrases of the melody. Stage 1 is the tutorial: slow, roomy, no fast runs.
@@ -1721,7 +2034,7 @@ const STAGE1 = {
 // Stage 2: the star that spins backward. Faster, denser, and some planets reverse mid-orbit: you land,
 // the orbit runs backward for one beat, then flips on the beat and swings you round to the release.
 const STAGE2 = {
-  name: '스타리버셜', en: 'StarReversal', bpm: 112, endBeat: 136,
+  name: T('스타리버셜'), en: 'StarReversal', bpm: 112, endBeat: 136,
   world: { art: 'twin', hue: 280, sky: ['#d9c8ee', '#a690d0', '#4c3a7a'] },
   early: 0.22, late: 0.25,
   chart: [
@@ -1826,10 +2139,10 @@ function buildStage(def) {
   }
   return { def, beat, planets: ps, total: (ch[n - 1] + ps[n - 1].f) * beat, nodes };
 }
-// Stage 3: black hole swing. Tech/core at 124 BPM with two drops. Black hole planets (swing) pull the comet in:
+// Stage 3: GraviSling (그래비슬링). Tech/core at 124 BPM with two drops. Black hole planets (swing) pull the comet in:
 // one beat at normal speed after landing, then on the beat it is flung round at double speed to the release.
 const STAGE3 = {
-  name: '블랙홀 스윙', en: 'Black Hole Swing', bpm: 124, endBeat: 160,
+  name: T('그래비슬링'), en: 'GraviSling', bpm: 124, endBeat: 160,
   world: { art: 'hole', hue: 255, sky: ['#cbbbe8', '#8676bd', '#2c2558'] },
   early: 0.2, late: 0.23,
   chart: [
@@ -1861,9 +2174,9 @@ const BUILT = [];
 const built = n => BUILT[n] || (BUILT[n] = SBUILD.buildStage(STAGE_DEFS[n]));
 let STAGE_N = 1, SB = built(1), SBEAT = SB.beat, STEP = SBEAT / 4;
 const SECTIONS1 = [
-  { at: 0, name: '도입', hue: 232, ph: 200 }, { at: 8, name: '첫 박자', hue: 205, ph: 192 },
-  { at: 40, name: '엇박의 다리', hue: 276, ph: 268 }, { at: 58, name: '숨 고르기', hue: 214, ph: 172 },
-  { at: 74, name: '상승 기류', hue: 340, ph: 336 }, { at: 88, name: '피날레', hue: 24, ph: 36 }, { at: 118, name: '착륙', hue: 190, ph: 48 }];
+  { at: 0, name: T('도입'), hue: 232, ph: 200 }, { at: 8, name: T('첫 박자'), hue: 205, ph: 192 },
+  { at: 40, name: T('엇박의 다리'), hue: 276, ph: 268 }, { at: 58, name: T('숨 고르기'), hue: 214, ph: 172 },
+  { at: 74, name: T('상승 기류'), hue: 340, ph: 336 }, { at: 88, name: T('피날레'), hue: 24, ph: 36 }, { at: 118, name: T('착륙'), hue: 190, ph: 48 }];
 // One colour story for the whole level, following the song: night blue, a violet swell, a gold drop, then dawn.
 const keyLerp = (keys, b) => { if (b <= keys[0][0]) return keys[0][1]; for (let i = 1; i < keys.length; i++) if (b <= keys[i][0]) { const [b0, v0] = keys[i - 1], [b1, v1] = keys[i], u = (b - b0) / (b1 - b0); return v0 + (v1 - v0) * u * u * (3 - 2 * u); } return keys[keys.length - 1][1]; };
 const SKY_HUE1 = [[0, 228], [40, 236], [58, 222], [74, 258], [87.5, 272], [88, 388], [116, 396], [122, 408]];   // hues past 360 keep turning forward (violet -> magenta -> gold)
@@ -1871,16 +2184,16 @@ const PLANET_HUE1 = [[0, 200], [40, 214], [58, 196], [74, 248], [86, 268], [88, 
 const sectionAt = b => { let s = SECTIONS[0]; for (const x of SECTIONS) if (b >= x.at) s = x; return s; };
 // Stage 2: violet night, a deep-blue rewind, then magenta into a rose-gold landing
 const SECTIONS2 = [
-  { at: 0, name: '역회전', hue: 270, ph: 262 }, { at: 8, name: '쌍둥이 별', hue: 262, ph: 250 },
-  { at: 40, name: '엇갈린 궤도', hue: 292, ph: 284 }, { at: 56, name: '되감기', hue: 238, ph: 226 },
-  { at: 72, name: '역류', hue: 312, ph: 300 }, { at: 88, name: '쌍둥이의 춤', hue: 330, ph: 320 }, { at: 120, name: '착륙', hue: 384, ph: 30 }];
+  { at: 0, name: T('역회전'), hue: 270, ph: 262 }, { at: 8, name: T('쌍둥이 별'), hue: 262, ph: 250 },
+  { at: 40, name: T('엇갈린 궤도'), hue: 292, ph: 284 }, { at: 56, name: T('되감기'), hue: 238, ph: 226 },
+  { at: 72, name: T('역류'), hue: 312, ph: 300 }, { at: 88, name: T('쌍둥이의 춤'), hue: 330, ph: 320 }, { at: 120, name: T('착륙'), hue: 384, ph: 30 }];
 const SKY_HUE2 = [[0, 268], [40, 284], [56, 236], [72, 262], [87.5, 300], [88, 318], [118, 338], [124, 384]];
 const PLANET_HUE2 = [[0, 286], [40, 300], [56, 214], [72, 276], [86, 312], [88, 334], [118, 350]];
 // Stage 3: deep violet, a magenta first drop, a near-black singularity, cyan-violet finale, gold when light escapes
 const SECTIONS3 = [
-  { at: 0, name: '심장 박동', hue: 255, ph: 250 }, { at: 8, name: '지평선 너머', hue: 262, ph: 255 },
-  { at: 40, name: '중력 우물', hue: 280, ph: 270 }, { at: 56, name: '낙하', hue: 300, ph: 290 }, { at: 64, name: '첫 드롭', hue: 318, ph: 305 },
-  { at: 96, name: '특이점', hue: 240, ph: 230 }, { at: 112, name: '두 번째 낙하', hue: 300, ph: 290 }, { at: 120, name: '블랙홀 스윙', hue: 330, ph: 200 }, { at: 152, name: '탈출', hue: 400, ph: 40 }];
+  { at: 0, name: T('심장 박동'), hue: 255, ph: 250 }, { at: 8, name: T('지평선 너머'), hue: 262, ph: 255 },
+  { at: 40, name: T('중력 우물'), hue: 280, ph: 270 }, { at: 56, name: T('낙하'), hue: 300, ph: 290 }, { at: 64, name: T('첫 드롭'), hue: 318, ph: 305 },
+  { at: 96, name: T('특이점'), hue: 240, ph: 230 }, { at: 112, name: T('두 번째 낙하'), hue: 300, ph: 290 }, { at: 120, name: T('그래비슬링'), hue: 330, ph: 200 }, { at: 152, name: T('탈출'), hue: 400, ph: 40 }];
 const SKY_HUE3 = [[0, 255], [40, 272], [56, 290], [63.5, 300], [64, 322], [95.5, 330], [96, 238], [112, 280], [119.5, 305], [120, 335], [150, 352], [154, 404]];
 const PLANET_HUE3 = [[0, 262], [40, 280], [64, 318], [96, 236], [112, 290], [120, 190], [150, 210]];
 let SECTIONS = SECTIONS1, SKY_HUE = SKY_HUE1, PLANET_HUE = PLANET_HUE1;
@@ -1894,17 +2207,17 @@ const STATS = STAGE_DEFS.map((d, n) => n ? loadStats(n) : null);
 const GEM_WIN = 0.035;   // a crystal needs a tap this close to the beat
 const totalGems = () => STATS.reduce((a, st) => a + (st ? st.gems.filter(Boolean).length : 0), 0);
 let stats1 = STATS[1];   // the stats of the stage being played
-const saveStats1 = () => { if (!(STG && STG.botUsed)) store.set('orbit.stage' + STAGE_N, stats1); };
-/* Developer bot: plays for you (stages: every tap on the beat; endless: the demo pilot). Any run it touches is
-   kept out of the records, stars and unlocking: it works on a throwaway copy of the stats. */
+const saveStats1 = () => store.set('orbit.stage' + STAGE_N, stats1);
+/* Developer bot: plays for you (stages: every tap on the beat; endless: the planning pilot). Its runs are
+   recorded exactly like a person's; the clear card only notes that the bot played. */
 let botOn = false;
 function botMark() {
-  if (G && G.stage && STG && !STG.botUsed) { STG.botUsed = true; stats1 = JSON.parse(JSON.stringify(stats1)); }
+  if (G && G.stage && STG) STG.botUsed = true;   // runs the bot plays count like any other run
   if (G && !G.stage && !G.menu) G.botUsed = true;
 }
 function syncBotUI() {
   const on = botOn && devMode;
-  $('pBot').hidden = !devMode; $('pBot').setAttribute('aria-pressed', String(on)); $('pBotLbl').textContent = on ? '봇 끄기' : '봇 켜기';
+  $('pBot').hidden = !devMode; $('pBot').setAttribute('aria-pressed', String(on)); $('pBotLbl').textContent = on ? T('봇 끄기') : T('봇 켜기');
   $('botTag').hidden = !(on && (mode === 'stage' || mode === 'play' || mode === 'paused'));
 }
 let STG = null;
@@ -1924,9 +2237,9 @@ const learning = () => !!(STG && STG.learn && G && G.stage && G.stage.k < LEARN.
 const tolEarly = () => learning() ? LEARN.early : STG && STG.practice ? PRACTICE.early : STAGE_EARLY;
 const tolLate = () => learning() ? LEARN.late : STG && STG.practice ? PRACTICE.late : STAGE_LATE;
 const playRate = () => STG && STG.practice && mode === 'stage' ? PRACTICE.rate : 1;
-const HINT_STAGE = '링이 목표 고리에 겹칠 때 탭하세요. 음악의 박자에 맞춰져 있어요';
-const HINT_REV = '이 행성은 한 박자 뒤에 방향이 뒤집혀요. 뒤집힌 다음 화살표에서 탭하세요';
-const HINT_SWING = '블랙홀은 한 박자 뒤에 두 배로 빨라져요. 빨라진 다음 화살표에서 탭하세요';
+const HINT_STAGE = T('링이 목표 고리에 겹칠 때 탭하세요. 음악의 박자에 맞춰져 있어요');
+const HINT_REV = T('이 행성은 한 박자 뒤에 방향이 뒤집혀요. 뒤집힌 다음 화살표에서 탭하세요');
+const HINT_SWING = T('블랙홀은 한 박자 뒤에 두 배로 빨라져요. 빨라진 다음 화살표에서 탭하세요');
 const HINT_ENDLESS = $('hint').textContent;
 
 /* ---- music ---- */
@@ -2201,7 +2514,7 @@ function playStep2(bus, i, t) {
   const mel = MELODY.get(i);
   if (mel && mel.pickup) box(bus, t, mel.m, 0.07, 0.6, send);
 }
-/* ---- Stage 3 song: "블랙홀 스윙" (Black Hole Swing), F# minor, 124 BPM, tech/core ----
+/* ---- Stage 3 song: "그래비슬링" (GraviSling), F# minor, 124 BPM, tech/core ----
    A heartbeat in the dark, a four-on-the-floor run, a half-time gravity well with a wobbling bass, a fall of
    snare rolls into the first drop, a near-silent singularity, a second fall, and a last drop that resolves to
    F# major. Every swing is a whoosh that climbs for a beat and lands as a sub drop on the swing. */
@@ -2550,7 +2863,7 @@ function stageRestart(count, opt = {}) {
   else musicStart(startBeat * SBEAT);
   stagePlace(songTime());
   $('hint').textContent = HINT_STAGE; $('hint').hidden = !G.stage.hint;
-  if (STG.attempts === 1) showBannerText(STG.practice ? `Stage ${STAGE_N} · 연습` : `Stage ${STAGE_N}`, SB.def.name);
+  if (STG.attempts === 1) showBannerText(STG.practice ? T`Stage ${STAGE_N} · 연습` : `Stage ${STAGE_N}`, SB.def.name);
   updateStageHud();
 }
 function stagePlace(t) {
@@ -2588,7 +2901,7 @@ function stagePress(forcedDelta) {
         s.gemsRun[gi] = true;
         const g = gemPos(p); for (let i = 0; i < 26; i++) { const a = rand(0, TAU), sp = rand(60, 200); addPart(g.x, g.y, Math.cos(a) * sp, Math.sin(a) * sp, rand(0.4, 0.8), 190, rand(1.5, 2.8)); }
         s.rings.push({ x: g.x, y: g.y, r: 6, grow: 160, life: 0.5, max: 0.5, col: '170,240,255', w: 3 });
-        addText(g.x, g.y - 20, '결정 획득', '#aef0ff', 16); buzz([10, 30, 10]);
+        addText(g.x, g.y - 20, T('결정 획득'), '#aef0ff', 16); buzz([10, 30, 10]);
         if (AC) { bell(93, 0, 0.07, 0.4); bell(100, 0.06, 0.06, 0.5); }
       } else { s.gemMiss = s.gemMiss || {}; s.gemMiss[gi] = 1; }
       updateStageHud();
@@ -2615,15 +2928,15 @@ function stageCapture(tgt, d, t) {
   if (!s.fever && s.pst >= FEVER_AT) {
     s.fever = true; s.flash = 1;
     for (let i = 0; i < 3; i++) s.rings.push({ x: P.x, y: P.y, r: 10, grow: 220 + i * 90, life: 0.6, max: 0.6, col: '255,214,120', w: 4 - i });
-    addText(P.x, P.y - 46, '피버', '#ffd27a', 24); buzz([15, 40, 15]);
+    addText(P.x, P.y - 46, T('피버'), '#ffd27a', 24); buzz([15, 40, 15]);
     if (AC && mus && !mus.noAudio) { vNoise(mus.bus, AC.currentTime + 0.01, 1.4, 'highpass', 5000, 0.14, 0.5); [0, 4, 7, 12].forEach((d, i) => vTone(mus.bus, AC.currentTime + 0.02 + i * 0.05, 81 + d + SONG.key, 0.5, 'triangle', 0.06, null, 0.004)); }
-  } else if (s.fever && q > 0) { s.fever = false; addText(P.x, P.y - 46, '피버 끝', '#c9c9d9', 15); }
+  } else if (s.fever && q > 0) { s.fever = false; addText(P.x, P.y - 46, T('피버 끝'), '#c9c9d9', 15); }
   const rc = ['255,196,107', '127,227,255', '238,240,255'][q];
   s.rings.push({ x: tgt.x, y: tgt.y, r: tgt.R, grow: 60, life: 0.45, max: 0.45, col: rc, w: q === 0 ? 4 : 2.5 });
   if (q === 0) { s.perfectFlash = 1; G.shake = Math.max(G.shake, reduceMotion ? 0 : 3); buzz(12); }
-  if (s.combo >= 5 && s.combo % 5 === 0) addText(P.x, P.y - 40, `${s.combo} 콤보`, '#ffc46b', 16);
-  const label = ['완벽', '좋음', '아슬'][q], col = ['#ffc46b', '#7fe3ff', '#eef0ff'][q];
-  if (SET.judge) addText(P.x, P.y - 18, q === 0 ? label : `${label} · ${s.delta < 0 ? '빠름' : '느림'}`, col, q === 0 ? 18 : 15);
+  if (s.combo >= 5 && s.combo % 5 === 0) addText(P.x, P.y - 40, T`${s.combo} 콤보`, '#ffc46b', 16);
+  const label = [T('완벽'), T('좋음'), T('아슬')][q], col = ['#ffc46b', '#7fe3ff', '#eef0ff'][q];
+  if (SET.judge) addText(P.x, P.y - 18, q === 0 ? label : `${label} · ${s.delta < 0 ? T('빠름') : T('느림')}`, col, q === 0 ? 18 : 15);
   burst(P.x, P.y, q === 0 ? 22 : 12, q === 0 ? 40 : tgt.hue);
   if (q === 0 && AC && mus && !mus.noAudio) {
     const v = SONG.voice(SB.def.chart[s.k - 1] || 0);
@@ -2633,7 +2946,7 @@ function stageCapture(tgt, d, t) {
   if (tgt.revT && !STG.revHinted) { STG.revHinted = true; $('hint').textContent = HINT_REV; $('hint').hidden = false; s.revHint = true; }
   if (tgt.swT && !STG.swHinted) { STG.swHinted = true; $('hint').textContent = HINT_SWING; $('hint').hidden = false; s.revHint = true; }
   const cb = SB.def.chart[s.k];
-  if (STG.practice && PRACTICE_CPS.includes(cb) && STG.cpBeat !== cb) { STG.cpBeat = cb; addText(tgt.x, tgt.y - tgt.R - 16, '체크포인트', '#7fe3ff', 15); }
+  if (STG.practice && PRACTICE_CPS.includes(cb) && STG.cpBeat !== cb) { STG.cpBeat = cb; addText(tgt.x, tgt.y - tgt.R - 16, T('체크포인트'), '#7fe3ff', 15); }
   if (tgt.goal) stageCleared();
 }
 function stageDie(cause) {
@@ -2643,7 +2956,7 @@ function stageDie(cause) {
   burst(P.x, P.y, 60, 38); G.shake = reduceMotion ? 0 : 14; play('die'); buzz([40, 30, 60]);
   musicStop(false);
   const pct = Math.floor(s.prog * 100);
-  const msg = cause === 'late' ? '박자를 놓쳤어요' : cause === 'early' ? `너무 빨랐어요 (−${Math.round(-s.delta * 1000)}ms)` : s.delta < 0 ? `${Math.round(-s.delta * 1000)}ms 빨랐어요` : `${Math.round(s.delta * 1000)}ms 늦었어요`;
+  const msg = cause === 'late' ? T('박자를 놓쳤어요') : cause === 'early' ? T`너무 빨랐어요 (−${Math.round(-s.delta * 1000)}ms)` : s.delta < 0 ? T`${Math.round(-s.delta * 1000)}ms 빨랐어요` : T`${Math.round(s.delta * 1000)}ms 늦었어요`;
   addText(P.x, P.y - 28, msg, '#ff6f91', 17);
   if (STG.practice) stats1.bestPractice = Math.max(stats1.bestPractice || 0, pct);
   else { stats1.best = Math.max(stats1.best, pct); stats1.hist.push(pct); if (stats1.hist.length > 400) stats1.hist.shift(); }
@@ -2652,7 +2965,7 @@ function stageDie(cause) {
 }
 function stageCleared() {
   const s = G.stage, P = G.player; s.cleared = true; s.prog = 1;
-  s.firstClearNow = !STG.practice && !STG.botUsed && !stats1.firstClear;
+  s.firstClearNow = !STG.practice && !stats1.firstClear;
   const nextW = WORLDS[STAGE_N], wasOpen = nextW ? nextW.open : true;
   s.gemsNew = 0;
   if (!STG.practice) s.gemsRun.forEach((g, i) => { if (g && !stats1.gems[i]) { stats1.gems[i] = true; s.gemsNew++; } });
@@ -2821,17 +3134,17 @@ function showStageClear() {
   const prevAcc = STG.practice ? 0 : stats1.bestAcc || 0, prevGrade = stats1.bestGrade;
   const newBest = !STG.practice && acc > prevAcc;
   if (newBest) { stats1.bestAcc = acc; stats1.bestGrade = grade; saveStats1(); }
-  $('cTitle').textContent = `${SB.def.name} 완주`;
-  { const w = nextWorld(); $('clearNext').hidden = !w; if (w) $('clearNextLbl').textContent = `다음 스테이지 · ${w.name}`; }
+  $('cTitle').textContent = T`${SB.def.name} 완주`;
+  { const w = nextWorld(); $('clearNext').hidden = !w; if (w) $('clearNextLbl').textContent = T`다음 스테이지 · ${w.name}`; }
   $('cGrade').textContent = grade; $('cGrade').dataset.g = grade; $('cGrade').classList.remove('slam');
   $('cAccNum').textContent = '0.0%';
-  $('cAccLabel').textContent = STG.practice ? '정확도 · 연습' : prevAcc > 0 && !newBest ? `정확도 · 최고 ${(prevAcc * 100).toFixed(1)}% ${prevGrade}` : '정확도';
+  $('cAccLabel').textContent = STG.practice ? T('정확도 · 연습') : prevAcc > 0 && !newBest ? T`정확도 · 최고 ${(prevAcc * 100).toFixed(1)}% ${prevGrade}` : T('정확도');
   for (const id of ['cPerfect', 'cGood', 'cClose']) $(id).textContent = '0';
   $('cBadges').textContent = '';
   $('cGems').innerHTML = [0, 1, 2].map(i => `<i class="${s.gemsRun[i] ? 'on pop' : stats1.gems[i] ? 'had' : ''}" style="animation-delay:${0.9 + i * 0.15}s"></i>`).join('');
   $('clearSub').textContent = STG.practice
-    ? '연습 모드로 끝까지 왔어요. 이제 연습 모드를 끄고 처음부터 도전해 보세요.'
-    : s.firstClearNow ? `첫 완주예요. 총 ${stats1.tries}번의 시도 끝에 해냈어요.` : `이번 세션 ${STG.attempts}번째 시도에서 완주했어요.`;
+    ? T('연습 모드로 끝까지 왔어요. 이제 연습 모드를 끄고 처음부터 도전해 보세요.')
+    : s.firstClearNow ? T`첫 완주예요. 총 ${stats1.tries}번의 시도 끝에 해냈어요.` : T`이번 세션 ${STG.attempts}번째 시도에서 완주했어요.`;
   $('cActions').classList.add('wait');
   const card = $('clearCard'); card.classList.remove('shake'); void card.offsetWidth;
   $('clear').hidden = false;
@@ -2857,16 +3170,16 @@ function showStageClear() {
   // 3) badges
   clearLater(() => {
     const add = (txt, cls = '') => { const el = document.createElement('span'); el.className = 'badge ' + cls; el.textContent = txt; $('cBadges').appendChild(el); };
-    if (s.firstClearNow) add('첫 완주');
-    if (newBest && prevAcc > 0) add('최고 기록 경신', 'cool');
-    if (grade === 'S') add('S 등급', 'cool');
-    if (j[1] === 0 && j[2] === 0) add('전부 완벽');
-    if (STG.practice) add('연습 완주', 'soft');
-    if (STG.botUsed) add('봇 플레이 · 기록 안 됨', 'soft');
-    if (s.unlocked) add(`스테이지 ${s.unlocked.n} 열림`, 'cool');
-    if (s.gemsNew) add(`결정 ${s.gemsNew}개 획득`, 'cool');
-    else if (STG.practice && s.gemsRun.some(Boolean)) add('연습에서는 결정이 저장되지 않아요', 'soft');
-    for (const sk of newSkins()) add(`새 혜성 · ${sk.name}`, 'cool');
+    if (s.firstClearNow) add(T('첫 완주'));
+    if (newBest && prevAcc > 0) add(T('최고 기록 경신'), 'cool');
+    if (grade === 'S') add(T('S 등급'), 'cool');
+    if (j[1] === 0 && j[2] === 0) add(T('전부 완벽'));
+    if (STG.practice) add(T('연습 완주'), 'soft');
+    if (STG.botUsed) add(T('봇 플레이'), 'soft');
+    if (s.unlocked) add(T`스테이지 ${s.unlocked.n} 열림`, 'cool');
+    if (s.gemsNew) add(T`결정 ${s.gemsNew}개 획득`, 'cool');
+    else if (STG.practice && s.gemsRun.some(Boolean)) add(T('연습에서는 결정이 저장되지 않아요'), 'soft');
+    for (const sk of newSkins()) add(T`새 혜성 · ${sk.name}`, 'cool');
     if ($('cBadges').children.length && AC) { uiTone(88, 0.3, 'sine', 0.07); uiTone(93, 0.35, 'sine', 0.06, 0.08); }
   }, instant ? 0 : 1450);
   // 4) the buttons, once the moment has landed
@@ -2888,10 +3201,10 @@ function pauseGame() {
   stopCountdown();
   pausedFrom = mode; mode = 'paused';
   const st = pausedFrom === 'stage';
-  $('pWhere').textContent = st ? `${SB.def.name} · ${Math.floor(G.stage.prog * 100)}%` : `무한 궤도 · ${G.score}점`;
+  $('pWhere').textContent = st ? `${SB.def.name} · ${Math.floor(G.stage.prog * 100)}%` : T`무한 궤도 · ${G.score}점`;
   $('pBar').style.width = st ? `${G.stage.prog * 100}%` : '0';
   $('pBar').parentElement.hidden = !st;
-  $('pNote').textContent = st ? '이어하기를 누르면 3 · 2 · 1 뒤에 지금 행성에서 다시 시작해요' : '이어하기를 누르면 3 · 2 · 1 뒤에 이어서 날아가요';
+  $('pNote').textContent = st ? T('이어하기를 누르면 3 · 2 · 1 뒤에 지금 행성에서 다시 시작해요') : T('이어하기를 누르면 3 · 2 · 1 뒤에 이어서 날아가요');
   $('hint').hidden = true; $('pause').hidden = false; syncBotUI();
   $('pResume').focus({ preventScroll: true });
 }
@@ -3005,7 +3318,7 @@ function syncGfxUI() {
 $('gfxRange').addEventListener('input', e => { SET.gfx = +e.target.value; syncGfxUI(); gfxPreview(); resize(); });
 $('gfxRange').addEventListener('change', () => { saveSet(); bell(76 + SET.gfx * 4, 0, 0.06, 0.25); });
 // frame limit: the little loop below runs at whatever the game runs at, so the difference is visible
-const FPS_DESC = { 30: '30 FPS로 고정해요. 배터리와 발열이 가장 적어요', 60: '60 FPS로 고정해요. 120Hz 화면에서도 배터리를 아껴요', 0: '화면이 낼 수 있는 만큼 그려요. 120Hz 폰에서는 가장 부드러워요' };
+const FPS_DESC = { 30: T('30 FPS로 고정해요. 배터리와 발열이 가장 적어요'), 60: T('60 FPS로 고정해요. 120Hz 화면에서도 배터리를 아껴요'), 0: T('화면이 낼 수 있는 만큼 그려요. 120Hz 폰에서는 가장 부드러워요') };
 function syncFpsUI() {
   for (const b of $('fpsSeg').children) b.setAttribute('aria-checked', String(+b.dataset.v === SET.fps));
   $('fpsDesc').textContent = FPS_DESC[SET.fps];
@@ -3041,7 +3354,7 @@ function showFps() { const m = $('fpsMeter'); m.hidden = !SET.showFps; if (SET.s
 if (!canBuzz) $('buzzRow').hidden = true;
 for (const [id, k] of [['setFpsShow', 'showFps'], ['setShake', 'shake'], ['setFlash', 'flash'], ['setArrows', 'arrows'], ['setJudge', 'judge'], ['setBuzz', 'buzz']]) {
   const b = $(id);
-  const sync = () => { b.setAttribute('aria-pressed', String(SET[k])); b.lastChild.textContent = SET[k] ? '켜짐' : '꺼짐'; };
+  const sync = () => { b.setAttribute('aria-pressed', String(SET[k])); b.lastChild.textContent = SET[k] ? T('켜짐') : T('꺼짐'); };
   b.addEventListener('click', () => { SET[k] = !SET[k]; saveSet(); sync(); if (k === 'showFps') showFps(); if (k === 'buzz' && SET.buzz) buzz(15); });
   sync();
 }
@@ -3049,8 +3362,8 @@ for (const [id, k] of [['setFpsShow', 'showFps'], ['setShake', 'shake'], ['setFl
 let resetArm = 0;
 $('resetRec').addEventListener('click', () => {
   const b = $('resetRec');
-  if (performance.now() - resetArm > 3000) { resetArm = performance.now(); b.classList.add('armed'); b.textContent = '한 번 더 누르면 모든 기록이 지워져요';
-    setTimeout(() => { if (performance.now() - resetArm >= 2900) { b.classList.remove('armed'); b.textContent = '기록 초기화'; } }, 3000); return; }
+  if (performance.now() - resetArm > 3000) { resetArm = performance.now(); b.classList.add('armed'); b.textContent = T('한 번 더 누르면 모든 기록이 지워져요');
+    setTimeout(() => { if (performance.now() - resetArm >= 2900) { b.classList.remove('armed'); b.textContent = T('기록 초기화'); } }, 3000); return; }
   for (const k of [...STAGE_DEFS.slice(1).map((d, i) => 'orbit.stage' + (i + 1)), 'orbit.best', 'orbit.plays']) { try { localStorage.removeItem(k); } catch (e) {} }
   location.reload();
 });
@@ -3078,20 +3391,20 @@ function calUI() {
 function calStop() { if (cal) { clearInterval(cal.timer); cal = null; } }
 function calReset() {
   calStop();
-  $('syncBig').textContent = '시작'; $('syncSmall').textContent = '눌러서 딸깍 소리 켜기'; $('syncRes').textContent = '';
+  $('syncBig').textContent = T('시작'); $('syncSmall').textContent = T('눌러서 딸깍 소리 켜기'); $('syncRes').textContent = '';
   $('syncApply').hidden = true; $('syncRetry').hidden = true; $('syncPad').classList.remove('done');
   $('syncDots').innerHTML = '<i></i>'.repeat(CAL.need);
 }
 function calStart() {
-  initAudio(); if (!AC) { $('syncRes').textContent = '이 기기에서는 소리를 낼 수 없어서 잴 수 없어요'; return; }
+  initAudio(); if (!AC) { $('syncRes').textContent = T('이 기기에서는 소리를 낼 수 없어서 잴 수 없어요'); return; }
   calStop();
   cal = { t0: AC.currentTime + 0.3, next: 0, taps: [], good: [], result: null };
   cal.timer = setInterval(() => {   // keep two clicks scheduled ahead, forever
     if (!cal) return;
     while (cal.t0 + cal.next * CAL.beat < AC.currentTime + 0.25) { calClick(cal.t0 + cal.next * CAL.beat, cal.next % 4 === 0); cal.next++; }
   }, 40);
-  $('syncBig').textContent = '0'; $('syncSmall').textContent = '딸깍 소리에 맞춰 탭';
-  $('syncRes').textContent = '화면은 보지 말고 소리만 듣고 눌러 보세요'; $('syncRetry').hidden = false; calUI();
+  $('syncBig').textContent = '0'; $('syncSmall').textContent = T('딸깍 소리에 맞춰 탭');
+  $('syncRes').textContent = T('화면은 보지 말고 소리만 듣고 눌러 보세요'); $('syncRetry').hidden = false; calUI();
 }
 function calTap() {
   if (!cal) { calStart(); return; }
@@ -3105,14 +3418,14 @@ function calTap() {
   cal.good = cal.taps.filter(x => Math.abs(x.d - med) <= 0.07).slice(-CAL.need);
   const gs = cal.good.map(x => x.d).sort((a, b) => a - b), gm = gs.length ? gs[gs.length >> 1] : med;
   const ms = clamp(Math.round(gm * 1000 / 5) * 5, -200, 300);
-  $('syncBig').textContent = `${ms > 0 ? '+' : ''}${ms}`; $('syncSmall').textContent = cal.good.length < CAL.need ? `ms · ${cal.good.length}/${CAL.need}` : 'ms · 완료';
+  $('syncBig').textContent = `${ms > 0 ? '+' : ''}${ms}`; $('syncSmall').textContent = cal.good.length < CAL.need ? `ms · ${cal.good.length}/${CAL.need}` : T('ms · 완료');
   calUI();
   if (cal.good.length >= CAL.need) {
     cal.result = ms; $('syncApply').hidden = false; $('syncPad').classList.add('done');
-    $('syncRes').textContent = (Math.abs(ms) < 20 ? '거의 딱 맞아요.' : ms > 0 ? `소리가 약 ${ms}ms 늦게 들려요.` : `탭이 소리보다 약 ${-ms}ms 빨라요.`) + ' 계속 누르면 값이 더 다듬어지고, 적용을 누르면 바로 반영돼요.';
+    $('syncRes').textContent = (Math.abs(ms) < 20 ? T('거의 딱 맞아요.') : ms > 0 ? T`소리가 약 ${ms}ms 늦게 들려요.` : T`탭이 소리보다 약 ${-ms}ms 빨라요.`) + T(' 계속 누르면 값이 더 다듬어지고, 적용을 누르면 바로 반영돼요.');
   } else if (cal.taps.length >= 8 && cal.good.length < cal.taps.length * 0.6) {
-    $('syncRes').textContent = '탭 간격이 조금 흔들려요. 서두르지 말고 딸깍 소리에 맞춰 계속 눌러 주세요';
-  } else $('syncRes').textContent = '좋아요, 계속 눌러 주세요';
+    $('syncRes').textContent = T('탭 간격이 조금 흔들려요. 서두르지 말고 딸깍 소리에 맞춰 계속 눌러 주세요');
+  } else $('syncRes').textContent = T('좋아요, 계속 눌러 주세요');
 }
 $('syncPad').addEventListener('pointerdown', e => { e.preventDefault(); calTap(); });
 $('syncPad').addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); calTap(); } });
@@ -3121,6 +3434,11 @@ $('syncApply').addEventListener('click', () => { if (cal && cal.result != null) 
 $('syncAuto').addEventListener('click', () => { calReset(); $('syncSheet').hidden = false; });
 $('syncSheet').addEventListener('click', e => { if (e.target === $('syncSheet') || e.target.closest('[data-close]')) { $('syncSheet').hidden = true; calStop(); } });
 syncGfxUI(); syncFpsUI(); showFps();
+// Language: each choice is written in its own language; picking one saves and reloads the page in it
+for (const b of $('langSeg').children) {
+  b.setAttribute('aria-checked', String(b.dataset.v === LANG));
+  b.addEventListener('click', () => { if (b.dataset.v === LANG) return; SET.lang = b.dataset.v; saveSet(); location.reload(); });
+}
 refreshSync();
 function toast(text) { const el = $('stageToast'); el.textContent = text; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
 function showBannerText(eye, name) {
@@ -3132,8 +3450,8 @@ function updateStageHud() {
   const pct = Math.floor(G.stage.prog * 100);
   $('pFill').style.width = `${G.stage.prog * 100}%`;
   $('pPct').textContent = `${pct}%`;
-  $('pTry').textContent = `시도 ${STG.attempts}${STG.practice ? ` · 연습 ${Math.round(PRACTICE.rate * 100)}% 속도` : ''}`;
-  const c = G.stage.combo, cs = G.stage.fever ? `피버 · 콤보 ${c}` : c >= 3 ? `콤보 ${c}` : '';
+  $('pTry').textContent = T`시도 ${STG.attempts}${STG.practice ? T` · 연습 ${Math.round(PRACTICE.rate * 100)}% 속도` : ''}`;
+  const c = G.stage.combo, cs = G.stage.fever ? T`피버 · 콤보 ${c}` : c >= 3 ? T`콤보 ${c}` : '';
   $('pCombo').classList.toggle('fever', !!G.stage.fever);
   { const run = G.stage.gemsRun || [], miss = G.stage.gemMiss || {}, had = stats1.gems || [];
     const gs = [0, 1, 2].map(i => run[i] ? '◆' : miss[i] ? '×' : had[i] ? '◇' : '◇').join('');
@@ -3185,7 +3503,7 @@ function updateStage(dt) {
     const p = P.p; p.swung = true; p.pulse = 1;
     for (let i = 0; i < 3; i++) s.rings.push({ x: p.x, y: p.y, r: p.rho + 40 + i * 24, grow: -150 - i * 40, life: 0.32 + i * 0.06, max: 0.32 + i * 0.06, col: '200,160,255', w: 3 - i * 0.6 });
     for (let i = 0; i < 22; i++) { const a = rand(0, TAU), d = rand(50, 90); addPart(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, -Math.cos(a) * rand(90, 180), -Math.sin(a) * rand(90, 180), rand(0.3, 0.5), 270, rand(1.4, 2.4)); }
-    addText(P.x, P.y - 22, '스윙', '#c9a6ff', 15);
+    addText(P.x, P.y - 22, T('스윙'), '#c9a6ff', 15);
     G.shake = Math.max(G.shake, reduceMotion ? 0 : 4); s.flipFlash = 1; buzz(10);
   }
   if (P.state === 'orbit' && P.p.revT && !P.p.flipped && t >= P.p.revT) {
@@ -3193,7 +3511,7 @@ function updateStage(dt) {
     s.rings.push({ x: p.x, y: p.y, r: p.rho, grow: 120, life: 0.45, max: 0.45, col: '255,140,220', w: 4 });
     s.rings.push({ x: p.x, y: p.y, r: p.R, grow: -40, life: 0.3, max: 0.3, col: '255,200,240', w: 2 });
     for (let i = 0; i < 18; i++) { const a = rand(0, TAU), sp = rand(60, 160); addPart(P.x, P.y, Math.cos(a) * sp, Math.sin(a) * sp, rand(0.3, 0.6), 320, rand(1.4, 2.6)); }
-    addText(P.x, P.y - 22, '역회전', '#ff9be0', 15);
+    addText(P.x, P.y - 22, T('역회전'), '#ff9be0', 15);
     G.shake = Math.max(G.shake, reduceMotion ? 0 : 3); s.flipFlash = 1; buzz(8);
   }
   s.flipFlash = Math.max(0, (s.flipFlash || 0) - dt * 3);
@@ -3490,7 +3808,7 @@ function drawStageGuides() {
     const p0 = G.planets[G.stage.startBeat > 0 ? Math.max(0, SB.def.chart.indexOf(STG.cpBeat)) : 0];
     ctx.font = '400 30px "Black Han Sans", "IBM Plex Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = 'rgba(238,240,255,0.55)';
-    ctx.fillText(STG.practice ? `연습 · 시도 ${STG.attempts}` : `시도 ${STG.attempts}`, p0.x, p0.y + p0.R + 46);
+    ctx.fillText(STG.practice ? T`연습 · 시도 ${STG.attempts}` : T`시도 ${STG.attempts}`, p0.x, p0.y + p0.R + 46);
   }
   const goal = G.planets[G.planets.length - 1];
   const ig = s.outro ? s.outro.ignite : 0;
@@ -3520,7 +3838,7 @@ function drawStageGuides() {
     ctx.strokeStyle = `rgba(255,214,120,${0.45 + 0.25 * Math.sin(G.time * 3)})`; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(goal.x, goal.y, goal.R + 10, 0, TAU); ctx.stroke();
     ctx.fillStyle = 'rgba(255,214,120,0.9)'; ctx.font = '700 14px "IBM Plex Sans KR", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('도착', goal.x, goal.y - goal.R - 24);
+    ctx.fillText(T('도착'), goal.x, goal.y - goal.R - 24);
   }
   for (const r of s.rings) {
     ctx.strokeStyle = `rgba(${r.col},${(r.life / r.max) * 0.9})`; ctx.lineWidth = r.w * (0.5 + r.life / r.max);
@@ -3665,17 +3983,17 @@ function shareCard(r) {
   x.font = '400 330px "Black Han Sans", sans-serif'; x.fillStyle = r.grade === 'S' ? '#ffd27a' : r.grade === 'A' ? '#aef0ff' : '#eef0ff';
   x.shadowColor = 'rgba(255,200,120,0.6)'; x.shadowBlur = 40; x.fillText(r.grade, W / 2, 720); x.shadowBlur = 0;
   x.fillStyle = '#fff'; x.font = '700 76px "JetBrains Mono", monospace'; x.fillText(`${(r.acc * 100).toFixed(1)}%`, W / 2, 840);
-  x.fillStyle = 'rgba(238,240,255,0.75)'; x.font = '500 34px "IBM Plex Sans KR", sans-serif'; x.fillText('정확도', W / 2, 890);
+  x.fillStyle = 'rgba(238,240,255,0.75)'; x.font = '500 34px "IBM Plex Sans KR", sans-serif'; x.fillText(T('정확도'), W / 2, 890);
   // judgements
-  [['완벽', r.judge[0], '#ffc46b'], ['좋음', r.judge[1], '#7fe3ff'], ['아슬', r.judge[2], '#eef0ff']].forEach(([l, v, col], i) => {
+  [[T('완벽'), r.judge[0], '#ffc46b'], [T('좋음'), r.judge[1], '#7fe3ff'], [T('아슬'), r.judge[2], '#eef0ff']].forEach(([l, v, col], i) => {
     const cx = W / 2 + (i - 1) * 250; x.fillStyle = col; x.font = '700 64px "JetBrains Mono", monospace'; x.fillText(String(v), cx, 1010);
     x.fillStyle = 'rgba(238,240,255,0.7)'; x.font = '500 30px "IBM Plex Sans KR", sans-serif'; x.fillText(l, cx, 1052); });
   // crystals
   r.gems.forEach((g, i) => { const cx = W / 2 + (i - 1) * 70, cy = 1125; x.beginPath(); x.moveTo(cx, cy - 26); x.lineTo(cx + 17, cy); x.lineTo(cx, cy + 26); x.lineTo(cx - 17, cy); x.closePath();
     if (g) { const f = x.createLinearGradient(0, cy - 26, 0, cy + 26); f.addColorStop(0, '#fff'); f.addColorStop(0.5, '#aef0ff'); f.addColorStop(1, '#5ac8ff'); x.fillStyle = f; x.fill(); } else { x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = 3; x.stroke(); } });
   x.fillStyle = 'rgba(238,240,255,0.85)'; x.font = '500 34px "IBM Plex Sans KR", sans-serif';
-  x.fillText(r.bot ? '봇 플레이' : r.practice ? '연습 모드로 완주' : `${r.attempt}번째 시도에 완주`, W / 2, 1210);
-  x.fillStyle = 'rgba(238,240,255,0.5)'; x.font = '500 28px "JetBrains Mono", monospace'; x.fillText('궤도 도약 · oblocko.github.io/orbit-leap', W / 2, 1296);
+  x.fillText(r.bot ? T('봇 플레이') : r.practice ? T('연습 모드로 완주') : T`${r.attempt}번째 시도에 완주`, W / 2, 1210);
+  x.fillStyle = 'rgba(238,240,255,0.5)'; x.font = '500 28px "JetBrains Mono", monospace'; x.fillText(T('궤도 도약 · oblocko.github.io/orbit-leap'), W / 2, 1296);
   return c;
 }
 $('clearShare').addEventListener('click', () => {
@@ -3684,15 +4002,15 @@ $('clearShare').addEventListener('click', () => {
   $('shareImg').src = url; $('shareSave').href = url; $('shareSave').download = `orbit-leap-stage${lastResult.n}-${lastResult.grade}.png`;
   shareBlob = null; c.toBlob(b => { shareBlob = b; }, 'image/png');
   const can = !!(navigator.share && navigator.canShare);
-  $('shareGo').hidden = !can; $('shareNote').textContent = can ? '' : '이 브라우저에서는 바로 공유할 수 없어요. 이미지를 저장해서 올려 주세요';
+  $('shareGo').hidden = !can; $('shareNote').textContent = can ? '' : T('이 브라우저에서는 바로 공유할 수 없어요. 이미지를 저장해서 올려 주세요');
   $('shareSheet').hidden = false;
 });
 $('shareGo').addEventListener('click', async () => {
   if (!shareBlob || !lastResult) return;
   const file = new File([shareBlob], `orbit-leap-stage${lastResult.n}.png`, { type: 'image/png' });
-  const data = { files: [file], title: '궤도 도약', text: `${lastResult.name} ${lastResult.grade} 등급 · 정확도 ${(lastResult.acc * 100).toFixed(1)}%` };
-  try { if (navigator.canShare(data)) await navigator.share(data); else $('shareNote').textContent = '이 기기에서는 이미지 공유가 안 돼요. 이미지를 저장해서 올려 주세요'; }
-  catch (e) { if (e && e.name !== 'AbortError') $('shareNote').textContent = '공유하지 못했어요. 이미지를 저장해서 올려 주세요'; }
+  const data = { files: [file], title: T('궤도 도약'), text: T`${lastResult.name} ${lastResult.grade} 등급 · 정확도 ${(lastResult.acc * 100).toFixed(1)}%` };
+  try { if (navigator.canShare(data)) await navigator.share(data); else $('shareNote').textContent = T('이 기기에서는 이미지 공유가 안 돼요. 이미지를 저장해서 올려 주세요'); }
+  catch (e) { if (e && e.name !== 'AbortError') $('shareNote').textContent = T('공유하지 못했어요. 이미지를 저장해서 올려 주세요'); }
 });
 $('shareSheet').addEventListener('click', e => { if (e.target === $('shareSheet') || e.target.closest('[data-close]')) $('shareSheet').hidden = true; });
 // the next stage, straight from the clear card
@@ -3718,18 +4036,48 @@ const WORLDS = [
     kind: 'stage', n, name: d.name, diff: n, ...d.world,
     // the first stage is always open; each later one opens when the one before is finished
     get open() { if (n === 1) return true; const o = devLock(n); return o ? o === 'open' : stageDone(n - 1); },
-    needs: n > 1 ? `스테이지 ${n - 1}을 완주하면 열려요` : '' }; }),
+    needs: n > 1 ? T`스테이지 ${n - 1}을 완주하면 열려요` : '' }; }),
   ...SBUILD.PLANNED.map((d, i) => ({ kind: 'stage', n: STAGE_COUNT + 1 + i, name: d.name, open: false, diff: STAGE_COUNT + 1 + i, ...d.world })),
-  { kind: 'endless', name: '무한 궤도', open: true, art: 'endless', hue: 222, sky: ['#b0cdf2', '#7193d3', '#2e4182'] },
+  { kind: 'endless', name: T('무한 궤도'), open: true, art: 'endless', hue: 222, sky: ['#b0cdf2', '#7193d3', '#2e4182'] },
 ];
 let menuSel = 0, menuTab = 'home', menuDrag = null, menuSlide = 0;
 /* Developer mode. The secret: enter and leave a stage five times in a row, open Settings within 3 s of the
    fifth exit, then press "플레이 방법 보기" within 2 s. */
 let devMode = !!store.get('orbit.dev', false);
 let devLocks = store.get('orbit.devLocks', {}); if (!devLocks || typeof devLocks !== 'object') devLocks = {};
+/* Developer record overrides. The real records keep counting underneath (stars from real ranks, the real
+   endless best from real runs), so "되돌리기" always returns to what was actually played, including runs
+   made while an override was showing. Overrides apply only while developer mode is on. */
+let devRec = store.get('orbit.devRec', {}); if (!devRec || typeof devRec !== 'object') devRec = {};
+const devRecOn = k => devMode && typeof devRec[k] === 'number';
+function setDevRec(k, v) { if (v == null) delete devRec[k]; else devRec[k] = v; store.set('orbit.devRec', devRec); refreshMenu(); refreshBest(); renderDev(); }
+function renderDevRecords() {
+  const list = $('devRecList'); list.textContent = '';
+  const rows = [
+    { k: 'stars', label: T('모은 별'), real: realStars(), shown: totalStars(), step: 1, min: 0, max: STAGE_COUNT * 3 },
+    { k: 'best', label: T('무한 모드 최고 기록'), real: best, shown: bestShown(), step: 10, min: 0, max: 99999 },
+  ];
+  for (const r of rows) {
+    const li = document.createElement('li'); li.className = 'dev-row dev-rec';
+    const nm = document.createElement('div'); nm.className = 'dev-name';
+    const b = document.createElement('b'); b.textContent = r.label;
+    const st = document.createElement('span'); st.className = 'dev-state ' + (devRecOn(r.k) ? 'locked' : 'open'); st.textContent = devRecOn(r.k) ? T('바꾼 값') : T('실제 기록');
+    nm.append(b, st);
+    const ctl = document.createElement('div'); ctl.className = 'dev-recctl';
+    const mk = (txt, fn, lbl) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'sbtn sq'; x.textContent = txt; x.setAttribute('aria-label', lbl); x.addEventListener('click', fn); return x; };
+    const val = document.createElement('input'); val.type = 'number'; val.inputMode = 'numeric'; val.min = r.min; val.max = r.max; val.value = r.shown; val.className = 'dev-num'; val.setAttribute('aria-label', r.label);
+    const put = v => setDevRec(r.k, clamp(Math.round(v) || 0, r.min, r.max));
+    val.addEventListener('change', () => put(+val.value));
+    ctl.append(mk('−', () => put(r.shown - r.step), T`${r.step} 줄이기`), val, mk('+', () => put(r.shown + r.step), T`${r.step} 늘리기`));
+    const back = document.createElement('button'); back.type = 'button'; back.className = 'sbtn dev-back'; back.textContent = T`되돌리기 · 실제 ${r.real}`; back.disabled = !devRecOn(r.k);
+    back.addEventListener('click', () => setDevRec(r.k, null));
+    li.append(nm, ctl, back); list.appendChild(li);
+  }
+}
 const devLock = n => devMode && (devLocks[n] === 'open' || devLocks[n] === 'locked') ? devLocks[n] : null;   // null: the normal rule
 // the developer panel: one row per stage, a three-way switch (자동 / 열림 / 잠김) for the ones that can change
 function renderDev() {
+  renderDevRecords();
   const list = $('devList'); list.textContent = '';
   for (const W of WORLDS) {
     if (W.kind !== 'stage') continue;
@@ -3738,16 +4086,16 @@ function renderDev() {
     const nm = document.createElement('div'); nm.className = 'dev-name';
     const b = document.createElement('b'); b.textContent = `${W.n} · ${W.name}`;
     const real = !!STAGE_DEFS[W.n], st = document.createElement('span');
-    st.className = 'dev-state ' + (!real ? 'na' : W.open ? 'open' : 'locked'); st.textContent = !real ? '준비 중' : W.open ? '열림' : '잠김';
+    st.className = 'dev-state ' + (!real ? 'na' : W.open ? 'open' : 'locked'); st.textContent = !real ? T('준비 중') : W.open ? T('열림') : T('잠김');
     nm.append(b, st); li.append(dot, nm);
     if (W.n === 1 || !real) {
       const f = document.createElement('span'); f.className = 'dev-fixed';
-      f.textContent = W.n === 1 ? '첫 스테이지는 항상 열려 있어요' : '아직 만들어지지 않은 스테이지라 열 수 없어요';
+      f.textContent = W.n === 1 ? T('첫 스테이지는 항상 열려 있어요') : T('아직 만들어지지 않은 스테이지라 열 수 없어요');
       li.appendChild(f);
     } else {
-      const seg = document.createElement('div'); seg.className = 'dev-seg'; seg.setAttribute('role', 'radiogroup'); seg.setAttribute('aria-label', `스테이지 ${W.n} 잠금`);
+      const seg = document.createElement('div'); seg.className = 'dev-seg'; seg.setAttribute('role', 'radiogroup'); seg.setAttribute('aria-label', T`스테이지 ${W.n} 잠금`);
       const cur = devLocks[W.n] || 'auto';
-      for (const [v, label] of [['auto', '자동'], ['open', '열림'], ['locked', '잠김']]) {
+      for (const [v, label] of [['auto', T('자동')], ['open', T('열림')], ['locked', T('잠김')]]) {
         const bt = document.createElement('button'); bt.type = 'button'; bt.dataset.v = v; bt.textContent = label;
         bt.setAttribute('role', 'radio'); bt.setAttribute('aria-checked', String(cur === v));
         bt.addEventListener('click', () => { if (v === 'auto') delete devLocks[W.n]; else devLocks[W.n] = v; store.set('orbit.devLocks', devLocks); refreshMenu(); renderDev(); });
@@ -3792,7 +4140,9 @@ function setDevMode(on) {
 }
 const practiceOn = () => $('practiceChk').getAttribute('aria-pressed') === 'true';
 const gradeStars = g => ({ S: 3, A: 2, B: 1, C: 1 })[g] || 0;
-const totalStars = () => STATS.reduce((a, st) => a + (st ? gradeStars(st.bestGrade) : 0), 0);
+const realStars = () => STATS.reduce((a, st) => a + (st ? gradeStars(st.bestGrade) : 0), 0);
+const totalStars = () => devRecOn('stars') ? devRec.stars : realStars();
+const bestShown = () => devRecOn('best') ? devRec.best : best;
 // "tap to start" on the home screen: the newest stage that is open and not yet cleared, else the newest open one
 function homeStage() { const open = WORLDS.filter(w => w.kind === 'stage' && w.open); const fresh = open.find(w => !STATS[w.n].clears); return (fresh || open[open.length - 1]).n; }
 // The phone's status bar takes its colour from the page. Keep telling it the colour at the very top of the
@@ -3825,31 +4175,31 @@ function setTab(name) {
 function refreshMenu() {
   if (M3 && M3.sync) M3.sync();
   $('starCount').textContent = totalStars();
-  $('bestTitle').textContent = best;
+  $('bestTitle').textContent = bestShown();
   const w = WORLDS[menuSel];
   $('worldName').textContent = w.name;
   let pct = 0, label = '';
-  if (w.kind === 'endless') { pct = Math.min(1, best / 100); label = `최고 ${best}점`; }
+  if (w.kind === 'endless') { pct = Math.min(1, bestShown() / 100); label = T`최고 ${bestShown()}점`; }
   else if (w.open) { const st = STATS[w.n]; pct = st.best / 100; label = `${st.best}%` + (st.bestGrade ? ` · ${st.bestGrade}` : ''); }
-  else label = '잠김';
+  else label = T('잠김');
   if (w.kind === 'stage' && w.open && STATS[w.n]) label += `  ${STATS[w.n].gems.map(g => g ? '◆' : '◇').join('')}`;
   $('worldFill').style.width = `${pct * 100}%`; $('worldPct').textContent = label;
   $('gemCount').textContent = `${totalGems()}`;
-  $('worldSub').textContent = w.kind === 'endless' ? '음악 없이 끝없이 이어지는 궤도 · 표면 가까이 붙잡히면 콤보'
-    : !w.open ? (w.needs || '다음 업데이트에서 열려요')
-    : `${STAGE_DEFS[w.n].bpm} BPM · ${fmtLen(built(w.n).total)} · ${STATS[w.n].tries ? `시도 ${STATS[w.n].tries}회` : '첫 도전'}`;
-  $('playBtn').setAttribute('aria-disabled', String(!w.open)); $('playBtn').classList.toggle('locked', !w.open); $('launch').classList.toggle('locked', !w.open); $('playLbl').textContent = w.open ? '출발' : '잠김';
+  $('worldSub').textContent = w.kind === 'endless' ? T('음악 없이 끝없이 이어지는 궤도 · 표면 가까이 붙잡히면 콤보')
+    : !w.open ? (w.needs || T('다음 업데이트에서 열려요'))
+    : `${STAGE_DEFS[w.n].bpm} BPM · ${fmtLen(built(w.n).total)} · ${STATS[w.n].tries ? T`시도 ${STATS[w.n].tries}회` : T('첫 도전')}`;
+  $('playBtn').setAttribute('aria-disabled', String(!w.open)); $('playBtn').classList.toggle('locked', !w.open); $('launch').classList.toggle('locked', !w.open); $('playLbl').textContent = w.open ? T('출발') : T('잠김');
   $('playBtn').style.setProperty('--wh', w.hue); $('launch').classList.remove('go');
   const noPractice = !(w.open && w.kind === 'stage');
   $('practiceChk').classList.toggle('ghost', noPractice); $('practiceChk').tabIndex = noPractice ? -1 : 0; $('practiceChk').setAttribute('aria-hidden', String(noPractice));
   $('practiceNote').classList.toggle('ghost', noPractice || !practiceOn());
   $('carPrev').disabled = menuSel === 0; $('carNext').disabled = menuSel === WORLDS.length - 1;
-  { const hn = homeStage(), st = STATS[hn]; $('homeSub').textContent = `스테이지 ${hn} · ${STAGE_DEFS[hn].name}` + (st.best ? ` · 최고 ${st.best}%` : ''); }
+  { const hn = homeStage(), st = STATS[hn]; $('homeSub').textContent = T`스테이지 ${hn} · ${STAGE_DEFS[hn].name}` + (st.best ? T` · 최고 ${st.best}%` : ''); }
   // records
   const list = $('recList'); list.textContent = '';
   {
     const sl = $('skinList'); sl.textContent = '';
-    $('skinSub').textContent = `${SKINS.filter(skinOpen).length} / ${SKINS.length} 열림 · 별 ${totalStars()} · 결정 ${totalGems()}`;
+    $('skinSub').textContent = T`${SKINS.filter(skinOpen).length} / ${SKINS.length} 열림 · 별 ${totalStars()} · 결정 ${totalGems()}`;
     const box = document.createElement('div'); box.className = 'skins';
     const grid = document.createElement('div'); grid.className = 'skin-grid';
     for (const sk of SKINS) {
@@ -3858,7 +4208,7 @@ function refreshMenu() {
       b.setAttribute('aria-pressed', String(on)); b.disabled = !open;
       const cv2 = document.createElement('canvas'); cv2.width = 168; cv2.height = 112; cv2.setAttribute('aria-hidden', 'true');
       const nm = document.createElement('b'); nm.textContent = sk.name;
-      const nd = document.createElement('small'); nd.textContent = on ? '사용 중' : open ? '고르기' : skinNeed(sk);
+      const nd = document.createElement('small'); nd.textContent = on ? T('사용 중') : open ? T('고르기') : skinNeed(sk);
       b.append(cv2, nm, nd); grid.appendChild(b);
       b.addEventListener('click', () => { skinId = sk.id; store.set('orbit.skin', sk.id); refreshMenu(); });
       // a curved stroke of trail ending in the head
@@ -3879,12 +4229,12 @@ function refreshMenu() {
   };
   for (let n = 1; n <= STAGE_COUNT; n++) {
     const st = STATS[n], W = WORLDS[n - 1];
-    card(`스테이지 ${n} · ${STAGE_DEFS[n].name}`, st.tries ? `${st.best}%` : '–', st.tries
-      ? [`등급 ${st.bestGrade || '–'}${st.bestAcc ? ` · 정확도 ${(st.bestAcc * 100).toFixed(1)}%` : ''} · 결정 ${st.gems.map(g => g ? '◆' : '◇').join('')}`, `시도 ${st.tries}회 · 완주 ${st.clears}회${st.firstClear ? ` · 첫 완주까지 ${st.firstClear}회` : ''}`]
-      : [W.open ? '아직 도전 전이에요' : (W.needs || '잠겨 있어요')]);
+    card(T`스테이지 ${n} · ${STAGE_DEFS[n].name}`, st.tries ? `${st.best}%` : '–', st.tries
+      ? [T`등급 ${st.bestGrade || '–'}${st.bestAcc ? T` · 정확도 ${(st.bestAcc * 100).toFixed(1)}%` : ''} · 결정 ${st.gems.map(g => g ? '◆' : '◇').join('')}`, T`시도 ${st.tries}회 · 완주 ${st.clears}회${st.firstClear ? T` · 첫 완주까지 ${st.firstClear}회` : ''}`]
+      : [W.open ? T('아직 도전 전이에요') : (W.needs || T('잠겨 있어요'))]);
   }
-  card('무한 궤도', `${best}점`, [`플레이 ${endlessPlays}판`]);
-  card('모은 별', `${totalStars()} / ${STAGE_COUNT * 3}`, ['스테이지 등급에 따라 별을 모아요. S 등급이면 별 3개']);
+  card(T('무한 궤도'), T`${bestShown()}점`, [T`플레이 ${endlessPlays}판`]);
+  card(T('모은 별'), `${totalStars()} / ${STAGE_COUNT * 3}`, [T('스테이지 등급에 따라 별을 모아요. S 등급이면 별 3개')]);
 }
 function refreshStageTitle() { refreshMenu(); }
 function menuGo(d) {
@@ -3977,7 +4327,7 @@ $('carPrev').addEventListener('click', () => menuGo(-1));
 $('carNext').addEventListener('click', () => menuGo(1));
 $('practiceChk').addEventListener('click', () => { const on = !practiceOn(); $('practiceChk').setAttribute('aria-pressed', String(on)); store.set('orbit.practice', on); refreshMenu(); });
 $('practiceChk').setAttribute('aria-pressed', String(!!store.get('orbit.practice', false)));
-function syncSndToggle() { $('sndToggle').setAttribute('aria-pressed', String(!muted)); $('sndToggle').lastChild.textContent = muted ? '꺼짐' : '켜짐'; }
+function syncSndToggle() { $('sndToggle').setAttribute('aria-pressed', String(!muted)); $('sndToggle').lastChild.textContent = muted ? T('꺼짐') : T('켜짐'); }
 $('sndToggle').addEventListener('click', () => { initAudio(); setMuted(!muted); syncSndToggle(); });
 $('mute').addEventListener('click', () => setTimeout(syncSndToggle, 0));
 syncSndToggle();
