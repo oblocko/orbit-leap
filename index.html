@@ -644,11 +644,20 @@ const store = {
 let AC = null, master = null, noiseBuf = null, musicBus = null, voiceBus = null, sfxBus = null;
 // three groups under the master: the song, the player's own notes, interface and game effects
 const musOut = () => musicBus || master, voiceOut = () => voiceBus || master, sfxOut = () => sfxBus || master;
+// Overall loudness. A gentle limiter after the master keeps the loudest drops from clipping at this level.
+const MASTER_GAIN = 0.95;
+function outputChain(ac, gain) {
+  const m = ac.createGain(); m.gain.value = gain;
+  const lim = ac.createDynamicsCompressor();
+  lim.threshold.value = -9; lim.knee.value = 6; lim.ratio.value = 10; lim.attack.value = 0.003; lim.release.value = 0.18;
+  m.connect(lim); lim.connect(ac.destination);
+  return m;
+}
 const volCurve = v => Math.pow(Math.max(0, Math.min(100, v)) / 100, 1.6);
 function applyVolumes() {
   if (!AC || !master) return;
   const t = AC.currentTime;
-  master.gain.setTargetAtTime(muted ? 0 : 0.5 * volCurve(SET.vol.master), t, 0.02);
+  master.gain.setTargetAtTime(muted ? 0 : MASTER_GAIN * volCurve(SET.vol.master), t, 0.02);
   if (musicBus) { musicBus.gain.setTargetAtTime(volCurve(SET.vol.music), t, 0.02); voiceBus.gain.setTargetAtTime(volCurve(SET.vol.voice), t, 0.02); sfxBus.gain.setTargetAtTime(volCurve(SET.vol.sfx), t, 0.02); }
 }
 let muted = store.get('orbit.muted', false);
@@ -658,7 +667,7 @@ function initAudio() {
   if (AC) { if (AC.state !== 'running') AC.resume().catch(() => {}); return; }
   try {
     AC = new (window.AudioContext || window.webkitAudioContext)();
-    master = AC.createGain(); master.gain.value = muted ? 0 : 0.5; master.connect(AC.destination);
+    master = outputChain(AC, muted ? 0 : MASTER_GAIN);
     musicBus = AC.createGain(); voiceBus = AC.createGain(); sfxBus = AC.createGain();
     for (const b of [musicBus, voiceBus, sfxBus]) b.connect(master);
     applyVolumes();
