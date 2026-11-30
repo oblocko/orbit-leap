@@ -76,10 +76,45 @@ html,body{height:100%;margin:0;background:var(--void);color:var(--ink);overflow:
 .w-row{display:flex;align-items:center;gap:18px;flex:none}
 .w-arrow{appearance:none;width:46px;height:46px;border-radius:50%;border:3px solid #1a2440;background:rgba(255,255,255,.9);color:#1a2440;display:grid;place-items:center;cursor:pointer;padding:0}
 .w-arrow:disabled{opacity:0;pointer-events:none}
-.play-big{appearance:none;width:112px;height:112px;border-radius:26px;border:4px solid #1a2440;background:linear-gradient(180deg,#ffd987,#ffb340);box-shadow:inset 0 -9px 0 #e0861b,0 6px 0 rgba(10,20,40,.25);color:#2a1606;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-family:var(--f-display);font-size:22px;letter-spacing:.06em;cursor:pointer;padding:0}
-.play-big svg{width:44px;height:44px}
-.play-big:active{translate:0 3px;box-shadow:inset 0 -5px 0 #e0861b,0 3px 0 rgba(10,20,40,.25)}
-.play-big.locked{background:linear-gradient(180deg,#d4dce8,#a3b0c4);box-shadow:inset 0 -9px 0 #8592a6;color:#3a4558;cursor:default}
+.launch{position:relative;width:112px;height:112px;flex:none;display:grid;place-items:center}
+.launch .orbit{position:absolute;left:50%;top:50%;width:184px;height:184px;margin:-92px 0 0 -92px;pointer-events:none;overflow:visible}
+.launch .orbit.back{z-index:0}.launch .orbit.front{z-index:2}
+.launch .orbit ellipse,.launch .orbit path.arc{fill:none;stroke:rgba(255,255,255,.7);stroke-width:2}
+.launch .orbit.back ellipse{stroke:rgba(255,255,255,.35);stroke-dasharray:2 6;stroke-linecap:round}
+.launch .comet{filter:drop-shadow(0 0 4px #ffd48a) drop-shadow(0 0 9px rgba(255,190,110,.8))}
+.launch.locked .orbit .comet{display:none}
+.launch.locked .orbit ellipse,.launch.locked .orbit path.arc{stroke:rgba(255,255,255,.3)}
+.play-big{--wh:205;position:relative;z-index:1;appearance:none;width:108px;height:108px;border-radius:50%;border:4px solid #1a2440;padding:0 0 4px;cursor:pointer;
+  background:
+    radial-gradient(ellipse 34% 22% at 32% 22%,rgba(255,255,255,.6),transparent 70%),
+    radial-gradient(circle at 72% 30%,#fff 0 1px,transparent 1.7px),
+    radial-gradient(circle at 22% 62%,#fff 0 .9px,transparent 1.6px),
+    radial-gradient(circle at 80% 68%,rgba(255,255,255,.85) 0 .8px,transparent 1.5px),
+    radial-gradient(circle at 40% 82%,rgba(255,255,255,.7) 0 .7px,transparent 1.4px),
+    radial-gradient(ellipse 90% 55% at 50% 112%,hsl(calc(var(--wh) + 50) 95% 72% / .85),transparent 70%),
+    linear-gradient(165deg,hsl(var(--wh) 72% 62%),hsl(calc(var(--wh) + 28) 58% 34%) 58%,hsl(calc(var(--wh) + 46) 55% 17%));
+  box-shadow:inset 0 -8px 0 rgba(8,14,36,.42),inset 0 0 0 3px rgba(255,255,255,.88),0 6px 0 rgba(10,20,40,.28),0 0 22px hsl(var(--wh) 90% 78% / .5);
+  color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  font-family:var(--f-display);font-size:19px;letter-spacing:.08em;
+  text-shadow:0 2px 0 #1a2440,2px 0 0 #1a2440,-2px 0 0 #1a2440,0 -2px 0 #1a2440,1.5px 1.5px 0 #1a2440,-1.5px 1.5px 0 #1a2440;
+  transition:transform .18s cubic-bezier(.3,1.7,.5,1),filter .2s;animation:launchGlow 2.6s ease-in-out infinite}
+.play-big svg{width:42px;height:42px;overflow:visible;filter:drop-shadow(0 2px 0 rgba(10,16,40,.35))}
+.play-big .ic-lock{display:none}
+.play-big:active{transform:translateY(3px) scale(.95);box-shadow:inset 0 -4px 0 rgba(8,14,36,.42),inset 0 0 0 3px rgba(255,255,255,.88),0 3px 0 rgba(10,20,40,.28),0 0 30px hsl(var(--wh) 90% 80% / .7)}
+@keyframes launchGlow{0%,100%{box-shadow:inset 0 -8px 0 rgba(8,14,36,.42),inset 0 0 0 3px rgba(255,255,255,.88),0 6px 0 rgba(10,20,40,.28),0 0 16px hsl(var(--wh) 90% 78% / .35)}
+  50%{box-shadow:inset 0 -8px 0 rgba(8,14,36,.42),inset 0 0 0 3px rgba(255,255,255,.88),0 6px 0 rgba(10,20,40,.28),0 0 34px hsl(var(--wh) 95% 82% / .8)}}
+.play-big.locked{animation:none;cursor:default;color:#e9edf5;
+  background:radial-gradient(ellipse 34% 22% at 32% 22%,rgba(255,255,255,.45),transparent 70%),linear-gradient(165deg,#b8c2d4,#7d889e 60%,#5a6478);
+  box-shadow:inset 0 -8px 0 rgba(8,14,36,.3),inset 0 0 0 3px rgba(255,255,255,.7),0 6px 0 rgba(10,20,40,.22)}
+.play-big.locked .ic-play{display:none}.play-big.locked .ic-lock{display:block}
+.launch .burst{position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:3;opacity:0}
+.launch.go .play-big{animation:launchGo .34s cubic-bezier(.3,1.4,.5,1) forwards}
+.launch.go .burst{animation:launchBurst .5s ease-out forwards}
+@keyframes launchGo{0%{transform:scale(.94)}45%{transform:scale(1.1);filter:brightness(1.35)}100%{transform:scale(1);filter:brightness(1.6)}}
+@keyframes launchBurst{0%{opacity:1;box-shadow:0 0 0 0 rgba(255,236,190,.9),0 0 0 0 rgba(255,255,255,.6)}100%{opacity:0;box-shadow:0 0 0 46px rgba(255,236,190,0),0 0 0 90px rgba(255,255,255,0)}}
+.launch.nope .play-big{animation:launchNope .32s ease}
+@keyframes launchNope{0%,100%{transform:none}25%{transform:translateX(-6px) rotate(-4deg)}50%{transform:translateX(5px) rotate(3deg)}75%{transform:translateX(-3px)}}
+@media (prefers-reduced-motion:reduce){.play-big{animation:none}.launch .comet{display:none}.launch.go .play-big,.launch.go .burst,.launch.nope .play-big{animation:none}}
 .w-sub{margin:10px 0 0;font-size:13px;text-align:center;color:#fff;min-height:1.4em;text-shadow:0 1px 3px rgba(10,20,40,.55)}
 .toggle{appearance:none;display:flex;align-items:center;gap:8px;border:2px solid rgba(255,255,255,.7);background:rgba(18,40,64,.25);color:#fff;border-radius:999px;height:36px;padding:0 14px 0 8px;font:inherit;font-size:14px;cursor:pointer;margin-top:8px;flex:none}
 .toggle .knob{width:30px;height:18px;border-radius:999px;background:rgba(255,255,255,.3);position:relative;transition:background .2s}
@@ -238,7 +273,12 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
     <canvas id="dioCv" aria-hidden="true"></canvas>
     <div class="w-row">
       <button class="w-arrow" id="carPrev" type="button" aria-label="이전 스테이지"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <button class="play-big" id="playBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg><span id="playLbl">출발</span></button>
+      <div class="launch" id="launch">
+        <svg class="orbit back" viewBox="0 0 184 184" aria-hidden="true"><g transform="rotate(-16 92 92)"><ellipse cx="92" cy="92" rx="80" ry="24"/><g class="comet"><g><path d="M0,0 L-16,-2.4 L-16,2.4 Z" fill="rgba(255,214,150,.55)"/><circle r="5.2" fill="#fff4d8"/><circle r="3" fill="#ffc46b"/><animateMotion dur="4.2s" repeatCount="indefinite" rotate="auto" path="M172,92 A80,24 0 0 1 12,92 A80,24 0 0 1 172,92"/><animate attributeName="opacity" dur="4.2s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5" values="0;1"/></g></g></g></svg>
+        <button class="play-big" id="playBtn" type="button"><svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="pgold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".55" stop-color="#ffc95e"/><stop offset="1" stop-color="#ff9e3d"/></linearGradient></defs><path d="M3.2 9.2h3.2M2.2 12h4.2M3.2 14.8h3.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".85"/><path d="M9 5.6v12.8l10.4-6.4z" fill="url(#pgold)" stroke="#1a2440" stroke-width="2" stroke-linejoin="round"/></svg><svg class="ic-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="10" rx="2.5" fill="#eef1f7" stroke="#1a2440" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="#1a2440" stroke-width="2.2"/><circle cx="12" cy="15.4" r="1.4" fill="#1a2440"/></svg><span id="playLbl">출발</span></button>
+        <svg class="orbit front" viewBox="0 0 184 184" aria-hidden="true"><g transform="rotate(-16 92 92)"><path class="arc" d="M172,92 A80,24 0 0 1 12,92"/><g class="comet"><g><path d="M0,0 L-16,-2.4 L-16,2.4 Z" fill="rgba(255,214,150,.55)"/><circle r="5.2" fill="#fff4d8"/><circle r="3" fill="#ffc46b"/><animateMotion dur="4.2s" repeatCount="indefinite" rotate="auto" path="M172,92 A80,24 0 0 1 12,92 A80,24 0 0 1 172,92"/><animate attributeName="opacity" dur="4.2s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5" values="1;0"/></g></g></g></svg>
+        <span class="burst" aria-hidden="true"></span>
+      </div>
       <button class="w-arrow" id="carNext" type="button" aria-label="다음 스테이지"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <p class="w-sub" id="worldSub"></p>
@@ -2513,7 +2553,8 @@ function refreshMenu() {
   $('worldSub').textContent = w.kind === 'endless' ? '음악 없이 끝없이 이어지는 궤도 · 표면 가까이 붙잡히면 콤보'
     : !w.open ? (w.needs || '다음 업데이트에서 열려요')
     : `${STAGE_DEFS[w.n].bpm} BPM · ${fmtLen(built(w.n).total)} · ${STATS[w.n].tries ? `시도 ${STATS[w.n].tries}회` : '첫 도전'}`;
-  $('playBtn').setAttribute('aria-disabled', String(!w.open)); $('playBtn').classList.toggle('locked', !w.open); $('playLbl').textContent = w.open ? '출발' : '잠김';
+  $('playBtn').setAttribute('aria-disabled', String(!w.open)); $('playBtn').classList.toggle('locked', !w.open); $('launch').classList.toggle('locked', !w.open); $('playLbl').textContent = w.open ? '출발' : '잠김';
+  $('playBtn').style.setProperty('--wh', w.hue); $('launch').classList.remove('go');
   $('practiceChk').hidden = !(w.open && w.kind === 'stage');
   $('practiceNote').hidden = $('practiceChk').hidden || !practiceOn();
   $('carPrev').disabled = menuSel === 0; $('carNext').disabled = menuSel === WORLDS.length - 1;
@@ -2567,7 +2608,16 @@ $('gearBtn').addEventListener('click', () => setTab('settings'));
 $('homeHow').addEventListener('click', e => { e.stopPropagation(); openHow(); });
 $('setHow').addEventListener('click', openHow);
 $('paneHome').addEventListener('click', e => { if (e.target.closest('button')) return; initAudio(); if (mode === 'title') { uiSfx('play'); startStage(practiceOn(), homeStage()); } });
-$('playBtn').addEventListener('click', () => { initAudio(); if (mode === 'title') startWorld(); });
+// the launch: the button swells, a ring of light bursts out, then the stage begins
+let launching = false;
+$('playBtn').addEventListener('click', () => {
+  initAudio(); if (mode !== 'title' || launching) return;
+  const L = $('launch');
+  if (!WORLDS[menuSel].open) { L.classList.remove('nope'); void L.offsetWidth; L.classList.add('nope'); startWorld(); return; }
+  if (reduceMotion) { startWorld(); return; }
+  launching = true; L.classList.remove('go'); void L.offsetWidth; L.classList.add('go');
+  setTimeout(() => { launching = false; if (mode === 'title') startWorld(); L.classList.remove('go'); }, 300);
+});
 $('carPrev').addEventListener('click', () => menuGo(-1));
 $('carNext').addEventListener('click', () => menuGo(1));
 $('practiceChk').addEventListener('click', () => { const on = !practiceOn(); $('practiceChk').setAttribute('aria-pressed', String(on)); store.set('orbit.practice', on); refreshMenu(); });
