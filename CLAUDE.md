@@ -4,7 +4,8 @@
 
 - `src/game.html` — **원본.** 게임 전체가 이 파일 하나에 들어 있습니다(HTML, CSS, JS). 수정은 항상 여기서 합니다.
   claude.ai 아티팩트로도 이 파일을 그대로 올립니다(아이콘이 data URI로 들어 있음).
-- `index.html` — GitHub Pages용 **빌드 결과.** 직접 고치지 말고 `node tools/build.js`로 다시 만듭니다.
+- `index.html`, `sw.js` — GitHub Pages용 **빌드 결과.** 직접 고치지 말고 `node tools/build.js`로 다시 만듭니다.
+  `sw.js`(오프라인 저장)는 `tools/sw.template.js`에서 만들어지고, 빌드마다 캐시 이름이 바뀝니다.
 - `icons/`, `manifest.webmanifest` — 홈 화면 아이콘과 웹 앱 정보
 - `DESIGN.md` — 디자인 방향(리듬 기반 액션 플랫포머, 아트, 이펙트, 나인 서클 느낌, 테크/코어 등). 새 화면과 소리는 이 기준을 따릅니다.
 - `tools/` — 빌드와 테스트

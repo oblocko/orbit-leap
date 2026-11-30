@@ -14,7 +14,9 @@ const { root, newContext } = require('./harness');
     await pg.waitForTimeout(400); await pg.click('#playBtn'); await pg.waitForTimeout(900);
     const started = await pg.isVisible('#stageHud'), name = await pg.textContent('#bannerName');
     console.log(`stage ${n + 1}: started=${started} (${name})`); ok = ok && started;
-    await pg.click('#menuBtn'); await pg.waitForTimeout(300);
+    await pg.click('#menuBtn'); await pg.waitForTimeout(200);   // the top-left button pauses
+    const paused = await pg.isVisible('#pause'); console.log(`  pause card: ${paused}`); ok = ok && paused;
+    await pg.click('#pMenu'); await pg.waitForTimeout(300);
   }
   await pg.click('.tab[data-tab="settings"]'); await pg.waitForTimeout(300);
   console.log('settings open:', await pg.isVisible('#gfxCv'));

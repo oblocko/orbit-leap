@@ -261,6 +261,21 @@ body:has(#title:not([hidden])) #mute{background:rgba(18,40,64,.22);border-color:
 .sheet{position:fixed;inset:0;z-index:12;background:rgba(3,4,10,.62);display:flex;align-items:flex-end;justify-content:center;padding-block:16px calc(env(safe-area-inset-bottom,0px) + 16px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .sheet-card{width:min(440px,100%);box-sizing:border-box;max-height:100%;overflow-y:auto;background:#0d1024;border:1px solid var(--line);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:16px;text-align:left;animation:cardUp .35s cubic-bezier(.2,.9,.3,1) both}
 .sheet-card h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:24px;letter-spacing:.04em}
+#pause{justify-content:center;z-index:9;background:radial-gradient(ellipse at center,rgba(5,6,14,.7),rgba(5,6,14,.45) 70%)}
+.pause-card{text-align:center;display:flex;flex-direction:column;gap:12px}
+.pause-card h2{margin:0;font-family:var(--f-display);font-weight:400;font-size:34px;letter-spacing:.06em}
+.pause-where{margin:0;font-size:14px;opacity:.85}
+.pause-bar{height:8px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;margin-bottom:6px}
+.pause-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fe3ff,#ffc46b)}
+#countdown{position:fixed;inset:0;z-index:9;display:grid;place-items:center;pointer-events:none}
+#countdown[hidden]{display:none!important}
+#countdown b{font-family:var(--f-display);font-weight:400;font-size:120px;line-height:1;color:#fff;text-shadow:0 4px 0 #1a2440,4px 0 0 #1a2440,-4px 0 0 #1a2440,0 -4px 0 #1a2440,0 0 40px rgba(255,196,107,.7)}
+#countdown b.pop{animation:cdPop .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes cdPop{0%{transform:scale(1.8);opacity:0}40%{opacity:1}100%{transform:scale(1);opacity:1}}
+#menuBtn{display:inline-flex;align-items:center;justify-content:center;width:40px;padding:0}
+#menuBtn[hidden]{display:none}
+#menuBtn svg{width:18px;height:18px;flex:none}
+#menuBtn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #over,#clear{justify-content:center;background:radial-gradient(ellipse at center,rgba(5,6,14,.55),rgba(5,6,14,.2) 70%)}
 
 .eyebrow{margin:0;font-family:var(--f-num);font-size:11px;letter-spacing:.32em;color:var(--comet);text-transform:uppercase}
@@ -294,7 +309,7 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
 .pmeta{display:flex;gap:14px;align-items:baseline;font-family:var(--f-num);font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
 .pmeta b{color:var(--ink);font-size:16px}
 .pcombo{color:var(--comet);font-weight:700}
-#menuBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:calc(env(safe-area-inset-left,0px) + 10px);z-index:8;height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(10,12,28,.5);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+#menuBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:calc(env(safe-area-inset-left,0px) + 10px);z-index:8;height:40px;padding:0;border-radius:999px;border:1px solid var(--line);background:rgba(10,12,28,.5);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
 #menuBtn:focus-visible{outline:2px solid var(--comet);outline-offset:3px}
 #stageToast{position:fixed;left:0;right:0;top:36%;text-align:center;font-family:var(--f-num);font-weight:700;font-size:48px;color:var(--ink);opacity:0;pointer-events:none;z-index:4;text-shadow:0 0 30px rgba(255,196,107,.4)}
 #stageToast.show{animation:toast 1s ease forwards}
@@ -360,7 +375,7 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
   <div class="pbar" aria-hidden="true"><i id="pFill"></i></div>
   <div class="pmeta"><b id="pPct">0%</b><span id="pTry">시도 1</span><span id="pCombo" class="pcombo"></span></div>
 </div>
-<button id="menuBtn" type="button" hidden>메뉴</button>
+<button id="menuBtn" type="button" hidden aria-label="일시정지"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.4" fill="currentColor"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.4" fill="currentColor"/></svg><span>일시정지</span></button>
 <div id="stageToast" aria-live="polite"></div>
 <div id="hint" hidden>첫 행성의 궤도는 줄지 않아요. 목표 고리가 파랗게 빛나면 바로 탭하세요</div>
 
@@ -514,6 +529,19 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
   </div>
 </div>
 
+<section id="pause" class="screen" hidden>
+  <div class="card pause-card" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+    <p class="eyebrow">Paused</p>
+    <h2 id="pTitle">일시정지</h2>
+    <p class="pause-where" id="pWhere"></p>
+    <div class="pause-bar" aria-hidden="true"><i id="pBar"></i></div>
+    <button id="pResume" class="btn" type="button">이어하기</button>
+    <button id="pRestart" class="btn ghost" type="button">처음부터</button>
+    <button id="pMenu" class="btn ghost" type="button">메뉴로</button>
+    <p class="small" id="pNote">이어하기를 누르면 3 · 2 · 1 뒤에 지금 행성에서 다시 시작해요</p>
+  </div>
+</section>
+<div id="countdown" aria-live="assertive" hidden><b id="cdNum">3</b></div>
 <section id="over" class="screen" hidden>
   <div class="card">
     <p class="eyebrow">Signal lost</p>
@@ -1011,6 +1039,7 @@ function updatePlayer(dt) {
 }
 
 function update(dt) {
+  if (mode === 'paused') return;
   if (G.menu) { G.time += dt; G.mdt = dt; menuSlide *= Math.exp(-dt * 9); if (Math.abs(menuSlide) < 0.001) menuSlide = 0; return; }
   if (G.stage) { updateStage(dt); return; }
   G.time += dt;
@@ -1420,7 +1449,10 @@ $('startBtn').addEventListener('click', () => { if (mode !== 'play') start(); })
 $('retryBtn').addEventListener('click', () => { if (mode === 'over' && performance.now() - overAt > 300) start(); });
 $('mute').addEventListener('click', e => { e.stopPropagation(); initAudio(); setMuted(!muted); });
 addEventListener('keydown', e => {
-  if (e.code === 'Escape' && (mode === 'stage' || mode === 'stageClear' || mode === 'play' || mode === 'over')) { toMenu(); return; }
+  if (e.code === 'Escape' && (mode === 'stage' || mode === 'play')) { pauseGame(); return; }
+  if (e.code === 'Escape' && mode === 'paused') { if (!$('pause').hidden) resumeGame(); return; }
+  if (mode === 'paused') return;
+  if (e.code === 'Escape' && (mode === 'stageClear' || mode === 'over')) { toMenu(); return; }
   if (mode === 'stageClear' && (e.code === 'Space' || e.code === 'Enter')) {
     if ($('cActions').classList.contains('wait')) { e.preventDefault(); return; } if (document.activeElement && document.activeElement.tagName === 'BUTTON') return; e.preventDefault(); startStage(STG ? STG.practice : false); return; }
   if (mode === 'title') {
@@ -2001,12 +2033,12 @@ function startStage(practice, n = STAGE_N) {
   STG = { practice: !!practice, attempts: 0, cpBeat: 0, n, revHinted: false };
   stageRestart(true);
 }
-function stageRestart(count) {
+function stageRestart(count, opt = {}) {
   if (count) { STG.attempts++; if (!STG.practice) { stats1.tries++; saveStats1(); } }
   const ch = SB.def.chart;
-  const k = STG.practice && STG.cpBeat ? ch.indexOf(STG.cpBeat) : 0;
+  const k = opt.resumeK != null ? opt.resumeK : STG.practice && STG.cpBeat ? ch.indexOf(STG.cpBeat) : 0;
   const planets = stagePlanets();
-  const startBeat = k ? Math.max(STG.cpBeat - 2, planets[k].tc / SBEAT + 0.05) : 0;
+  const startBeat = k ? Math.max(ch[k] - 2, planets[k].tc / SBEAT + 0.05) : 0;
   for (let i = 0; i <= k; i++) planets[i].visited = true;
   const p = planets[k];
   G = {
@@ -2019,7 +2051,9 @@ function stageRestart(count) {
   };
   G.player = { x: p.x, y: p.y, state: 'orbit', p, a: 0, r: p.rho, dir: p.dir, vx: 0, vy: 0, trail: [], flyT: 0, last: null, exited: true };
   G.camY = p.y - VH * 0.62;
-  musicStart(startBeat * SBEAT);
+  if (opt.keep) { Object.assign(G.stage, opt.keep); G.stage.hint = false; }
+  if (opt.countdown) { G.stage.frozenT = startBeat * SBEAT; startCountdown(() => musicStart(startBeat * SBEAT)); }
+  else musicStart(startBeat * SBEAT);
   stagePlace(songTime());
   $('hint').textContent = HINT_STAGE; $('hint').hidden = !G.stage.hint;
   if (STG.attempts === 1) showBannerText(STG.practice ? `Stage ${STAGE_N} · 연습` : `Stage ${STAGE_N}`, SB.def.name);
@@ -2038,6 +2072,7 @@ function stagePlace(t) {
 }
 function stagePress() {
   const s = G.stage, P = G.player;
+  if (s.cd) return;
   if (P.state === 'dead') { if (s.deadT > 0.25) stageRestart(true); return; }
   if (P.state !== 'orbit' || P.p.goal || s.guard > 0) return;
   const t = songTime(), p = P.p;
@@ -2311,10 +2346,55 @@ function showStageClear() {
     if (mode === 'stageClear') ($('clearNext').hidden ? $('clearAgain') : $('clearNext')).focus({ preventScroll: true });
   }, instant ? 0 : 1800);
 }
+/* ---- pause: a card over the frozen game; resuming counts 3 · 2 · 1 on the beat and starts again from the
+   planet you were on, with the score so far kept ---- */
+let pausedFrom = null, cdTimers = [];
+function pauseGame() {
+  if (mode === 'stage') {
+    const s = G.stage, P = G.player;
+    if (!s || s.cleared || P.state === 'dead' || P.state === 'home') return;
+    s.frozenT = songTime(); musicStop(false);
+  } else if (mode !== 'play' || G.player.state === 'dead') return;
+  stopCountdown();
+  pausedFrom = mode; mode = 'paused';
+  const st = pausedFrom === 'stage';
+  $('pWhere').textContent = st ? `${SB.def.name} · ${Math.floor(G.stage.prog * 100)}%` : `무한 궤도 · ${G.score}점`;
+  $('pBar').style.width = st ? `${G.stage.prog * 100}%` : '0';
+  $('pBar').parentElement.hidden = !st;
+  $('pNote').textContent = st ? '이어하기를 누르면 3 · 2 · 1 뒤에 지금 행성에서 다시 시작해요' : '이어하기를 누르면 3 · 2 · 1 뒤에 이어서 날아가요';
+  $('hint').hidden = true; $('pause').hidden = false;
+  $('pResume').focus({ preventScroll: true });
+}
+function resumeGame() {
+  if (mode !== 'paused') return;
+  $('pause').hidden = true;
+  if (pausedFrom === 'stage') {
+    const s = G.stage, k = s.k;   // in flight or orbiting planet k: that planet's tap is played again
+    const keep = { judge: s.judge.slice(), combo: s.combo, prog: s.prog };
+    mode = 'stage';
+    stageRestart(false, { resumeK: k, keep, countdown: true });
+  } else { mode = 'paused'; startCountdown(() => { mode = 'play'; lastT = performance.now(); }); }
+  pausedFrom = null;
+}
+function startCountdown(done) {
+  stopCountdown();
+  const step = Math.max(0.42, SBEAT / playRate()) * 1000, el = $('countdown'), num = $('cdNum');
+  if (G.stage) G.stage.cd = true;
+  const show = n => { num.textContent = n; num.classList.remove('pop'); void num.offsetWidth; num.classList.add('pop'); if (AC) uiTone(n === 1 ? 81 : 76, 0.12, 'triangle', 0.12); };
+  el.hidden = false; show(3);
+  cdTimers.push(setTimeout(() => show(2), step), setTimeout(() => show(1), step * 2),
+    setTimeout(() => { el.hidden = true; if (G.stage) G.stage.cd = false; done(); }, step * 3));
+}
+function stopCountdown() { cdTimers.forEach(clearTimeout); cdTimers = []; $('countdown').hidden = true; if (G && G.stage) G.stage.cd = false; }
+$('pResume').addEventListener('click', resumeGame);
+$('pRestart').addEventListener('click', () => { const from = pausedFrom; $('pause').hidden = true; pausedFrom = null; if (from === 'stage') startStage(STG.practice, STAGE_N); else start(); });
+$('pMenu').addEventListener('click', () => { $('pause').hidden = true; toMenu(); });
 function toMenu() {
+  stopCountdown(); $('pause').hidden = true;
   // the developer-mode secret counts consecutive exits from a stage (the home screen may start a later one)
-  if (mode === 'stage' || mode === 'stageClear') { devSeq.exits++; devSeq.lastExit = performance.now(); }
+  if (mode === 'stage' || mode === 'stageClear' || (mode === 'paused' && pausedFrom === 'stage')) { devSeq.exits++; devSeq.lastExit = performance.now(); }
   else devSeq.exits = 0;
+  pausedFrom = null;
   musicStop(true); stopClearTimers(); $('stageHud').classList.remove('done');
   mode = 'title';
   for (const id of ['stageHud', 'menuBtn', 'clear', 'over', 'hint', 'hud', 'bestHud']) $(id).hidden = true;
@@ -2526,6 +2606,7 @@ function updateStageHud() {
   if ($('pCombo').textContent !== cs) $('pCombo').textContent = cs;
 }
 function updateStage(dt) {
+  if (mode === 'paused' || G.stage.cd) return;
   const s = G.stage, P = G.player, t = songTime(), b = t / SBEAT;
   G.time += dt;
   if (s.guard > 0) s.guard -= dt;
@@ -2953,7 +3034,7 @@ function drawStageGuides() {
     ctx.beginPath(); ctx.arc(pts[i], pts[i + 1], 1.6, 0, TAU); ctx.fill();
   }
 }
-$('menuBtn').addEventListener('click', e => { e.stopPropagation(); toMenu(); });
+$('menuBtn').addEventListener('click', e => { e.stopPropagation(); if (mode === 'stage' || mode === 'play') pauseGame(); else if (mode !== 'paused') toMenu(); });
 $('clearAgain').addEventListener('click', () => startStage(STG ? STG.practice : false, STAGE_N));
 $('clearMenu').addEventListener('click', toMenu);
 // the next stage, straight from the clear card
@@ -2961,9 +3042,12 @@ const nextWorld = () => { const w = WORLDS[STAGE_N]; return w && w.kind === 'sta
 $('clearNext').addEventListener('click', () => { const w = nextWorld(); if (!w) return; menuSel = WORLDS.indexOf(w); startStage(STG ? STG.practice : false, w.n); });
 $('overMenu').addEventListener('click', () => { if (mode === 'over') toMenu(); });
 document.addEventListener('visibilitychange', () => {
-  if (mode !== 'stage' || !G || !G.stage) return;
-  if (document.hidden) { if (G.player.state !== 'dead' && !G.stage.cleared) { G.stage.paused = true; G.stage.frozenT = songTime(); musicStop(false); } }
-  else if (G.stage.paused) stageRestart(false);
+  if (!document.hidden) return;
+  if (mode === 'stage' || mode === 'play') pauseGame();
+  else if (cdTimers.length && G) {   // left during the countdown: back to the pause card
+    stopCountdown(); if (G.stage) { musicStop(false); pausedFrom = 'stage'; } else pausedFrom = 'play';
+    mode = 'paused'; $('pause').hidden = false;
+  }
 });
 
 

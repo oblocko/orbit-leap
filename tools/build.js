@@ -14,5 +14,11 @@ swap(/<link rel="icon" type="image\/png"[^>]*>/, [
   '<meta name="apple-mobile-web-app-status-bar-style" content="black">'].join('\n'));
 s = '<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n' + s;
 if (/base64/.test(s.slice(0, 4000))) throw new Error('build: inline icon left in the head');
+// Offline play: the built page registers a service worker (the claude.ai artifact does not)
+s += '\n<script>if (\'serviceWorker\' in navigator && location.protocol !== \'file:\') addEventListener(\'load\', () => navigator.serviceWorker.register(\'sw.js\').catch(() => {}));</script>\n';
 fs.writeFileSync(path.join(root, 'index.html'), s);
-console.log(`index.html built (${(s.length / 1024).toFixed(0)} KB)`);
+// The worker's cache name carries a hash of the page, so every new build replaces the old copy
+const version = require('crypto').createHash('sha1').update(s).digest('hex').slice(0, 10);
+const sw = fs.readFileSync(path.join(__dirname, 'sw.template.js'), 'utf8').replace('__VERSION__', version);
+fs.writeFileSync(path.join(root, 'sw.js'), sw);
+console.log(`index.html built (${(s.length / 1024).toFixed(0)} KB), sw.js ${version}`);
