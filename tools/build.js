@@ -1,0 +1,18 @@
+// Builds the GitHub Pages page (index.html) from the source (src/game.html).
+// The source is also what is published as the claude.ai artifact, so it carries its icons inline;
+// the built page points at the icon files and the web app manifest instead.
+const fs = require('fs'), path = require('path');
+const root = path.join(__dirname, '..');
+let s = fs.readFileSync(path.join(root, 'src/game.html'), 'utf8');
+const swap = (re, to) => { if (!re.test(s)) throw new Error('build: pattern not found ' + re); s = s.replace(re, to); };
+swap(/<link rel="apple-touch-icon"[^>]*>/, '<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">');
+swap(/<link rel="icon" type="image\/png"[^>]*>/, [
+  '<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">',
+  '<link rel="manifest" href="manifest.webmanifest">',
+  '<meta name="apple-mobile-web-app-capable" content="yes">',
+  '<meta name="mobile-web-app-capable" content="yes">',
+  '<meta name="apple-mobile-web-app-status-bar-style" content="black">'].join('\n'));
+s = '<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n' + s;
+if (/base64/.test(s.slice(0, 4000))) throw new Error('build: inline icon left in the head');
+fs.writeFileSync(path.join(root, 'index.html'), s);
+console.log(`index.html built (${(s.length / 1024).toFixed(0)} KB)`);

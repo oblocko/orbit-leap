@@ -335,6 +335,10 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
 @keyframes shake{0%,100%{translate:0 0}25%{translate:-5px 2px}50%{translate:4px -2px}75%{translate:-2px 1px}}
 .clear-actions{display:flex;flex-direction:column;gap:10px;transition:opacity .4s ease}
 .clear-actions.wait{opacity:0;pointer-events:none}
+.btn.next{display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(180deg,#ffe2a6,#ffb340);box-shadow:inset 0 -4px 0 #e0861b,0 0 22px rgba(255,196,107,.45)}
+.btn.next svg{width:20px;height:20px}
+.btn.next[hidden]{display:none}
+.btn.next + #clearAgain{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none;font-size:15px;padding:10px 18px}
 #clearTitle{position:fixed;left:0;right:0;top:20%;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:4;opacity:0}
 #clearTitle .ct-eye{font-family:var(--f-num);font-size:12px;letter-spacing:.4em;color:var(--comet);text-transform:uppercase}
 #clearTitle .ct-main{font-family:var(--f-display);font-size:clamp(44px,13vw,72px);letter-spacing:.08em;background:linear-gradient(180deg,#fff8e6,#ffc46b 60%,#ff9f5a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(255,196,107,.5))}
@@ -463,6 +467,7 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
         <h3 class="sset-h" id="hPlay"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>게임</h3>
         <div class="strow"><div class="stxt"><b>다음 경로 미리보기</b><small>다음 두 행성에서 돌 구간, 박자 점, 도약 화살표를 연하게 보여 줘요</small></div><button id="setArrows" class="toggle" type="button" aria-pressed="true"><span class="knob" aria-hidden="true"></span>켜짐</button></div>
         <div class="strow"><div class="stxt"><b>판정 글자</b><small>완벽 · 좋음 · 아슬과 빠름 · 느림을 보여 줘요</small></div><button id="setJudge" class="toggle" type="button" aria-pressed="true"><span class="knob" aria-hidden="true"></span>켜짐</button></div>
+        <div class="strow" id="buzzRow"><div class="stxt"><b>진동</b><small>완벽 판정, 역회전, 실패, 완주 때 짧게 떨려요</small></div><button id="setBuzz" class="toggle" type="button" aria-pressed="true"><span class="knob" aria-hidden="true"></span>켜짐</button></div>
         <div class="sblock">
           <div class="shead"><b>싱크 보정</b><span class="schip" id="offVal">0ms</span></div>
           <div class="ssync">
@@ -553,6 +558,7 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
       <div><dt>아슬</dt><dd id="cClose">0</dd></div>
     </dl>
     <div class="clear-actions" id="cActions">
+      <button id="clearNext" class="btn next" type="button" hidden><span id="clearNextLbl">다음 스테이지</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5l7 6.5-7 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button id="clearAgain" class="btn" type="button">다시 하기</button>
       <button id="clearMenu" class="btn ghost" type="button">메뉴로</button>
     </div>
@@ -569,7 +575,7 @@ const TAU = Math.PI * 2;
 let DPR = 1, CW = 0, CH = 0, S = 1, VW = FW, VH = 720, OX = 0;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ---------- settings ---------- */
-const SET_DEF = { vol: { master: 100, music: 100, voice: 100, sfx: 100 }, gfx: 2, fps: 0, showFps: false, shake: true, flash: true, arrows: true, judge: true };
+const SET_DEF = { vol: { master: 100, music: 100, voice: 100, sfx: 100 }, gfx: 2, fps: 0, showFps: false, shake: true, flash: true, arrows: true, judge: true, buzz: true };
 const SET = (() => {
   let v = null; try { v = JSON.parse(localStorage.getItem('orbit.settings')); } catch (e) {}
   const o = JSON.parse(JSON.stringify(SET_DEF));
@@ -585,6 +591,9 @@ const GFX = [
   { name: '높음', dpr: 2, part: 1, bd: 2, neb: true, starL: 9, surf: true, menuDpr: 2, desc: '기본값. 대부분의 폰에서 부드럽고 선명해요' },
   { name: '최고', dpr: 3, part: 1.4, bd: 2, neb: true, starL: 9, surf: true, menuDpr: 3, desc: '가장 선명하고 파티클이 더 많아요. 배터리와 발열이 늘어요' }];
 const gfx = () => GFX[SET.gfx];
+// short taps of vibration where the phone supports it (Android; iPhone browsers ignore it)
+const canBuzz = typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
+const buzz = p => { if (SET.buzz && canBuzz) try { navigator.vibrate(p); } catch (e) {} };
 
 function resize() {
   DPR = Math.min(gfx().dpr, window.devicePixelRatio || 1);
@@ -615,6 +624,8 @@ function applyVolumes() {
 }
 let muted = store.get('orbit.muted', false);
 function initAudio() {
+  // On iPhone the ring/silent switch mutes web audio unless the page asks to be treated as media playback
+  try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {}
   if (AC) { if (AC.state !== 'running') AC.resume().catch(() => {}); return; }
   try {
     AC = new (window.AudioContext || window.webkitAudioContext)();
@@ -2063,7 +2074,7 @@ function stageCapture(tgt, d, t) {
   s.combo = q <= 1 ? s.combo + 1 : 0;
   const rc = ['255,196,107', '127,227,255', '238,240,255'][q];
   s.rings.push({ x: tgt.x, y: tgt.y, r: tgt.R, grow: 60, life: 0.45, max: 0.45, col: rc, w: q === 0 ? 4 : 2.5 });
-  if (q === 0) { s.perfectFlash = 1; G.shake = Math.max(G.shake, reduceMotion ? 0 : 3); }
+  if (q === 0) { s.perfectFlash = 1; G.shake = Math.max(G.shake, reduceMotion ? 0 : 3); buzz(12); }
   if (s.combo >= 5 && s.combo % 5 === 0) addText(P.x, P.y - 40, `${s.combo} 콤보`, '#ffc46b', 16);
   const label = ['완벽', '좋음', '아슬'][q], col = ['#ffc46b', '#7fe3ff', '#eef0ff'][q];
   if (SET.judge) addText(P.x, P.y - 18, q === 0 ? label : `${label} · ${s.delta < 0 ? '빠름' : '느림'}`, col, q === 0 ? 18 : 15);
@@ -2082,7 +2093,7 @@ function stageDie(cause) {
   const s = G.stage, P = G.player;
   if (P.state === 'dead') return;
   P.state = 'dead'; s.deadT = 0; s.frozenT = songTime(); s.combo = 0;
-  burst(P.x, P.y, 60, 38); G.shake = reduceMotion ? 0 : 14; play('die');
+  burst(P.x, P.y, 60, 38); G.shake = reduceMotion ? 0 : 14; play('die'); buzz([40, 30, 60]);
   musicStop(false);
   const pct = Math.floor(s.prog * 100);
   const msg = cause === 'late' ? '박자를 놓쳤어요' : cause === 'early' ? `너무 빨랐어요 (−${Math.round(-s.delta * 1000)}ms)` : s.delta < 0 ? `${Math.round(-s.delta * 1000)}ms 빨랐어요` : `${Math.round(s.delta * 1000)}ms 늦었어요`;
@@ -2118,7 +2129,7 @@ function stageOutro(dt) {
       P.state = 'home';
       burst(goal.x, goal.y, 60, 48);
       s.rings.push({ x: goal.x, y: goal.y, r: goal.R * 0.4, grow: 280, life: 0.9, max: 0.9, col: '255,214,120', w: 5 });
-      s.flash = 1; G.shake = reduceMotion ? 0 : 7;
+      s.flash = 1; G.shake = reduceMotion ? 0 : 7; buzz([20, 40, 20, 40, 80]);
       if (AC && mus && !mus.noAudio) { vKick(mus.bus, AC.currentTime + 0.01, 0.9); vNoise(mus.bus, AC.currentTime + 0.01, 2.2, 'highpass', 4500, 0.16, 0.5); }
     }
   } else c.ignite = Math.min(1, c.ignite + dt / 1.2);
@@ -2239,7 +2250,7 @@ document.addEventListener('click', e => {
   const id = b.id;
   if (b.classList.contains('tab')) uiSfx('tab');
   else if (id === 'playBtn') { if (WORLDS[menuSel].open) uiSfx('play'); }
-  else if (id === 'retryBtn' || id === 'clearAgain') uiSfx('play');
+  else if (id === 'retryBtn' || id === 'clearAgain' || id === 'clearNext') uiSfx('play');
   else if (id === 'menuBtn' || id === 'overMenu' || id === 'clearMenu') uiSfx('back');
   else if (b.classList.contains('toggle')) uiSfx(b.getAttribute('aria-pressed') === 'true' ? 'off' : 'on');   // this runs before the toggle flips
   else if (id === 'carPrev' || id === 'carNext') { /* menuGo plays the swipe */ }
@@ -2261,6 +2272,7 @@ function showStageClear() {
   const newBest = !STG.practice && acc > prevAcc;
   if (newBest) { stats1.bestAcc = acc; stats1.bestGrade = grade; saveStats1(); }
   $('cTitle').textContent = `${SB.def.name} 완주`;
+  { const w = nextWorld(); $('clearNext').hidden = !w; if (w) $('clearNextLbl').textContent = `다음 스테이지 · ${w.name}`; }
   $('cGrade').textContent = grade; $('cGrade').dataset.g = grade; $('cGrade').classList.remove('slam');
   $('cAccNum').textContent = '0.0%';
   $('cAccLabel').textContent = STG.practice ? '정확도 · 연습' : prevAcc > 0 && !newBest ? `정확도 · 최고 ${(prevAcc * 100).toFixed(1)}% ${prevGrade}` : '정확도';
@@ -2305,7 +2317,7 @@ function showStageClear() {
   // 4) the buttons, once the moment has landed
   clearLater(() => {
     $('cActions').classList.remove('wait');
-    if (mode === 'stageClear') $('clearAgain').focus({ preventScroll: true });
+    if (mode === 'stageClear') ($('clearNext').hidden ? $('clearAgain') : $('clearNext')).focus({ preventScroll: true });
   }, instant ? 0 : 1800);
 }
 function toMenu() {
@@ -2424,10 +2436,11 @@ function drawSettingsPreviews(dt) {
 }
 function showFps() { const m = $('fpsMeter'); m.hidden = !SET.showFps; if (SET.showFps) m.textContent = `${fpsVal} FPS`; }
 // on/off switches
-for (const [id, k] of [['setFpsShow', 'showFps'], ['setShake', 'shake'], ['setFlash', 'flash'], ['setArrows', 'arrows'], ['setJudge', 'judge']]) {
+if (!canBuzz) $('buzzRow').hidden = true;
+for (const [id, k] of [['setFpsShow', 'showFps'], ['setShake', 'shake'], ['setFlash', 'flash'], ['setArrows', 'arrows'], ['setJudge', 'judge'], ['setBuzz', 'buzz']]) {
   const b = $(id);
   const sync = () => { b.setAttribute('aria-pressed', String(SET[k])); b.lastChild.textContent = SET[k] ? '켜짐' : '꺼짐'; };
-  b.addEventListener('click', () => { SET[k] = !SET[k]; saveSet(); sync(); if (k === 'showFps') showFps(); });
+  b.addEventListener('click', () => { SET[k] = !SET[k]; saveSet(); sync(); if (k === 'showFps') showFps(); if (k === 'buzz' && SET.buzz) buzz(15); });
   sync();
 }
 // clearing records takes two presses
@@ -2561,7 +2574,7 @@ function updateStage(dt) {
     s.rings.push({ x: p.x, y: p.y, r: p.R, grow: -40, life: 0.3, max: 0.3, col: '255,200,240', w: 2 });
     for (let i = 0; i < 18; i++) { const a = rand(0, TAU), sp = rand(60, 160); addPart(P.x, P.y, Math.cos(a) * sp, Math.sin(a) * sp, rand(0.3, 0.6), 320, rand(1.4, 2.6)); }
     addText(P.x, P.y - 22, '역회전', '#ff9be0', 15);
-    G.shake = Math.max(G.shake, reduceMotion ? 0 : 3); s.flipFlash = 1;
+    G.shake = Math.max(G.shake, reduceMotion ? 0 : 3); s.flipFlash = 1; buzz(8);
   }
   s.flipFlash = Math.max(0, (s.flipFlash || 0) - dt * 3);
   if (s.cleared) stageOutro(dt);
@@ -2946,6 +2959,9 @@ function drawStageGuides() {
 $('menuBtn').addEventListener('click', e => { e.stopPropagation(); toMenu(); });
 $('clearAgain').addEventListener('click', () => startStage(STG ? STG.practice : false, STAGE_N));
 $('clearMenu').addEventListener('click', toMenu);
+// the next stage, straight from the clear card
+const nextWorld = () => { const w = WORLDS[STAGE_N]; return w && w.kind === 'stage' && w.open && STAGE_DEFS[w.n] ? w : null; };
+$('clearNext').addEventListener('click', () => { const w = nextWorld(); if (!w) return; menuSel = WORLDS.indexOf(w); startStage(STG ? STG.practice : false, w.n); });
 $('overMenu').addEventListener('click', () => { if (mode === 'over') toMenu(); });
 document.addEventListener('visibilitychange', () => {
   if (mode !== 'stage' || !G || !G.stage) return;

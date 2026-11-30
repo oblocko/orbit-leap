@@ -1,0 +1,12 @@
+{
+  "name": "orbit-leap-tools",
+  "private": true,
+  "description": "Build and test tools for 궤도 도약",
+  "scripts": {
+    "build": "node build.js",
+    "test": "node test-smoke.js && node test-bot.js"
+  },
+  "devDependencies": {
+    "three": "0.128.0"
+  }
+}
