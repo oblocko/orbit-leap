@@ -1,9 +1,9 @@
 {
   "_note": "Firebase web app settings (public values, safe to commit). Fill these in to turn on push notifications.",
-  "apiKey": "",
-  "authDomain": "",
-  "projectId": "",
-  "messagingSenderId": "",
-  "appId": "",
+  "apiKey": "AIzaSyBfeInC5UH-ohx_z5sbuW-OEEjgenqBzgU",
+  "authDomain": "orbit-leap-2005b.firebaseapp.com",
+  "projectId": "orbit-leap-2005b",
+  "messagingSenderId": "207678969925",
+  "appId": "1:207678969925:web:639c0baffa0496d44f6b2c",
   "vapidKey": ""
 }
