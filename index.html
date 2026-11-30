@@ -546,6 +546,7 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
       <dt>탭 · 스페이스</dt><dd>궤도를 벗어나 접선 방향으로 날아갑니다</dd>
       <dt>박자</dt><dd>다음 고리로 날아갈 순간이 음악의 멜로디에 맞춰져 있어요. 성공한 탭이 곡을 연주합니다</dd>
       <dt>다가오는 링</dt><dd>궤도 위 점을 따라가다 화살표에서, 링이 목표 고리에 겹칠 때 누르세요. 너무 일찍 누르면 실패해요</dd>
+      <dt>스윙</dt><dd>스테이지 3의 블랙홀 행성은 착지 후 한 박자 뒤에 두 배 속도로 휘감겨요. 빨라진 다음 화살표에서 누르세요</dd>
       <dt>역회전</dt><dd>스테이지 2의 분홍 화살표가 감긴 행성은 착지 후 한 박자 뒤에 방향이 뒤집혀요. 뒤집힌 다음 화살표에서 누르세요</dd>
       <dt>실패하면</dt><dd>바로 처음부터 다시. 연습 모드는 체크포인트에서 다시 시작해요</dd>
       <dt>무한 모드</dt><dd>음악 없이 끝없이 이어지는 궤도. 표면 가까이 붙잡히면 완벽 콤보가 쌓여요</dd>
@@ -642,8 +643,11 @@ const gfx = () => GFX[SET.gfx];
 const canBuzz = typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
 const buzz = p => { if (SET.buzz && canBuzz) try { navigator.vibrate(p); } catch (e) {} };
 
+// Dynamic resolution: when play falls behind its frame target, the game draws at a slightly lower
+// resolution for the rest of that run, and climbs back when there is room again (see frame()).
+let DYN = 1;
 function resize() {
-  DPR = Math.min(gfx().dpr, window.devicePixelRatio || 1);
+  DPR = Math.max(0.75, Math.min(gfx().dpr, window.devicePixelRatio || 1) * DYN);
   CW = window.innerWidth; CH = window.innerHeight;
   cv.width = Math.round(CW * DPR); cv.height = Math.round(CH * DPR);
   S = Math.min(CW / FW, CH / 700);
@@ -1262,6 +1266,31 @@ function drawHole(H) {
   ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(H.x, H.y, H.core, 0, TAU); ctx.fill();
 }
 
+// A swing planet: a black core with a bright photon ring, a tilted accretion disk turning around it (faster
+// once it has swung), and a faint lensing halo that breathes with the kick.
+function drawBlackHolePlanet(p, px, py) {
+  const kick = G.stage ? G.stage.kick : 0, fast = p.swung ? 1 : 0, r = p.r, tm = G.time;
+  const halo = ctx.createRadialGradient(px, py, r * 0.9, px, py, r * 3.2);
+  halo.addColorStop(0, `hsla(${p.hue + 40},90%,70%,${0.32 + 0.2 * kick})`); halo.addColorStop(1, `hsla(${p.hue},90%,60%,0)`);
+  ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(px, py, r * 3.2, 0, TAU); ctx.fill();
+  const spin = tm * (1.4 + 3.2 * fast) * p.dir, tilt = -0.35;
+  const disk = (back) => {
+    ctx.save(); ctx.translate(px, py); ctx.rotate(tilt); ctx.scale(1, 0.34);
+    for (let k = 0; k < 3; k++) {
+      const rr = r * (1.35 + k * 0.32);
+      ctx.strokeStyle = `hsla(${p.hue + 60 - k * 25},100%,${72 - k * 8}%,${(0.75 - k * 0.2) * (back ? 0.55 : 1)})`; ctx.lineWidth = 5 - k * 1.2;
+      ctx.setLineDash([rr * 0.9, rr * 0.35]); ctx.lineDashOffset = -spin * rr * (1 + k * 0.2);
+      ctx.beginPath(); ctx.arc(0, 0, rr, back ? Math.PI : 0, back ? TAU : Math.PI); ctx.stroke();
+    }
+    ctx.setLineDash([]); ctx.restore();
+  };
+  disk(true);
+  const core = ctx.createRadialGradient(px, py, r * 0.2, px, py, r * 1.05);
+  core.addColorStop(0, '#000'); core.addColorStop(0.82, '#05030c'); core.addColorStop(1, `hsla(${p.hue + 40},100%,80%,0.95)`);
+  ctx.fillStyle = core; ctx.beginPath(); ctx.arc(px, py, r * 1.05, 0, TAU); ctx.fill();
+  ctx.strokeStyle = `rgba(255,236,210,${0.55 + 0.35 * kick})`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(px, py, r * 1.06, 0, TAU); ctx.stroke();
+  disk(false);
+}
 function drawPlanet(p) {
   if (p.dead) return;
   const P = G.player, cur = P.state === 'orbit' && P.p === p;
@@ -1288,6 +1317,7 @@ function drawPlanet(p) {
     ctx.fillStyle = `hsla(${hue},100%,72%,0.075)`;
     ctx.beginPath(); ctx.arc(px, py, p.r + 24, 0, TAU); ctx.arc(px, py, p.r, 0, TAU, true); ctx.fill();
   }
+  if (p.swT) { drawBlackHolePlanet(p, px, py); return; }
   // glow
   const gl = ctx.createRadialGradient(px, py, p.r * 0.8, px, py, p.r * 2.3);
   gl.addColorStop(0, `hsla(${hue},90%,60%,0.28)`); gl.addColorStop(1, `hsla(${hue},90%,60%,0)`);
@@ -1456,8 +1486,11 @@ function draw() {
   if (G.menu) { drawMenu(); return; }
   drawBackground();
   if (G.stage) drawStageBackdrop();
-  if (SET.flash && G.stage && (G.stage.flash > 0 || G.stage.perfectFlash > 0)) { ctx.fillStyle = `rgba(255,236,200,${G.stage.flash * 0.09 + G.stage.perfectFlash * 0.07})`; ctx.fillRect(0, 0, VW, VH); }
-  if (SET.flash && G.stage && G.stage.kick > 0) { ctx.fillStyle = `hsla(${G.hue},80%,62%,${G.stage.kick * 0.045})`; ctx.fillRect(0, 0, VW, VH); }
+  if (SET.flash && G.stage) {   // one full-screen wash for the flash and the kick together
+    const fa = G.stage.flash * 0.09 + G.stage.perfectFlash * 0.07, ka = G.stage.kick * 0.045;
+    if (fa > 0.002) { ctx.fillStyle = `rgba(255,236,200,${fa + ka * 0.6})`; ctx.fillRect(0, 0, VW, VH); }
+    else if (ka > 0.002) { ctx.fillStyle = `hsla(${G.hue},80%,62%,${ka})`; ctx.fillRect(0, 0, VW, VH); }
+  }
   let sx = 0, sy = 0;
   if (G.shake > 0 && SET.shake) { sx = rand(-1, 1) * G.shake * 0.5; sy = rand(-1, 1) * G.shake * 0.5; }
   ctx.save();
@@ -1629,6 +1662,7 @@ const STAGE2 = {
 // flight length from the gap to the next tap: long gaps float, short gaps dash. A lap before the next tap
 // needs time on the planet, so that flight stays short.
 const REVPRE = 1;   // beats a reversing planet runs backward after the landing
+const SWPRE = 1;    // beats a black hole planet turns at its normal speed before it swings at double speed
 const flightBeats = (gap, lapNext) => lapNext ? 1 : gap >= 4 ? 2 : gap >= 3 ? 1.5 : gap >= 2 ? 1 : gap >= 1.5 ? 0.75 : 0.5;
 function buildStage(def) {
   const beat = 60 / def.bpm, ch = def.chart, n = ch.length, st = def.styles || {};
@@ -1636,7 +1670,7 @@ function buildStage(def) {
   const RING = 30, EDGE = 8;
   const mk = (x, y, rho, dir) => ({ x, y, bx: x, rho, dir, R: rho + RING, r: Math.max(14, rho - 26), omega: 2 });
   const hop = k => {
-    const gap = k < n - 1 ? ch[k + 1] - ch[k] : 4, f = flightBeats(gap, k < n - 1 && (has('lap', ch[k + 1]) || has('rev', ch[k + 1])));
+    const gap = k < n - 1 ? ch[k + 1] - ch[k] : 4, f = flightBeats(gap, k < n - 1 && (has('lap', ch[k + 1]) || has('rev', ch[k + 1]) || has('swing', ch[k + 1])));
     const fly = has('long', ch[k]) ? 210 : 112;
     return { f, v: fly / (f * beat), fly };
   };
@@ -1649,9 +1683,9 @@ function buildStage(def) {
     const rx = cur.x + Math.cos(cur.thRel) * cur.rho, ry = cur.y + Math.sin(cur.thRel) * cur.rho;
     const ux = Math.cos(heading), uy = Math.sin(heading), out = [];
     const thIn = heading + Math.PI;
-    const rhos = last ? [68] : has('big', bNext) ? [92, 86] : has('small', bNext) ? [40, 44] : [52, 60, 68, 76];
+    const rhos = last ? [68] : has('swing', bNext) ? [44, 48, 52] : has('big', bNext) ? [92, 86] : has('small', bNext) ? [40, 44] : [52, 60, 68, 76];
     const dirs = last ? [1] : has('flip', bNext) ? [-cur.dir] : [1, -1];
-    const lap = !last && has('lap', bNext), rev = !last && has('rev', bNext);
+    const lap = !last && has('lap', bNext), rev = !last && has('rev', bNext), swing = !last && has('swing', bNext);
     const nextHop = last ? null : hop(k + 1);
     for (const dir of dirs) for (const rho of rhos) {
       const R = rho + RING, D = cur.fly + R, cx = rx + ux * D, cy = ry + uy * D;
@@ -1662,12 +1696,13 @@ function buildStage(def) {
       if (last) { out.push({ score: 0, dir, rho, w: 1.8, cx, cy, thIn, thRel: null, hOut: heading }); continue; }
       // time on the new planet, from landing to its tap. A reversing planet first runs back for REVPRE beats,
       // which the forward swing has to win back, so the net sweep is shorter.
-      const Tw = (ch[k + 1] - ch[k] - cur.f - (rev ? 2 * REVPRE : 0)) * beat;
+      // a swing turns at w for SWPRE beats and at 2w after: the same sweep as w over (time on planet + time after the swing)
+      const Tw = (ch[k + 1] - ch[k] - cur.f - (rev ? 2 * REVPRE : 0) + (swing ? ch[k + 1] - ch[k] - cur.f - SWPRE : 0)) * beat;
       if (Tw <= 0.2) continue;
       const wide = has('long', bNext);                    // the flight leaving this planet crosses the screen
       const side = cx < FW / 2 ? 1 : -1;
       const pref = wide ? -Math.PI / 2 + side * 0.95 : -Math.PI / 2 + clamp((FW / 2 - cx) / 190, -1, 1) * 0.7;
-      const wMin = lap ? 1.0 : rev ? 2.3 : 1.4, wMax = Tw < 0.4 ? 6.5 : 4.6, mMin = lap ? 1 : 0;   // quick taps may whip round faster
+      const wMin = lap ? 1.0 : rev ? 2.3 : 1.4, wMax = swing ? 3.4 : Tw < 0.4 ? 6.5 : 4.6, mMin = lap ? 1 : 0;   // quick taps may whip round faster
       for (const off of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9]) {
         const h = pref + off;
         if (Math.abs(angDiff(h, -Math.PI / 2)) > (wide ? 1.35 : 1.2)) continue;
@@ -1689,7 +1724,7 @@ function buildStage(def) {
     for (const c of cands(k, heading).slice(0, 10)) {
       const p = mk(c.cx, c.cy, c.rho, c.dir); p.omega = c.w;
       p.thIn = c.thIn; p.tc = (ch[k] + ps[k].f) * beat;
-      if (k < n - 1) { p.tRel = ch[k + 1] * beat; p.thRel = c.thRel; Object.assign(p, hop(k + 1)); p.lap = has('lap', ch[k + 1]); if (has('rev', ch[k + 1])) p.revT = p.tc + REVPRE * beat; } else p.goal = true;
+      if (k < n - 1) { p.tRel = ch[k + 1] * beat; p.thRel = c.thRel; Object.assign(p, hop(k + 1)); p.lap = has('lap', ch[k + 1]); if (has('rev', ch[k + 1])) p.revT = p.tc + REVPRE * beat; if (has('swing', ch[k + 1])) p.swT = p.tc + SWPRE * beat; } else p.goal = true;
       ps.push(p);
       if (dfs(k + 1, c.hOut)) return true;
       ps.pop();
@@ -1700,7 +1735,7 @@ function buildStage(def) {
   for (let k = 0; k < n; k++) {
     const a = ps[k], b = ps[k + 1]; let lo = null, hi = null;
     for (let d = -0.35; d <= 0.35001; d += 0.005) {
-      const th = a.thRel + a.dir * a.omega * d, px = a.x + Math.cos(th) * a.rho, py = a.y + Math.sin(th) * a.rho;
+      const th = a.thRel + a.dir * a.omega * (a.swT ? 2 : 1) * d, px = a.x + Math.cos(th) * a.rho, py = a.y + Math.sin(th) * a.rho;
       const hx = Math.cos(th + a.dir * Math.PI / 2), hy = Math.sin(th + a.dir * Math.PI / 2);
       const wx = b.x - px, wy = b.y - py, along = wx * hx + wy * hy, perp2 = wx * wx + wy * wy - along * along;
       const okk = along > 0 && perp2 < b.R * b.R && (along - Math.sqrt(b.R * b.R - perp2)) <= a.v * (a.f * beat + 0.3);
@@ -1710,9 +1745,32 @@ function buildStage(def) {
   }
   return { def, beat, planets: ps, total: (ch[n - 1] + ps[n - 1].f) * beat, nodes };
 }
+// Stage 3: black hole swing. Tech/core at 124 BPM with two drops. Black hole planets (swing) pull the comet in:
+// one beat at normal speed after landing, then on the beat it is flung round at double speed to the release.
+const STAGE3 = {
+  name: '블랙홀 스윙', en: 'Black Hole Swing', bpm: 124, endBeat: 160,
+  world: { art: 'hole', hue: 255, sky: ['#cbbbe8', '#8676bd', '#2c2558'] },
+  early: 0.2, late: 0.23,
+  chart: [
+    8, 10, 12, 14, 16, 17, 18, 20, 22, 24, 25.5, 27, 28, 30, 32, 33, 34, 36, 38,   // past the horizon: four on the floor
+    40, 44, 46, 47.5, 49, 50, 52, 56,                                                  // gravity well: half time, the first swings
+    58, 59, 60, 61, 62, 63, 64,                                                        // the fall: one per beat into the drop
+    65.5, 67, 68, 72, 73, 74, 75.5, 77, 78, 80, 85, 86, 87.5, 89, 90, 92, 93, 94, 96,  // drop one
+    100, 104, 108, 112,                                                                // singularity: slow, wide swings
+    113, 114, 115, 116, 117, 118, 119, 120,                                            // the second fall
+    121.5, 123, 124, 126, 127, 128, 132, 133, 134, 135.5, 137, 138, 140, 141, 142, 143.5, 145, 146, 148, 152],
+  styles: {
+    swing: [44, 56, 72, 100, 108, 132],
+    rev: [85],
+    big: [40, 92, 104],
+    small: [17, 25.5, 59, 61, 63, 115, 117, 119, 141, 143.5],
+    flip: [10, 14, 18, 22, 27, 30, 33, 36, 46, 49, 58, 60, 62, 67, 74, 77, 86, 89, 93, 113, 116, 118, 123, 127, 134, 137, 140, 142, 145],
+    long: [38, 90, 104, 148],
+  },
+};
 // stages still in the making: shown locked in the menu
-const PLANNED = [{ name: '블랙홀 스윙', world: { art: 'hole', hue: 255, sky: ['#cbbbe8', '#8676bd', '#2c2558'] } }];
-return { buildStage, DEFS: [null, STAGE1, STAGE2], PLANNED, STAGE1, STAGE2, angDiff, flightBeats };
+const PLANNED = [];
+return { buildStage, DEFS: [null, STAGE1, STAGE2, STAGE3], PLANNED, STAGE1, STAGE2, STAGE3, angDiff, flightBeats };
 })();
 
 /* ================= STAGE MODE: a designed level synced to music ================= */
@@ -1736,6 +1794,13 @@ const SECTIONS2 = [
   { at: 72, name: '역류', hue: 312, ph: 300 }, { at: 88, name: '쌍둥이의 춤', hue: 330, ph: 320 }, { at: 120, name: '착륙', hue: 384, ph: 30 }];
 const SKY_HUE2 = [[0, 268], [40, 284], [56, 236], [72, 262], [87.5, 300], [88, 318], [118, 338], [124, 384]];
 const PLANET_HUE2 = [[0, 286], [40, 300], [56, 214], [72, 276], [86, 312], [88, 334], [118, 350]];
+// Stage 3: deep violet, a magenta first drop, a near-black singularity, cyan-violet finale, gold when light escapes
+const SECTIONS3 = [
+  { at: 0, name: '심장 박동', hue: 255, ph: 250 }, { at: 8, name: '지평선 너머', hue: 262, ph: 255 },
+  { at: 40, name: '중력 우물', hue: 280, ph: 270 }, { at: 56, name: '낙하', hue: 300, ph: 290 }, { at: 64, name: '첫 드롭', hue: 318, ph: 305 },
+  { at: 96, name: '특이점', hue: 240, ph: 230 }, { at: 112, name: '두 번째 낙하', hue: 300, ph: 290 }, { at: 120, name: '블랙홀 스윙', hue: 330, ph: 200 }, { at: 152, name: '탈출', hue: 400, ph: 40 }];
+const SKY_HUE3 = [[0, 255], [40, 272], [56, 290], [63.5, 300], [64, 322], [95.5, 330], [96, 238], [112, 280], [119.5, 305], [120, 335], [150, 352], [154, 404]];
+const PLANET_HUE3 = [[0, 262], [40, 280], [64, 318], [96, 236], [112, 290], [120, 190], [150, 210]];
 let SECTIONS = SECTIONS1, SKY_HUE = SKY_HUE1, PLANET_HUE = PLANET_HUE1;
 function loadStats(n) {
   let st = store.get('orbit.stage' + n, null);
@@ -1775,6 +1840,7 @@ const tolLate = () => learning() ? LEARN.late : STG && STG.practice ? PRACTICE.l
 const playRate = () => STG && STG.practice && mode === 'stage' ? PRACTICE.rate : 1;
 const HINT_STAGE = '링이 목표 고리에 겹칠 때 탭하세요. 음악의 박자에 맞춰져 있어요';
 const HINT_REV = '이 행성은 한 박자 뒤에 방향이 뒤집혀요. 뒤집힌 다음 화살표에서 탭하세요';
+const HINT_SWING = '블랙홀은 한 박자 뒤에 두 배로 빨라져요. 빨라진 다음 화살표에서 탭하세요';
 const HINT_ENDLESS = $('hint').textContent;
 
 /* ---- music ---- */
@@ -2049,6 +2115,128 @@ function playStep2(bus, i, t) {
   const mel = MELODY.get(i);
   if (mel && mel.pickup) box(bus, t, mel.m, 0.07, 0.6, send);
 }
+/* ---- Stage 3 song: "블랙홀 스윙" (Black Hole Swing), F# minor, 124 BPM, tech/core ----
+   A heartbeat in the dark, a four-on-the-floor run, a half-time gravity well with a wobbling bass, a fall of
+   snare rolls into the first drop, a near-silent singularity, a second fall, and a last drop that resolves to
+   F# major. Every swing is a whoosh that climbs for a beat and lands as a sub drop on the swing. */
+const CH3 = { 'F#m': [54, 57, 61], D: [54, 57, 62], A: [57, 61, 64], E: [56, 59, 64], Bm: [54, 59, 62], 'C#': [56, 61, 65], 'F#': [54, 58, 61] };
+const RT3 = { 'F#m': 42, D: 38, A: 45, E: 40, Bm: 47, 'C#': 37, 'F#': 42 };
+const BARS3 = [].concat(
+  ['F#m', 'F#m'],                                          // heartbeat
+  ['F#m', 'D', 'A', 'E', 'F#m', 'D', 'A', 'E'],            // past the horizon
+  ['Bm', 'D', 'F#m', 'C#'],                                // gravity well
+  ['D', 'E'],                                              // the fall
+  ['F#m', 'D', 'A', 'E', 'F#m', 'D', 'A', 'E'],            // drop one
+  ['Bm', 'A', 'D', 'C#'],                                  // singularity
+  ['D', 'E'],                                              // the second fall
+  ['F#m', 'D', 'A', 'E', 'F#m', 'D', 'A', 'C#'],           // the last drop
+  ['F#', 'F#']);                                           // light escapes: F# major
+const chordAt3 = bar => CH3[BARS3[clamp(bar, 0, BARS3.length - 1)]];
+const rootAt3 = bar => RT3[BARS3[clamp(bar, 0, BARS3.length - 1)]];
+const sec3 = b => b < 8 ? 0 : b < 40 ? 1 : b < 56 ? 2 : b < 64 ? 3 : b < 96 ? 4 : b < 112 ? 5 : b < 120 ? 6 : b < 152 ? 7 : 8;
+let SWSTEPS = new Set();   // 16th steps where a black hole planet swings
+function melody3() {
+  const M = new Map(), ch = SB.def.chart;
+  const SC = [57, 59, 61, 64, 66, 69, 71, 73, 76, 78, 81];   // F# minor pentatonic, A3..A5
+  const MV = [2, -1, 1, 1, -2, 2, -1, -1, 3, -2, 1, -1];
+  const swTaps = new Set(SB.planets.filter(p => p.swT).map(p => Math.round(p.tRel / SBEAT * 4)));
+  let idx = 4;
+  ch.forEach((b, j) => {
+    const gapPrev = j ? b - ch[j - 1] : 9, gap = j < ch.length - 1 ? ch[j + 1] - b : 4, step = Math.round(b * 4);
+    idx = gapPrev >= 4 ? 4 : clamp(idx + MV[j % MV.length], 1, 9);
+    if (swTaps.has(step)) idx = clamp(idx + 3, 5, 10);              // the release out of a swing leaps up
+    if ((b >= 64 && b < 96) || b >= 120) idx = clamp(idx, 3, 10);
+    if (b >= 58 && b < 64) idx = clamp(1 + Math.round(b - 58), 1, 7);   // the fall climbs one step a beat
+    if (b >= 113 && b < 120) idx = clamp(2 + Math.round(b - 113), 2, 9);
+    let m = SC[idx];
+    if (Math.abs(b % 2) < 1e-6) {
+      const pcs = chordAt3(Math.floor(b / 4)).map(x => x % 12);
+      let best = m, bd = 99;
+      for (const c of SC) if (pcs.includes(c % 12) && Math.abs(c - m) < bd) { bd = Math.abs(c - m); best = c; }
+      m = best; idx = SC.indexOf(m);
+    }
+    if (j === ch.length - 1) m = 78;
+    M.set(step, { m, dur: Math.min(gap, 2) * SBEAT * 0.8 });
+  });
+  [[6, 61], [6.5, 64], [7, 66], [7.5, 69]].forEach(([b, m]) => M.set(b * 4, { m, dur: SBEAT * 0.4, pickup: true }));
+  return M;
+}
+function drumAt3(i) {
+  const b = i / 4, pos = i % 16, o = { kick: 0, clap: 0, hat: 0, rim: 0, crash: 0, snare: 0, flip: 0, core: 0 };
+  if (SWSTEPS.has(i) || REVSTEPS.has(i)) o.flip = 1;
+  const sec = sec3(b);
+  if (sec === 0) { if (b >= 4 && (pos === 0 || pos === 3)) o.kick = pos ? 0.35 : 0.5; }
+  else if (sec === 1) { if (pos % 4 === 0) { o.kick = 0.62; o.core = b >= 24 ? 1 : 0; } if (pos % 4 === 2) o.hat = 0.045; if (b >= 24 && pos % 2 === 1) o.hat = 0.02; if (b >= 16 && (pos === 4 || pos === 12)) o.clap = 0.13; if (b === 8) o.crash = 0.1; }
+  else if (sec === 2) { if (pos === 0 || pos === 10) o.kick = 0.85; if (pos === 8) o.clap = 0.3; if (pos % 2 === 0) o.hat = pos % 4 === 2 ? 0.06 : 0.03; if (b === 40) o.crash = 0.14; }
+  else if (sec === 3 || sec === 6) {
+    const st = sec === 3 ? 56 : 112;
+    if (pos % 4 === 0 && (sec === 3 || b >= 116)) o.kick = 0.85;
+    const dens = b < st + 4 ? 4 : b < st + 6 ? 2 : 1;
+    if (b < st + 7.75 && i % dens === 0) o.snare = 0.05 + (b - st) * 0.014;
+  }
+  else if (sec === 4 || sec === 7) {
+    if (pos % 4 === 0) { o.kick = 0.95; o.core = 1; }
+    if (pos === 4 || pos === 12) o.clap = 0.3;
+    o.hat = pos % 4 === 2 ? 0.1 : 0.035;
+    if (b === 64 || b === 80 || b === 120 || b === 136) o.crash = 0.22;
+  }
+  else if (sec === 5) { if (b >= 100 && (pos === 0 || pos === 3)) o.kick = pos ? 0.3 : 0.45; if (b === 96) o.crash = 0.12; }
+  else if (b === 152) { o.kick = 1; o.core = 1; o.crash = 0.25; }
+  return o;
+}
+function vCore(bus, t, vol) {   // the "core" in the kick: a short square click and a little distortion-like grit
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = 'square'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(50, t + 0.06);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.08 * vol, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+  o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.1);
+  vNoise(bus, t, 0.012, 'highpass', 3000, 0.08 * vol, 0.7);
+}
+function vDrop(bus, t, from, to, dur, vol) {   // a pitch falling away: the sub drop under a swing
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + 0.02);
+}
+function playStep3(bus, i, t) {
+  const b = i / 4, bar = Math.floor(i / 16), pos = i % 16, end = SB.def.endBeat;
+  if (b >= end) return;
+  const ch = chordAt3(bar), root = rootAt3(bar), sec = sec3(b), d = drumAt3(i), send = mus.send, r = mus.rate;
+  if (d.kick) vKick(bus, t, d.kick);
+  if (d.core) vCore(bus, t, d.kick);
+  if (d.clap) vNoise(bus, t, 0.16, 'bandpass', 1600, d.clap, 1.1);
+  if (d.hat) vNoise(bus, t, 0.035, 'highpass', 8200, d.hat);
+  if (d.snare) { vNoise(bus, t, 0.08, 'bandpass', 1800 + (b % 56) * 30, d.snare, 1.2); if ((sec === 3 || sec === 6) && b % 8 >= 6.5) vNoise(bus, t + STEP / r / 2, 0.06, 'bandpass', 2400, d.snare * 0.8, 1.2); }
+  if (d.crash) vNoise(bus, t, 2, 'highpass', 4500, d.crash, 0.5);
+  if (i === 56 * 4) vRiser(bus, t, 7.5 * SBEAT / r);
+  if (i === 112 * 4) vRiser(bus, t, 7.5 * SBEAT / r);
+  // swings: a whoosh climbs through the beat before, the swing lands as a sub drop with a bright chord
+  if (SWSTEPS.has(i + 4)) { vNoiseSwell(bus, t, SBEAT / r, 0.12, 400, 6500); vSwell(bus, t, ch[2] + 12, SBEAT / r, 'sawtooth', 0.03, 3000, send); }
+  if (SWSTEPS.has(i)) { vDrop(bus, t, 140, 38, 0.5, 0.5); ch.forEach(m => vTone(bus, t, m + 24, 0.4, 'triangle', 0.03, null, 0.004, send)); }
+  if (REVSTEPS.has(i + 4)) vNoiseSwell(bus, t, SBEAT / r, 0.1, 700, 5200);
+  if (REVSTEPS.has(i)) vKick(bus, t, 0.5);
+  // the black hole's hum: a low swell, bar by bar, in the dark sections
+  if ((sec === 0 || sec === 5) && pos === 0) vSwell(bus, t, root, SBEAT * 4 / r, 'sine', 0.08, 300);
+  // pads
+  if ((sec === 0 || sec === 2 || sec === 5) && pos === 0) ch.forEach(m => vSwell(bus, t, m, SBEAT * 4 / r, 'triangle', sec === 5 ? 0.05 : 0.035, 1600, send));
+  if ((sec === 1 || sec === 4 || sec === 7) && pos === 0) ch.forEach(m => vTone(bus, t, m, SBEAT * 4, 'triangle', 0.022, 1300, 0.2));
+  if (sec === 8 && pos === 0 && b < end - 4) ch.forEach(m => vTone(bus, t, m, SBEAT * 8, 'triangle', 0.05, 1500, 0.3, send));
+  if (sec === 8 && pos % 2 === 0 && b < end - 4) box(bus, t, [66, 70, 73, 78, 82, 85][(i >> 1) % 6] + 12, 0.03, 0.8, send);
+  // bass
+  if (sec === 1 && pos % 4 === 2) vTone(bus, t, root, 0.2, 'sawtooth', 0.075, 700);
+  if (sec === 2 && pos % 2 === 0) vTone(bus, t, root, 0.2, 'sawtooth', 0.1, pos % 4 === 0 ? 320 : 1500);   // the wobble: closed, open, closed, open
+  if ((sec === 3 || sec === 6) && pos % 2 === 0 && (sec === 3 || b >= 116)) vTone(bus, t, root, 0.15, 'sawtooth', 0.1, 900 + (b % 8) * 150);
+  if ((sec === 4 || sec === 7) && pos % 2 === 0 && pos % 4 !== 0) vTone(bus, t, root + (pos % 8 === 6 ? 12 : 0), 0.16, 'sawtooth', 0.12, 1000);
+  if ((sec === 4 || sec === 7) && pos % 4 === 0) vTone(bus, t, root, 0.1, 'sine', 0.12, null, 0.004);
+  // arpeggio: a filtered square that opens through the intro and the run, wide open in the drops
+  const arp = [ch[0], ch[1], ch[2], ch[0] + 12, ch[2], ch[1]];
+  if (sec === 0 && pos % 2 === 0) vTone(bus, t, arp[(i >> 1) % 6] + 12, 0.12, 'square', 0.02, 300 + b * 180);
+  if (sec === 1 && !TAPS.has(i)) vTone(bus, t, arp[i % 6] + 12, 0.07, 'square', 0.011, 1000 + (b - 8) * 35);
+  if ((sec === 4 || sec === 7) && !TAPS.has(i)) vTone(bus, t, arp[i % 6] + 24, 0.06, 'square', 0.014, 2800);
+  // supersaw stabs on the off-beats of the drops
+  if ((sec === 4 || sec === 7) && [0, 3, 6, 10, 12].includes(pos) && bar % 2 === 0) for (const m of ch) for (const det of [-0.12, 0, 0.12]) vTone(bus, t, m + 12 + det, 0.13, 'sawtooth', 0.012, 2600);
+  const mel = MELODY.get(i);
+  if (mel && mel.pickup) vTone(bus, t, mel.m, mel.dur, 'sawtooth', 0.04, 2000);
+}
 const SONGS = [null, {
   key: 0, drum: i => drumAt1(i), step: (bus, i, t) => playStep1(bus, i, t), melody: () => melody1(), chordAt: bar => CHORD[chordAt(bar)],
   voice: b => b < 58 ? 'tri' : b < 74 ? 'triQuiet' : b < 88 ? 'leadEcho' : 'lead',
@@ -2059,6 +2247,11 @@ const SONGS = [null, {
   voice: b => b < 56 ? 'bell' : b < 72 ? 'bellEcho' : b < 88 ? 'leadEcho' : 'lead',
   bd: { aurora: [40, 56], dust: [56, 72], streak: [72, 88], drop: [88, 120], dawn: [120, 170] }, spin: -1, dropHue: 300, twin: true,
   sections: SECTIONS2, sky: SKY_HUE2, planet: PLANET_HUE2, hint: HINT_STAGE,
+}, {
+  key: -3, drum: i => drumAt3(i), step: (bus, i, t) => playStep3(bus, i, t), melody: () => melody3(), chordAt: bar => chordAt3(bar),
+  voice: b => b < 96 || b >= 112 ? 'lead' : 'leadEcho',
+  bd: { aurora: [40, 56], dust: [96, 112], streak: [112, 120], drop: [120, 152], dawn: [152, 190] }, spin: 1, dropHue: 285, hole: true,
+  sections: SECTIONS3, sky: SKY_HUE3, planet: PLANET_HUE3, hint: HINT_STAGE,
 }];
 let SONG = SONGS[1];
 function useStage(n) {
@@ -2068,6 +2261,7 @@ function useStage(n) {
   PRACTICE_CPS = SB.def.chart.filter((b, i) => i > 0 && i % PRACTICE.every === 0);
   TAPS = new Set(SB.def.chart.map(b => Math.round(b * 4)));
   REVSTEPS = new Set(SB.planets.filter(p => p.revT).map(p => Math.round(p.revT / SBEAT * 4)));
+  SWSTEPS = new Set(SB.planets.filter(p => p.swT).map(p => Math.round(p.swT / SBEAT * 4)));
   buildLearnTicks();
   MELODY = SONG.melody();
   stats1 = STATS[n];
@@ -2226,8 +2420,10 @@ function stagePlanets() {
   }));
 }
 // A reversing planet runs backward (-dir) until revT, then forward (dir) into the release.
+// A black hole planet (swing) turns at omega until swT, then at twice that into the release.
 const designAngle = (p, t) => p.goal ? p.thIn + p.dir * p.omega * (t - p.tc)
   : p.revT && t < p.revT ? p.thRel - p.dir * p.omega * (p.tRel - p.revT) + p.dir * p.omega * (p.revT - t)
+  : p.swT ? (t >= p.swT ? p.thRel - p.dir * 2 * p.omega * (p.tRel - t) : p.thRel - p.dir * (2 * p.omega * (p.tRel - p.swT) + p.omega * (p.swT - t)))
   : p.thRel - p.dir * p.omega * (p.tRel - t);
 const spinDir = (p, t) => p.revT && t < p.revT ? -p.dir : p.dir;
 function startStage(practice, n = STAGE_N) {
@@ -2324,6 +2520,7 @@ function stageCapture(tgt, d, t) {
     else vNoise(mus.bus, AC.currentTime + 0.002, 0.14, 'highpass', 8500, 0.05);
   }
   if (tgt.revT && !STG.revHinted) { STG.revHinted = true; $('hint').textContent = HINT_REV; $('hint').hidden = false; s.revHint = true; }
+  if (tgt.swT && !STG.swHinted) { STG.swHinted = true; $('hint').textContent = HINT_SWING; $('hint').hidden = false; s.revHint = true; }
   const cb = SB.def.chart[s.k];
   if (STG.practice && PRACTICE_CPS.includes(cb) && STG.cpBeat !== cb) { STG.cpBeat = cb; addText(tgt.x, tgt.y - tgt.R - 16, '체크포인트', '#7fe3ff', 15); }
   if (tgt.goal) stageCleared();
@@ -2862,6 +3059,13 @@ function updateStage(dt) {
   }
   // the twin stars in the backdrop turn with the reversals
   { let sign = 1; for (const q of G.planets) if (q.revT && q.revT <= t) sign = -sign; s.twinA = (s.twinA || 0) + sign * dt * 0.9; s.twinSign = sign; }
+  if (P.state === 'orbit' && P.p.swT && !P.p.swung && t >= P.p.swT) {
+    const p = P.p; p.swung = true; p.pulse = 1;
+    for (let i = 0; i < 3; i++) s.rings.push({ x: p.x, y: p.y, r: p.rho + 40 + i * 24, grow: -150 - i * 40, life: 0.32 + i * 0.06, max: 0.32 + i * 0.06, col: '200,160,255', w: 3 - i * 0.6 });
+    for (let i = 0; i < 22; i++) { const a = rand(0, TAU), d = rand(50, 90); addPart(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, -Math.cos(a) * rand(90, 180), -Math.sin(a) * rand(90, 180), rand(0.3, 0.5), 270, rand(1.4, 2.4)); }
+    addText(P.x, P.y - 22, '스윙', '#c9a6ff', 15);
+    G.shake = Math.max(G.shake, reduceMotion ? 0 : 4); s.flipFlash = 1; buzz(10);
+  }
   if (P.state === 'orbit' && P.p.revT && !P.p.flipped && t >= P.p.revT) {
     const p = P.p; p.flipped = true; p.spin = -p.spin; p.pulse = 1;
     s.rings.push({ x: p.x, y: p.y, r: p.rho, grow: 120, life: 0.45, max: 0.45, col: '255,140,220', w: 4 });
@@ -3007,6 +3211,7 @@ function drawStageBackdrop() {
     }
   }
   if (SONG.twin) drawTwinBackdrop(b, beatEase, fr);
+  if (SONG.hole) drawHoleBackdrop(b, beatEase, fr);
   w = secWeight(b, BDR.dawn[0], BDR.dawn[1]);
   if (w > 0) {   // dawn along the horizon at the landing
     const g = ctx.createLinearGradient(0, VH, 0, VH * 0.35);
@@ -3048,10 +3253,12 @@ function drawTwinBackdrop(b, beatEase, fr) {
   if (w > 0) {
     const step = 70, off = (beatEase * 18) % step, a = (0.05 + 0.16 * kick + 0.1 * s.clap) * w;
     ctx.strokeStyle = `hsla(${SONG.dropHue + 20},100%,75%,${a})`; ctx.lineWidth = 1.4;
+    ctx.beginPath();   // one path, one stroke
     for (let x = -VH; x < VW + VH; x += step) {
-      ctx.beginPath(); ctx.moveTo(x + off, 0); ctx.lineTo(x + off + VH * 0.6, VH); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x - off + VH * 0.6, 0); ctx.lineTo(x - off, VH); ctx.stroke();
+      ctx.moveTo(x + off, 0); ctx.lineTo(x + off + VH * 0.6, VH);
+      ctx.moveTo(x - off + VH * 0.6, 0); ctx.lineTo(x - off, VH);
     }
+    ctx.stroke();
   }
   // build: the sky pulses brighter on each beat as the riser climbs
   const bw = secWeight(b, BDR.streak[0], BDR.streak[1]);
@@ -3060,6 +3267,49 @@ function drawTwinBackdrop(b, beatEase, fr) {
     const g = ctx.createLinearGradient(0, VH, 0, 0);
     g.addColorStop(0, `hsla(${G.hue + 30},100%,65%,${(0.04 + 0.14 * k) * pulse * bw})`); g.addColorStop(1, `hsla(${G.hue + 30},100%,65%,0)`);
     ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
+  }
+}
+// Stage 3's sky: a giant black hole low in the sky. Concentric rings turn around it in alternating
+// directions and tighten on every kick; its accretion disk spins faster in the drops; in the drops a
+// scan-line grid scrolls on the beat. The rings are the stage's circle motif.
+function drawHoleBackdrop(b, beatEase, fr) {
+  const s = G.stage, kick = s.kick, sec = sec3(b), drop = sec === 4 || sec === 7, quiet = sec === 0 || sec === 5;
+  const cx = VW * 0.5, cy = VH * 0.32 + Math.sin(G.time * 0.2) * 8, R = Math.min(VW, VH) * 0.16;
+  const tm = G.time, spin = drop ? 1.6 : quiet ? 0.25 : 0.7;
+  // rings: the circle motif
+  const rings = gfx().bd >= 2 ? 7 : 4;
+  for (let k = 0; k < rings; k++) {
+    const rr = R * (1.6 + k * 0.55) * (1 - 0.05 * kick * (k % 2 ? 1 : 0.6)), dir = k % 2 ? -1 : 1;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(tm * spin * 0.15 * dir * (1 + k * 0.1) + beatEase * 0.08 * dir);
+    ctx.strokeStyle = `hsla(${G.hue + k * 12},90%,${68 + 8 * kick}%,${(quiet ? 0.08 : 0.13) + 0.1 * kick * (k < 3 ? 1 : 0.4)})`;
+    ctx.lineWidth = k < 2 ? 2.2 : 1.4; ctx.setLineDash(k % 3 === 0 ? [] : [rr * 0.5, rr * 0.18]);
+    ctx.beginPath(); ctx.arc(0, 0, rr, 0, TAU); ctx.stroke(); ctx.restore();
+  }
+  ctx.setLineDash([]);
+  // the accretion disk, behind and in front of the core
+  const disk = back => {
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(-0.28); ctx.scale(1, 0.26);
+    for (let k = 0; k < 4; k++) {
+      const rr = R * (1.25 + k * 0.28);
+      ctx.strokeStyle = `hsla(${G.hue + 50 - k * 18},100%,${70 - k * 6}%,${(0.55 - k * 0.1) * (back ? 0.6 : 1) * (0.7 + 0.5 * kick)})`; ctx.lineWidth = 7 - k * 1.3;
+      ctx.setLineDash([rr * 0.8, rr * 0.3]); ctx.lineDashOffset = -tm * spin * rr * (1 + k * 0.25);
+      ctx.beginPath(); ctx.arc(0, 0, rr, back ? Math.PI : 0, back ? TAU : Math.PI); ctx.stroke();
+    }
+    ctx.setLineDash([]); ctx.restore();
+  };
+  disk(true);
+  const core = ctx.createRadialGradient(cx, cy, R * 0.3, cx, cy, R * 1.05);
+  core.addColorStop(0, 'rgba(0,0,0,0.95)'); core.addColorStop(0.85, 'rgba(2,1,8,0.95)'); core.addColorStop(1, `hsla(${G.hue + 40},100%,80%,${0.6 + 0.3 * kick})`);
+  ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = core; ctx.beginPath(); ctx.arc(cx, cy, R * 1.05, 0, TAU); ctx.fill(); ctx.restore();
+  disk(false);
+  // tech: a scan-line grid that scrolls one cell per beat in the drops
+  if (drop && gfx().bd >= 1) {
+    const cell = 46, off = (beatEase * cell) % cell, a = 0.05 + 0.12 * kick;
+    ctx.strokeStyle = `hsla(${SONG.dropHue},100%,72%,${a})`; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let y = VH * 0.55 + off; y < VH; y += cell) { ctx.moveTo(0, y); ctx.lineTo(VW, y); }
+    for (let x = (VW / 2) % cell; x < VW; x += cell) { ctx.moveTo(x, VH * 0.55); ctx.lineTo(VW / 2 + (x - VW / 2) * 1.8, VH); }
+    ctx.stroke();
   }
 }
 function drawStageGuides() {
@@ -3099,14 +3349,6 @@ function drawStageGuides() {
       ctx.beginPath(); ctx.moveTo(5, 0); ctx.lineTo(-3, -4.5); ctx.lineTo(-3, 4.5); ctx.closePath(); ctx.fill(); ctx.restore();
     }
   }
-  // the route ahead, drawn as a faint constellation
-  ctx.setLineDash([2, 8]); ctx.lineWidth = 1.2;
-  for (let i = Math.max(0, s.k - 1); i < Math.min(G.planets.length - 1, s.k + 7) && !s.cleared; i++) {
-    const a = G.planets[i], c = G.planets[i + 1];
-    ctx.strokeStyle = `hsla(${c.hue},70%,80%,${i < s.k ? 0.06 : 0.16})`;
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(c.x, c.y); ctx.stroke();
-  }
-  ctx.setLineDash([]);
   // attempt counter written into the level, by the start
   if (STG) {
     const p0 = G.planets[G.stage.startBeat > 0 ? Math.max(0, SB.def.chart.indexOf(STG.cpBeat)) : 0];
@@ -3165,7 +3407,7 @@ function drawStageGuides() {
       const q = G.planets[i]; if (q.goal) break;
       const al = shown === 0 ? 0.42 : 0.2, nx = G.planets[i + 1];
       const sweep = (from, to, t0, t1, dir, col, lw) => {   // the angle covered between two times, never more than one turn
-        const span = Math.min(TAU - 0.01, q.omega * (t1 - t0)); if (span <= 0.02) return;
+        const span = Math.min(TAU - 0.01, Math.abs(designAngle(q, t1) - designAngle(q, t0))); if (span <= 0.02) return;
         ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.arc(q.x, q.y, q.rho, from, from + dir * span, dir < 0); ctx.stroke(); ctx.lineCap = 'butt';
       };
@@ -3184,11 +3426,6 @@ function drawStageGuides() {
       }
       // the release arrow and the flight that follows it
       const ra = q.thRel, gx = q.x + Math.cos(ra) * q.rho, gy = q.y + Math.sin(ra) * q.rho, hd = ra + q.dir * Math.PI / 2;
-      if (nx) {
-        const len = Math.max(0, Math.hypot(nx.x - gx, nx.y - gy) - nx.R);
-        ctx.setLineDash([3, 7]); ctx.strokeStyle = `rgba(255,220,170,${al * 0.7})`; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + Math.cos(hd) * len, gy + Math.sin(hd) * len); ctx.stroke(); ctx.setLineDash([]);
-      }
       ctx.save(); ctx.translate(gx, gy); ctx.rotate(hd); ctx.scale(1.15, 1.15);
       ctx.fillStyle = `rgba(127,227,255,${al + 0.1})`;
       ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(-5, -8); ctx.lineTo(-1, 0); ctx.lineTo(-5, 8); ctx.closePath(); ctx.fill();
@@ -3199,6 +3436,14 @@ function drawStageGuides() {
   if (P.state !== 'orbit' || P.p.goal) return;
   const p = P.p, tgt = G.planets[s.k + 1], lead = (p.tRel - t) / SBEAT, half = SBEAT / 2;
   const relA = p.thRel, near = clamp(1 - lead / 2, 0, 1);
+  // a black hole about to swing: a violet ring closes onto the orbit at the swing
+  if (p.swT && t < p.swT) {
+    const u = clamp((p.swT - t) / SBEAT, 0, 1);
+    ctx.strokeStyle = `rgba(200,160,255,${0.35 + 0.55 * (1 - u)})`; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.rho + 4 + u * 70, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = `rgba(200,160,255,${0.2 + 0.3 * (1 - u)})`; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.rho + 4 + u * 110, 0, TAU); ctx.stroke();
+  }
   // a planet about to reverse: arrows show the backward spin, a ring closes onto the orbit at the flip
   if (p.revT && t < p.revT) {
     const u = clamp((p.revT - t) / SBEAT, 0, 1), d0 = -p.dir;
@@ -3212,14 +3457,14 @@ function drawStageGuides() {
     }
   }
   // fuse: the stretch of orbit still to travel before the release, burning down toward the gate
-  if (lead > 0 && lead < 4 && !(p.revT && t < p.revT)) {
+  if (lead > 0 && lead < 4 && !(p.revT && t < p.revT) && !(p.swT && t < p.swT)) {
     const a0 = P.a, a1 = designAngle(p, p.tRel);
     ctx.strokeStyle = `rgba(127,227,255,${0.18 + 0.5 * near})`; ctx.lineWidth = 3 + 3 * near; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.arc(p.x, p.y, p.rho, a0, a1, p.dir < 0); ctx.stroke(); ctx.lineCap = 'butt';
   }
   // count-in dots every half beat along the orbit
   for (let j = 1; j <= 8; j++) {
-    const tj = p.tRel - j * half; if (tj <= t || (p.revT && tj < p.revT)) break;
+    const tj = p.tRel - j * half; if (tj <= t || (p.revT && tj < p.revT) || (p.swT && tj < p.swT)) break;
     const aj = designAngle(p, tj), on = j % 2 === 0;
     const jx = p.x + Math.cos(aj) * p.rho, jy = p.y + Math.sin(aj) * p.rho;
     ctx.fillStyle = on ? `rgba(238,240,255,${0.55 + 0.35 * s.bump})` : 'rgba(238,240,255,0.35)';
@@ -3257,12 +3502,7 @@ function drawStageGuides() {
     ctx.beginPath(); ctx.arc(tgt.x, tgt.y, rr, 0, TAU); ctx.stroke();
     if (Math.abs(lead) < 0.12) { ctx.fillStyle = 'rgba(127,227,255,0.12)'; ctx.beginPath(); ctx.arc(tgt.x, tgt.y, tgt.R, 0, TAU); ctx.fill(); }
   }
-  const { pts } = predict(0.35);
-  for (let i = 4; i < pts.length; i += 6) {
-    const k2 = 1 - i / pts.length;
-    ctx.fillStyle = `rgba(255,220,170,${k2 * 0.5})`;
-    ctx.beginPath(); ctx.arc(pts[i], pts[i + 1], 1.6, 0, TAU); ctx.fill();
-  }
+
 }
 $('menuBtn').addEventListener('click', e => { e.stopPropagation(); if (mode === 'stage' || mode === 'play') pauseGame(); else if (mode !== 'paused') toMenu(); });
 $('clearAgain').addEventListener('click', () => startStage(STG ? STG.practice : false, STAGE_N));
@@ -4047,12 +4287,22 @@ const M3 = (() => {
 refreshBest();
 enterMenu();
 let lastT = performance.now();
-let lastDraw = 0, fpsN = 0, fpsT = 0, fpsVal = 0;
+var lastDraw = 0, fpsN = 0, fpsT = 0, fpsVal = 0, frameEma = 0, dynSlow = 0, dynFast = 0;   // var: the settings screen reads fpsVal while the page is still starting
+function adaptResolution(ms, dt) {
+  const playing = mode === 'stage' || mode === 'play';
+  if (!playing) { if (DYN !== 1) { DYN = 1; resize(); } dynSlow = dynFast = 0; return; }
+  const target = SET.fps ? 1000 / SET.fps : 1000 / 60;
+  frameEma += (Math.min(100, ms) - frameEma) * 0.1;
+  if (frameEma > target * 1.2) { dynSlow += dt; dynFast = 0; } else if (frameEma < target * 0.95) { dynFast += dt; dynSlow = 0; } else { dynSlow = dynFast = 0; }
+  if (dynSlow > 0.5 && DYN > 0.55) { DYN = Math.max(0.55, DYN * 0.85); dynSlow = 0; frameEma = target; resize(); }
+  else if (dynFast > 3 && DYN < 1) { DYN = Math.min(1, DYN / 0.85); dynFast = 0; resize(); }
+}
 function frame(t) {
   requestAnimationFrame(frame);
   if (SET.fps && t - lastDraw < 1000 / SET.fps - 2) return;   // frame limit: skip until the next slot
-  lastDraw = t;
+  const ms = t - lastDraw; lastDraw = t;
   const dt = Math.min(0.05, Math.max(0, (t - lastT) / 1000)); lastT = t;
+  adaptResolution(ms, dt);
   update(dt); draw(); chromeTick(dt);
   { const bt = botOn && devMode && (mode === 'stage' || mode === 'play' || mode === 'paused'); if ($('botTag').hidden === bt) $('botTag').hidden = !bt; }
   fpsN++; if (t - fpsT >= 500) { fpsVal = Math.round(fpsN * 1000 / (t - fpsT)); fpsN = 0; fpsT = t; showFps(); }

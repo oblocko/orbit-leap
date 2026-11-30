@@ -5,7 +5,11 @@ const { root, newContext } = require('./harness');
   const b = await chromium.launch(), ctx = await newContext(b, { viewport: { width: 390, height: 844 } });
   const pg = await ctx.newPage(), errs = [];
   pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });   // fonts are blocked on purpose
-  await pg.addInitScript(() => localStorage.setItem('orbit.stage1', JSON.stringify({ tries: 1, best: 100, clears: 1, firstClear: 1, bestPractice: 0, hist: [100] })));
+  await pg.addInitScript(() => {
+    localStorage.setItem('orbit.stage1', JSON.stringify({ tries: 1, best: 100, clears: 1, firstClear: 1, bestPractice: 0, hist: [100] }));
+    // every setting away from its default: a saved setting must never break the start
+    localStorage.setItem('orbit.settings', JSON.stringify({ vol: { master: 60, music: 50, voice: 70, sfx: 40 }, gfx: 0, fps: 30, showFps: true, shake: false, flash: false, arrows: false, judge: false, buzz: false }));
+  });
   await pg.goto('file://' + path.join(root, 'index.html')); await pg.waitForTimeout(900);
   let ok = true;
   for (const n of [0, 1]) {

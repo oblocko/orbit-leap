@@ -46,6 +46,15 @@ The second stage (112 BPM), unlocked by finishing Stage 1. Faster and denser lea
 - **Rewind:** a slow middle section where the music sounds like it is playing backward. One big planet takes a full lap.
 - **Finale:** a fast run to the end, landing on a bright D major chord.
 
+## Stage 3 · Black Hole Swing (블랙홀 스윙)
+
+The third stage (124 BPM), unlocked by finishing Stage 2. A tech/core song with two drops, mixing every trick so far.
+
+- **Black hole swing:** land on a black hole planet (a dark core inside a glowing disk) and it turns at normal speed for one beat, then on the beat it **whips you round at double speed**. Tap at the arrow after it speeds up. A violet ring closes onto the orbit just before the swing.
+- **The fall:** right before each drop, a fast run of one tap per beat.
+- **Reversals:** Stage 2's reversing planets come back.
+- **Ending:** past the last drop, you escape on a bright F# major chord.
+
 ### Practice mode
 
 Turn it on in the stage select screen. It works on every stage.

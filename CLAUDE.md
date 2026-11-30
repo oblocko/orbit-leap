@@ -21,11 +21,11 @@ node test-endless.js 20 10         # 개발자 봇이 무한 모드를 비행: �
 ```
 
 스테이지나 판정을 바꾸면 `test-bot.js`의 클리어율을 바꾸기 전과 비교합니다.
-기준(2026-11, 30회): 스테이지 1은 ±80ms 30/30, ±100ms 약 17/30. 스테이지 2는 ±60ms 27/30, ±80ms 약 15/30.
+기준(2026-11, 30회): 스테이지 1은 ±80ms 30/30, ±100ms 약 17/30. 스테이지 2는 ±60ms 26/30, ±80ms 약 17/30. 스테이지 3은 ±40ms 29/30, ±60ms 약 16/30, ±80ms 약 3/30.
 
 ## 새 스테이지 추가
 
-1. `SBUILD` 안에 `STAGE3`처럼 정의를 추가합니다: `name`, `bpm`, `endBeat`, `early`/`late`, `chart`(탭 박자), `styles`(lap/big/small/flip/long/rev), `world`(메뉴 섬: `art`, `hue`, `sky`).
+1. `SBUILD` 안에 `STAGE3`처럼 정의를 추가합니다: `name`, `bpm`, `endBeat`, `early`/`late`, `chart`(탭 박자), `styles`(lap/big/small/flip/long/rev/swing), `world`(메뉴 섬: `art`, `hue`, `sky`).
 2. `DEFS` 배열에 넣고, `PLANNED`에 같은 스테이지가 있으면 뺍니다.
 3. `SONGS` 배열의 같은 번호 자리에 곡을 추가합니다: `step`(16분음표마다 소리), `drum`(화면 효과와 공유), `melody`, `voice`, `chordAt`, `key`, `bd`(배경 구간), `sections`/`sky`/`planet`(색).
 4. 메뉴, 기록, 별, 잠금(앞 스테이지 완주 시 열림), 개발자 패널, 기록 초기화는 자동으로 따라옵니다.
@@ -45,7 +45,8 @@ node test-endless.js 20 10         # 개발자 봇이 무한 모드를 비행: �
 
 ## 코드 구조 메모
 
-- 스테이지 배치는 `SBUILD`(`STAGE1`, `STAGE2` 정의 + `buildStage`)가 차트와 스타일 태그로 만듭니다.
+- 스테이지 배치는 `SBUILD`(`STAGE1`~`STAGE3` 정의 + `buildStage`)가 차트와 스타일 태그로 만듭니다. 기믹: `rev`(역회전, 스테이지 2), `swing`(블랙홀: 1박 뒤 두 배 속도, 스테이지 3).
+- 화면 그리기가 목표 프레임보다 느리면 그 판 동안 해상도를 자동으로 낮춥니다(`DYN`, `adaptResolution`).
 - 곡은 스테이지마다 `SONGS[n]`(`step`, `drum`, `melody`, `voice`, 배경 구간 `bd`, 색 `sky`/`planet`)로 묶여 있고, `useStage(n)`이 전환합니다.
 - 설정은 `SET`(localStorage `orbit.settings`), 그래픽 단계는 `GFX`, 소리 버스는 `musicBus`/`voiceBus`/`sfxBus`.
 - 기록은 `orbit.stage1`, `orbit.stage2`, 무한 모드는 `orbit.best`, `orbit.plays`.

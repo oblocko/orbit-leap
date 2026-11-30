@@ -21,7 +21,7 @@ const N = +process.argv[2] || 20;
       }
       return { clear: false, prog: -1 };
     };
-    for (const st of [1, 2]) {
+    for (const st of [1, 2, 3]) {
       const p = run(st, () => 0); out[`stage ${st} perfect`] = p.clear ? `clear ${p.judge}` : 'FAILED';
       for (const sd of [0.04, 0.06, 0.08, 0.1]) { let c = 0; for (let n = 0; n < N; n++) if (run(st, () => g() * sd).clear) c++; out[`stage ${st} ±${sd * 1000}ms`] = `${c}/${N}`; }
     }
