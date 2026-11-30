@@ -177,6 +177,7 @@ html,body{height:100%;margin:0;background:var(--void);color:var(--ink);overflow:
 .sync-pad:active{transform:translateY(3px) scale(.97)}
 .sync-ring{position:absolute;inset:-4px;border-radius:50%;border:3px solid rgba(255,214,150,.9);opacity:0;pointer-events:none}
 .sync-ring.hit{animation:syncHit .45s ease-out}
+.sync-pad.done{background:radial-gradient(ellipse 34% 22% at 32% 22%,rgba(255,255,255,.5),transparent 70%),linear-gradient(165deg,#7fe0b0,#2f9a7a 58%,#185848)}
 @keyframes syncHit{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.35)}}
 .sync-dots{display:flex;justify-content:center;gap:7px;margin:14px 0 4px;min-height:12px}
 .sync-dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.22)}
@@ -490,11 +491,11 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
 <div class="sheet" id="syncSheet" hidden>
   <div class="sheet-card sync-card" role="dialog" aria-modal="true" aria-labelledby="syncTitle">
     <h2 id="syncTitle">싱크 자동 맞추기</h2>
-    <p class="sync-lead" id="syncLead">이어폰을 쓴다면 지금 끼고, 딸깍 소리에 맞춰 아래 원을 탭하세요. 준비 박자 4번 뒤 8번을 재요</p>
+    <p class="sync-lead" id="syncLead">게임할 때처럼 이어폰을 끼고, 원을 눌러 딸깍 소리를 켠 다음 소리에 맞춰 편하게 계속 탭하세요. 고르게 12번 모이면 끝나요</p>
     <button class="sync-pad" id="syncPad" type="button"><span class="sync-ring" id="syncRing"></span><b id="syncBig">시작</b><small id="syncSmall">눌러서 시작</small></button>
     <div class="sync-dots" id="syncDots" aria-hidden="true"></div>
     <p class="sync-res" id="syncRes" aria-live="polite"></p>
-    <div class="sync-act"><button class="sbtn" id="syncRetry" type="button" hidden>다시 재기</button><button class="sbtn primary" id="syncApply" type="button" hidden>적용</button><button class="sbtn" data-close type="button">닫기</button></div>
+    <div class="sync-act"><button class="sbtn" id="syncRetry" type="button" hidden>처음부터</button><button class="sbtn primary" id="syncApply" type="button" hidden>적용</button><button class="sbtn" data-close type="button">닫기</button></div>
   </div>
 </div>
 <div id="fpsMeter" hidden aria-hidden="true">– FPS</div>
@@ -2246,7 +2247,7 @@ document.addEventListener('click', e => {
   else if (id === 'carPrev' || id === 'carNext') { /* menuGo plays the swipe */ }
   else if (id === 'homeHow' || id === 'setHow') { if (!(id === 'setHow' && !devMode && devSeq.settingsAt && performance.now() - devSeq.settingsAt <= 2000)) uiSfx('sheet'); }   // the unlock has its own sound
   else if (id === 'startBtn') uiSfx('play');
-  else uiSfx('tap');
+  else if (id !== 'syncPad') uiSfx('tap');   // the calibration pad must stay silent: only the clicks should be heard
 }, true);
 let clearTimers = [];
 const clearLater = (fn, ms) => clearTimers.push(setTimeout(fn, ms));
@@ -2442,66 +2443,72 @@ $('resetRec').addEventListener('click', () => {
   for (const k of ['orbit.stage1', 'orbit.stage2', 'orbit.best', 'orbit.plays']) { try { localStorage.removeItem(k); } catch (e) {} }
   location.reload();
 });
-/* ---- sync calibration: tap along with clicks, and the median lateness becomes the offset ---- */
-const CAL = { beat: 0.6, count: 4, n: 8 };
+/* ---- sync calibration ----
+   A steady metronome plays for as long as the sheet is open. Tap along by ear; every tap is compared with the
+   nearest click. Taps far from the others are dropped, and once a dozen agree the result is ready. No count-in,
+   no single chance, nothing on screen moves with the beat (so the eyes cannot lead the hand). */
+const CAL = { beat: 0.6, need: 12, warm: 2 };
 let cal = null;
-function calReset() {
-  cal = null; $('syncBig').textContent = '시작'; $('syncSmall').textContent = '눌러서 시작'; $('syncRes').textContent = '';
-  $('syncRetry').hidden = true; $('syncApply').hidden = true;
-  $('syncDots').innerHTML = '<i></i>'.repeat(CAL.n);
-}
 function calClick(t, accent) {
-  const o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter();
-  o.type = 'square'; o.frequency.setValueAtTime(accent ? 1760 : 1320, t); f.type = 'bandpass'; f.frequency.value = accent ? 2400 : 1800;
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
-  o.connect(f); f.connect(g); g.connect(master); o.start(t); o.stop(t + 0.08);
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(accent ? 1568 : 1175, t); o.frequency.exponentialRampToValueAtTime(accent ? 1400 : 1050, t + 0.05);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(accent ? 0.5 : 0.38, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.1);
+  const n = AC.createBufferSource(), f = AC.createBiquadFilter(), ng = AC.createGain();
+  n.buffer = getNoise(); f.type = 'highpass'; f.frequency.value = 5000;
+  ng.gain.setValueAtTime(0.12, t); ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.025);
+  n.connect(f); f.connect(ng); ng.connect(master); n.start(t, Math.random() * 0.3); n.stop(t + 0.03);
 }
 const calNow = () => AC.currentTime - (AC.outputLatency || AC.baseLatency || 0);
+function calUI() {
+  const n = cal ? cal.good.length : 0;
+  $('syncDots').innerHTML = Array.from({ length: CAL.need }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
+}
+function calStop() { if (cal) { clearInterval(cal.timer); cal = null; } }
+function calReset() {
+  calStop();
+  $('syncBig').textContent = '시작'; $('syncSmall').textContent = '눌러서 딸깍 소리 켜기'; $('syncRes').textContent = '';
+  $('syncApply').hidden = true; $('syncRetry').hidden = true; $('syncPad').classList.remove('done');
+  $('syncDots').innerHTML = '<i></i>'.repeat(CAL.need);
+}
 function calStart() {
   initAudio(); if (!AC) { $('syncRes').textContent = '이 기기에서는 소리를 낼 수 없어서 잴 수 없어요'; return; }
-  calReset();
-  const t0 = AC.currentTime + 0.5;
-  cal = { t0, taps: [], done: false };
-  for (let i = 0; i < CAL.count + CAL.n; i++) calClick(t0 + i * CAL.beat, i < CAL.count || (i - CAL.count) % 4 === 0);
-  const tick = () => {
-    if (!cal || cal.done) return;
-    const el = calNow() - cal.t0, i = Math.floor(el / CAL.beat);
-    if (i < CAL.count) { $('syncBig').textContent = i < 0 ? '…' : String(CAL.count - i); $('syncSmall').textContent = '준비 박자'; }
-    else if (i < CAL.count + CAL.n) { $('syncBig').textContent = String(i - CAL.count + 1); $('syncSmall').textContent = '소리에 맞춰 탭'; }
-    if (el > (CAL.count + CAL.n) * CAL.beat + 0.1) { calFinish(); return; }
-    requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
+  calStop();
+  cal = { t0: AC.currentTime + 0.3, next: 0, taps: [], good: [], result: null };
+  cal.timer = setInterval(() => {   // keep two clicks scheduled ahead, forever
+    if (!cal) return;
+    while (cal.t0 + cal.next * CAL.beat < AC.currentTime + 0.25) { calClick(cal.t0 + cal.next * CAL.beat, cal.next % 4 === 0); cal.next++; }
+  }, 40);
+  $('syncBig').textContent = '0'; $('syncSmall').textContent = '딸깍 소리에 맞춰 탭';
+  $('syncRes').textContent = '화면은 보지 말고 소리만 듣고 눌러 보세요'; $('syncRetry').hidden = false; calUI();
 }
 function calTap() {
   if (!cal) { calStart(); return; }
-  if (cal.done) return;
   const el = calNow() - cal.t0, i = Math.round(el / CAL.beat), d = el - i * CAL.beat;
   const ring = $('syncRing'); ring.classList.remove('hit'); void ring.offsetWidth; ring.classList.add('hit');
-  if (i < CAL.count || i >= CAL.count + CAL.n || cal.taps.some(x => x.i === i)) return;
-  if (Math.abs(d) > CAL.beat * 0.45) return;
-  cal.taps.push({ i, d });
-  const dot = $('syncDots').children[i - CAL.count]; if (dot) dot.className = 'on';
-}
-function calFinish() {
-  cal.done = true;
-  for (let k = 0; k < CAL.n; k++) if (!cal.taps.some(x => x.i === k + CAL.count)) $('syncDots').children[k].className = 'miss';
-  $('syncRetry').hidden = false;
-  if (cal.taps.length < 5) { $('syncBig').textContent = '!'; $('syncSmall').textContent = ''; $('syncRes').textContent = `탭이 ${cal.taps.length}번만 맞았어요. 소리에 맞춰 한 번 더 해 볼까요?`; return; }
+  if (i < CAL.warm || Math.abs(d) > CAL.beat * 0.42) return;
+  if (cal.taps.length && cal.taps[cal.taps.length - 1].i === i) return;   // one tap per click
+  cal.taps.push({ i, d }); if (cal.taps.length > 24) cal.taps.shift();
+  // keep the taps that agree with the rest: within 70 ms of the median of the latest ones
   const ds = cal.taps.map(x => x.d).sort((a, b) => a - b), med = ds[ds.length >> 1];
-  const spread = ds[ds.length - 1] - ds[0];
-  cal.result = clamp(Math.round(med * 1000 / 5) * 5, -200, 300);
-  $('syncBig').textContent = `${cal.result > 0 ? '+' : ''}${cal.result}`; $('syncSmall').textContent = 'ms';
-  $('syncRes').textContent = (Math.abs(cal.result) < 20 ? '거의 딱 맞아요.' : cal.result > 0 ? `소리가 약 ${cal.result}ms 늦게 들려요.` : `탭이 소리보다 약 ${-cal.result}ms 빨라요.`)
-    + (spread > 0.16 ? ' 탭 간격이 들쭉날쭉해서 한 번 더 재면 더 정확해요.' : ' 적용을 누르면 바로 반영돼요.');
-  $('syncApply').hidden = false;
+  cal.good = cal.taps.filter(x => Math.abs(x.d - med) <= 0.07).slice(-CAL.need);
+  const gs = cal.good.map(x => x.d).sort((a, b) => a - b), gm = gs.length ? gs[gs.length >> 1] : med;
+  const ms = clamp(Math.round(gm * 1000 / 5) * 5, -200, 300);
+  $('syncBig').textContent = `${ms > 0 ? '+' : ''}${ms}`; $('syncSmall').textContent = cal.good.length < CAL.need ? `ms · ${cal.good.length}/${CAL.need}` : 'ms · 완료';
+  calUI();
+  if (cal.good.length >= CAL.need) {
+    cal.result = ms; $('syncApply').hidden = false; $('syncPad').classList.add('done');
+    $('syncRes').textContent = (Math.abs(ms) < 20 ? '거의 딱 맞아요.' : ms > 0 ? `소리가 약 ${ms}ms 늦게 들려요.` : `탭이 소리보다 약 ${-ms}ms 빨라요.`) + ' 계속 누르면 값이 더 다듬어지고, 적용을 누르면 바로 반영돼요.';
+  } else if (cal.taps.length >= 8 && cal.good.length < cal.taps.length * 0.6) {
+    $('syncRes').textContent = '탭 간격이 조금 흔들려요. 서두르지 말고 딸깍 소리에 맞춰 계속 눌러 주세요';
+  } else $('syncRes').textContent = '좋아요, 계속 눌러 주세요';
 }
 $('syncPad').addEventListener('pointerdown', e => { e.preventDefault(); calTap(); });
 $('syncPad').addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); calTap(); } });
-$('syncRetry').addEventListener('click', () => calStart());
-$('syncApply').addEventListener('click', () => { if (cal && cal.result != null) { setSync(cal.result); $('syncSheet').hidden = true; cal = null; } });
+$('syncRetry').addEventListener('click', () => { calReset(); calStart(); });
+$('syncApply').addEventListener('click', () => { if (cal && cal.result != null) { setSync(cal.result); calStop(); $('syncSheet').hidden = true; } });
 $('syncAuto').addEventListener('click', () => { calReset(); $('syncSheet').hidden = false; });
-$('syncSheet').addEventListener('click', e => { if (e.target === $('syncSheet') || e.target.closest('[data-close]')) { $('syncSheet').hidden = true; if (cal) cal.done = true; cal = null; } });
+$('syncSheet').addEventListener('click', e => { if (e.target === $('syncSheet') || e.target.closest('[data-close]')) { $('syncSheet').hidden = true; calStop(); } });
 syncGfxUI(); syncFpsUI(); showFps();
 refreshSync();
 function toast(text) { const el = $('stageToast'); el.textContent = text; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
@@ -3131,7 +3138,7 @@ function enterMenu() {
   setTab(menuTab);
 }
 const sheetOpen = () => !$('howSheet').hidden || !$('syncSheet').hidden;
-function closeSheets() { $('howSheet').hidden = true; if (!$('syncSheet').hidden) { $('syncSheet').hidden = true; cal = null; } }
+function closeSheets() { $('howSheet').hidden = true; if (!$('syncSheet').hidden) { $('syncSheet').hidden = true; calStop(); } }
 function openHow() { $('howSheet').hidden = false; const b = $('howSheet').querySelector('[data-close]'); if (b) b.focus({ preventScroll: true }); }
 $('howSheet').addEventListener('click', e => { if (e.target === $('howSheet') || e.target.closest('[data-close]')) closeSheets(); });
 for (const b of document.querySelectorAll('.tab')) b.addEventListener('click', () => setTab(b.dataset.tab));
