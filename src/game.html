@@ -259,6 +259,16 @@ body:has(#title:not([hidden])) #mute{background:rgba(18,40,64,.22);border-color:
 .tab[aria-current="page"]{background:#152036;color:#fff;box-shadow:inset 0 0 0 3px rgba(255,255,255,.92),0 0 18px rgba(255,255,255,.35);z-index:1}
 .tab:focus-visible,.icon-btn:focus-visible,.side-btn:focus-visible,.w-arrow:focus-visible,.play-big:focus-visible,.toggle:focus-visible,.mbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .sheet{position:fixed;inset:0;z-index:12;background:rgba(3,4,10,.62);display:flex;align-items:flex-end;justify-content:center;padding-block:16px calc(env(safe-area-inset-bottom,0px) + 16px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mlist,.sheet-card{scrollbar-width:none}
+.mlist::-webkit-scrollbar,.sheet-card::-webkit-scrollbar{display:none;width:0;height:0}
+/* our own scroll bar: a slim pill beside the list, bright while scrolling or hovered, draggable */
+.sbar{position:fixed;z-index:6;width:12px;margin-left:-3px;opacity:.5;transition:opacity .25s ease;touch-action:none;cursor:pointer}
+.sbar[hidden]{display:none}
+.sbar.on,.sbar:hover{opacity:1}
+.sbar::before{content:"";position:absolute;left:4px;top:0;bottom:0;width:4px;border-radius:999px;background:rgba(255,255,255,.14)}
+.sbar i{position:absolute;left:2px;top:0;width:8px;border-radius:999px;background:linear-gradient(180deg,#fff,#dfe6f3);box-shadow:0 0 0 1.5px rgba(26,36,64,.55),0 2px 6px rgba(10,16,40,.35);cursor:grab}
+.sbar.drag i{cursor:grabbing;background:linear-gradient(180deg,#ffe2a6,#ffc95e)}
+.sbar.in-sheet{z-index:13}
 .sheet-card{width:min(440px,100%);box-sizing:border-box;max-height:100%;overflow-y:auto;background:#0d1024;border:1px solid var(--line);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:16px;text-align:left;animation:cardUp .35s cubic-bezier(.2,.9,.3,1) both}
 .sheet-card h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:24px;letter-spacing:.04em}
 #pause{justify-content:center;z-index:9;background:radial-gradient(ellipse at center,rgba(5,6,14,.7),rgba(5,6,14,.45) 70%)}
@@ -267,6 +277,12 @@ body:has(#title:not([hidden])) #mute{background:rgba(18,40,64,.22);border-color:
 .pause-where{margin:0;font-size:14px;opacity:.85}
 .pause-bar{height:8px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;margin-bottom:6px}
 .pause-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fe3ff,#ffc46b)}
+.btn.bot{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;background:transparent;color:#ffe2a6;border:1.5px dashed rgba(255,214,150,.65);box-shadow:none;font-size:15px;padding:10px 18px}
+.btn.bot svg{width:20px;height:20px}
+.btn.bot[aria-pressed="true"]{background:linear-gradient(180deg,#ffe2a6,#ffb340);color:#2a1606;border-style:solid;border-color:#1a2440}
+.btn.bot[hidden]{display:none}
+#botTag{position:fixed;top:calc(env(safe-area-inset-top,0px) + 58px);left:calc(env(safe-area-inset-left,0px) + 10px);z-index:8;padding:3px 9px;border-radius:999px;background:#ffc95e;color:#2a1606;font-family:var(--f-num);font-weight:700;font-size:11px;letter-spacing:.12em;box-shadow:0 0 12px rgba(255,201,94,.5);pointer-events:none}
+#botTag[hidden]{display:none}
 #countdown{position:fixed;inset:0;z-index:9;display:grid;place-items:center;pointer-events:none}
 #countdown[hidden]{display:none!important}
 #countdown b{font-family:var(--f-display);font-weight:400;font-size:120px;line-height:1;color:#fff;text-shadow:0 4px 0 #1a2440,4px 0 0 #1a2440,-4px 0 0 #1a2440,0 -4px 0 #1a2440,0 0 40px rgba(255,196,107,.7)}
@@ -538,9 +554,11 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
     <button id="pResume" class="btn" type="button">이어하기</button>
     <button id="pRestart" class="btn ghost" type="button">처음부터</button>
     <button id="pMenu" class="btn ghost" type="button">메뉴로</button>
+    <button id="pBot" class="btn bot" type="button" hidden aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4.5V8M9.5 13h.01M14.5 13h.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M3 12.5v3M21 12.5v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="pBotLbl">봇 켜기</span></button>
     <p class="small" id="pNote">이어하기를 누르면 3 · 2 · 1 뒤에 지금 행성에서 다시 시작해요</p>
   </div>
 </section>
+<div id="botTag" hidden>BOT</div>
 <div id="countdown" aria-live="assertive" hidden><b id="cdNum">3</b></div>
 <section id="over" class="screen" hidden>
   <div class="card">
@@ -939,7 +957,7 @@ function die(cause) {
   for (let i = 0; i < 20; i++) { const a = rand(0, TAU), s = rand(20, 90); addPart(P.x, P.y, Math.cos(a) * s, Math.sin(a) * s, rand(1, 2), 200, rand(1, 2)); }
   G.shake = reduceMotion ? 0 : 18;
   play('die');
-  if (!G.auto && G.score > best) { best = G.score; store.set('orbit.best', best); G.newBest = true; }
+  if (!G.auto && !G.botUsed && G.score > best) { best = G.score; store.set('orbit.best', best); G.newBest = true; }
   if (!G.auto) G.duration = (performance.now() - G.startedAt) / 1000;
 }
 
@@ -1008,7 +1026,7 @@ function updatePlayer(dt) {
     if (p.crumbleT != null && !reduceMotion) { px += rand(-1, 1) * (2.6 - p.crumbleT); py += rand(-1, 1) * (2.6 - p.crumbleT); }
     P.x = px + Math.cos(P.a) * P.r; P.y = py + Math.sin(P.a) * P.r;
     if (P.r < p.r + 5) return die('crash');
-    if (G.auto) aiThink(dt);
+    if (G.auto || (botOn && devMode && !G.stage)) { if (!G.auto) botMark(); aiThink(dt); }
   } else if (P.state === 'fly') {
     const n = 3, h = dt / n;
     for (let i = 0; i < n && P.state === 'fly'; i++) {
@@ -1441,7 +1459,7 @@ function showOver() {
   $('stCombo').textContent = `×${G.maxCombo}`;
   $('stStars').textContent = G.starsGot;
   refreshBest();
-  endlessPlays++; store.set('orbit.plays', endlessPlays);
+  if (!G.botUsed) { endlessPlays++; store.set('orbit.plays', endlessPlays); }
   $('over').hidden = false;
   setTimeout(() => { if (mode === 'over') $('retryBtn').focus({ preventScroll: true }); }, 50);
 }
@@ -1652,7 +1670,19 @@ function loadStats(n) {
 }
 const STATS = STAGE_DEFS.map((d, n) => n ? loadStats(n) : null);
 let stats1 = STATS[1];   // the stats of the stage being played
-const saveStats1 = () => store.set('orbit.stage' + STAGE_N, stats1);
+const saveStats1 = () => { if (!(STG && STG.botUsed)) store.set('orbit.stage' + STAGE_N, stats1); };
+/* Developer bot: plays for you (stages: every tap on the beat; endless: the demo pilot). Any run it touches is
+   kept out of the records, stars and unlocking: it works on a throwaway copy of the stats. */
+let botOn = false;
+function botMark() {
+  if (G && G.stage && STG && !STG.botUsed) { STG.botUsed = true; stats1 = JSON.parse(JSON.stringify(stats1)); }
+  if (G && !G.stage && !G.menu) G.botUsed = true;
+}
+function syncBotUI() {
+  const on = botOn && devMode;
+  $('pBot').hidden = !devMode; $('pBot').setAttribute('aria-pressed', String(on)); $('pBotLbl').textContent = on ? '봇 끄기' : '봇 켜기';
+  $('botTag').hidden = !(on && (mode === 'stage' || mode === 'play' || mode === 'paused'));
+}
 let STG = null;
 let syncOffset = store.get('orbit.offset', 0);   // ms the picture is delayed to match late audio (e.g. Bluetooth)
 if (typeof syncOffset !== 'number' || !isFinite(syncOffset)) syncOffset = 0;
@@ -2134,6 +2164,7 @@ function startStage(practice, n = STAGE_N) {
   $('hud').hidden = true; $('bestHud').hidden = true; $('stageHud').hidden = false; $('menuBtn').hidden = false;
   $('banner').classList.remove('show');
   STG = { practice: !!practice, attempts: 0, cpBeat: 0, n, revHinted: false, learn: n === 1 && !practice && !STATS[1].clears };
+  if (botOn && devMode) botMark();
   stageRestart(true);
 }
 function stageRestart(count, opt = {}) {
@@ -2239,7 +2270,7 @@ function stageDie(cause) {
 }
 function stageCleared() {
   const s = G.stage, P = G.player; s.cleared = true; s.prog = 1;
-  s.firstClearNow = !STG.practice && !stats1.firstClear;
+  s.firstClearNow = !STG.practice && !STG.botUsed && !stats1.firstClear;
   const nextW = WORLDS[STAGE_N], wasOpen = nextW ? nextW.open : true;
   if (!STG.practice) { stats1.clears++; if (!stats1.firstClear) stats1.firstClear = stats1.tries; stats1.best = 100; stats1.hist.push(100); }
   else stats1.bestPractice = 100;
@@ -2445,6 +2476,7 @@ function showStageClear() {
     if (grade === 'S') add('S 등급', 'cool');
     if (j[1] === 0 && j[2] === 0) add('전부 완벽');
     if (STG.practice) add('연습 완주', 'soft');
+    if (STG.botUsed) add('봇 플레이 · 기록 안 됨', 'soft');
     if (s.unlocked) add(`스테이지 ${s.unlocked.n} 열림`, 'cool');
     if ($('cBadges').children.length && AC) { uiTone(88, 0.3, 'sine', 0.07); uiTone(93, 0.35, 'sine', 0.06, 0.08); }
   }, instant ? 0 : 1450);
@@ -2471,7 +2503,7 @@ function pauseGame() {
   $('pBar').style.width = st ? `${G.stage.prog * 100}%` : '0';
   $('pBar').parentElement.hidden = !st;
   $('pNote').textContent = st ? '이어하기를 누르면 3 · 2 · 1 뒤에 지금 행성에서 다시 시작해요' : '이어하기를 누르면 3 · 2 · 1 뒤에 이어서 날아가요';
-  $('hint').hidden = true; $('pause').hidden = false;
+  $('hint').hidden = true; $('pause').hidden = false; syncBotUI();
   $('pResume').focus({ preventScroll: true });
 }
 function resumeGame() {
@@ -2496,6 +2528,7 @@ function startCountdown(done) {
 }
 function stopCountdown() { cdTimers.forEach(clearTimeout); cdTimers = []; $('countdown').hidden = true; if (G && G.stage) G.stage.cd = false; }
 $('pResume').addEventListener('click', resumeGame);
+$('pBot').addEventListener('click', () => { botOn = !botOn; if (botOn) botMark(); syncBotUI(); });
 $('pRestart').addEventListener('click', () => { const from = pausedFrom; $('pause').hidden = true; pausedFrom = null; if (from === 'stage') startStage(STG.practice, STAGE_N); else start(); });
 $('pMenu').addEventListener('click', () => { $('pause').hidden = true; toMenu(); });
 function toMenu() {
@@ -2764,6 +2797,7 @@ function updateStage(dt) {
     G.shake = Math.max(G.shake, reduceMotion ? 0 : 3); s.flipFlash = 1; buzz(8);
   }
   s.flipFlash = Math.max(0, (s.flipFlash || 0) - dt * 3);
+  if (botOn && devMode && !s.cleared && P.state === 'orbit' && !P.p.goal && t >= P.p.tRel && s.botK !== s.k) { s.botK = s.k; botMark(); stagePress(); }
   // a remembered early tap (first steps) leaves exactly on the beat
   if (!s.cleared && P.state === 'orbit' && s.pending != null && t >= P.p.tRel) { const d = s.pending; s.pending = null; stagePress(d); }
   if (s.cleared) stageOutro(dt);
@@ -3348,6 +3382,39 @@ function enterMenu() {
   setTab(menuTab);
 }
 const sheetOpen = () => !$('howSheet').hidden || !$('syncSheet').hidden;
+/* ---- custom scroll bars for the menu lists and the sheets (the browser's own bars are hidden) ---- */
+const SBARS = [];
+function customScroll(el) {
+  const bar = document.createElement('div'); bar.className = 'sbar' + (el.closest('.sheet') ? ' in-sheet' : ''); bar.hidden = true;
+  bar.setAttribute('aria-hidden', 'true'); bar.appendChild(document.createElement('i')); document.body.appendChild(bar);
+  const th = bar.firstChild; let hideT = 0, drag = null, geo = null;
+  const place = () => {
+    const r = el.getBoundingClientRect(), sheet = el.closest('.sheet');
+    const blocked = sheet ? sheet.hidden : (sheetOpen() || mode !== 'title');
+    const can = !blocked && el.offsetParent !== null && r.height > 40 && el.scrollHeight > el.clientHeight + 2;
+    if (bar.hidden !== !can) bar.hidden = !can;
+    if (!can) return;
+    const H = r.height - 12, h = Math.max(32, H * el.clientHeight / el.scrollHeight), max = el.scrollHeight - el.clientHeight;
+    const y = max > 0 ? (H - h) * el.scrollTop / max : 0;
+    geo = { H, h, max };
+    bar.style.top = `${r.top + 6}px`; bar.style.height = `${H}px`; bar.style.left = `${Math.min(innerWidth - 12, r.right + 3)}px`;
+    th.style.height = `${h}px`; th.style.transform = `translateY(${y}px)`;
+  };
+  const wake = () => { bar.classList.add('on'); clearTimeout(hideT); hideT = setTimeout(() => { if (!drag) bar.classList.remove('on'); }, 1100); };
+  el.addEventListener('scroll', () => { place(); wake(); }, { passive: true });
+  el.addEventListener('pointerenter', wake);
+  th.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); drag = { y: e.clientY, top: el.scrollTop }; th.setPointerCapture(e.pointerId); bar.classList.add('drag', 'on'); });
+  th.addEventListener('pointermove', e => { if (!drag || !geo) return; const span = Math.max(1, geo.H - geo.h); el.scrollTop = drag.top + (e.clientY - drag.y) * geo.max / span; });
+  const end = () => { drag = null; bar.classList.remove('drag'); wake(); };
+  th.addEventListener('pointerup', end); th.addEventListener('pointercancel', end);
+  bar.addEventListener('pointerdown', e => {   // a press on the track pages toward it
+    if (e.target !== bar || !geo) return; e.preventDefault();
+    const r = th.getBoundingClientRect(); el.scrollBy({ top: (e.clientY < r.top ? -1 : 1) * el.clientHeight * 0.85, behavior: 'smooth' }); wake();
+  });
+  SBARS.push(place);
+}
+for (const el of document.querySelectorAll('.mlist, .sheet-card')) customScroll(el);
+function placeScrollbars() { for (const f of SBARS) f(); }
 function closeSheets() { $('howSheet').hidden = true; if (!$('syncSheet').hidden) { $('syncSheet').hidden = true; calStop(); } }
 function openHow() { $('howSheet').hidden = false; const b = $('howSheet').querySelector('[data-close]'); if (b) b.focus({ preventScroll: true }); }
 $('howSheet').addEventListener('click', e => { if (e.target === $('howSheet') || e.target.closest('[data-close]')) closeSheets(); });
@@ -3913,8 +3980,10 @@ function frame(t) {
   lastDraw = t;
   const dt = Math.min(0.05, Math.max(0, (t - lastT) / 1000)); lastT = t;
   update(dt); draw(); chromeTick(dt);
+  { const bt = botOn && devMode && (mode === 'stage' || mode === 'play' || mode === 'paused'); if ($('botTag').hidden === bt) $('botTag').hidden = !bt; }
   fpsN++; if (t - fpsT >= 500) { fpsVal = Math.round(fpsN * 1000 / (t - fpsT)); fpsN = 0; fpsT = t; showFps(); }
   if (mode === 'title' && menuTab === 'settings') drawSettingsPreviews(dt);
+  placeScrollbars();
 }
 requestAnimationFrame(frame);
 })();
