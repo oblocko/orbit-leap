@@ -1,0 +1,64 @@
+# Orbit Leap (궤도 도약)
+
+[한국어](README.md) · **English**
+
+A rhythm-action game: you circle a planet's orbit, then tap on the beat of the music to leap to the next planet.
+It runs right in the browser with no install. On a phone, use "Add to Home Screen" and it opens like an app.
+
+**Play:** https://oblocko.github.io/orbit-leap/
+
+## Controls
+
+| Input | Action |
+| --- | --- |
+| Tap the screen · Space | Leave the current orbit and fly off along the tangent |
+| Esc | Back to the menu |
+| Space · Enter (on the fail screen) | Restart right away |
+
+## How to leap
+
+1. The ball (comet) circles each planet automatically.
+2. Where the next leap happens, there is an arrow and a **target ring**.
+3. Tap when the incoming ring overlaps the target ring. The ball breaks out of its orbit, flies straight in that direction and is caught by the next orbit.
+4. Every leap is timed to the song's melody, so tapping on time plays the melody.
+
+- **Judgement:** Perfect (완벽) · Good (좋음) · Close (아슬). Tapping far too early or too late is a miss.
+- **Grade:** finish the song to get an S · A · B · C grade based on your accuracy.
+
+## Stage 1 · First Orbit (첫 공전)
+
+A one-song stage (100 BPM) that starts slow, like a tutorial. Different kinds of leaps show up as the song goes on.
+
+- **Full laps:** instead of leaping right away, you go around the planet once more first. Wait until the ring appears.
+- **Big and small planets:** orbit size changes, so the speed and the time until the next leap change too.
+- **Long flights:** stretches where you fly a long way to a distant planet.
+- **Direction flips:** the next planet spins the other way.
+- **Breather and finale:** a calm section in the middle lets you rest, and the song ends with a fast finale.
+
+If you fail, the song starts again from the beginning.
+
+### Practice mode
+
+Turn it on in the stage select screen.
+
+- The song is slower (0.8×).
+- Timing is more forgiving.
+- Every 4 taps there is a checkpoint, and a fail restarts from there.
+- No records are saved.
+
+## Endless mode · Endless Orbit (무한 궤도)
+
+No music, just orbits that go on forever. See how far you can get.
+
+- Orbits slowly tighten. Circle too long and you crash into the planet's surface.
+- If you drift too far without reaching any orbit, you lose.
+- Getting caught close to a planet's surface builds a **perfect combo**.
+- You can collect stars.
+- Later zones add new hazards such as binary stars, asteroid belts and black holes. Hitting an asteroid or falling into a black hole ends the run.
+
+## Settings
+
+- **Sync offset:** if the music and the timing feel out of step, adjust it in the Settings tab.
+- **Sound:** turn it on or off in the Settings tab.
+
+> The game's text is in Korean.
