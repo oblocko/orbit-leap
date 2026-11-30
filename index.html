@@ -128,7 +128,8 @@ html,body{height:100%;margin:0;background:var(--void);color:var(--ink);overflow:
 #practiceChk.ghost,#practiceNote.ghost{visibility:hidden}
 #worldSub{min-height:2.8em;display:flex;align-items:flex-start;justify-content:center}
 .pane-title{margin:3vh 0 0;font-family:var(--f-display);font-weight:400;font-size:34px;letter-spacing:.06em;text-shadow:0 2px 0 #1a2440,2px 0 0 #1a2440,-2px 0 0 #1a2440,0 -2px 0 #1a2440,0 5px 0 rgba(10,20,40,.3)}
-.mlist{width:min(420px,100%);display:flex;flex-direction:column;gap:10px;margin-top:2.5vh;overflow-y:auto;min-height:0}
+.mlist{width:min(420px,100%);display:flex;flex-direction:column;gap:10px;margin-top:2.5vh;overflow-y:auto;min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:12px}
+#paneSettings .mlist{touch-action:pan-y}
 .mrec{background:rgba(14,26,52,.38);border:1px solid rgba(255,255,255,.28);border-radius:18px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}
 .mrec h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:20px;letter-spacing:.04em}
 .mrec .big{font-family:var(--f-num);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -138,6 +139,60 @@ html,body{height:100%;margin:0;background:var(--void);color:var(--ink);overflow:
 .mrec .mini{border-color:rgba(255,255,255,.6);color:#fff}
 .mrec .toggle{margin:0}
 .dev-card{background:linear-gradient(135deg,rgba(255,196,107,.28),rgba(255,111,145,.22));border-color:rgba(255,214,150,.75);box-shadow:0 0 18px rgba(255,196,107,.25)}
+.sset{flex:none;background:rgba(14,26,52,.4);border:1px solid rgba(255,255,255,.26);border-radius:18px;padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px}
+.sset-h{margin:0 0 2px;display:flex;align-items:center;gap:8px;font-family:var(--f-display);font-weight:400;font-size:20px;letter-spacing:.04em}
+.sset-h svg{width:22px;height:22px;opacity:.9}
+.strow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.stxt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.stxt b{font-size:15px;font-weight:700}.stxt small{font-size:12px;opacity:.75;line-height:1.4}
+.strow .toggle{margin:0;flex:none}
+.srange{display:grid;grid-template-columns:minmax(92px,auto) 1fr 34px;align-items:center;gap:10px}
+.srange label{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;white-space:nowrap}
+.srange label svg{width:18px;height:18px;opacity:.85;flex:none}
+.srange output,.schip{font-family:var(--f-num);font-weight:700;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.schip{padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3)}
+.sset input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;touch-action:none;cursor:pointer;--p:100%}
+.sset input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:999px;background:linear-gradient(90deg,#ffc95e 0 var(--p),rgba(255,255,255,.22) var(--p));box-shadow:inset 0 0 0 1.5px rgba(26,36,64,.55)}
+.sset input[type=range]::-moz-range-track{height:10px;border-radius:999px;background:linear-gradient(90deg,#ffc95e 0 var(--p),rgba(255,255,255,.22) var(--p));box-shadow:inset 0 0 0 1.5px rgba(26,36,64,.55)}
+.sset input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-7px;border-radius:50%;background:#fff;border:3px solid #1a2440;box-shadow:0 2px 0 rgba(10,20,40,.35)}
+.sset input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #1a2440}
+.sset input[type=range]:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:999px}
+.sblock{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.shead{display:flex;align-items:center;justify-content:space-between}.shead b{font-size:15px}
+.sprev{width:100%;height:132px;border-radius:12px;display:block;background:#070a1c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.sprev.short{height:96px}
+.sticks{display:flex;justify-content:space-between;font-size:12px;opacity:.8;margin-top:-4px;padding:0 2px}
+.sdesc{margin:0;font-size:12px;line-height:1.5;opacity:.78}
+.sseg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;border-radius:12px;background:rgba(0,0,0,.25)}
+.sseg button{appearance:none;border:0;border-radius:9px;height:34px;background:transparent;color:rgba(255,255,255,.8);font-family:var(--f-num);font-weight:700;font-size:14px;cursor:pointer}
+.sseg button[aria-checked="true"]{background:#fff;color:#1a2440;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.ssync{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:10px}
+.sbtn{appearance:none;border:2px solid rgba(255,255,255,.7);background:rgba(18,40,64,.25);color:#fff;border-radius:12px;height:40px;padding:0 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.sbtn.sq{width:40px;padding:0;font-size:20px;border-radius:50%}
+.sbtn.wide{width:100%}
+.sbtn.primary{background:linear-gradient(180deg,#ffd987,#ffb340);border-color:#1a2440;color:#2a1606;box-shadow:inset 0 -4px 0 #e0861b}
+.sbtn.danger{border-color:rgba(255,150,170,.8);color:#ffd0da}
+.sbtn.danger.armed{background:#ff6f91;border-color:#fff;color:#fff}
+.sbtn:focus-visible,.sseg button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#fpsMeter{position:fixed;left:calc(env(safe-area-inset-left,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:9;padding:3px 8px;border-radius:8px;background:rgba(5,6,14,.6);color:#9ff3c8;font-family:var(--f-num);font-size:12px;font-weight:700;pointer-events:none}
+#fpsMeter[hidden]{display:none!important}
+.sync-card{text-align:center}
+.sync-card h2{margin:0 0 6px;font-family:var(--f-display);font-weight:400;font-size:24px}
+.sync-lead{margin:0 0 14px;font-size:13px;line-height:1.55;opacity:.85}
+.sync-pad{position:relative;appearance:none;width:168px;height:168px;border-radius:50%;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:4px solid #1a2440;cursor:pointer;color:#fff;
+  background:radial-gradient(ellipse 34% 22% at 32% 22%,rgba(255,255,255,.5),transparent 70%),linear-gradient(165deg,#5fa8e6,#3a4fa0 58%,#1d2058);box-shadow:inset 0 -8px 0 rgba(8,14,36,.42),inset 0 0 0 3px rgba(255,255,255,.85),0 6px 0 rgba(10,20,40,.3);touch-action:manipulation}
+.sync-pad b{font-family:var(--f-display);font-weight:400;font-size:40px;line-height:1;text-shadow:0 2px 0 #1a2440,2px 0 0 #1a2440,-2px 0 0 #1a2440,0 -2px 0 #1a2440}
+.sync-pad small{font-size:12px;opacity:.85}
+.sync-pad:active{transform:translateY(3px) scale(.97)}
+.sync-ring{position:absolute;inset:-4px;border-radius:50%;border:3px solid rgba(255,214,150,.9);opacity:0;pointer-events:none}
+.sync-ring.hit{animation:syncHit .45s ease-out}
+@keyframes syncHit{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.35)}}
+.sync-dots{display:flex;justify-content:center;gap:7px;margin:14px 0 4px;min-height:12px}
+.sync-dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.22)}
+.sync-dots i.on{background:#ffc95e;box-shadow:0 0 8px #ffc95e}
+.sync-dots i.miss{background:#ff6f91}
+.sync-res{min-height:2.8em;margin:6px 0 10px;font-size:14px;line-height:1.45}
+.sync-act{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .dev-card{position:relative;flex:none;margin:4px 4px 2px;border-radius:18px;padding:14px 14px 12px;color:#fff;background:linear-gradient(160deg,rgba(20,24,48,.82),rgba(34,22,58,.82));border:1.5px solid rgba(255,214,150,.7);box-shadow:0 0 0 3px rgba(26,36,64,.35),0 8px 22px rgba(8,10,30,.35),0 0 22px rgba(255,196,107,.22)}
 .dev-card[hidden]{display:none}
 .dev-head{display:flex;align-items:center;gap:10px}
@@ -376,20 +431,54 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
           <p class="dev-foot">자동은 원래 규칙을 따라요. 개발자 모드를 끄면 모든 스테이지가 원래 규칙으로 돌아가요</p>
         </div></div>
       </section>
-      <div class="mrec">
-        <h3>싱크 보정</h3><span></span>
-        <div class="sync-row">
-          <button id="offMinus" class="mini" type="button" aria-label="싱크 보정 10ms 줄이기">−</button>
-          <b id="offVal">0ms</b>
-          <button id="offPlus" class="mini" type="button" aria-label="싱크 보정 10ms 늘리기">+</button>
-          <span class="sync-tip">소리가 화면보다 늦게 들리면 +로 올리세요 (블루투스 이어폰 등)</span>
+      <section class="sset" aria-labelledby="hSnd">
+        <h3 class="sset-h" id="hSnd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>소리</h3>
+        <div class="strow"><div class="stxt"><b>소리</b><small>모든 소리를 한 번에 켜고 꺼요</small></div><button id="sndToggle" class="toggle" type="button" aria-pressed="true"><span class="knob" aria-hidden="true"></span>켜짐</button></div>
+        <div class="srange"><label for="volMaster"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>전체 음량</span></label><input type="range" id="volMaster" min="0" max="100" step="1" value="100"><output id="volMasterV" for="volMaster">100</output></div>
+        <div class="srange"><label for="volMusic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.6" fill="currentColor"/><circle cx="16.5" cy="15.5" r="2.6" fill="currentColor"/></svg><span>배경 음악</span></label><input type="range" id="volMusic" min="0" max="100" step="1" value="100"><output id="volMusicV" for="volMusic">100</output></div>
+        <div class="srange"><label for="volVoice"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="9" r="3.2" fill="currentColor"/><path d="M12.6 11.4 5 19M10.6 9.6 6 13.6M14.6 12.6 11 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>도약 소리</span></label><input type="range" id="volVoice" min="0" max="100" step="1" value="100"><output id="volVoiceV" for="volVoice">100</output></div>
+        <div class="srange"><label for="volSfx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5a5 5 0 0 1 5 5v3.5l1.8 2.5H5.2L7 13V9.5a5 5 0 0 1 5-5z" fill="currentColor"/><path d="M10 18.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>효과음</span></label><input type="range" id="volSfx" min="0" max="100" step="1" value="100"><output id="volSfxV" for="volSfx">100</output></div>
+        <p class="sdesc">바를 움직이면 그 소리를 바로 들려줘요. 도약 소리는 탭할 때 나는 멜로디예요</p>
+      </section>
+      <section class="sset" aria-labelledby="hGfx">
+        <h3 class="sset-h" id="hGfx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>화면</h3>
+        <div class="sblock">
+          <div class="shead"><b>그래픽 품질</b><span class="schip" id="gfxName">높음</span></div>
+          <canvas id="gfxCv" class="sprev" aria-label="그래픽 품질 미리보기" role="img"></canvas>
+          <input type="range" id="gfxRange" class="steps" min="0" max="3" step="1" value="2" aria-label="그래픽 품질">
+          <div class="sticks" aria-hidden="true"><span>낮음</span><span>보통</span><span>높음</span><span>최고</span></div>
+          <p class="sdesc" id="gfxDesc"></p>
         </div>
-      </div>
-      <div class="mrec">
-        <h3>소리</h3>
-        <button id="sndToggle" class="toggle" type="button" aria-pressed="true"><span class="knob" aria-hidden="true"></span>켜짐</button>
-      </div>
-      <button class="mbtn" id="setHow" type="button">플레이 방법 보기</button>
+        <div class="sblock">
+          <div class="shead"><b>프레임 제한</b><span class="schip" id="fpsNow">– FPS</span></div>
+          <canvas id="fpsCv" class="sprev short" aria-label="프레임 미리보기" role="img"></canvas>
+          <div class="sseg" id="fpsSeg" role="radiogroup" aria-label="프레임 제한"><button type="button" role="radio" data-v="30">30</button><button type="button" role="radio" data-v="60">60</button><button type="button" role="radio" data-v="0">최대</button></div>
+          <p class="sdesc" id="fpsDesc"></p>
+        </div>
+        <div class="strow"><div class="stxt"><b>FPS 표시</b><small>게임 화면 왼쪽 아래에 지금 프레임을 보여 줘요</small></div><button id="setFpsShow" class="toggle" type="button" aria-pressed="false"><span class="knob" aria-hidden="true"></span>꺼짐</button></div>
+        <div class="strow"><div class="stxt"><b>화면 흔들림</b><small>완벽 판정이나 실패 때 화면이 흔들려요</small></div><button id="setShake" class="toggle" type="button" aria-pressed="true"><span class="knob" aria-hidden="true"></span>켜짐</button></div>
+        <div class="strow"><div class="stxt"><b>번쩍이는 효과</b><small>박자와 판정에 맞춰 화면이 밝게 번쩍여요</small></div><button id="setFlash" class="toggle" type="button" aria-pressed="true"><span class="knob" aria-hidden="true"></span>켜짐</button></div>
+      </section>
+      <section class="sset" aria-labelledby="hPlay">
+        <h3 class="sset-h" id="hPlay"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>게임</h3>
+        <div class="strow"><div class="stxt"><b>다음 경로 미리보기</b><small>다음 두 행성에서 돌 구간, 박자 점, 도약 화살표를 연하게 보여 줘요</small></div><button id="setArrows" class="toggle" type="button" aria-pressed="true"><span class="knob" aria-hidden="true"></span>켜짐</button></div>
+        <div class="strow"><div class="stxt"><b>판정 글자</b><small>완벽 · 좋음 · 아슬과 빠름 · 느림을 보여 줘요</small></div><button id="setJudge" class="toggle" type="button" aria-pressed="true"><span class="knob" aria-hidden="true"></span>켜짐</button></div>
+        <div class="sblock">
+          <div class="shead"><b>싱크 보정</b><span class="schip" id="offVal">0ms</span></div>
+          <div class="ssync">
+            <button id="offMinus" class="sbtn sq" type="button" aria-label="싱크 보정 10ms 줄이기">−</button>
+            <input type="range" id="offRange" min="-200" max="300" step="5" value="0" aria-label="싱크 보정">
+            <button id="offPlus" class="sbtn sq" type="button" aria-label="싱크 보정 10ms 늘리기">+</button>
+          </div>
+          <button id="syncAuto" class="sbtn wide" type="button">자동으로 맞추기</button>
+          <p class="sdesc">소리가 화면보다 늦게 들리면 +로 올리세요. 블루투스 이어폰은 보통 +100~250ms예요</p>
+        </div>
+      </section>
+      <section class="sset" aria-labelledby="hEtc">
+        <h3 class="sset-h" id="hEtc"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="18.5" cy="12" r="2" fill="currentColor"/></svg>기타</h3>
+        <button class="sbtn wide" id="setHow" type="button">플레이 방법 보기</button>
+        <button class="sbtn wide danger" id="resetRec" type="button">기록 초기화</button>
+      </section>
     </div>
   </div>
 
@@ -402,6 +491,17 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
 </section>
 
 <div id="devUnlock" hidden aria-hidden="true"><div class="du-bg"></div><div class="du-stage"><div class="du-icon"><span class="du-glow"></span><span class="du-ring"></span><span class="du-ring r2"></span><i class="du-spark" style="--a:0deg;--r:118px;--d:0s"></i><i class="du-spark" style="--a:30deg;--r:92px;--d:0.04s"></i><i class="du-spark" style="--a:60deg;--r:126px;--d:0.02s"></i><i class="du-spark" style="--a:90deg;--r:100px;--d:0.06s"></i><i class="du-spark" style="--a:120deg;--r:120px;--d:0.01s"></i><i class="du-spark" style="--a:150deg;--r:90px;--d:0.05s"></i><i class="du-spark" style="--a:180deg;--r:124px;--d:0.03s"></i><i class="du-spark" style="--a:210deg;--r:96px;--d:0s"></i><i class="du-spark" style="--a:240deg;--r:118px;--d:0.05s"></i><i class="du-spark" style="--a:270deg;--r:104px;--d:0.02s"></i><i class="du-spark" style="--a:300deg;--r:128px;--d:0.04s"></i><i class="du-spark" style="--a:330deg;--r:94px;--d:0.01s"></i><div class="du-lock"><svg viewBox="0 0 80 80" aria-hidden="true"><g class="du-shackle"><path d="M25 38V27a15 15 0 0 1 30 0v11" fill="none" stroke="#1a2440" stroke-width="11" stroke-linecap="round"/><path d="M25 38V27a15 15 0 0 1 30 0v11" fill="none" stroke="#dfe6f3" stroke-width="5.5" stroke-linecap="round"/></g><g class="du-lockbody"><rect x="13" y="35" width="54" height="38" rx="10" fill="#ffc95e" stroke="#1a2440" stroke-width="3.5"/><rect x="16" y="62" width="48" height="8" rx="4" fill="#e0861b" opacity=".7"/><path d="M40 47v9" stroke="#1a2440" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="46" r="5" fill="#1a2440"/></g></svg></div><div class="du-badge"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="devg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c8"/><stop offset=".5" stop-color="#ffc95e"/><stop offset="1" stop-color="#ff9e3d"/></linearGradient></defs><rect x="2" y="2" width="36" height="36" rx="11" fill="url(#devg2)" stroke="#1a2440" stroke-width="2.5"/><path d="M4 30.5c0 3.6 3 6.4 6.6 6.4h18.8c3.6 0 6.6-2.8 6.6-6.4" fill="none" stroke="#e0861b" stroke-width="2.4" opacity=".75"/><ellipse cx="20" cy="20" rx="15" ry="5.2" transform="rotate(-20 20 20)" fill="none" stroke="#fff" stroke-width="1.4" opacity=".55"/><path d="M14.2 14.5 8.8 20l5.4 5.5M25.8 14.5l5.4 5.5-5.4 5.5" fill="none" stroke="#1a2440" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M22.2 12.4 17.8 27.6" stroke="#1a2440" stroke-width="2.8" stroke-linecap="round"/><path d="M31.5 6.2l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z" fill="#fff"/></svg></div></div><div class="du-title">개발자 모드</div><div class="du-sub">잠금 해제</div></div></div>
+<div class="sheet" id="syncSheet" hidden>
+  <div class="sheet-card sync-card" role="dialog" aria-modal="true" aria-labelledby="syncTitle">
+    <h2 id="syncTitle">싱크 자동 맞추기</h2>
+    <p class="sync-lead" id="syncLead">이어폰을 쓴다면 지금 끼고, 딸깍 소리에 맞춰 아래 원을 탭하세요. 준비 박자 4번 뒤 8번을 재요</p>
+    <button class="sync-pad" id="syncPad" type="button"><span class="sync-ring" id="syncRing"></span><b id="syncBig">시작</b><small id="syncSmall">눌러서 시작</small></button>
+    <div class="sync-dots" id="syncDots" aria-hidden="true"></div>
+    <p class="sync-res" id="syncRes" aria-live="polite"></p>
+    <div class="sync-act"><button class="sbtn" id="syncRetry" type="button" hidden>다시 재기</button><button class="sbtn primary" id="syncApply" type="button" hidden>적용</button><button class="sbtn" data-close type="button">닫기</button></div>
+  </div>
+</div>
+<div id="fpsMeter" hidden aria-hidden="true">– FPS</div>
 <div class="sheet" id="howSheet" hidden>
   <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="howTitle">
     <h3 id="howTitle">플레이 방법</h3>
@@ -468,15 +568,32 @@ const FW = 480;              // playfield width in world units
 const TAU = Math.PI * 2;
 let DPR = 1, CW = 0, CH = 0, S = 1, VW = FW, VH = 720, OX = 0;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---------- settings ---------- */
+const SET_DEF = { vol: { master: 100, music: 100, voice: 100, sfx: 100 }, gfx: 2, fps: 0, showFps: false, shake: true, flash: true, arrows: true, judge: true };
+const SET = (() => {
+  let v = null; try { v = JSON.parse(localStorage.getItem('orbit.settings')); } catch (e) {}
+  const o = JSON.parse(JSON.stringify(SET_DEF));
+  if (v && typeof v === 'object') { for (const k in o) if (k in v && typeof v[k] === typeof o[k]) o[k] = k === 'vol' ? Object.assign(o.vol, v.vol) : v[k]; }
+  o.gfx = Math.max(0, Math.min(3, Math.round(o.gfx))); if (![0, 30, 60].includes(o.fps)) o.fps = 0;
+  return o;
+})();
+const saveSet = () => { try { localStorage.setItem('orbit.settings', JSON.stringify(SET)); } catch (e) {} };
+// graphics levels: render resolution, particle density, how much of the sky is drawn
+const GFX = [
+  { name: '낮음', dpr: 1, part: 0.35, bd: 0, neb: false, starL: 1, surf: false, menuDpr: 1, desc: '배경 효과를 줄이고 해상도를 낮춰요. 오래된 폰이나 배터리를 아낄 때' },
+  { name: '보통', dpr: 1.5, part: 0.65, bd: 1, neb: true, starL: 2, surf: true, menuDpr: 1.5, desc: '선명함과 배터리 사이의 균형. 배경 일부만 그려요' },
+  { name: '높음', dpr: 2, part: 1, bd: 2, neb: true, starL: 9, surf: true, menuDpr: 2, desc: '기본값. 대부분의 폰에서 부드럽고 선명해요' },
+  { name: '최고', dpr: 3, part: 1.4, bd: 2, neb: true, starL: 9, surf: true, menuDpr: 3, desc: '가장 선명하고 파티클이 더 많아요. 배터리와 발열이 늘어요' }];
+const gfx = () => GFX[SET.gfx];
 
 function resize() {
-  DPR = Math.min(2, window.devicePixelRatio || 1);
+  DPR = Math.min(gfx().dpr, window.devicePixelRatio || 1);
   CW = window.innerWidth; CH = window.innerHeight;
   cv.width = Math.round(CW * DPR); cv.height = Math.round(CH * DPR);
   S = Math.min(CW / FW, CH / 700);
   VW = CW / S; VH = CH / S; OX = (VW - FW) / 2;
 }
-addEventListener('resize', resize); resize();
+addEventListener('resize', () => { resize(); if (typeof gfxPreview === 'function' && menuTab === 'settings') gfxPreview(); }); resize();
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -486,13 +603,25 @@ const store = {
 };
 
 /* ---------- audio ---------- */
-let AC = null, master = null, noiseBuf = null;
+let AC = null, master = null, noiseBuf = null, musicBus = null, voiceBus = null, sfxBus = null;
+// three groups under the master: the song, the player's own notes, interface and game effects
+const musOut = () => musicBus || master, voiceOut = () => voiceBus || master, sfxOut = () => sfxBus || master;
+const volCurve = v => Math.pow(Math.max(0, Math.min(100, v)) / 100, 1.6);
+function applyVolumes() {
+  if (!AC || !master) return;
+  const t = AC.currentTime;
+  master.gain.setTargetAtTime(muted ? 0 : 0.5 * volCurve(SET.vol.master), t, 0.02);
+  if (musicBus) { musicBus.gain.setTargetAtTime(volCurve(SET.vol.music), t, 0.02); voiceBus.gain.setTargetAtTime(volCurve(SET.vol.voice), t, 0.02); sfxBus.gain.setTargetAtTime(volCurve(SET.vol.sfx), t, 0.02); }
+}
 let muted = store.get('orbit.muted', false);
 function initAudio() {
   if (AC) { if (AC.state !== 'running') AC.resume().catch(() => {}); return; }
   try {
     AC = new (window.AudioContext || window.webkitAudioContext)();
     master = AC.createGain(); master.gain.value = muted ? 0 : 0.5; master.connect(AC.destination);
+    musicBus = AC.createGain(); voiceBus = AC.createGain(); sfxBus = AC.createGain();
+    for (const b of [musicBus, voiceBus, sfxBus]) b.connect(master);
+    applyVolumes();
     startDrone();
   } catch (e) { AC = null; }
 }
@@ -506,7 +635,7 @@ function tone(f, dur, o = {}) {
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(vol, t + attack);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  osc.connect(g); g.connect(master); osc.start(t); osc.stop(t + dur + 0.05);
+  osc.connect(g); g.connect(sfxOut()); osc.start(t); osc.stop(t + dur + 0.05);
 }
 function noise(dur, o = {}) {
   if (!AC) return;
@@ -522,7 +651,7 @@ function noise(dur, o = {}) {
   fl.frequency.setValueAtTime(freq, t);
   if (slide !== 1) fl.frequency.exponentialRampToValueAtTime(freq * slide, t + dur);
   const g = AC.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  s.connect(fl); fl.connect(g); g.connect(master); s.start(t); s.stop(t + dur);
+  s.connect(fl); fl.connect(g); g.connect(sfxOut()); s.start(t); s.stop(t + dur);
 }
 let droneGain = null;
 function startDrone() {
@@ -534,7 +663,7 @@ function startDrone() {
   });
   const lfo = AC.createOscillator(), lg = AC.createGain();
   lfo.frequency.value = 0.07; lg.gain.value = 170; lfo.connect(lg); lg.connect(lp.frequency); lfo.start();
-  lp.connect(g); g.connect(master);
+  lp.connect(g); g.connect(musOut());
 }
 const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28];
 const note = i => 392 * Math.pow(2, SCALE[clamp(i, 0, SCALE.length - 1)] / 12);
@@ -555,7 +684,7 @@ function play(name, ...a) { if (G && !G.auto) sfx[name](...a); }
 
 function setMuted(m) {
   muted = m; store.set('orbit.muted', m);
-  if (master) master.gain.value = m ? 0 : 0.5;
+  applyVolumes();
   $('icoOn').hidden = m; $('icoOff').hidden = !m;
   $('mute').setAttribute('aria-label', m ? '소리 켜기' : '소리 끄기');
 }
@@ -816,10 +945,12 @@ function aiThink(dt) {
 
 /* ---------- effects ---------- */
 function addPart(x, y, vx, vy, life, hue, size) {
-  if (G.parts.length > 500) G.parts.shift();
+  const pd = gfx().part; if (pd < 1 && Math.random() > pd) return;
+  if (G.parts.length > 700) G.parts.shift();
   G.parts.push({ x, y, vx, vy, life, max: life, hue, size });
 }
 function burst(x, y, n, hue) {
+  if (gfx().part > 1) n = Math.round(n * gfx().part);
   for (let i = 0; i < n; i++) { const a = rand(0, TAU), s = rand(30, 220); addPart(x, y, Math.cos(a) * s, Math.sin(a) * s, rand(0.35, 0.9), hue + rand(-15, 15), rand(1.2, 3)); }
 }
 function addText(x, y, s, color, size) { G.texts.push({ x, y, s, color, size, life: 1.1 }); }
@@ -943,7 +1074,7 @@ function drawBackground() {
   g.addColorStop(1, `hsl(${hue + 30},42%,3%)`);
   ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
   const span = VH + 900;
-  for (const n of NEB) {
+  if (gfx().neb) for (const n of NEB) {
     const y = ((n.y * span - G.camY * 0.1) % span + span) % span - 450;
     const x = n.x * VW;
     const ng = ctx.createRadialGradient(x, y, 0, x, y, n.r);
@@ -952,7 +1083,8 @@ function drawBackground() {
     ctx.fillStyle = ng; ctx.fillRect(x - n.r, y - n.r, n.r * 2, n.r * 2);
   }
   const tile = Math.max(1600, VH + 200);
-  for (const L of SKY) {
+  for (let li = 0; li < Math.min(SKY.length, gfx().starL); li++) {
+    const L = SKY[li];
     for (const s of L.stars) {
       const y = ((s.y * tile - G.camY * L.par) % tile + tile) % tile;
       if (y > VH + 4) continue;
@@ -1037,7 +1169,7 @@ function drawPlanet(p) {
   ctx.save(); ctx.clip();
   ctx.translate(px, py); ctx.rotate(p.rot);
   // soft weather drifting over the surface instead of hard stripes
-  for (let k = 0; k < 3; k++) {
+  for (let k = 0; k < (gfx().surf ? 3 : 0); k++) {
     const a = k * 2.1, qx = Math.cos(a) * p.r * 0.45, qy = Math.sin(k * 1.9 + 0.5) * p.r * 0.4, qr = p.r * (0.55 - k * 0.09);
     const pg = ctx.createRadialGradient(qx, qy, 0, qx, qy, qr);
     pg.addColorStop(0, `hsla(${hue + 28 - k * 34},75%,${k === 1 ? 30 : 80}%,${k === 1 ? 0.26 : 0.2})`); pg.addColorStop(1, `hsla(${hue},70%,70%,0)`);
@@ -1190,10 +1322,10 @@ function draw() {
   if (G.menu) { drawMenu(); return; }
   drawBackground();
   if (G.stage) drawStageBackdrop();
-  if (G.stage && (G.stage.flash > 0 || G.stage.perfectFlash > 0)) { ctx.fillStyle = `rgba(255,236,200,${G.stage.flash * 0.09 + G.stage.perfectFlash * 0.07})`; ctx.fillRect(0, 0, VW, VH); }
-  if (G.stage && G.stage.kick > 0) { ctx.fillStyle = `hsla(${G.hue},80%,62%,${G.stage.kick * 0.045})`; ctx.fillRect(0, 0, VW, VH); }
+  if (SET.flash && G.stage && (G.stage.flash > 0 || G.stage.perfectFlash > 0)) { ctx.fillStyle = `rgba(255,236,200,${G.stage.flash * 0.09 + G.stage.perfectFlash * 0.07})`; ctx.fillRect(0, 0, VW, VH); }
+  if (SET.flash && G.stage && G.stage.kick > 0) { ctx.fillStyle = `hsla(${G.hue},80%,62%,${G.stage.kick * 0.045})`; ctx.fillRect(0, 0, VW, VH); }
   let sx = 0, sy = 0;
-  if (G.shake > 0) { sx = rand(-1, 1) * G.shake * 0.5; sy = rand(-1, 1) * G.shake * 0.5; }
+  if (G.shake > 0 && SET.shake) { sx = rand(-1, 1) * G.shake * 0.5; sy = rand(-1, 1) * G.shake * 0.5; }
   ctx.save();
   const zm = G.zoom || 1;
   if (zm !== 1) { ctx.translate(VW / 2, VH / 2); ctx.scale(zm, zm); ctx.translate(-VW / 2, -VH / 2); }
@@ -1571,7 +1703,7 @@ function playerNote(k, delta) {
 // The player's instrument. Early on it is the bright triangle the tutorial teaches with; once the band fills
 // out it becomes a soft detuned lead with a harmony a chord tone below, so the taps sit inside the mix.
 function voiceNote(t, m, dur, v, b) {
-  const bus = mus.bus;
+  const bus = mus.voice || mus.bus;
   if (v === 'tri' || v === 'triQuiet') {
     const quiet = v === 'triQuiet';
     vTone(bus, t, m, dur, 'triangle', quiet ? 0.13 : 0.15, null, 0.004, quiet ? mus.send : null);
@@ -1798,14 +1930,15 @@ function musicStart(from) {
   musicStop(false);
   const rate = playRate();
   if (!AC) { mus = { noAudio: true, rate, base: performance.now() / 1000 - from / rate }; return; }
-  const bus = AC.createGain(); bus.gain.value = 0.9; bus.connect(master);
+  const bus = AC.createGain(); bus.gain.value = 0.9; bus.connect(musOut());
+  const voice = AC.createGain(); voice.gain.value = 0.9; voice.connect(voiceOut());
   // a dotted-eighth echo, used in the quiet section
   const dl = AC.createDelay(1); dl.delayTime.value = SBEAT * 0.75;
   const fb = AC.createGain(); fb.gain.value = 0.38;
   const send = AC.createGain(); send.gain.value = 0.55;
   const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600;
   send.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(bus);
-  mus = { bus, send, rate, t0: AC.currentTime + 0.12 - from / rate, next: Math.max(0, Math.ceil(from / STEP - 1e-6)) };
+  mus = { bus, voice, send, rate, t0: AC.currentTime + 0.12 - from / rate, next: Math.max(0, Math.ceil(from / STEP - 1e-6)) };
   if (droneGain) droneGain.gain.setTargetAtTime(0, AC.currentTime, 0.2);
   mus.timer = setInterval(schedule, 25); schedule();
 }
@@ -1839,8 +1972,8 @@ function songTime() {
 function tapClick(good) {
   if (!AC || !mus || mus.noAudio) return;
   const t = AC.currentTime + 0.002;
-  if (good) { vTone(mus.bus, t, 96, 0.05, 'square', 0.03, 6000); vNoise(mus.bus, t, 0.03, 'highpass', 6000, 0.05); }
-  else vTone(mus.bus, t, 40, 0.18, 'sine', 0.2);
+  if (good) { vTone(mus.voice || mus.bus, t, 96, 0.05, 'square', 0.03, 6000); vNoise(mus.bus, t, 0.03, 'highpass', 6000, 0.05); }
+  else vTone(mus.voice || mus.bus, t, 40, 0.18, 'sine', 0.2);
 }
 
 /* ---- level state ---- */
@@ -1933,7 +2066,7 @@ function stageCapture(tgt, d, t) {
   if (q === 0) { s.perfectFlash = 1; G.shake = Math.max(G.shake, reduceMotion ? 0 : 3); }
   if (s.combo >= 5 && s.combo % 5 === 0) addText(P.x, P.y - 40, `${s.combo} 콤보`, '#ffc46b', 16);
   const label = ['완벽', '좋음', '아슬'][q], col = ['#ffc46b', '#7fe3ff', '#eef0ff'][q];
-  addText(P.x, P.y - 18, q === 0 ? label : `${label} · ${s.delta < 0 ? '빠름' : '느림'}`, col, q === 0 ? 18 : 15);
+  if (SET.judge) addText(P.x, P.y - 18, q === 0 ? label : `${label} · ${s.delta < 0 ? '빠름' : '느림'}`, col, q === 0 ? 18 : 15);
   burst(P.x, P.y, q === 0 ? 22 : 12, q === 0 ? 40 : tgt.hue);
   if (q === 0 && AC && mus && !mus.noAudio) {
     const v = SONG.voice(SB.def.chart[s.k - 1] || 0);
@@ -2018,19 +2151,19 @@ function uiTone(m, dur, type, vol, delay = 0) {
   const t = AC.currentTime + 0.005 + delay, o = AC.createOscillator(), g = AC.createGain();
   o.type = type; o.frequency.setValueAtTime(mtof(m), t);
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
+  o.connect(g); g.connect(sfxOut()); o.start(t); o.stop(t + dur + 0.05);
 }
 /* ---- interface sounds: glassy bell tones from the A-major landing chord, with a soft shimmer echo ---- */
 let uiBus = null;
 function uiOut() {
   if (!AC) return null;
   if (uiBus) return uiBus;
-  uiBus = AC.createGain(); uiBus.gain.value = 1; uiBus.connect(master);
+  uiBus = AC.createGain(); uiBus.gain.value = 1; uiBus.connect(sfxOut());
   const dl = AC.createDelay(0.5); dl.delayTime.value = 0.13;
   const fb = AC.createGain(); fb.gain.value = 0.28;
   const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3800;
   const send = AC.createGain(); send.gain.value = 0.35;
-  uiBus.connect(send); send.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(master);
+  uiBus.connect(send); send.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(sfxOut());
   return uiBus;
 }
 function bell(m, at, vol, len = 0.35, attack = 0.006) {   // a glassy tone: sine body, a soft octave, a faint inharmonic shimmer
@@ -2186,9 +2319,187 @@ function toMenu() {
   refreshStageTitle();
   enterMenu();
 }
-function refreshSync() { $('offVal').textContent = `${syncOffset > 0 ? '+' : ''}${syncOffset}ms`; }
-$('offMinus').addEventListener('click', () => { syncOffset = clamp(syncOffset - 10, -200, 300); store.set('orbit.offset', syncOffset); refreshSync(); });
-$('offPlus').addEventListener('click', () => { syncOffset = clamp(syncOffset + 10, -200, 300); store.set('orbit.offset', syncOffset); refreshSync(); });
+function refreshSync() {
+  $('offVal').textContent = `${syncOffset > 0 ? '+' : ''}${syncOffset}ms`;
+  const r = $('offRange'); r.value = syncOffset; rangeFill(r);
+}
+const setSync = v => { syncOffset = clamp(Math.round(v), -200, 300); store.set('orbit.offset', syncOffset); refreshSync(); };
+$('offMinus').addEventListener('click', () => setSync(syncOffset - 10));
+$('offPlus').addEventListener('click', () => setSync(syncOffset + 10));
+$('offRange').addEventListener('input', e => setSync(+e.target.value));
+/* ---- the settings screen ---- */
+function rangeFill(r) { const lo = +r.min, hi = +r.max; r.style.setProperty('--p', `${((r.value - lo) / (hi - lo)) * 100}%`); }
+// volume bars: each one plays its own kind of sound while you drag it
+let volPrevAt = 0;
+function volPreview(k) {
+  initAudio(); if (!AC || muted) return;
+  const now = performance.now(); if (now - volPrevAt < 170) return; volPrevAt = now;
+  const t = AC.currentTime + 0.01;
+  const note = (bus, m, len, type, vol) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(mtof(m), t); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g); g.connect(bus); o.start(t); o.stop(t + len + 0.05); };
+  if (k === 'master') { [69, 73, 76].forEach(m => note(master, m, 0.5, 'triangle', 0.08)); }
+  else if (k === 'music') { vKick(musicBus, t, 0.6); [57, 61, 64].forEach(m => note(musicBus, m, 0.6, 'triangle', 0.06)); }
+  else if (k === 'voice') { note(voiceBus, 76, 0.45, 'triangle', 0.15); note(voiceBus, 88, 0.3, 'sine', 0.05); }
+  else bell(88, 0, 0.08, 0.35);
+}
+for (const [id, k] of [['volMaster', 'master'], ['volMusic', 'music'], ['volVoice', 'voice'], ['volSfx', 'sfx']]) {
+  const r = $(id); r.value = SET.vol[k]; $(id + 'V').textContent = SET.vol[k]; rangeFill(r);
+  r.addEventListener('input', () => { SET.vol[k] = +r.value; $(id + 'V').textContent = r.value; rangeFill(r); applyVolumes(); volPreview(k); });
+  r.addEventListener('change', () => { saveSet(); volPrevAt = 0; volPreview(k); });
+}
+// graphics: a still picture redrawn at the chosen level while the bar moves
+function gfxPreview() {
+  const cvp = $('gfxCv'), w = cvp.clientWidth, h = cvp.clientHeight; if (!w || !h) return;
+  const L = GFX[SET.gfx], dprMax = window.devicePixelRatio || 1, out = Math.min(3, dprMax);
+  if (cvp.width !== Math.round(w * out)) { cvp.width = Math.round(w * out); cvp.height = Math.round(h * out); }
+  const res = Math.min(L.dpr, dprMax), off = document.createElement('canvas');
+  off.width = Math.max(1, Math.round(w * res)); off.height = Math.max(1, Math.round(h * res));
+  const x = off.getContext('2d'); x.scale(res, res);
+  const rnd = mulberry32(5), hue = 228;
+  const bg = x.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, `hsl(${hue},48%,9%)`); bg.addColorStop(1, `hsl(${hue + 30},42%,4%)`); x.fillStyle = bg; x.fillRect(0, 0, w, h);
+  if (L.neb) for (const [nx, ny, nr, dh] of [[0.2, 0.3, 90, 40], [0.8, 0.7, 110, -30], [0.6, 0.15, 70, 80]]) { const g = x.createRadialGradient(nx * w, ny * h, 0, nx * w, ny * h, nr); g.addColorStop(0, `hsla(${hue + dh},70%,55%,0.22)`); g.addColorStop(1, `hsla(${hue + dh},70%,55%,0)`); x.fillStyle = g; x.fillRect(0, 0, w, h); }
+  const nStars = [25, 60, 110, 160][SET.gfx];
+  for (let i = 0; i < nStars; i++) { x.fillStyle = `rgba(220,226,255,${0.3 + rnd() * 0.6})`; const sz = rnd() < 0.15 ? 2 : 1.2; x.fillRect(rnd() * w, rnd() * h, sz, sz); }
+  if (L.bd >= 2) {   // the galaxy and aurora layers only the higher levels draw
+    x.save(); x.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 120; i++) { const rr = Math.pow(rnd(), 0.7), a = (i % 2) * Math.PI + rr * 5.5; x.fillStyle = `hsla(${205 + rr * 50},80%,75%,${0.25 * (1 - rr) + 0.1})`; x.fillRect(w * 0.82 + Math.cos(a) * rr * 44, h * 0.28 + Math.sin(a) * rr * 18, 1.4, 1.4); }
+    x.restore();
+  }
+  if (L.bd >= 1) { x.save(); x.globalCompositeOperation = 'lighter'; x.beginPath(); for (let px = 0; px <= w; px += 8) { const py = h * 0.22 + Math.sin(px * 0.03) * 10; px ? x.lineTo(px, py) : x.moveTo(px, py); } x.strokeStyle = 'hsla(190,80%,60%,0.12)'; x.lineWidth = 22; x.stroke(); x.strokeStyle = 'hsla(190,90%,75%,0.3)'; x.lineWidth = 2; x.stroke(); x.restore(); }
+  // a planet, its orbit and the comet on it
+  const cx = w * 0.42, cy = h * 0.56, r = Math.min(34, h * 0.26), R = r + 26;
+  const gl = x.createRadialGradient(cx, cy, r * 0.8, cx, cy, r * 2.3); gl.addColorStop(0, `hsla(200,90%,60%,0.3)`); gl.addColorStop(1, 'hsla(200,90%,60%,0)'); x.fillStyle = gl; x.beginPath(); x.arc(cx, cy, r * 2.3, 0, TAU); x.fill();
+  x.setLineDash([4, 7]); x.strokeStyle = 'hsla(200,90%,76%,0.5)'; x.lineWidth = 1.5; x.beginPath(); x.arc(cx, cy, R, 0, TAU); x.stroke(); x.setLineDash([]);
+  const pb = x.createRadialGradient(cx - r * 0.4, cy - r * 0.45, r * 0.1, cx, cy, r); pb.addColorStop(0, 'hsl(188,77%,84%)'); pb.addColorStop(0.5, 'hsl(200,62%,52%)'); pb.addColorStop(1, 'hsl(226,62%,16%)'); x.fillStyle = pb; x.beginPath(); x.arc(cx, cy, r, 0, TAU); x.fill();
+  if (L.surf) { x.save(); x.beginPath(); x.arc(cx, cy, r, 0, TAU); x.clip(); for (let k = 0; k < 3; k++) { const qx = cx + Math.cos(k * 2.1) * r * 0.45, qy = cy + Math.sin(k * 1.9 + 0.5) * r * 0.4, qr = r * (0.55 - k * 0.09), g = x.createRadialGradient(qx, qy, 0, qx, qy, qr); g.addColorStop(0, `hsla(${228 - k * 34},75%,${k === 1 ? 30 : 80}%,0.28)`); g.addColorStop(1, 'hsla(200,70%,70%,0)'); x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2); } x.restore(); }
+  const ca = -0.5, px = cx + Math.cos(ca) * (r + 8), py = cy + Math.sin(ca) * (r + 8);
+  x.save(); x.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 26; i++) { const a = ca - i * 0.05, tx = cx + Math.cos(a) * (r + 8), ty = cy + Math.sin(a) * (r + 8); x.fillStyle = `rgba(255,200,120,${0.5 * (1 - i / 26)})`; x.beginPath(); x.arc(tx, ty, 3.2 * (1 - i / 30), 0, TAU); x.fill(); }
+  const nPart = Math.round(30 * L.part);
+  for (let i = 0; i < nPart; i++) { const a = rnd() * TAU, d = 10 + rnd() * 34; x.fillStyle = `hsla(${38 + rnd() * 20},100%,${60 + rnd() * 20}%,${0.4 + rnd() * 0.5})`; x.beginPath(); x.arc(w * 0.78 + Math.cos(a) * d, h * 0.62 + Math.sin(a) * d * 0.8, 1 + rnd() * 1.8, 0, TAU); x.fill(); }
+  x.restore();
+  const cg = x.createRadialGradient(px, py, 0, px, py, 12); cg.addColorStop(0, '#fff8e6'); cg.addColorStop(0.4, '#ffc46b'); cg.addColorStop(1, 'rgba(255,196,107,0)'); x.fillStyle = cg; x.beginPath(); x.arc(px, py, 12, 0, TAU); x.fill();
+  // the picture, scaled up to the screen: low levels look soft because they really are lower resolution
+  const c2 = cvp.getContext('2d'); c2.setTransform(1, 0, 0, 1, 0, 0); c2.imageSmoothingEnabled = SET.gfx > 0; c2.clearRect(0, 0, cvp.width, cvp.height);
+  c2.drawImage(off, 0, 0, cvp.width, cvp.height);
+  c2.font = `700 ${11 * out}px "JetBrains Mono", monospace`; c2.fillStyle = 'rgba(255,255,255,0.7)'; c2.textAlign = 'right';
+  c2.fillText(`${Math.round(w * res)}×${Math.round(h * res)}`, cvp.width - 8 * out, cvp.height - 8 * out);
+}
+function syncGfxUI() {
+  const r = $('gfxRange'); r.value = SET.gfx; rangeFill(r);
+  $('gfxName').textContent = GFX[SET.gfx].name; $('gfxDesc').textContent = GFX[SET.gfx].desc;
+}
+$('gfxRange').addEventListener('input', e => { SET.gfx = +e.target.value; syncGfxUI(); gfxPreview(); resize(); });
+$('gfxRange').addEventListener('change', () => { saveSet(); bell(76 + SET.gfx * 4, 0, 0.06, 0.25); });
+// frame limit: the little loop below runs at whatever the game runs at, so the difference is visible
+const FPS_DESC = { 30: '30 FPS로 고정해요. 배터리와 발열이 가장 적어요', 60: '60 FPS로 고정해요. 120Hz 화면에서도 배터리를 아껴요', 0: '화면이 낼 수 있는 만큼 그려요. 120Hz 폰에서는 가장 부드러워요' };
+function syncFpsUI() {
+  for (const b of $('fpsSeg').children) b.setAttribute('aria-checked', String(+b.dataset.v === SET.fps));
+  $('fpsDesc').textContent = FPS_DESC[SET.fps];
+}
+for (const b of $('fpsSeg').children) b.addEventListener('click', () => { SET.fps = +b.dataset.v; saveSet(); syncFpsUI(); });
+let fpsPrevT = 0;
+function drawSettingsPreviews(dt) {
+  $('fpsNow').textContent = `${fpsVal} FPS`;
+  const cvp = $('fpsCv'), w = cvp.clientWidth, h = cvp.clientHeight; if (!w || !h) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (cvp.width !== Math.round(w * dpr)) { cvp.width = Math.round(w * dpr); cvp.height = Math.round(h * dpr); }
+  const x = cvp.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  fpsPrevT += dt; const t = fpsPrevT;
+  x.fillStyle = '#070a1c'; x.fillRect(0, 0, w, h);
+  // a ball sweeping back and forth: judder shows straight away at low frame rates
+  const lane = h * 0.78, u = (Math.sin(t * 2.4) + 1) / 2, bx = 16 + u * (w - 32);
+  x.strokeStyle = 'rgba(255,255,255,0.12)'; x.lineWidth = 1; x.beginPath(); x.moveTo(12, lane); x.lineTo(w - 12, lane); x.stroke();
+  for (let i = 0; i <= 10; i++) { const tx = 16 + (i / 10) * (w - 32); x.fillStyle = 'rgba(255,255,255,0.18)'; x.fillRect(tx - 0.5, lane - 4, 1, 8); }
+  x.fillStyle = '#7fe3ff'; x.beginPath(); x.arc(bx, lane, 6, 0, TAU); x.fill();
+  // a comet circling a planet, leaving a trail of where it was drawn: gaps between dots are the frames
+  const cx = w * 0.3, cy = h * 0.4, R = Math.min(30, h * 0.3);
+  x.fillStyle = 'hsl(220,60%,40%)'; x.beginPath(); x.arc(cx, cy, R * 0.55, 0, TAU); x.fill();
+  x.strokeStyle = 'rgba(127,227,255,0.25)'; x.setLineDash([3, 6]); x.beginPath(); x.arc(cx, cy, R, 0, TAU); x.stroke(); x.setLineDash([]);
+  const hist = drawSettingsPreviews.h || (drawSettingsPreviews.h = []);
+  const a = t * 3.2; hist.push(a); if (hist.length > 18) hist.shift();
+  hist.forEach((ha, i) => { const k = (i + 1) / hist.length; x.fillStyle = `rgba(255,196,107,${k * 0.8})`; x.beginPath(); x.arc(cx + Math.cos(ha) * R, cy + Math.sin(ha) * R, 1.5 + 3 * k, 0, TAU); x.fill(); });
+  // a spinning bar, the classic smoothness check
+  x.save(); x.translate(w * 0.72, h * 0.4); x.rotate(t * 2.2); x.fillStyle = '#ffc46b'; x.fillRect(-26, -3, 52, 6); x.restore();
+  x.font = '700 11px "JetBrains Mono", monospace'; x.fillStyle = 'rgba(159,243,200,0.9)'; x.textAlign = 'right'; x.fillText(`${fpsVal} FPS`, w - 8, 14);
+}
+function showFps() { const m = $('fpsMeter'); m.hidden = !SET.showFps; if (SET.showFps) m.textContent = `${fpsVal} FPS`; }
+// on/off switches
+for (const [id, k] of [['setFpsShow', 'showFps'], ['setShake', 'shake'], ['setFlash', 'flash'], ['setArrows', 'arrows'], ['setJudge', 'judge']]) {
+  const b = $(id);
+  const sync = () => { b.setAttribute('aria-pressed', String(SET[k])); b.lastChild.textContent = SET[k] ? '켜짐' : '꺼짐'; };
+  b.addEventListener('click', () => { SET[k] = !SET[k]; saveSet(); sync(); if (k === 'showFps') showFps(); });
+  sync();
+}
+// clearing records takes two presses
+let resetArm = 0;
+$('resetRec').addEventListener('click', () => {
+  const b = $('resetRec');
+  if (performance.now() - resetArm > 3000) { resetArm = performance.now(); b.classList.add('armed'); b.textContent = '한 번 더 누르면 모든 기록이 지워져요';
+    setTimeout(() => { if (performance.now() - resetArm >= 2900) { b.classList.remove('armed'); b.textContent = '기록 초기화'; } }, 3000); return; }
+  for (const k of ['orbit.stage1', 'orbit.stage2', 'orbit.best', 'orbit.plays']) { try { localStorage.removeItem(k); } catch (e) {} }
+  location.reload();
+});
+/* ---- sync calibration: tap along with clicks, and the median lateness becomes the offset ---- */
+const CAL = { beat: 0.6, count: 4, n: 8 };
+let cal = null;
+function calReset() {
+  cal = null; $('syncBig').textContent = '시작'; $('syncSmall').textContent = '눌러서 시작'; $('syncRes').textContent = '';
+  $('syncRetry').hidden = true; $('syncApply').hidden = true;
+  $('syncDots').innerHTML = '<i></i>'.repeat(CAL.n);
+}
+function calClick(t, accent) {
+  const o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter();
+  o.type = 'square'; o.frequency.setValueAtTime(accent ? 1760 : 1320, t); f.type = 'bandpass'; f.frequency.value = accent ? 2400 : 1800;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+  o.connect(f); f.connect(g); g.connect(master); o.start(t); o.stop(t + 0.08);
+}
+const calNow = () => AC.currentTime - (AC.outputLatency || AC.baseLatency || 0);
+function calStart() {
+  initAudio(); if (!AC) { $('syncRes').textContent = '이 기기에서는 소리를 낼 수 없어서 잴 수 없어요'; return; }
+  calReset();
+  const t0 = AC.currentTime + 0.5;
+  cal = { t0, taps: [], done: false };
+  for (let i = 0; i < CAL.count + CAL.n; i++) calClick(t0 + i * CAL.beat, i < CAL.count || (i - CAL.count) % 4 === 0);
+  const tick = () => {
+    if (!cal || cal.done) return;
+    const el = calNow() - cal.t0, i = Math.floor(el / CAL.beat);
+    if (i < CAL.count) { $('syncBig').textContent = i < 0 ? '…' : String(CAL.count - i); $('syncSmall').textContent = '준비 박자'; }
+    else if (i < CAL.count + CAL.n) { $('syncBig').textContent = String(i - CAL.count + 1); $('syncSmall').textContent = '소리에 맞춰 탭'; }
+    if (el > (CAL.count + CAL.n) * CAL.beat + 0.1) { calFinish(); return; }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+function calTap() {
+  if (!cal) { calStart(); return; }
+  if (cal.done) return;
+  const el = calNow() - cal.t0, i = Math.round(el / CAL.beat), d = el - i * CAL.beat;
+  const ring = $('syncRing'); ring.classList.remove('hit'); void ring.offsetWidth; ring.classList.add('hit');
+  if (i < CAL.count || i >= CAL.count + CAL.n || cal.taps.some(x => x.i === i)) return;
+  if (Math.abs(d) > CAL.beat * 0.45) return;
+  cal.taps.push({ i, d });
+  const dot = $('syncDots').children[i - CAL.count]; if (dot) dot.className = 'on';
+}
+function calFinish() {
+  cal.done = true;
+  for (let k = 0; k < CAL.n; k++) if (!cal.taps.some(x => x.i === k + CAL.count)) $('syncDots').children[k].className = 'miss';
+  $('syncRetry').hidden = false;
+  if (cal.taps.length < 5) { $('syncBig').textContent = '!'; $('syncSmall').textContent = ''; $('syncRes').textContent = `탭이 ${cal.taps.length}번만 맞았어요. 소리에 맞춰 한 번 더 해 볼까요?`; return; }
+  const ds = cal.taps.map(x => x.d).sort((a, b) => a - b), med = ds[ds.length >> 1];
+  const spread = ds[ds.length - 1] - ds[0];
+  cal.result = clamp(Math.round(med * 1000 / 5) * 5, -200, 300);
+  $('syncBig').textContent = `${cal.result > 0 ? '+' : ''}${cal.result}`; $('syncSmall').textContent = 'ms';
+  $('syncRes').textContent = (Math.abs(cal.result) < 20 ? '거의 딱 맞아요.' : cal.result > 0 ? `소리가 약 ${cal.result}ms 늦게 들려요.` : `탭이 소리보다 약 ${-cal.result}ms 빨라요.`)
+    + (spread > 0.16 ? ' 탭 간격이 들쭉날쭉해서 한 번 더 재면 더 정확해요.' : ' 적용을 누르면 바로 반영돼요.');
+  $('syncApply').hidden = false;
+}
+$('syncPad').addEventListener('pointerdown', e => { e.preventDefault(); calTap(); });
+$('syncPad').addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); calTap(); } });
+$('syncRetry').addEventListener('click', () => calStart());
+$('syncApply').addEventListener('click', () => { if (cal && cal.result != null) { setSync(cal.result); $('syncSheet').hidden = true; cal = null; } });
+$('syncAuto').addEventListener('click', () => { calReset(); $('syncSheet').hidden = false; });
+$('syncSheet').addEventListener('click', e => { if (e.target === $('syncSheet') || e.target.closest('[data-close]')) { $('syncSheet').hidden = true; if (cal) cal.done = true; cal = null; } });
+syncGfxUI(); syncFpsUI(); showFps();
 refreshSync();
 function toast(text) { const el = $('stageToast'); el.textContent = text; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
 function showBannerText(eye, name) {
@@ -2304,12 +2615,14 @@ const BD = (() => {
 })();
 const secWeight = (b, a, z) => clamp((b - a + 1) / 2, 0, 1) * clamp((z - b + 1) / 2, 0, 1);
 function drawStageBackdrop() {
+  if (gfx().bd === 0) return;
+  const lite = gfx().bd < 2;
   const s = G.stage, b = songTime() / SBEAT, tm = G.time, kick = s.kick, BDR = SONG.bd;
   const wrap = (v, m) => ((v % m) + m) % m;
   // a beat clock that steps forward on every beat and eases between: waves and shapes move *on* the beat
   const fr = b - Math.floor(b), beatEase = Math.floor(b) + (1 - Math.pow(1 - Math.min(1, fr * 2.2), 3));
   // a ringed giant far behind everything, drifting slowly past
-  {
+  if (!lite) {
     const gx = VW * 0.16, gy = wrap(VH * 0.4 - G.camY * 0.012, VH * 2.2) - VH * 0.4, R = Math.min(130, VW * 0.3);
     const g = ctx.createRadialGradient(gx - R * 0.35, gy - R * 0.35, R * 0.1, gx, gy, R);
     g.addColorStop(0, `hsla(${G.hue + 30},45%,${34 + kick * 6}%,0.55)`); g.addColorStop(1, `hsla(${G.hue + 50},50%,10%,0.5)`);
@@ -2319,7 +2632,7 @@ function drawStageBackdrop() {
   }
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   const drop = secWeight(b, BDR.drop[0], BDR.drop[1]);
-  let w = 1 - 0.55 * drop;
+  let w = lite ? 0 : 1 - 0.55 * drop;
   if (w > 0) {   // spiral galaxy
     const cx = VW * 0.74, cy = VH * 0.2 + wrap(-G.camY * 0.01, 40) - 20, rot = tm * 0.05 * SONG.spin, sz = Math.min(150, VW * 0.34);
     const cg = ctx.createRadialGradient(cx, cy, 0, cx, cy, sz * 0.5);
@@ -2345,7 +2658,7 @@ function drawStageBackdrop() {
       ctx.strokeStyle = `hsla(${G.hue - 40 + k * 25},90%,75%,${(0.12 + 0.2 * s.clap + 0.15 * kick) * w})`; ctx.lineWidth = 3; ctx.stroke();
     }
   }
-  w = 0.35 + 0.65 * secWeight(b, BDR.dust[0], BDR.dust[1]);
+  w = lite ? 0 : 0.35 + 0.65 * secWeight(b, BDR.dust[0], BDR.dust[1]);
   if (w > 0) {   // drifting dust, thickest in the quiet part
     for (const d of BD.dust) {
       const x = d.x * VW + Math.sin(tm * 0.3 * d.sp + d.ph) * 30, y = wrap(d.y * VH - G.camY * 0.05 * d.sp + tm * 6 * d.sp, VH);
@@ -2534,14 +2847,40 @@ function drawStageGuides() {
     ctx.strokeStyle = `rgba(238,240,255,${s.clap * 0.35})`; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(q.x, q.y, q.R + 4 + (1 - s.clap) * 10, 0, TAU); ctx.stroke();
   }
-  // the next two release arrows, faint and fainter, so the route can be read ahead
-  if (!s.cleared) {
+  // the next two planets, previewed faint and fainter: the stretch of orbit you will ride (pink where it runs
+  // backward before a reversal), the count-in dots, the release arrow and the flight to the planet after
+  if (!s.cleared && SET.arrows) {
     let shown = 0;
     for (let i = s.k + 1; i < G.planets.length && shown < 2; i++) {
       const q = G.planets[i]; if (q.goal) break;
-      const al = shown === 0 ? 0.42 : 0.18, a = q.thRel, gx = q.x + Math.cos(a) * q.rho, gy = q.y + Math.sin(a) * q.rho, hd = a + q.dir * Math.PI / 2;
+      const al = shown === 0 ? 0.42 : 0.2, nx = G.planets[i + 1];
+      const sweep = (from, to, t0, t1, dir, col, lw) => {   // the angle covered between two times, never more than one turn
+        const span = Math.min(TAU - 0.01, q.omega * (t1 - t0)); if (span <= 0.02) return;
+        ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(q.x, q.y, q.rho, from, from + dir * span, dir < 0); ctx.stroke(); ctx.lineCap = 'butt';
+      };
+      const tFwd = q.revT || q.tc;
+      if (q.revT) sweep(q.thIn, 0, q.tc, q.revT, -q.dir, `rgba(255,150,225,${al * 0.8})`, 3);
+      sweep(designAngle(q, tFwd), 0, tFwd, q.tRel, q.dir, `rgba(127,227,255,${al * 0.7})`, 3);
+      // where you land
+      const lx = q.x + Math.cos(q.thIn) * q.rho, ly = q.y + Math.sin(q.thIn) * q.rho;
+      ctx.strokeStyle = `rgba(238,240,255,${al * 0.9})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(lx, ly, 5, 0, TAU); ctx.stroke();
+      // count-in dots on the forward stretch
+      for (let j = 1; j <= 8; j++) {
+        const tj = q.tRel - j * SBEAT / 2; if (tj < tFwd) break;
+        const aj = designAngle(q, tj);
+        ctx.fillStyle = `rgba(238,240,255,${al * (j % 2 ? 0.55 : 0.9)})`;
+        ctx.beginPath(); ctx.arc(q.x + Math.cos(aj) * q.rho, q.y + Math.sin(aj) * q.rho, j % 2 ? 2 : 3, 0, TAU); ctx.fill();
+      }
+      // the release arrow and the flight that follows it
+      const ra = q.thRel, gx = q.x + Math.cos(ra) * q.rho, gy = q.y + Math.sin(ra) * q.rho, hd = ra + q.dir * Math.PI / 2;
+      if (nx) {
+        const len = Math.max(0, Math.hypot(nx.x - gx, nx.y - gy) - nx.R);
+        ctx.setLineDash([3, 7]); ctx.strokeStyle = `rgba(255,220,170,${al * 0.7})`; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + Math.cos(hd) * len, gy + Math.sin(hd) * len); ctx.stroke(); ctx.setLineDash([]);
+      }
       ctx.save(); ctx.translate(gx, gy); ctx.rotate(hd); ctx.scale(1.15, 1.15);
-      ctx.fillStyle = `rgba(127,227,255,${al})`;
+      ctx.fillStyle = `rgba(127,227,255,${al + 0.1})`;
       ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(-5, -8); ctx.lineTo(-1, 0); ctx.lineTo(-5, 8); ctx.closePath(); ctx.fill();
       ctx.restore();
       shown++;
@@ -2718,6 +3057,7 @@ function setTab(name) {
   if (name === 'settings' && menuTab !== 'settings') devFold(false);
   if (name === 'settings' && menuTab !== 'settings') devSeq.settingsAt = devSeq.exits >= 5 && performance.now() - devSeq.lastExit <= 3000 ? performance.now() : 0;
   menuTab = name; $('title').dataset.tab = name;
+  if (name === 'settings') requestAnimationFrame(() => { gfxPreview(); });
   for (const [id, n] of [['paneHome', 'home'], ['paneStages', 'stages'], ['paneRecords', 'records'], ['paneSettings', 'settings']]) $(id).hidden = n !== name;
   for (const b of document.querySelectorAll('.tab')) { if (b.dataset.tab === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
   setSky(name === 'stages' ? WORLDS[menuSel].sky : HOME_SKY);
@@ -2784,8 +3124,8 @@ function enterMenu() {
   mode = 'title';
   setTab(menuTab);
 }
-const sheetOpen = () => !$('howSheet').hidden;
-function closeSheets() { $('howSheet').hidden = true; }
+const sheetOpen = () => !$('howSheet').hidden || !$('syncSheet').hidden;
+function closeSheets() { $('howSheet').hidden = true; if (!$('syncSheet').hidden) { $('syncSheet').hidden = true; cal = null; } }
 function openHow() { $('howSheet').hidden = false; const b = $('howSheet').querySelector('[data-close]'); if (b) b.focus({ preventScroll: true }); }
 $('howSheet').addEventListener('click', e => { if (e.target === $('howSheet') || e.target.closest('[data-close]')) closeSheets(); });
 for (const b of document.querySelectorAll('.tab')) b.addEventListener('click', () => setTab(b.dataset.tab));
@@ -2876,7 +3216,7 @@ function artSphere(x, cx, cy, R, c, t, bands, spots) {
 
 // fit a canvas to its CSS box and return a 2D context in CSS pixels
 function fitCanvas(cv) {
-  const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(gfx().menuDpr, window.devicePixelRatio || 1);
   const W = Math.max(1, Math.round(w * dpr)), H = Math.max(1, Math.round(h * dpr));
   if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
   const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
@@ -3293,7 +3633,7 @@ const M3 = (() => {
   }
   function fit(r, cam, cv) {
     const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return false;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(gfx().menuDpr, window.devicePixelRatio || 1);
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { r.setPixelRatio(dpr); r.setSize(w, h, false); }
     if (cam.aspect !== w / h) { cam.aspect = w / h; cam.updateProjectionMatrix(); }
     return true;
@@ -3343,10 +3683,15 @@ const M3 = (() => {
 refreshBest();
 enterMenu();
 let lastT = performance.now();
+let lastDraw = 0, fpsN = 0, fpsT = 0, fpsVal = 0;
 function frame(t) {
+  requestAnimationFrame(frame);
+  if (SET.fps && t - lastDraw < 1000 / SET.fps - 2) return;   // frame limit: skip until the next slot
+  lastDraw = t;
   const dt = Math.min(0.05, Math.max(0, (t - lastT) / 1000)); lastT = t;
   update(dt); draw(); chromeTick(dt);
-  requestAnimationFrame(frame);
+  fpsN++; if (t - fpsT >= 500) { fpsVal = Math.round(fpsN * 1000 / (t - fpsT)); fpsN = 0; fpsT = t; showFps(); }
+  if (mode === 'title' && menuTab === 'settings') drawSettingsPreviews(dt);
 }
 requestAnimationFrame(frame);
 })();
