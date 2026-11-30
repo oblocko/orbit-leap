@@ -141,7 +141,39 @@ html,body{height:100%;margin:0;background:var(--void);color:var(--ink);overflow:
 .dev-card{position:relative;flex:none;margin:4px 4px 2px;border-radius:18px;padding:14px 14px 12px;color:#fff;background:linear-gradient(160deg,rgba(20,24,48,.82),rgba(34,22,58,.82));border:1.5px solid rgba(255,214,150,.7);box-shadow:0 0 0 3px rgba(26,36,64,.35),0 8px 22px rgba(8,10,30,.35),0 0 22px rgba(255,196,107,.22)}
 .dev-card[hidden]{display:none}
 .dev-head{display:flex;align-items:center;gap:10px}
-.dev-ic{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-family:var(--f-num);font-weight:700;font-size:13px;color:#2a1606;background:linear-gradient(180deg,#ffe2a6,#ffb340);box-shadow:inset 0 -3px 0 #e0861b}
+.dev-ic{flex:none;width:40px;height:40px;display:block;filter:drop-shadow(0 3px 0 rgba(10,16,40,.35))}
+.dev-ic svg{width:100%;height:100%;display:block}
+/* the unlock moment: the screen dims, a lock pops in and springs open, turns into the developer badge, light bursts */
+#devUnlock{position:fixed;inset:0;z-index:30;display:grid;place-items:center;pointer-events:auto;cursor:pointer}
+#devUnlock[hidden]{display:none!important}
+#devUnlock .du-bg{position:absolute;inset:0;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);background:radial-gradient(circle at 50% 46%,rgba(40,30,80,.55),rgba(4,6,18,.82) 70%);opacity:0;animation:duBg 2.3s ease forwards}
+#devUnlock .du-stage{position:relative;width:200px;height:240px;display:flex;flex-direction:column;align-items:center}
+#devUnlock .du-icon{position:relative;width:120px;height:120px;margin-top:8px}
+#devUnlock .du-lock,#devUnlock .du-badge{position:absolute;inset:0}
+#devUnlock .du-lock{animation:duLockIn .42s cubic-bezier(.3,1.6,.5,1) both,duLockOut .3s .78s ease-in forwards}
+#devUnlock .du-shackle{transform-origin:31px 22px;animation:duShackle .26s .46s cubic-bezier(.3,1.8,.5,1) forwards}
+#devUnlock .du-lockbody{transform-origin:40px 52px;animation:duJolt .2s .46s ease}
+#devUnlock .du-badge{opacity:0;transform:scale(.4) rotate(-25deg);animation:duBadge .6s .86s cubic-bezier(.2,1.6,.4,1) forwards}
+#devUnlock .du-badge svg,#devUnlock .du-lock svg{width:100%;height:100%;display:block;overflow:visible}
+#devUnlock .du-ring{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:3px solid rgba(255,226,160,.9);opacity:0;animation:duRing .8s .86s ease-out forwards}
+#devUnlock .du-ring.r2{border-color:rgba(255,255,255,.7);animation-delay:1s}
+#devUnlock .du-glow{position:absolute;left:50%;top:50%;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,140,.55),rgba(255,160,90,.12) 45%,transparent 70%);opacity:0;animation:duGlow 1.4s .84s ease-out forwards}
+#devUnlock .du-spark{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;opacity:0;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:drop-shadow(0 0 4px #ffd48a);animation:duSpark .9s calc(.86s + var(--d)) cubic-bezier(.15,.8,.3,1) forwards}
+#devUnlock .du-title{margin-top:18px;font-family:var(--f-display);font-size:30px;letter-spacing:.06em;color:#fff;text-shadow:0 3px 0 #1a2440,3px 0 0 #1a2440,-3px 0 0 #1a2440,0 -3px 0 #1a2440,0 0 24px rgba(255,200,120,.6);opacity:0;transform:translateY(10px);animation:duText .45s 1.02s cubic-bezier(.2,1.4,.4,1) forwards}
+#devUnlock .du-sub{margin-top:6px;font-size:13px;font-weight:700;letter-spacing:.32em;color:#ffe2a6;opacity:0;animation:duText .45s 1.16s ease forwards}
+#devUnlock.out{animation:duOut .35s ease forwards}
+@keyframes duBg{0%{opacity:0}12%{opacity:1}100%{opacity:1}}
+@keyframes duLockIn{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes duLockOut{to{transform:scale(1.25);opacity:0;filter:brightness(2)}}
+@keyframes duShackle{0%{transform:none}60%{transform:translateY(-9px) rotate(-28deg)}100%{transform:translateY(-7px) rotate(-24deg)}}
+@keyframes duJolt{0%,100%{transform:none}40%{transform:scale(1.08,.92)}}
+@keyframes duBadge{0%{opacity:0;transform:scale(.4) rotate(-25deg)}60%{opacity:1;transform:scale(1.12) rotate(4deg)}100%{opacity:1;transform:none}}
+@keyframes duRing{0%{opacity:1;transform:scale(.8)}100%{opacity:0;transform:scale(2.4)}}
+@keyframes duGlow{0%{opacity:0;transform:scale(.5)}25%{opacity:1}100%{opacity:.55;transform:scale(1)}}
+@keyframes duSpark{0%{opacity:1;transform:rotate(var(--a)) translateY(-40px) scale(.6)}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-1 * var(--r))) scale(1.3)}}
+@keyframes duText{to{opacity:1;transform:none}}
+@keyframes duOut{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){#devUnlock *{animation-duration:.01s!important;animation-delay:0s!important}}
 .dev-ttl{flex:1;display:flex;align-items:center;gap:8px;min-width:0;appearance:none;border:0;background:none;color:inherit;font:inherit;padding:4px 0;cursor:pointer;text-align:left}
 .dev-chev{width:20px;height:20px;margin-left:auto;opacity:.85;transition:transform .25s ease}
 .dev-card.open .dev-chev{transform:rotate(180deg)}
@@ -334,7 +366,7 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
     <div class="mlist">
       <section class="dev-card" id="devCard" hidden aria-labelledby="devTitle">
         <header class="dev-head">
-          <span class="dev-ic" aria-hidden="true">&lt;/&gt;</span>
+          <span class="dev-ic"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="devg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c8"/><stop offset=".5" stop-color="#ffc95e"/><stop offset="1" stop-color="#ff9e3d"/></linearGradient></defs><rect x="2" y="2" width="36" height="36" rx="11" fill="url(#devg)" stroke="#1a2440" stroke-width="2.5"/><path d="M4 30.5c0 3.6 3 6.4 6.6 6.4h18.8c3.6 0 6.6-2.8 6.6-6.4" fill="none" stroke="#e0861b" stroke-width="2.4" opacity=".75"/><ellipse cx="20" cy="20" rx="15" ry="5.2" transform="rotate(-20 20 20)" fill="none" stroke="#fff" stroke-width="1.4" opacity=".55"/><path d="M14.2 14.5 8.8 20l5.4 5.5M25.8 14.5l5.4 5.5-5.4 5.5" fill="none" stroke="#1a2440" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M22.2 12.4 17.8 27.6" stroke="#1a2440" stroke-width="2.8" stroke-linecap="round"/><path d="M31.5 6.2l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z" fill="#fff"/></svg></span>
           <button class="dev-ttl" id="devFold" type="button" aria-expanded="false" aria-controls="devBody"><h3 id="devTitle">개발자 모드</h3><span class="dev-pill">켜짐</span><svg class="dev-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <button id="devOff" class="dev-off" type="button">끄기</button>
         </header>
@@ -369,6 +401,7 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
   </nav>
 </section>
 
+<div id="devUnlock" hidden aria-hidden="true"><div class="du-bg"></div><div class="du-stage"><div class="du-icon"><span class="du-glow"></span><span class="du-ring"></span><span class="du-ring r2"></span><i class="du-spark" style="--a:0deg;--r:118px;--d:0s"></i><i class="du-spark" style="--a:30deg;--r:92px;--d:0.04s"></i><i class="du-spark" style="--a:60deg;--r:126px;--d:0.02s"></i><i class="du-spark" style="--a:90deg;--r:100px;--d:0.06s"></i><i class="du-spark" style="--a:120deg;--r:120px;--d:0.01s"></i><i class="du-spark" style="--a:150deg;--r:90px;--d:0.05s"></i><i class="du-spark" style="--a:180deg;--r:124px;--d:0.03s"></i><i class="du-spark" style="--a:210deg;--r:96px;--d:0s"></i><i class="du-spark" style="--a:240deg;--r:118px;--d:0.05s"></i><i class="du-spark" style="--a:270deg;--r:104px;--d:0.02s"></i><i class="du-spark" style="--a:300deg;--r:128px;--d:0.04s"></i><i class="du-spark" style="--a:330deg;--r:94px;--d:0.01s"></i><div class="du-lock"><svg viewBox="0 0 80 80" aria-hidden="true"><g class="du-shackle"><path d="M25 38V27a15 15 0 0 1 30 0v11" fill="none" stroke="#1a2440" stroke-width="11" stroke-linecap="round"/><path d="M25 38V27a15 15 0 0 1 30 0v11" fill="none" stroke="#dfe6f3" stroke-width="5.5" stroke-linecap="round"/></g><g class="du-lockbody"><rect x="13" y="35" width="54" height="38" rx="10" fill="#ffc95e" stroke="#1a2440" stroke-width="3.5"/><rect x="16" y="62" width="48" height="8" rx="4" fill="#e0861b" opacity=".7"/><path d="M40 47v9" stroke="#1a2440" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="46" r="5" fill="#1a2440"/></g></svg></div><div class="du-badge"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="devg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c8"/><stop offset=".5" stop-color="#ffc95e"/><stop offset="1" stop-color="#ff9e3d"/></linearGradient></defs><rect x="2" y="2" width="36" height="36" rx="11" fill="url(#devg2)" stroke="#1a2440" stroke-width="2.5"/><path d="M4 30.5c0 3.6 3 6.4 6.6 6.4h18.8c3.6 0 6.6-2.8 6.6-6.4" fill="none" stroke="#e0861b" stroke-width="2.4" opacity=".75"/><ellipse cx="20" cy="20" rx="15" ry="5.2" transform="rotate(-20 20 20)" fill="none" stroke="#fff" stroke-width="1.4" opacity=".55"/><path d="M14.2 14.5 8.8 20l5.4 5.5M25.8 14.5l5.4 5.5-5.4 5.5" fill="none" stroke="#1a2440" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M22.2 12.4 17.8 27.6" stroke="#1a2440" stroke-width="2.8" stroke-linecap="round"/><path d="M31.5 6.2l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z" fill="#fff"/></svg></div></div><div class="du-title">개발자 모드</div><div class="du-sub">잠금 해제</div></div></div>
 <div class="sheet" id="howSheet" hidden>
   <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="howTitle">
     <h3 id="howTitle">플레이 방법</h3>
@@ -1825,7 +1858,6 @@ const designAngle = (p, t) => p.goal ? p.thIn + p.dir * p.omega * (t - p.tc)
   : p.thRel - p.dir * p.omega * (p.tRel - t);
 const spinDir = (p, t) => p.revT && t < p.revT ? -p.dir : p.dir;
 function startStage(practice, n = STAGE_N) {
-  if (n !== 1) devSeq.exits = 0;
   useStage(n);
   initAudio(); stopClearTimers(); $('stageHud').classList.remove('done'); $('clearTitle').classList.remove('show');
   mode = 'stage';
@@ -2078,7 +2110,7 @@ document.addEventListener('click', e => {
   else if (id === 'menuBtn' || id === 'overMenu' || id === 'clearMenu') uiSfx('back');
   else if (b.classList.contains('toggle')) uiSfx(b.getAttribute('aria-pressed') === 'true' ? 'off' : 'on');   // this runs before the toggle flips
   else if (id === 'carPrev' || id === 'carNext') { /* menuGo plays the swipe */ }
-  else if (id === 'homeHow' || id === 'setHow') uiSfx('sheet');
+  else if (id === 'homeHow' || id === 'setHow') { if (!(id === 'setHow' && !devMode && devSeq.settingsAt && performance.now() - devSeq.settingsAt <= 2000)) uiSfx('sheet'); }   // the unlock has its own sound
   else if (id === 'startBtn') uiSfx('play');
   else uiSfx('tap');
 }, true);
@@ -2144,8 +2176,8 @@ function showStageClear() {
   }, instant ? 0 : 1800);
 }
 function toMenu() {
-  // the developer-mode secret counts consecutive exits from Stage 1
-  if ((mode === 'stage' || mode === 'stageClear') && STAGE_N === 1) { devSeq.exits++; devSeq.lastExit = performance.now(); }
+  // the developer-mode secret counts consecutive exits from a stage (the home screen may start a later one)
+  if (mode === 'stage' || mode === 'stageClear') { devSeq.exits++; devSeq.lastExit = performance.now(); }
   else devSeq.exits = 0;
   musicStop(true); stopClearTimers(); $('stageHud').classList.remove('done');
   mode = 'title';
@@ -2502,6 +2534,19 @@ function drawStageGuides() {
     ctx.strokeStyle = `rgba(238,240,255,${s.clap * 0.35})`; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(q.x, q.y, q.R + 4 + (1 - s.clap) * 10, 0, TAU); ctx.stroke();
   }
+  // the next two release arrows, faint and fainter, so the route can be read ahead
+  if (!s.cleared) {
+    let shown = 0;
+    for (let i = s.k + 1; i < G.planets.length && shown < 2; i++) {
+      const q = G.planets[i]; if (q.goal) break;
+      const al = shown === 0 ? 0.42 : 0.18, a = q.thRel, gx = q.x + Math.cos(a) * q.rho, gy = q.y + Math.sin(a) * q.rho, hd = a + q.dir * Math.PI / 2;
+      ctx.save(); ctx.translate(gx, gy); ctx.rotate(hd); ctx.scale(1.15, 1.15);
+      ctx.fillStyle = `rgba(127,227,255,${al})`;
+      ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(-5, -8); ctx.lineTo(-1, 0); ctx.lineTo(-5, 8); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      shown++;
+    }
+  }
   if (P.state !== 'orbit' || P.p.goal) return;
   const p = P.p, tgt = G.planets[s.k + 1], lead = (p.tRel - t) / SBEAT, half = SBEAT / 2;
   const relA = p.thRel, near = clamp(1 - lead / 2, 0, 1);
@@ -2580,7 +2625,7 @@ const WORLDS = [
   { kind: 'endless', name: '무한 궤도', open: true, art: 'endless', hue: 222, sky: ['#b0cdf2', '#7193d3', '#2e4182'] },
 ];
 let menuSel = 0, menuTab = 'home', menuDrag = null, menuSlide = 0;
-/* Developer mode. The secret: enter and leave Stage 1 five times in a row, open Settings within 3 s of the
+/* Developer mode. The secret: enter and leave a stage five times in a row, open Settings within 3 s of the
    fifth exit, then press "플레이 방법 보기" within 2 s. */
 let devMode = !!store.get('orbit.dev', false);
 let devLocks = store.get('orbit.devLocks', {}); if (!devLocks || typeof devLocks !== 'object') devLocks = {};
@@ -2616,6 +2661,31 @@ function renderDev() {
   }
 }
 const devSeq = { exits: 0, lastExit: 0, settingsAt: 0 };
+// The unlock sound, timed to the motion: a hush breathes in, the lock clacks open, a glassy run climbs,
+// and stardust settles over a warm chord as the badge appears.
+function devUnlockSound() {
+  initAudio(); const out = uiOut(); if (!out) return;
+  airy(0, 0.12, 300, 2200, 0.55, 0.9, 0.7);                                   // the hush before
+  uiTone(40, 0.12, 'sine', 0.15, 0.46); airy(0.46, 0.06, 2600, 1800, 0.07, 0.1, 3);  // clack
+  bell(64, 0.47, 0.05, 0.25);
+  [76, 81, 85, 88, 93].forEach((m, i) => bell(m, 0.6 + i * 0.055, 0.045 + i * 0.006, 0.6, 0.008));   // the run
+  [69, 73, 76, 81].forEach(m => bell(m, 0.9, 0.04, 1.6, 0.03));                 // the chord under the badge
+  bell(100, 0.92, 0.035, 0.9);
+  airy(0.86, 0.05, 1400, 8000, 0.7, 0.35, 1.2);                                 // the whoosh of light
+  let sd = 3; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 16; i++) dust([93, 95, 97, 100, 102, 104][Math.floor(r() * 6)], 0.95 + Math.pow(i / 15, 1.4) * 0.9 + r() * 0.04, 0.02 * (1 - i / 22), 0.5 + r() * 0.5, r() * 1.4 - 0.7);
+}
+function devUnlockShow(done) {
+  const el = $('devUnlock');
+  if (reduceMotion) { devUnlockSound(); done(); return; }
+  let finished = false;
+  const finish = () => { if (finished) return; finished = true; el.classList.add('out'); setTimeout(() => { el.hidden = true; el.classList.remove('out'); }, 340); done(); };
+  el.hidden = false; el.classList.remove('out');
+  for (const n of el.querySelectorAll('*')) { n.style.animation = 'none'; void n.offsetWidth; n.style.animation = ''; }
+  devUnlockSound();
+  const tm = setTimeout(finish, 2300);
+  el.onclick = () => { clearTimeout(tm); finish(); };
+}
 function devFold(open) { $('devCard').classList.toggle('open', open); $('devFold').setAttribute('aria-expanded', String(open)); }
 function setDevMode(on) {
   devMode = on; store.set('orbit.dev', on);
@@ -2707,10 +2777,12 @@ $('gearBtn').addEventListener('click', () => setTab('settings'));
 $('homeHow').addEventListener('click', e => { e.stopPropagation(); openHow(); });
 $('setHow').addEventListener('click', () => {
   if (!devMode && devSeq.settingsAt && performance.now() - devSeq.settingsAt <= 2000) {
-    devSeq.exits = 0; devSeq.settingsAt = 0; setDevMode(true); devFold(true);
-    const c = $('devCard'); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash');
-    if (AC) { bell(81, 0, 0.06, 0.3); bell(85, 0.07, 0.06, 0.3); bell(88, 0.14, 0.07, 0.5); }
-    $('devCard').scrollIntoView({ block: 'nearest' });
+    devSeq.exits = 0; devSeq.settingsAt = 0;
+    devUnlockShow(() => {
+      setDevMode(true); devFold(true);
+      const c = $('devCard'); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash');
+      c.scrollIntoView({ block: 'nearest' });
+    });
     return;
   }
   openHow();
