@@ -1703,14 +1703,9 @@ function melody1() {
   [[5, 64], [6, 67], [7, 69]].forEach(([b, m]) => MELODY.set(b * 4, { m, dur: SBEAT * 0.8, pickup: true }));
   return MELODY;
 }
-const GUIDE = 0.32;   // the song's own melody is a quiet guide; the player's taps play it at full voice
 // The player's tap plays the melody note. A slightly early tap is held until the beat so the tune stays in time.
-function playerNote(k, delta) {
-  if (!AC || !mus || mus.noAudio) return;
-  const b = SB.def.chart[k], mel = MELODY.get(Math.round(b * 4)); if (!mel) return;
-  const t = Math.max(AC.currentTime + 0.002, delta < 0 ? mus.t0 + b * SBEAT / mus.rate : 0);
-  voiceNote(t, mel.m, mel.dur, SONG.voice(b), b);
-}
+// A successful tap's note is already scheduled on its beat by schedule(), so the tap itself makes no sound.
+function playerNote(k, delta) {}
 // The player's instrument. Early on it is the bright triangle the tutorial teaches with; once the band fills
 // out it becomes a soft detuned lead with a harmony a chord tone below, so the taps sit inside the mix.
 function voiceNote(t, m, dur, v, b) {
@@ -1780,10 +1775,9 @@ function playStep1(bus, i, t) {
   if (sec === 5) vTone(bus, t, ch[i % 3] + 12, 0.08, 'square', 0.028, 2600);
   // the tap melody
   const mel = MELODY.get(i);
-  if (mel) {
-    const loud = (sec === 5 ? 0.15 : sec === 3 ? 0.12 : 0.13) * GUIDE;
-    vTone(bus, t, mel.m, mel.dur, 'triangle', mel.pickup ? 0.09 : loud, null, 0.004, sec === 3 ? mus.send : null);
-    if (mel.pickup) vTone(bus, t, mel.m + 12, Math.min(mel.dur, 0.35), 'sine', 0.03, null, 0.004);
+  if (mel && mel.pickup) {
+    vTone(bus, t, mel.m, mel.dur, 'triangle', 0.09, null, 0.004);
+    vTone(bus, t, mel.m + 12, Math.min(mel.dur, 0.35), 'sine', 0.03, null, 0.004);
   }
 }
 /* ---- Stage 2 song: "스타리버셜" (StarReversal), D minor, 112 BPM ----
@@ -1903,11 +1897,7 @@ function playStep2(bus, i, t) {
   if (sec === 5) { vTone(bus, t, at(i) + 12, 0.08, 'square', 0.026, 2600); if (pos % 4 === 0) box(bus, t, at(i >> 2) + 24, 0.02, 0.4, send); }
   // the guide melody
   const mel = MELODY.get(i);
-  if (mel) {
-    const loud = (sec === 5 ? 0.14 : 0.13) * GUIDE;
-    if (mel.pickup) box(bus, t, mel.m, 0.07, 0.6, send);
-    else vTone(bus, t, mel.m, mel.dur, 'triangle', loud, null, 0.004, sec === 3 ? send : null);
-  }
+  if (mel && mel.pickup) box(bus, t, mel.m, 0.07, 0.6, send);
 }
 const SONGS = [null, {
   key: 0, drum: i => drumAt1(i), step: (bus, i, t) => playStep1(bus, i, t), melody: () => melody1(), chordAt: bar => CHORD[chordAt(bar)],
@@ -1935,7 +1925,15 @@ useStage(1);
 function schedule() {
   if (!mus || mus.noAudio) return;
   const horizon = AC.currentTime + 0.15;
-  while (mus.t0 + mus.next * STEP / mus.rate < horizon && mus.next / 4 < SB.def.endBeat) { SONG.step(mus.bus, mus.next, mus.t0 + mus.next * STEP / mus.rate); mus.next++; }
+  while (mus.t0 + mus.next * STEP / mus.rate < horizon && mus.next / 4 < SB.def.endBeat) {
+    const i = mus.next, t = mus.t0 + i * STEP / mus.rate;
+    SONG.step(mus.bus, i, t);
+    // The player's melody note is scheduled on the beat with the song, not played when the tap arrives:
+    // a sound started at the tap would reach the ear one output latency late and drag behind the band.
+    // If the run fails, musicStop() silences the voice before the note is heard.
+    if (mus.voice && TAPS.has(i)) { const mel = MELODY.get(i); if (mel && !mel.pickup) voiceNote(t, mel.m, mel.dur, SONG.voice(i / 4), i / 4); }
+    mus.next++;
+  }
 }
 function musicStart(from) {
   musicStop(false);
@@ -1956,8 +1954,8 @@ function musicStart(from) {
 function musicStop(restoreDrone) {
   if (mus && !mus.noAudio) {
     clearInterval(mus.timer);
-    const b = mus.bus; b.gain.setTargetAtTime(0, AC.currentTime, 0.03);
-    setTimeout(() => { try { b.disconnect(); } catch (e) {} }, 400);
+    const b = mus.bus, v = mus.voice; b.gain.setTargetAtTime(0, AC.currentTime, 0.03); if (v) v.gain.setTargetAtTime(0, AC.currentTime, 0.015);
+    setTimeout(() => { try { b.disconnect(); if (v) v.disconnect(); } catch (e) {} }, 400);
   }
   mus = null;
   if (restoreDrone && droneGain && AC) droneGain.gain.setTargetAtTime(0.03, AC.currentTime, 0.5);
@@ -1984,7 +1982,7 @@ function tapClick(good) {
   if (!AC || !mus || mus.noAudio) return;
   const t = AC.currentTime + 0.002;
   if (good) { vTone(mus.voice || mus.bus, t, 96, 0.05, 'square', 0.03, 6000); vNoise(mus.bus, t, 0.03, 'highpass', 6000, 0.05); }
-  else vTone(mus.voice || mus.bus, t, 40, 0.18, 'sine', 0.2);
+  else vTone(mus.bus, t, 40, 0.18, 'sine', 0.2);   // the miss thud goes with the song, the voice is being silenced
 }
 
 /* ---- level state ---- */
@@ -2055,7 +2053,8 @@ function stagePress() {
   const hx = -Math.sin(P.a) * P.dir, hy = Math.cos(P.a) * P.dir;
   s.tr = t; s.ft = t; s.px = P.x; s.py = P.y; s.speedNow = p.v; s.f = p.f; s.vx = hx * p.v; s.vy = hy * p.v; s.delta = t - p.tRel;
   s.voidShot = s.delta < -tolEarly();
-  if (s.voidShot) tapClick(false); else playerNote(s.k, s.delta);
+  if (s.voidShot) { tapClick(false); if (mus && mus.voice && AC) mus.voice.gain.setTargetAtTime(0, AC.currentTime, 0.01); }   // a failed tap must not ring its note
+  else playerNote(s.k, s.delta);
   P.state = 'fly'; P.last = p;
   const ad = Math.abs(s.delta);
   s.rings.push({ x: P.x, y: P.y, r: 6, grow: 140, life: 0.4, max: 0.4, col: s.voidShot ? '255,111,145' : ad <= 0.05 ? '255,196,107' : '127,227,255', w: 3 });
