@@ -124,6 +124,9 @@ html,body{height:100%;margin:0;background:var(--void);color:var(--ink);overflow:
 .toggle[hidden]{display:none}
 .w-note{margin:6px 0 0;font-size:12px;color:#fff;opacity:.85;text-align:center;text-shadow:0 1px 3px rgba(10,20,40,.5)}
 .w-note[hidden]{display:none}
+/* the stage pane keeps the same layout on every island: hidden controls keep their space so the button never moves */
+#practiceChk.ghost,#practiceNote.ghost{visibility:hidden}
+#worldSub{min-height:2.8em;display:flex;align-items:flex-start;justify-content:center}
 .pane-title{margin:3vh 0 0;font-family:var(--f-display);font-weight:400;font-size:34px;letter-spacing:.06em;text-shadow:0 2px 0 #1a2440,2px 0 0 #1a2440,-2px 0 0 #1a2440,0 -2px 0 #1a2440,0 5px 0 rgba(10,20,40,.3)}
 .mlist{width:min(420px,100%);display:flex;flex-direction:column;gap:10px;margin-top:2.5vh;overflow-y:auto;min-height:0}
 .mrec{background:rgba(14,26,52,.38);border:1px solid rgba(255,255,255,.28);border-radius:18px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}
@@ -2555,8 +2558,9 @@ function refreshMenu() {
     : `${STAGE_DEFS[w.n].bpm} BPM · ${fmtLen(built(w.n).total)} · ${STATS[w.n].tries ? `시도 ${STATS[w.n].tries}회` : '첫 도전'}`;
   $('playBtn').setAttribute('aria-disabled', String(!w.open)); $('playBtn').classList.toggle('locked', !w.open); $('launch').classList.toggle('locked', !w.open); $('playLbl').textContent = w.open ? '출발' : '잠김';
   $('playBtn').style.setProperty('--wh', w.hue); $('launch').classList.remove('go');
-  $('practiceChk').hidden = !(w.open && w.kind === 'stage');
-  $('practiceNote').hidden = $('practiceChk').hidden || !practiceOn();
+  const noPractice = !(w.open && w.kind === 'stage');
+  $('practiceChk').classList.toggle('ghost', noPractice); $('practiceChk').tabIndex = noPractice ? -1 : 0; $('practiceChk').setAttribute('aria-hidden', String(noPractice));
+  $('practiceNote').classList.toggle('ghost', noPractice || !practiceOn());
   $('carPrev').disabled = menuSel === 0; $('carNext').disabled = menuSel === WORLDS.length - 1;
   { const hn = homeStage(), st = STATS[hn]; $('homeSub').textContent = `스테이지 ${hn} · ${STAGE_DEFS[hn].name}` + (st.best ? ` · 최고 ${st.best}%` : ''); }
   // records
