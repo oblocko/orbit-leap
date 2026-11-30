@@ -129,6 +129,7 @@ html,body{height:100%;margin:0;background:var(--void);color:var(--ink);overflow:
 .mrec .sync-tip{color:rgba(255,255,255,.8)}
 .mrec .mini{border-color:rgba(255,255,255,.6);color:#fff}
 .mrec .toggle{margin:0}
+.skin-h{margin:16px 2px 8px;font-family:var(--f-display);font-weight:400;font-size:20px;letter-spacing:.04em;text-shadow:0 2px 0 #1a2440,2px 0 0 #1a2440,-2px 0 0 #1a2440,0 -2px 0 #1a2440}
 .skin-sub{margin:6px 0 0;font-size:13px;opacity:.85}
 .skin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .skins{flex:none}
@@ -227,6 +228,50 @@ html,body{height:100%;margin:0;background:var(--void);color:var(--ink);overflow:
 @keyframes duText{to{opacity:1;transform:none}}
 @keyframes duOut{to{opacity:0}}
 @media (prefers-reduced-motion:reduce){#devUnlock *{animation-duration:.01s!important;animation-delay:0s!important}}
+.ach-view{position:fixed;inset:0;z-index:11;display:flex;flex-direction:column;color:#fff;background:linear-gradient(180deg,#a6dad6 0%,#79acc6 52%,#3c5b8c 100%);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.ach-view[hidden]{display:none!important}
+.ach-top{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;padding:12px 14px 0}
+.ach-top .pane-title{margin:0;text-align:center}
+.ach-count{justify-self:end;font-family:var(--f-num);font-weight:700;font-size:14px;padding:5px 10px;border-radius:999px;background:rgba(18,40,64,.3);border:1.5px solid rgba(255,255,255,.6);white-space:nowrap}
+.ach-tip{margin:4px 0 0;text-align:center;font-size:12px;opacity:.85;text-shadow:0 1px 3px rgba(10,20,40,.5)}
+.ach-scroll{flex:1;min-height:0;overflow:auto;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.ach-scroll::-webkit-scrollbar{display:none}
+#achMap{display:block;width:max(100%,880px);height:auto;margin:0 auto}
+#achMap text{text-anchor:middle;font-family:var(--f-body);paint-order:stroke;stroke-linejoin:round}
+.ach-label{font-size:21px;font-weight:700;fill:rgba(255,255,255,.78);stroke:rgba(26,36,64,.55);stroke-width:5px}
+.ach-label.got{fill:#fff;stroke:#1a2440;stroke-width:6px}
+.ach-hub-t{font-family:var(--f-display)!important;font-size:27px;fill:#1a2440}
+.ach-hub-n{font-family:var(--f-num)!important;font-size:19px;font-weight:700;fill:#fff;stroke:#1a2440;stroke-width:5px}
+.ach-sun-t{font-family:var(--f-display)!important;font-size:38px;fill:#1a2440}
+.ach-sun-n{font-family:var(--f-num)!important;font-size:22px;font-weight:700;fill:#1a2440}
+.ach-node{cursor:pointer;outline:none;transition:transform .15s}
+.ach-node:focus-visible circle:nth-of-type(2),.ach-node:hover circle:nth-of-type(2){stroke:#fff}
+.ach-detail{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);max-width:440px;margin:0 auto;box-sizing:border-box;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.92);color:#1a2440;border:3px solid #1a2440;box-shadow:0 6px 0 rgba(10,20,40,.25);animation:cardUp .3s cubic-bezier(.2,.9,.3,1) both}
+.ach-detail[hidden]{display:none}
+.ach-dhead{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+.ach-dhead small{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;opacity:.6}
+.ach-dhead b{display:block;font-family:var(--f-display);font-weight:400;font-size:22px}
+.ach-dplanet{width:34px;height:34px;border-radius:50%;border:3px solid #1a2440;background:radial-gradient(circle at 35% 30%,#fff,#c3cbd8);box-sizing:border-box}
+.ach-detail.got .ach-dplanet{background:radial-gradient(circle at 35% 30%,#fff,var(--ac));box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 40%,transparent)}
+.ach-dx{appearance:none;border:0;background:none;font-size:26px;line-height:1;color:#1a2440;cursor:pointer;padding:4px 6px}
+#achDDesc{margin:8px 0 10px;font-size:14px}
+.ach-reward{margin:-4px 0 10px;font-size:12.5px;font-weight:700;color:#7a4b00}
+.ach-bar{height:10px;border-radius:999px;background:#d9e0ea;overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(26,36,64,.35)}
+.ach-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),#ffc95e);border-radius:inherit;transition:width .4s}
+.ach-dfoot{display:flex;justify-content:space-between;margin-top:7px;font-size:12.5px;font-weight:700}
+.ach-dfoot span:first-child{font-family:var(--f-num)}
+#achToast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:12;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 10px;border-radius:999px;background:rgba(255,255,255,.95);color:#1a2440;border:3px solid #1a2440;box-shadow:0 5px 0 rgba(10,20,40,.25);transform:translate(-50%,-140%);opacity:0;pointer-events:none}
+#achToast[hidden]{display:none}
+#achToast.show{animation:achIn 3.2s cubic-bezier(.2,1.2,.4,1) forwards}
+@keyframes achIn{0%{transform:translate(-50%,-140%);opacity:0}12%{transform:translate(-50%,0);opacity:1}85%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,-140%);opacity:0}}
+#achToast small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.08em;opacity:.6}
+#achToast b{display:block;font-family:var(--f-display);font-weight:400;font-size:17px}
+.ach-tplanet{width:30px;height:30px;border-radius:50%;border:3px solid #1a2440;box-sizing:border-box;background:radial-gradient(circle at 35% 30%,#fff,var(--ac,#ffd27a))}
+.ach-open{grid-column:1/-1;appearance:none;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:16px;border:3px solid #1a2440;background:linear-gradient(180deg,#ffe9b8,#ffc95e);color:#1a2440;box-shadow:inset 0 -5px 0 #e0a43a,0 4px 0 rgba(10,20,40,.22);cursor:pointer;font:inherit;text-align:left}
+.ach-open b{display:block;font-family:var(--f-display);font-weight:400;font-size:22px}
+.ach-open small{display:block;font-size:12px;font-weight:700;opacity:.75}
+.ach-open .ach-mini{width:54px;height:40px}
+.ach-open .ach-go{font-size:22px;font-weight:700}
 .dev-card{position:relative;flex:none;margin:2px;border-radius:14px;color:#e6e9f2;background:rgba(10,12,20,.93);border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 24px rgba(4,6,16,.35);font-family:var(--f-body);overflow:hidden}
 .dev-card[hidden]{display:none}
 .dev-head{display:flex;align-items:center;gap:10px;padding:11px 12px}
@@ -378,6 +423,7 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
 .acc span{font-size:12px;color:var(--dim);letter-spacing:.06em}
 .badges{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-height:30px}
 .badge{display:inline-block;padding:5px 12px;border-radius:999px;font-weight:700;font-size:13px;background:var(--comet);color:var(--comet-ink);animation:pop .45s cubic-bezier(.2,1.6,.4,1) both}
+.badge.ach{background:#fff;color:#1a2440;border:2px solid #1a2440}
 .badge.cool{background:#7fe3ff;color:#06222b}
 .badge.soft{background:transparent;color:var(--ink);border:1px solid var(--line)}
 @keyframes pop{0%{opacity:0;transform:scale(.4)}100%{opacity:1;transform:none}}
@@ -587,6 +633,23 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
     <p class="sdesc" id="shareNote"></p>
   </div>
 </div>
+<div id="achView" class="ach-view" hidden role="dialog" aria-modal="true" aria-labelledby="achTitle">
+  <header class="ach-top">
+    <button class="w-arrow" id="achClose" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h2 class="pane-title" id="achTitle">업적</h2>
+    <span class="ach-count" id="achCount">0 / 0</span>
+  </header>
+  <p class="ach-tip">행성을 눌러 자세히 보기 · 끌어서 둘러보기</p>
+  <div class="ach-scroll" id="achScroll"><svg id="achMap" viewBox="0 0 1240 1240" role="group" aria-label="업적 지도"></svg></div>
+  <div class="ach-detail" id="achDetail" hidden>
+    <div class="ach-dhead"><span class="ach-dplanet" aria-hidden="true"></span><div><small id="achDBranch"></small><b id="achDName"></b></div><button class="ach-dx" id="achDClose" type="button" aria-label="닫기">×</button></div>
+    <p id="achDDesc"></p>
+    <p class="ach-reward" id="achDReward" hidden></p>
+    <div class="ach-bar"><i id="achDFill"></i></div>
+    <div class="ach-dfoot"><span id="achDProg"></span><span id="achDState"></span></div>
+  </div>
+</div>
+<div id="achToast" hidden aria-live="polite"><span class="ach-tplanet" aria-hidden="true"></span><span><small>업적 달성</small><b id="achToastName"></b></span></div>
 <div class="sheet" id="howSheet" hidden>
   <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="howTitle">
     <h3 id="howTitle">플레이 방법</h3>
@@ -951,7 +1014,79 @@ const EN = {
 "되돌리기 · 실제 {0}": "Revert · real {0}",
 "바꾼 값 · 실제 {0}": "Changed · real {0}",
 "되돌리기": "Revert",
-"잠금의 자동은 원래 규칙을 따르고, 바꾼 기록은 되돌리기로 실제 기록에 돌아가요. 개발자 모드를 끄면 모두 원래대로 보여요": "Auto locks follow the normal rule; changed records go back to the real ones with Revert. Turning developer mode off shows everything as it really is"
+"잠금의 자동은 원래 규칙을 따르고, 바꾼 기록은 되돌리기로 실제 기록에 돌아가요. 개발자 모드를 끄면 모두 원래대로 보여요": "Auto locks follow the normal rule; changed records go back to the real ones with Revert. Turning developer mode off shows everything as it really is",
+"여정": "Journey",
+"정확": "Precision",
+"무한": "Endless",
+"집념": "Grit",
+"첫 궤도": "First Orbit Done",
+"첫 공전을 완주하기": "Clear First Orbit",
+"별을 뒤집다": "Star Turner",
+"스타리버셜을 완주하기": "Clear StarReversal",
+"중력의 새총": "Gravity's Sling",
+"그래비슬링을 완주하기": "Clear GraviSling",
+"모든 궤도": "Every Orbit",
+"모든 스테이지를 완주하기": "Clear every stage",
+"첫 S": "First S",
+"아무 스테이지에서 S 등급 받기": "Get an S rank on any stage",
+"완벽한 항해": "Flawless Voyage",
+"모든 스테이지에서 S 등급 받기": "Get an S rank on every stage",
+"흠 없는 궤도": "Spotless Orbit",
+"한 스테이지를 전부 완벽으로 완주하기": "Clear a stage with nothing but perfects",
+"완벽 500": "500 Perfects",
+"완벽 판정 500번 모으기": "Land 500 perfects",
+"불붙은 꼬리": "Tail on Fire",
+"처음으로 피버 켜기": "Start a fever",
+"식지 않는 열기": "Heat That Stays",
+"완벽 40번 연속": "40 perfects in a row",
+"피버 단골": "Fever Regular",
+"피버 10번 켜기": "Start 10 fevers",
+"첫 결정": "First Crystal",
+"결정 하나 모으기": "Collect a crystal",
+"결정 사냥꾼": "Crystal Hunter",
+"한 스테이지의 결정 3개 모두 모으기": "Collect all 3 crystals of a stage",
+"결정 수집가": "Crystal Collector",
+"모든 결정 모으기": "Collect every crystal",
+"먼 길": "The Long Way",
+"무한 모드 25점": "25 pts in Endless",
+"백 개의 궤도": "A Hundred Orbits",
+"무한 모드 100점": "100 pts in Endless",
+"항해자": "Voyager",
+"무한 모드 300점": "300 pts in Endless",
+"끝없는 궤도에서": "In the Endless Orbit",
+"무한 모드에서 끝없는 궤도 구역에 닿기": "Reach the Endless Orbit zone in Endless",
+"새 꼬리": "New Tail",
+"혜성 바꾸기": "Change your comet",
+"혜성 다섯": "Five Comets",
+"혜성 5가지 열기": "Unlock 5 comets",
+"혜성 박물관": "Comet Museum",
+"혜성 모두 열기": "Unlock every comet",
+"되감기 달인": "Rewind Master",
+"역회전 행성에서 완벽 10번": "10 perfects out of reversals",
+"중력 조련사": "Gravity Tamer",
+"블랙홀 스윙에서 완벽 10번": "10 perfects out of black hole swings",
+"포기하지 않는 혜성": "The Comet Who Never Quits",
+"스테이지에 50번 도전하기": "Try stages 50 times",
+"연습의 별": "Practice Star",
+"연습 모드로 완주하기": "Clear a stage in practice",
+"업적": "Achievements",
+"달성 · {0}": "Done · {0}",
+"아직이에요": "Not yet",
+"업적 · {0}": "Achievement · {0}",
+"{0} / {1} 달성": "{0} / {1} done",
+"업적 달성": "Achievement",
+"행성을 눌러 자세히 보기 · 끌어서 둘러보기": "Tap a planet for details · drag to look around",
+"업적 지도": "Achievement map",
+"별가루": "Stardust",
+"민트 물결": "Mint Ripple",
+"장미 꽃잎": "Rose Petals",
+"결정 파편": "Crystal Shards",
+"블랙홀 흡입": "Black Hole Pull",
+"오로라 커튼": "Aurora Curtain",
+"무한 고리": "Infinity Loop",
+"별빛": "Starlight",
+"착지 효과": "Landing effects",
+"보상 · 착지 효과 {0}": "Reward · landing effect {0}"
 };
 function T(s, ...v) {
   if (typeof s === 'string') return LANG === 'en' && EN[s] != null ? EN[s] : s;
@@ -1309,7 +1444,7 @@ function capture(p, d) {
     G.hops++;
     if (steps > 1) addText(P.x, P.y - 40, T`건너뛰기 +${steps}`, '#7fe3ff', 14);
     play('capture', Math.min(12, G.combo + steps - 1), perfect);
-    burst(P.x, P.y, perfect ? 30 : 14, perfect ? 40 : p.hue);
+    if (G.auto) burst(P.x, P.y, perfect ? 30 : 14, perfect ? 40 : p.hue); else landFx(P.x, P.y, perfect, p.hue);
     if (perfect && G.combo >= 3) G.shake = Math.max(G.shake, reduceMotion ? 0 : 4);
     if (p.type === 'crumble' && p.crumbleT == null) p.crumbleT = 2.6;
     G.speed = CFG.baseSpeed + 150 * ramp(G.maxIdx);
@@ -1759,7 +1894,7 @@ const SKINS = [
   { id: 'rose', name: T('장미 혜성'), trail: [328, 352], head: '#fff0f5', glow: [255, 140, 180], need: { stars: 4 } },
   { id: 'ice', name: T('결정 혜성'), trail: [188, 212], head: '#ffffff', glow: [170, 240, 255], need: { gems: 3 } },
   { id: 'void', name: T('블랙홀 혜성'), trail: [262, 292], head: '#14081f', ring: true, glow: [190, 150, 255], need: { clear: 3 } },
-  { id: 'aurora', name: T('오로라 혜성'), rainbow: true, head: '#ffffff', glow: [200, 255, 230], need: { gems: 6 } },
+  { id: 'aurora', name: T('오로라 혜성'), aurora: true, head: '#eafff2', glow: [120, 255, 170], need: { gems: 6 } },
   { id: 'infinite', name: T('무한 혜성'), trail: [180, 320], head: '#f4fbff', glow: [160, 200, 255], need: { endless: 100 } },
   { id: 'nova', name: T('초신성'), trail: [42, 58], head: '#ffffff', glow: [255, 240, 200], long: true, need: { stars: 9 } },
   { id: 'star', name: T('별빛 혜성'), rainbow: true, star: true, head: '#ffffff', glow: [255, 255, 255], long: true, need: { gems: 9 } },
@@ -1781,7 +1916,18 @@ const trailMax = () => skin().long ? 96 : 56;
 function drawComet(c, tr, x, y, sk, alive, t) {
   c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
   const n = tr.length / 2;
-  for (let i = 1; i < n; i++) {
+  if (sk.aurora) {   // like a real aurora: mostly green, red along the upper edge, violet and blue along the lower edge
+    for (let i = 1; i < n; i++) {
+      const k = i / n, x0 = tr[i * 2 - 2], y0 = tr[i * 2 - 1], x1 = tr[i * 2], y1 = tr[i * 2 + 1];
+      let nx = -(y1 - y0), ny = x1 - x0; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
+      if (ny > 0) { nx = -nx; ny = -ny; }   // "up" is the side facing the top of the screen
+      const wav = Math.sin(t * 5 + i * 0.45) * 1.6 * k, w = 0.6 + k * 7;
+      const band = (off, col, lw) => { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(x0 + nx * (off + wav), y0 + ny * (off + wav)); c.lineTo(x1 + nx * (off + wav), y1 + ny * (off + wav)); c.stroke(); };
+      band(-w * 0.75, `hsla(${238 + Math.sin(i * 0.3 + t) * 22},90%,62%,${k * 0.5})`, w * 0.5);
+      band(0, `hsla(${128 + Math.sin(i * 0.2 + t * 2) * 10},100%,58%,${k * 0.8})`, w);
+      band(w * 0.8, `hsla(${352 + Math.sin(i * 0.25) * 8},95%,62%,${k * 0.45})`, w * 0.38);
+    }
+  } else for (let i = 1; i < n; i++) {
     const k = i / n, hue = sk.rainbow ? (t * 140 + i * 9) % 360 : sk.trail[0] + k * (sk.trail[1] - sk.trail[0]);
     c.strokeStyle = `hsla(${hue},100%,${55 + k * 20}%,${k * 0.75})`; c.lineWidth = 0.5 + k * (sk.long ? 7 : 6);
     c.beginPath(); c.moveTo(tr[i * 2 - 2], tr[i * 2 - 1]); c.lineTo(tr[i * 2], tr[i * 2 + 1]); c.stroke();
@@ -1800,6 +1946,211 @@ function drawComet(c, tr, x, y, sk, alive, t) {
   } else {
     c.fillStyle = sk.head; c.beginPath(); c.arc(x, y, 4.5, 0, TAU); c.fill();
     if (sk.ring) { c.strokeStyle = `rgba(${sk.glow.join(',')},0.95)`; c.lineWidth = 1.6; c.beginPath(); c.arc(x, y, 6, 0, TAU); c.stroke(); }
+  }
+}
+/* ---- achievements: 25 goals on seven branches, drawn as a mind map of planets (records tab → 업적) ---- */
+const ACH_BRANCH = [
+  { id: 'journey', name: T('여정'), col: '#7fd6c8' }, { id: 'precise', name: T('정확'), col: '#ffd27a' },
+  { id: 'fever', name: T('피버'), col: '#ff9fb5' }, { id: 'gems', name: T('결정'), col: '#9fdcff' },
+  { id: 'endless', name: T('무한'), col: '#b6a6f2' }, { id: 'comets', name: T('혜성'), col: '#ffb38a' },
+  { id: 'grit', name: T('집념'), col: '#a6e3a1' }];
+let ACHS = { got: {}, c: {} };
+try { const v = JSON.parse(localStorage.getItem('orbit.ach')); if (v && typeof v === 'object') ACHS = { got: v.got || {}, c: v.c || {} }; } catch (e) {}
+const achSave = () => store.set('orbit.ach', ACHS);
+const achC = k => ACHS.c[k] || 0;
+const achAdd = (k, n = 1) => { ACHS.c[k] = achC(k) + n; achSave(); };
+const anyStage = f => STATS.some((st, n) => n && st && f(st, n));
+const allStages = f => STATS.every((st, n) => !n || (st && f(st, n)));
+const totalTries = () => STATS.reduce((a, st) => a + (st ? st.tries : 0), 0);
+// each: branch, name, how to get it, and a check that returns [have, need]
+const ACH = [
+  { id: 'clear1', b: 'journey', name: T('첫 궤도'), desc: T('첫 공전을 완주하기'), p: () => [STATS[1].clears ? 1 : 0, 1] },
+  { id: 'clear2', b: 'journey', name: T('별을 뒤집다'), desc: T('스타리버셜을 완주하기'), p: () => [STATS[2].clears ? 1 : 0, 1] },
+  { id: 'clear3', b: 'journey', name: T('중력의 새총'), desc: T('그래비슬링을 완주하기'), p: () => [STATS[3].clears ? 1 : 0, 1] },
+  { id: 'clearAll', b: 'journey', name: T('모든 궤도'), desc: T('모든 스테이지를 완주하기'), p: () => [STATS.filter((st, n) => n && st.clears).length, STAGE_COUNT] },
+  { id: 'rankS', b: 'precise', name: T('첫 S'), desc: T('아무 스테이지에서 S 등급 받기'), p: () => [anyStage(st => st.bestGrade === 'S') ? 1 : 0, 1] },
+  { id: 'rankAllS', b: 'precise', name: T('완벽한 항해'), desc: T('모든 스테이지에서 S 등급 받기'), p: () => [STATS.filter((st, n) => n && st.bestGrade === 'S').length, STAGE_COUNT] },
+  { id: 'noMiss', b: 'precise', name: T('흠 없는 궤도'), desc: T('한 스테이지를 전부 완벽으로 완주하기'), p: () => [achC('allPerfect') ? 1 : 0, 1] },
+  { id: 'perfect500', b: 'precise', name: T('완벽 500'), desc: T('완벽 판정 500번 모으기'), p: () => [achC('perfect'), 500] },
+  { id: 'fever1', b: 'fever', name: T('불붙은 꼬리'), desc: T('처음으로 피버 켜기'), p: () => [Math.min(1, achC('fever')), 1] },
+  { id: 'fever40', b: 'fever', name: T('식지 않는 열기'), desc: T('완벽 40번 연속'), p: () => [Math.min(40, achC('pstMax')), 40] },
+  { id: 'fever10', b: 'fever', name: T('피버 단골'), desc: T('피버 10번 켜기'), p: () => [achC('fever'), 10] },
+  { id: 'gem1', b: 'gems', name: T('첫 결정'), desc: T('결정 하나 모으기'), p: () => [Math.min(1, totalGems()), 1] },
+  { id: 'gemStage', b: 'gems', name: T('결정 사냥꾼'), desc: T('한 스테이지의 결정 3개 모두 모으기'), p: () => [anyStage(st => st.gems.every(Boolean)) ? 1 : 0, 1] },
+  { id: 'gemAll', b: 'gems', name: T('결정 수집가'), desc: T('모든 결정 모으기'), p: () => [totalGems(), STAGE_COUNT * 3] },
+  { id: 'end25', b: 'endless', name: T('먼 길'), desc: T('무한 모드 25점'), p: () => [Math.min(25, best), 25] },
+  { id: 'end100', b: 'endless', name: T('백 개의 궤도'), desc: T('무한 모드 100점'), p: () => [Math.min(100, best), 100] },
+  { id: 'end300', b: 'endless', name: T('항해자'), desc: T('무한 모드 300점'), p: () => [Math.min(300, best), 300] },
+  { id: 'endZone', b: 'endless', name: T('끝없는 궤도에서'), desc: T('무한 모드에서 끝없는 궤도 구역에 닿기'), p: () => [Math.min(1, achC('endZone')), 1] },
+  { id: 'skinSwap', b: 'comets', name: T('새 꼬리'), desc: T('혜성 바꾸기'), p: () => [Math.min(1, achC('skinSwap')), 1] },
+  { id: 'skin5', b: 'comets', name: T('혜성 다섯'), desc: T('혜성 5가지 열기'), p: () => [Math.min(5, SKINS.filter(skinOpen).length), 5] },
+  { id: 'skinAll', b: 'comets', name: T('혜성 박물관'), desc: T('혜성 모두 열기'), p: () => [SKINS.filter(skinOpen).length, SKINS.length] },
+  { id: 'rev10', b: 'grit', name: T('되감기 달인'), desc: T('역회전 행성에서 완벽 10번'), p: () => [achC('rev'), 10] },
+  { id: 'swing10', b: 'grit', name: T('중력 조련사'), desc: T('블랙홀 스윙에서 완벽 10번'), p: () => [achC('swing'), 10] },
+  { id: 'tries50', b: 'grit', name: T('포기하지 않는 혜성'), desc: T('스테이지에 50번 도전하기'), p: () => [Math.min(50, totalTries()), 50] },
+  { id: 'practice', b: 'grit', name: T('연습의 별'), desc: T('연습 모드로 완주하기'), p: () => [anyStage(st => st.bestPractice >= 100) ? 1 : 0, 1] },
+];
+// see what has been reached since the last check; announce and remember each new one
+function achCheck(quiet) {
+  const fresh = [];
+  for (const a of ACH) { if (ACHS.got[a.id]) continue; const [h, n] = a.p(); if (h >= n) { ACHS.got[a.id] = Date.now(); fresh.push(a); } }
+  if (fresh.length) { achSave(); if (!quiet) fresh.forEach((a, i) => setTimeout(() => achToast(a), i * 1400)); }
+  return fresh;
+}
+function achToast(a) {
+  const el = $('achToast'); $('achToastName').textContent = a.name;
+  el.style.setProperty('--ac', ACH_BRANCH.find(b => b.id === a.b).col);
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); el.hidden = false;
+  if (AC) { bell(88, 0, 0.05, 0.3); bell(93, 0.08, 0.05, 0.4); }
+}
+const achDone = () => ACH.filter(a => ACHS.got[a.id]).length;
+// the mind map: a sun in the middle, seven branch planets around it, each achievement a small planet on a dotted orbit
+function achOpen() {
+  achCheck(true);
+  const svgNS = 'http://www.w3.org/2000/svg', S = 1240, C = S / 2, svg = $('achMap');
+  svg.textContent = '';
+  const el = (tag, at, parent = svg) => { const n = document.createElementNS(svgNS, tag); for (const k in at) n.setAttribute(k, at[k]); parent.appendChild(n); return n; };
+  const defs = el('defs', {});
+  const grad = (id, c1, c2) => { const g = el('radialGradient', { id, cx: '35%', cy: '30%', r: '75%' }, defs); el('stop', { offset: '0', 'stop-color': c1 }, g); el('stop', { offset: '1', 'stop-color': c2 }, g); };
+  grad('achSun', '#ffffff', '#ffe2a6'); grad('achOff', '#e9eef6', '#9aa6bd');
+  ACH_BRANCH.forEach(b => grad('achG' + b.id, '#ffffff', b.col));
+  // faint orbit rings and sparkles behind
+  for (const r of [215, 420, 560]) el('circle', { cx: C, cy: C, r, fill: 'none', stroke: 'rgba(255,255,255,0.22)', 'stroke-width': 2, 'stroke-dasharray': '4 12' });
+  let sd = 9; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 26; i++) { const x = rnd() * S, y = rnd() * S, z = 4 + rnd() * 6; el('rect', { x, y, width: z, height: z, fill: 'rgba(255,255,255,0.55)', transform: `rotate(45 ${x + z / 2} ${y + z / 2})` }); }
+  // a comet crossing the top corner
+  const cm = el('g', { opacity: 0.85 }); el('path', { d: 'M980 120 Q1080 70 1160 96', fill: 'none', stroke: 'rgba(255,236,190,0.9)', 'stroke-width': 6, 'stroke-linecap': 'round' }, cm); el('circle', { cx: 1160, cy: 96, r: 9, fill: '#fff' }, cm);
+  const n = ACH_BRANCH.length, labels = [];
+  ACH_BRANCH.forEach((b, bi) => {
+    const ang = -Math.PI / 2 + bi * TAU / n, hx = C + Math.cos(ang) * 215, hy = C + Math.sin(ang) * 215;
+    el('path', { d: `M${C} ${C} Q${C + Math.cos(ang + 0.25) * 90} ${C + Math.sin(ang + 0.25) * 90} ${hx} ${hy}`, fill: 'none', stroke: 'rgba(255,255,255,0.75)', 'stroke-width': 5, 'stroke-linecap': 'round' });
+    const items = ACH.filter(a => a.b === b.id);
+    items.forEach((a, i) => {
+      const spread = (i - (items.length - 1) / 2) * 0.21, rr = i % 2 ? 525 : 405, lx = C + Math.cos(ang + spread) * rr, ly = C + Math.sin(ang + spread) * rr;
+      el('path', { d: `M${hx} ${hy} Q${(hx + lx) / 2 + Math.cos(ang + Math.PI / 2) * spread * 60} ${(hy + ly) / 2 + Math.sin(ang + Math.PI / 2) * spread * 60} ${lx} ${ly}`, fill: 'none', stroke: 'rgba(255,255,255,0.6)', 'stroke-width': 3, 'stroke-dasharray': '3 9', 'stroke-linecap': 'round' });
+      const got = !!ACHS.got[a.id], g = el('g', { class: 'ach-node' + (got ? ' got' : ''), tabindex: 0, role: 'button', 'aria-label': `${a.name}: ${a.desc}` });
+      if (got) el('circle', { cx: lx, cy: ly, r: 40, fill: b.col, opacity: 0.35 }, g);
+      el('circle', { cx: lx, cy: ly, r: 28, fill: `url(#${got ? 'achG' + b.id : 'achOff'})`, stroke: '#1a2440', 'stroke-width': 4, opacity: got ? 1 : 0.7 }, g);
+      if (got) { el('ellipse', { cx: lx, cy: ly, rx: 42, ry: 11, fill: 'none', stroke: '#fff', 'stroke-width': 3, transform: `rotate(-20 ${lx} ${ly})`, opacity: 0.9 }, g);
+        el('path', { d: `M${lx} ${ly - 11} l3.2 6.6 7.2 1-5.2 5 1.2 7.2-6.4-3.4-6.4 3.4 1.2-7.2-5.2-5 7.2-1z`, fill: '#1a2440' }, g); }
+      else el('circle', { cx: lx, cy: ly, r: 5, fill: '#1a2440', opacity: 0.6 }, g);
+      labels.push([lx, ly + 52, a.name, got]);
+      const pick = () => achDetail(a, b);
+      g.addEventListener('click', pick); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+    });
+    // the branch planet
+    const hg = el('g', { class: 'ach-hub' });
+    el('circle', { cx: hx, cy: hy, r: 46, fill: `url(#achG${b.id})`, stroke: '#1a2440', 'stroke-width': 5 }, hg);
+    el('ellipse', { cx: hx, cy: hy, rx: 66, ry: 16, fill: 'none', stroke: '#1a2440', 'stroke-width': 4, transform: `rotate(-18 ${hx} ${hy})` }, hg);
+    el('ellipse', { cx: hx, cy: hy, rx: 66, ry: 16, fill: 'none', stroke: '#fff', 'stroke-width': 2, transform: `rotate(-18 ${hx} ${hy})` }, hg);
+    const done = items.filter(a => ACHS.got[a.id]).length;
+    const t1 = el('text', { x: hx, y: hy + 2, class: 'ach-hub-t' }, hg); t1.textContent = b.name;
+    const t2 = el('text', { x: hx, y: hy + 30, class: 'ach-hub-n' }, hg); t2.textContent = `${done}/${items.length}`;
+  });
+  // the sun
+  el('circle', { cx: C, cy: C, r: 92, fill: 'rgba(255,226,166,0.35)' });
+  el('circle', { cx: C, cy: C, r: 70, fill: 'url(#achSun)', stroke: '#1a2440', 'stroke-width': 6 });
+  const tc = el('text', { x: C, y: C - 4, class: 'ach-sun-t' }); tc.textContent = T('업적');
+  const tn = el('text', { x: C, y: C + 34, class: 'ach-sun-n' }); tn.textContent = `${achDone()} / ${ACH.length}`;
+  for (const [x, y, t, got] of labels) { const tx = el('text', { x, y, class: 'ach-label' + (got ? ' got' : '') }); tx.textContent = t; }
+  $('achCount').textContent = `${achDone()} / ${ACH.length}`;
+  $('achDetail').hidden = true;
+  $('achView').hidden = false;
+  const sc = $('achScroll'); requestAnimationFrame(() => { sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) / 2; sc.scrollTop = (sc.scrollHeight - sc.clientHeight) / 2; });
+}
+function achDetail(a, b) {
+  const [h, n] = a.p(), got = ACHS.got[a.id];
+  $('achDName').textContent = a.name; $('achDDesc').textContent = a.desc; $('achDetail').style.setProperty('--ac', b.col);
+  $('achDBranch').textContent = b.name;
+  $('achDFill').style.width = `${Math.min(1, h / n) * 100}%`; $('achDProg').textContent = `${Math.min(h, n)} / ${n}`;
+  const rw = LANDS.find(L => L.ach === a.id); $('achDReward').hidden = !rw; if (rw) $('achDReward').textContent = T`보상 · 착지 효과 ${rw.name}`;
+  $('achDState').textContent = got ? T`달성 · ${new Date(got).toLocaleDateString(LANG === 'en' ? 'en-US' : 'ko-KR')}` : T('아직이에요');
+  $('achDetail').classList.toggle('got', !!got); $('achDetail').hidden = false;
+}
+$('achClose').addEventListener('click', () => { $('achView').hidden = true; });
+$('achDClose').addEventListener('click', () => { $('achDetail').hidden = true; });
+/* ---- landing effects: each comet has a matching one, earned through achievements (comets tab → 착지 효과) ---- */
+const LANDS = [
+  { id: 'dust', name: T('별가루'), col: '#ffc46b' },
+  { id: 'ripple', name: T('민트 물결'), col: '#7fe0c8', ach: 'clear1' },
+  { id: 'petals', name: T('장미 꽃잎'), col: '#ff9fb5', ach: 'rankS' },
+  { id: 'shards', name: T('결정 파편'), col: '#aef0ff', ach: 'gemStage' },
+  { id: 'implode', name: T('블랙홀 흡입'), col: '#b48cff', ach: 'clear3' },
+  { id: 'curtain', name: T('오로라 커튼'), col: '#6dff9e', ach: 'fever40' },
+  { id: 'infinity', name: T('무한 고리'), col: '#8fb4ff', ach: 'end100' },
+  { id: 'nova', name: T('초신성'), col: '#fff1c4', ach: 'rankAllS' },
+  { id: 'stars', name: T('별빛'), col: '#ffffff', ach: 'clearAll' },
+];
+let landId = store.get('orbit.land', 'dust');
+const landOpen = L => !L.ach || !!ACHS.got[L.ach];
+const land = () => { const L = LANDS.find(x => x.id === landId); return L && landOpen(L) ? L : LANDS[0]; };
+// play the chosen landing at (x, y); strong for a perfect, smaller otherwise
+function landFx(x, y, perfect, hue) {
+  const L = land();
+  if (L.id === 'dust') { burst(x, y, perfect ? 22 : 12, perfect ? 40 : hue); return; }
+  (G.fx || (G.fx = [])).push({ k: L.id, x, y, t0: G.time, life: L.id === 'curtain' || L.id === 'infinity' ? 1.1 : 0.8, s: perfect ? 1 : 0.6, seed: Math.random() * 1000 });
+  if (G.fx.length > 24) G.fx.shift();
+}
+function drawFx(c, f, age) {
+  const u = Math.min(1, age / f.life), a = 1 - u, s = f.s, x = f.x, y = f.y, ease = 1 - Math.pow(1 - u, 3);
+  c.save(); c.globalCompositeOperation = 'lighter';
+  const r = (n, z) => { const v = Math.sin(f.seed + n * 12.9898) * 43758.5453; return (v - Math.floor(v)) * (z || 1); };
+  if (f.k === 'ripple') {
+    for (let i = 0; i < 3; i++) { const v = clamp(u * 1.4 - i * 0.18, 0, 1); if (v <= 0) continue;
+      c.strokeStyle = `rgba(127,224,200,${(1 - v) * 0.9})`; c.lineWidth = 3 * (1 - v) + 0.6; c.beginPath(); c.ellipse(x, y, 10 + v * 70 * s, (10 + v * 70 * s) * 0.55, 0, 0, TAU); c.stroke(); }
+    for (let i = 0; i < 8; i++) { const an = i / 8 * TAU, d = ease * 40 * s; c.fillStyle = `rgba(200,255,240,${a})`; c.beginPath(); c.arc(x + Math.cos(an) * d, y + Math.sin(an) * d * 0.55 - ease * 10, 2.2, 0, TAU); c.fill(); }
+  } else if (f.k === 'petals') {
+    for (let i = 0; i < 10; i++) { const an = i / 10 * TAU + r(i, 0.6), d = ease * (34 + r(i + 3, 24)) * s;
+      c.save(); c.translate(x + Math.cos(an) * d, y + Math.sin(an) * d + u * u * 14); c.rotate(an + u * 4 * (i % 2 ? 1 : -1));
+      const g = c.createLinearGradient(-6, 0, 6, 0); g.addColorStop(0, `rgba(255,190,210,${a})`); g.addColorStop(1, `rgba(255,110,150,${a})`);
+      c.fillStyle = g; c.beginPath(); c.ellipse(0, 0, 6.5, 3, 0, 0, TAU); c.fill(); c.restore(); }
+  } else if (f.k === 'shards') {
+    for (let i = 0; i < 9; i++) { const an = i / 9 * TAU + 0.3, d = ease * (30 + r(i, 26)) * s, h = 9 * (1 - u * 0.5);
+      c.save(); c.translate(x + Math.cos(an) * d, y + Math.sin(an) * d); c.rotate(an + u * 5);
+      c.fillStyle = `rgba(200,245,255,${a})`; c.beginPath(); c.moveTo(0, -h); c.lineTo(2.6, 0); c.lineTo(0, h); c.lineTo(-2.6, 0); c.closePath(); c.fill(); c.restore(); }
+    c.strokeStyle = `rgba(174,240,255,${a * 0.8})`; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, 8 + ease * 26 * s, 0, TAU); c.stroke();
+  } else if (f.k === 'implode') {
+    for (let i = 0; i < 16; i++) { const an = i / 16 * TAU + u * 3, d = (1 - ease) * 60 * s + 4; c.fillStyle = `hsla(${265 + (i % 3) * 15},100%,75%,${0.4 + 0.6 * a})`; c.beginPath(); c.arc(x + Math.cos(an) * d, y + Math.sin(an) * d, 2.2, 0, TAU); c.fill(); }
+    c.strokeStyle = `rgba(190,150,255,${a})`; c.lineWidth = 3 * a + 0.5; c.beginPath(); c.arc(x, y, (1 - ease) * 50 * s + 6, 0, TAU); c.stroke();
+    c.globalCompositeOperation = 'source-over'; c.fillStyle = `rgba(6,2,14,${0.7 * a})`; c.beginPath(); c.arc(x, y, 7 * (1 - u * 0.5), 0, TAU); c.fill();
+  } else if (f.k === 'curtain') {
+    // an aurora curtain rising from the landing: green body, red top, violet/blue foot
+    for (let j = 0; j < 3; j++) {
+      const w = (40 + j * 10) * s, h = (46 + j * 8) * s * (0.4 + ease * 0.6), x0 = x - w / 2, base = y - 4 - u * 18;
+      for (let q = 0; q <= 14; q++) {
+        const fx = x0 + (q / 14) * w + Math.sin(age * 6 + q * 0.6 + j) * 3, top = base - h * (0.75 + 0.25 * Math.sin(q * 0.8 + j + age * 4));
+        const g = c.createLinearGradient(fx, base, fx, top);
+        g.addColorStop(0, `rgba(110,80,255,${0.55 * a})`); g.addColorStop(0.25, `rgba(80,255,150,${0.75 * a})`); g.addColorStop(0.75, `rgba(90,255,140,${0.35 * a})`); g.addColorStop(1, `rgba(255,70,110,${0.35 * a})`);
+        c.strokeStyle = g; c.lineWidth = 2.4; c.beginPath(); c.moveTo(fx, base); c.lineTo(fx, top); c.stroke();
+      }
+    }
+  } else if (f.k === 'infinity') {
+    const R = 26 * s, upto = Math.min(1, u * 1.6);
+    for (let i = 0; i < 60 * upto; i++) { const tt = i / 60 * TAU, d = 1 + Math.sin(tt) ** 2, px = x + R * Math.cos(tt) / d * 1.6, py = y + R * Math.sin(tt) * Math.cos(tt) / d * 1.6;
+      c.fillStyle = `hsla(${200 + i * 2},100%,72%,${a * (0.3 + 0.7 * i / 60)})`; c.beginPath(); c.arc(px, py, 2, 0, TAU); c.fill(); }
+  } else if (f.k === 'nova') {
+    const g = c.createRadialGradient(x, y, 0, x, y, 40 * s); g.addColorStop(0, `rgba(255,250,230,${a})`); g.addColorStop(1, 'rgba(255,220,150,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, 40 * s, 0, TAU); c.fill();
+    for (let i = 0; i < 2; i++) { const v = clamp(u * 1.2 - i * 0.15, 0, 1); c.strokeStyle = `rgba(255,236,190,${(1 - v)})`; c.lineWidth = 5 * (1 - v) + 0.5; c.beginPath(); c.arc(x, y, 8 + v * 90 * s, 0, TAU); c.stroke(); }
+  } else if (f.k === 'stars') {
+    for (let i = 0; i < 7; i++) { const an = i / 7 * TAU - Math.PI / 2, d = ease * 42 * s, z = 5.5 * (1 - u * 0.4);
+      c.save(); c.translate(x + Math.cos(an) * d, y + Math.sin(an) * d); c.rotate(u * 3 + i); c.fillStyle = `hsla(${(i * 51 + age * 200) % 360},100%,85%,${a})`; c.beginPath();
+      for (let q = 0; q < 10; q++) { const aa = q * Math.PI / 5 - Math.PI / 2, rr = q % 2 ? z * 0.42 : z; q ? c.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr) : c.moveTo(Math.cos(aa) * rr, Math.sin(aa) * rr); }
+      c.closePath(); c.fill(); c.restore(); }
+  }
+  c.restore();
+}
+let landPreviewT = 0;
+function drawLandPreviews(dt) {
+  landPreviewT += dt; const age = 0.08 + (landPreviewT % 1.2) * 0.72;   // always inside the effect, never its empty tail
+  for (const cv3 of document.querySelectorAll('#skinList canvas[data-land]')) {
+    const c = cv3.getContext('2d'), L = LANDS.find(x => x.id === cv3.dataset.land), lock = !landOpen(L);
+    c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 84, 56); c.globalAlpha = lock ? 0.35 : 1;
+    if (age < 1.15) {
+      if (L.id === 'dust') { for (let i = 0; i < 14; i++) { const an = i / 14 * TAU, d = Math.min(1, age / 0.6) * 26; c.fillStyle = `rgba(255,${190 + i * 4},120,${1 - age / 1.15})`; c.beginPath(); c.arc(42 + Math.cos(an) * d, 32 + Math.sin(an) * d, 2, 0, TAU); c.fill(); } }
+      else drawFx(c, { k: L.id, x: 42, y: L.id === 'curtain' ? 46 : 32, s: 0.62, life: L.id === 'curtain' || L.id === 'infinity' ? 1.1 : 0.8, seed: 7 }, age);
+    }
+    c.globalAlpha = 1; c.fillStyle = lock ? 'rgba(255,255,255,0.4)' : '#fff'; c.beginPath(); c.arc(42, L.id === 'curtain' ? 46 : 32, 3, 0, TAU); c.fill();
   }
 }
 function drawPlayer() {
@@ -1896,6 +2247,7 @@ function draw() {
   for (const r of G.rocks) drawRock(r);
   if (G.stage) drawStageGuides(); else drawAim();
   drawPlayer();
+  if (G.fx && G.fx.length) { G.fx = G.fx.filter(f => G.time - f.t0 < f.life); for (const f of G.fx) drawFx(ctx, f, G.time - f.t0); }
   ctx.globalCompositeOperation = 'lighter';
   for (const q of G.parts) {
     const k = q.life / q.max;
@@ -1962,6 +2314,8 @@ function showOver() {
   $('bestLine').innerHTML = G.newBest && G.score > 0 ? T('<span class="new">신기록</span>') : T`최고 기록 ${bestShown()}`;
   { const ns = newSkins(); if (ns.length) $('bestLine').innerHTML += T` · <span class="new">새 혜성 ${ns.map(x => x.name).join(', ')}</span>`; }
   $('stZone').textContent = zoneAt(G.zone).name;
+  if (G.zone >= ZONES_BASE.length - 1) { ACHS.c.endZone = 1; achSave(); }
+  if (!G.auto) achCheck();
   $('stCombo').textContent = `×${G.maxCombo}`;
   $('stStars').textContent = G.starsGot;
   refreshBest();
@@ -2930,10 +3284,15 @@ function stageCapture(tgt, d, t) {
   const ad = Math.abs(s.delta), q = ad <= 0.05 ? 0 : ad <= 0.1 ? 1 : 2;
   s.judge[q]++;
   s.combo = q <= 1 ? s.combo + 1 : 0;
+  if (q === 0) {   // achievement counters: perfects, and perfect leaps out of reversals and swings
+    achAdd('perfect'); const left = G.planets[s.k - 1];
+    if (left && left.revT) achAdd('rev'); if (left && left.swT) achAdd('swing');
+    if ((s.pst || 0) + 1 > achC('pstMax')) ACHS.c.pstMax = (s.pst || 0) + 1;
+  }
   // fever: a long run of perfects lifts the whole stage until the first non-perfect
   s.pst = q === 0 ? (s.pst || 0) + 1 : 0;
   if (!s.fever && s.pst >= FEVER_AT) {
-    s.fever = true; s.flash = 1;
+    s.fever = true; s.flash = 1; achAdd('fever');
     for (let i = 0; i < 3; i++) s.rings.push({ x: P.x, y: P.y, r: 10, grow: 220 + i * 90, life: 0.6, max: 0.6, col: '255,214,120', w: 4 - i });
     addText(P.x, P.y - 46, T('피버'), '#ffd27a', 24); buzz([15, 40, 15]);
     if (AC && mus && !mus.noAudio) { vNoise(mus.bus, AC.currentTime + 0.01, 1.4, 'highpass', 5000, 0.14, 0.5); [0, 4, 7, 12].forEach((d, i) => vTone(mus.bus, AC.currentTime + 0.02 + i * 0.05, 81 + d + SONG.key, 0.5, 'triangle', 0.06, null, 0.004)); }
@@ -2944,7 +3303,7 @@ function stageCapture(tgt, d, t) {
   if (s.combo >= 5 && s.combo % 5 === 0) addText(P.x, P.y - 40, T`${s.combo} 콤보`, '#ffc46b', 16);
   const label = [T('완벽'), T('좋음'), T('아슬')][q], col = ['#ffc46b', '#7fe3ff', '#eef0ff'][q];
   if (SET.judge) addText(P.x, P.y - 18, q === 0 ? label : `${label} · ${s.delta < 0 ? T('빠름') : T('느림')}`, col, q === 0 ? 18 : 15);
-  burst(P.x, P.y, q === 0 ? 22 : 12, q === 0 ? 40 : tgt.hue);
+  landFx(P.x, P.y, q === 0, tgt.hue);
   if (q === 0 && AC && mus && !mus.noAudio) {
     const v = SONG.voice(SB.def.chart[s.k - 1] || 0);
     if (v === 'tri' || v === 'triQuiet') vTone(mus.bus, AC.currentTime + 0.002, 100, 0.25, 'sine', 0.03);
@@ -3141,6 +3500,8 @@ function showStageClear() {
   const prevAcc = STG.practice ? 0 : stats1.bestAcc || 0, prevGrade = stats1.bestGrade;
   const newBest = !STG.practice && acc > prevAcc;
   if (newBest) { stats1.bestAcc = acc; stats1.bestGrade = grade; saveStats1(); }
+  if (!STG.practice && j[1] === 0 && j[2] === 0) { ACHS.c.allPerfect = 1; achSave(); }
+  const achNew = achCheck(true);   // after the rank is saved, so an S counts at once
   $('cTitle').textContent = T`${SB.def.name} 완주`;
   { const w = nextWorld(); $('clearNext').hidden = !w; if (w) $('clearNextLbl').textContent = T`다음 스테이지 · ${w.name}`; }
   $('cGrade').textContent = grade; $('cGrade').dataset.g = grade; $('cGrade').classList.remove('slam');
@@ -3187,6 +3548,7 @@ function showStageClear() {
     if (s.gemsNew) add(T`결정 ${s.gemsNew}개 획득`, 'cool');
     else if (STG.practice && s.gemsRun.some(Boolean)) add(T('연습에서는 결정이 저장되지 않아요'), 'soft');
     for (const sk of newSkins()) add(T`새 혜성 · ${sk.name}`, 'cool');
+    for (const a of achNew) add(T`업적 · ${a.name}`, 'ach');
     if ($('cBadges').children.length && AC) { uiTone(88, 0.3, 'sine', 0.07); uiTone(93, 0.35, 'sine', 0.06, 0.08); }
   }, instant ? 0 : 1450);
   // 4) the buttons, once the moment has landed
@@ -4205,6 +4567,13 @@ function refreshMenu() {
   // records
   const list = $('recList'); list.textContent = '';
   {
+    const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'ach-open';
+    bt.innerHTML = '<svg class="ach-mini" viewBox="0 0 54 40" aria-hidden="true"><path d="M27 20 L9 8 M27 20 L46 9 M27 20 L44 33 M27 20 L10 32" stroke="#1a2440" stroke-width="2" stroke-dasharray="2 3"/><circle cx="9" cy="8" r="5" fill="#7fd6c8" stroke="#1a2440" stroke-width="2"/><circle cx="46" cy="9" r="5" fill="#ff9fb5" stroke="#1a2440" stroke-width="2"/><circle cx="44" cy="33" r="5" fill="#9fdcff" stroke="#1a2440" stroke-width="2"/><circle cx="10" cy="32" r="5" fill="#b6a6f2" stroke="#1a2440" stroke-width="2"/><circle cx="27" cy="20" r="9" fill="#fff" stroke="#1a2440" stroke-width="2.5"/></svg>';
+    const tx = document.createElement('span'); const tb = document.createElement('b'); tb.textContent = T('업적'); const ts = document.createElement('small'); ts.textContent = T`${achDone()} / ${ACH.length} 달성`;
+    tx.append(tb, ts); const go = document.createElement('span'); go.className = 'ach-go'; go.textContent = '›'; go.setAttribute('aria-hidden', 'true');
+    bt.append(tx, go); bt.addEventListener('click', achOpen); list.appendChild(bt);
+  }
+  {
     const sl = $('skinList'); sl.textContent = '';
     $('skinSub').textContent = T`${SKINS.filter(skinOpen).length} / ${SKINS.length} 열림 · 별 ${totalStars()} · 결정 ${totalGems()}`;
     const box = document.createElement('div'); box.className = 'skins';
@@ -4217,7 +4586,7 @@ function refreshMenu() {
       const nm = document.createElement('b'); nm.textContent = sk.name;
       const nd = document.createElement('small'); nd.textContent = on ? T('사용 중') : open ? T('고르기') : skinNeed(sk);
       b.append(cv2, nm, nd); grid.appendChild(b);
-      b.addEventListener('click', () => { skinId = sk.id; store.set('orbit.skin', sk.id); refreshMenu(); });
+      b.addEventListener('click', () => { if (skinId !== sk.id) achAdd('skinSwap'); skinId = sk.id; store.set('orbit.skin', sk.id); refreshMenu(); achCheck(); });
       // a curved stroke of trail ending in the head
       const c2 = cv2.getContext('2d'); c2.scale(2, 2); const pts = [];
       for (let i = 0; i < 28; i++) { const u = i / 27; pts.push(10 + u * 60, 42 - Math.sin(u * 2.4) * 26); }
@@ -4225,6 +4594,18 @@ function refreshMenu() {
       drawComet(c2, pts, pts[pts.length - 2], pts[pts.length - 1], sk, true, 1.3);
     }
     box.appendChild(grid); sl.appendChild(box);
+    const lh = document.createElement('h3'); lh.className = 'skin-h'; lh.textContent = T('착지 효과'); sl.appendChild(lh);
+    const lg = document.createElement('div'); lg.className = 'skin-grid';
+    for (const L of LANDS) {
+      const open = landOpen(L), on = land().id === L.id, ach = L.ach && ACH.find(a => a.id === L.ach);
+      const b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'skin' + (open ? '' : ' locked') + (on ? ' on' : ''); b2.disabled = !open; b2.setAttribute('aria-pressed', String(on));
+      const c3 = document.createElement('canvas'); c3.width = 168; c3.height = 112; c3.setAttribute('aria-hidden', 'true'); c3.dataset.land = L.id;
+      const nm2 = document.createElement('b'); nm2.textContent = L.name;
+      const nd2 = document.createElement('small'); nd2.textContent = on ? T('사용 중') : open ? T('고르기') : T`업적 · ${ach ? ach.name : ''}`;
+      b2.append(c3, nm2, nd2); lg.appendChild(b2);
+      b2.addEventListener('click', () => { landId = L.id; store.set('orbit.land', L.id); refreshMenu(); });
+    }
+    sl.appendChild(lg); landPreviewT = 0;
   }
   const card = (title, big, lines) => {
     const el = document.createElement('div'); el.className = 'mrec';
@@ -4853,6 +5234,7 @@ const M3 = (() => {
   };
 })();
 
+achCheck(true);
 refreshBest();
 enterMenu();
 let lastT = performance.now();
@@ -4876,6 +5258,7 @@ function frame(t) {
   { const bt = botOn && devMode && (mode === 'stage' || mode === 'play' || mode === 'paused'); if ($('botTag').hidden === bt) $('botTag').hidden = !bt; }
   fpsN++; if (t - fpsT >= 500) { fpsVal = Math.round(fpsN * 1000 / (t - fpsT)); fpsN = 0; fpsT = t; showFps(); }
   if (mode === 'title' && menuTab === 'settings') drawSettingsPreviews(dt);
+  if (mode === 'title' && menuTab === 'skins') drawLandPreviews(dt);
   placeScrollbars();
 }
 requestAnimationFrame(frame);
