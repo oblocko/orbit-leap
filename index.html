@@ -4707,9 +4707,13 @@ function refreshMenu() {
       const nm2 = document.createElement('b'); nm2.textContent = L.name;
       const nd2 = document.createElement('small'); nd2.textContent = on ? T('사용 중') : open ? T('고르기') : T`업적 · ${ach ? ach.name : ''}`;
       b2.append(c3, nm2, nd2); lg.appendChild(b2);
-      b2.addEventListener('click', () => { landId = L.id; store.set('orbit.land', L.id); refreshMenu(); });
+      b2.dataset.land = L.id;
+      b2.addEventListener('click', () => {   // only the selection changes; the previews keep playing where they are
+        landId = L.id; store.set('orbit.land', L.id);
+        for (const x of lg.children) { const sel = x.dataset.land === L.id; x.classList.toggle('on', sel); x.setAttribute('aria-pressed', String(sel)); if (!x.disabled) x.lastChild.textContent = sel ? T('사용 중') : T('고르기'); }
+      });
     }
-    sl.appendChild(lg); landPreviewT = 0;
+    sl.appendChild(lg);
   }
   const card = (title, big, lines) => {
     const el = document.createElement('div'); el.className = 'mrec';
