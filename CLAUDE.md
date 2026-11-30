@@ -18,12 +18,15 @@ node build.js                      # src/game.html -> index.html
 node test-smoke.js                 # 메뉴, 두 스테이지 시작, 설정 화면, 콘솔 오류
 node test-bot.js 30                # 봇이 스테이지를 플레이: 완벽 클리어와 오차별 클리어율
 node test-endless.js 20 10         # 개발자 봇이 무한 모드를 비행: 도달한 행성 수(느림, 약 3분)
+node render-song.js 3 out.wav       # 스테이지 곡을 오프라인으로 뽑기(모든 탭을 제때 누른 소리) + 8박마다 음량
 ```
 
 스테이지나 판정을 바꾸면 `test-bot.js`의 클리어율을 바꾸기 전과 비교합니다.
 기준(2026-11, 30회): 스테이지 1은 ±80ms 30/30, ±100ms 약 17/30. 스테이지 2는 ±60ms 26/30, ±80ms 약 17/30. 스테이지 3은 ±40ms 29/30, ±60ms 약 16/30, ±80ms 약 3/30.
 
 ## 새 스테이지 추가
+
+만들기 전의 초안은 `drafts/stageN/`에 둡니다(곡 코드, 방향 문서, 미리 듣기 mp3). 스테이지 4 "프리즘워프"의 초안이 `drafts/stage4/`에 있습니다. 초안 곡은 `node render-song.js 4 out.wav ../drafts/stage4/song4.js`로 들어 봅니다.
 
 1. `SBUILD` 안에 `STAGE3`처럼 정의를 추가합니다: `name`, `bpm`, `endBeat`, `early`/`late`, `chart`(탭 박자), `styles`(lap/big/small/flip/long/rev/swing), `world`(메뉴 섬: `art`, `hue`, `sky`).
 2. `DEFS` 배열에 넣고, `PLANNED`에 같은 스테이지가 있으면 뺍니다.
