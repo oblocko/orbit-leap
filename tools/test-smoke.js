@@ -22,7 +22,8 @@ const { root, newContext } = require('./harness');
     const paused = await pg.isVisible('#pause'); console.log(`  pause card: ${paused}`); ok = ok && paused;
     await pg.click('#pMenu'); await pg.waitForTimeout(300);
   }
-  await pg.click('.tab[data-tab="settings"]'); await pg.waitForTimeout(300);
+  await pg.click('#gearBtn'); await pg.waitForTimeout(300);   // settings sit behind the gear; the fourth tab is the comet skins
+  await pg.click('.tab[data-tab="skins"]'); await pg.waitForTimeout(200); console.log('skins tab:', await pg.isVisible('#skinList .skin')); await pg.click('#gearBtn'); await pg.waitForTimeout(200);
   console.log('settings open:', await pg.isVisible('#gfxCv'));
   console.log('errors:', errs.length ? errs : 'none');
   await b.close();

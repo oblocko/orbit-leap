@@ -129,6 +129,16 @@ html,body{height:100%;margin:0;background:var(--void);color:var(--ink);overflow:
 .mrec .sync-tip{color:rgba(255,255,255,.8)}
 .mrec .mini{border-color:rgba(255,255,255,.6);color:#fff}
 .mrec .toggle{margin:0}
+.skin-sub{margin:6px 0 0;font-size:13px;opacity:.85}
+.skin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.skins{flex:none}
+.skin{appearance:none;border:1.5px solid rgba(255,255,255,.25);background:rgba(5,8,24,.55);border-radius:14px;padding:6px 4px 8px;color:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.skin canvas{width:96px;height:64px;display:block}
+.skin b{font-size:12px;font-weight:700}.skin small{font-size:10.5px;opacity:.75}
+.skin.on{border-color:#ffc95e;box-shadow:0 0 0 2px rgba(255,201,94,.35),0 0 14px rgba(255,201,94,.35)}
+.skin.on small{color:#ffd27a;opacity:1}
+.skin.locked{cursor:default}.skin.locked b{opacity:.6}
+.skin:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .dev-card{background:linear-gradient(135deg,rgba(255,196,107,.28),rgba(255,111,145,.22));border-color:rgba(255,214,150,.75);box-shadow:0 0 18px rgba(255,196,107,.25)}
 .sset{flex:none;background:rgba(14,26,52,.4);border:1px solid rgba(255,255,255,.26);border-radius:18px;padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px}
 .sset-h{margin:0 0 2px;display:flex;align-items:center;gap:8px;font-family:var(--f-display);font-weight:400;font-size:20px;letter-spacing:.04em}
@@ -322,6 +332,14 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
 #stageHud{position:fixed;top:0;left:0;right:0;padding-top:calc(env(safe-area-inset-top,0px) + 16px);padding-left:max(70px,env(safe-area-inset-left,0px));padding-right:max(70px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none;z-index:3}
 .pbar{width:min(360px,100%);height:6px;border-radius:999px;background:rgba(238,240,255,.12);overflow:hidden}
 .pbar i{display:block;height:100%;width:0;background:var(--comet);border-radius:inherit}
+.cgems{display:flex;justify-content:center;gap:10px;margin:2px 0 4px}
+.cgems i{width:18px;height:26px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:rgba(255,255,255,.14)}
+.cgems i.on{background:linear-gradient(180deg,#fff,#aef0ff 50%,#5ac8ff);filter:drop-shadow(0 0 6px #aef0ff)}
+.cgems i.had{background:rgba(174,240,255,.35)}
+.cgems i.pop{animation:gemPop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes gemPop{0%{transform:scale(.2)}100%{transform:none}}
+.pgems{font-family:var(--f-num);font-size:13px;letter-spacing:.15em;color:#aef0ff;text-shadow:0 0 8px rgba(174,240,255,.6)}
+.pcombo.fever{color:#ffd27a;text-shadow:0 0 10px rgba(255,200,110,.8)}
 .pmeta{display:flex;gap:14px;align-items:baseline;font-family:var(--f-num);font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
 .pmeta b{color:var(--ink);font-size:16px}
 .pcombo{color:var(--comet);font-weight:700}
@@ -358,6 +376,13 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
 @keyframes shake{0%,100%{translate:0 0}25%{translate:-5px 2px}50%{translate:4px -2px}75%{translate:-2px 1px}}
 .clear-actions{display:flex;flex-direction:column;gap:10px;transition:opacity .4s ease}
 .clear-actions.wait{opacity:0;pointer-events:none}
+.btn.share{display:flex;align-items:center;justify-content:center;gap:6px}
+.btn.share svg{width:18px;height:18px}
+.share-card{text-align:center;align-items:center}
+.share-card h2{margin:0;font-family:var(--f-display);font-weight:400;font-size:24px}
+#shareImg{width:min(300px,70vw);aspect-ratio:4/5;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);background:#0b0d22}
+.share-act{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.share-act a.sbtn{display:inline-flex;align-items:center;text-decoration:none}
 .btn.next{display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(180deg,#ffe2a6,#ffb340);box-shadow:inset 0 -4px 0 #e0861b,0 0 22px rgba(255,196,107,.45)}
 .btn.next svg{width:20px;height:20px}
 .btn.next[hidden]{display:none}
@@ -389,7 +414,7 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
 <div id="bestHud" hidden>최고 0</div>
 <div id="stageHud" hidden>
   <div class="pbar" aria-hidden="true"><i id="pFill"></i></div>
-  <div class="pmeta"><b id="pPct">0%</b><span id="pTry">시도 1</span><span id="pCombo" class="pcombo"></span></div>
+  <div class="pmeta"><b id="pPct">0%</b><span id="pTry">시도 1</span><span id="pCombo" class="pcombo"></span><span id="pGems" class="pgems"></span></div>
 </div>
 <button id="menuBtn" type="button" hidden aria-label="일시정지"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.4" fill="currentColor"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.4" fill="currentColor"/></svg><span>일시정지</span></button>
 <div id="stageToast" aria-live="polite"></div>
@@ -407,6 +432,7 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
   <div class="mtop">
     <button class="icon-btn" id="gearBtn" type="button" aria-label="설정"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     <div class="pillc" title="모은 별"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span id="starCount">0</span></div>
+    <div class="pillc" title="모은 결정"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l6 9.5-6 9.5-6-9.5z"/><path d="M6 12h12"/></svg><span id="gemCount">0</span></div>
     <div class="pillc" title="무한 모드 최고 기록"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M7 8.5c-2 0-3.5 1.6-3.5 3.5S5 15.5 7 15.5c3.5 0 6.5-7 10-7 2 0 3.5 1.6 3.5 3.5S19 15.5 17 15.5c-3.5 0-6.5-7-10-7z"/></svg><span id="bestTitle">0</span></div>
   </div>
 
@@ -441,6 +467,12 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
   <div class="pane" id="paneRecords" hidden>
     <h2 class="pane-title">기록</h2>
     <div class="mlist" id="recList"></div>
+  </div>
+
+  <div class="pane" id="paneSkins" hidden>
+    <h2 class="pane-title">혜성</h2>
+    <p class="skin-sub" id="skinSub"></p>
+    <div class="mlist" id="skinList"></div>
   </div>
 
   <div class="pane" id="paneSettings" hidden>
@@ -514,7 +546,7 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
     <button class="tab" type="button" data-tab="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5V20h-5v-5H9v5H4z"/></svg>홈</button>
     <button class="tab" type="button" data-tab="stages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="6"/><ellipse cx="12" cy="12" rx="10.5" ry="3.6" transform="rotate(-20 12 12)"/></svg>스테이지</button>
     <button class="tab" type="button" data-tab="records"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14v3M8 20h8M9.5 17h5"/></svg>기록</button>
-    <button class="tab" type="button" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>설정</button>
+    <button class="tab" type="button" data-tab="skins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="16.5" cy="7.5" r="3.2"/><path d="M14.2 9.8 4.5 19.5M12.4 7.6 6 14M16.4 11.6 10 18"/></svg>혜성</button>
   </nav>
 </section>
 
@@ -530,6 +562,14 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
   </div>
 </div>
 <div id="fpsMeter" hidden aria-hidden="true">– FPS</div>
+<div class="sheet" id="shareSheet" hidden>
+  <div class="sheet-card share-card" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <h2 id="shareTitle">결과 공유</h2>
+    <img id="shareImg" alt="완주 결과 카드">
+    <div class="share-act"><button class="sbtn primary" id="shareGo" type="button">공유하기</button><a class="sbtn" id="shareSave" download="orbit-leap.png">이미지 저장</a><button class="sbtn" data-close type="button">닫기</button></div>
+    <p class="sdesc" id="shareNote"></p>
+  </div>
+</div>
 <div class="sheet" id="howSheet" hidden>
   <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="howTitle">
     <h3 id="howTitle">플레이 방법</h3>
@@ -589,6 +629,7 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
       <div class="grade" id="cGrade" data-g="S">S</div>
       <div class="acc"><b id="cAccNum">0.0%</b><span id="cAccLabel">정확도</span></div>
     </div>
+    <div class="cgems" id="cGems" aria-label="결정"></div>
     <div class="badges" id="cBadges"></div>
     <p id="clearSub"></p>
     <dl class="stats">
@@ -600,6 +641,7 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
       <button id="clearNext" class="btn next" type="button" hidden><span id="clearNextLbl">다음 스테이지</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5l7 6.5-7 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button id="clearAgain" class="btn" type="button">다시 하기</button>
       <button id="clearMenu" class="btn ghost" type="button">메뉴로</button>
+      <button id="clearShare" class="btn ghost share" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>결과 공유</button>
     </div>
   </div>
 </section>
@@ -1118,7 +1160,7 @@ function updatePlayer(dt) {
   }
   if (P.state !== 'dead') {
     P.trail.push(P.x, P.y);
-    if (P.trail.length > 56) P.trail.splice(0, 2);
+    while (P.trail.length > trailMax()) P.trail.splice(0, 2);
     for (const r of G.rocks) if (Math.hypot(r.x - P.x, r.y - P.y) < r.r + 5) return die('rock');
     for (const s of G.stars) {
       const d = Math.hypot(s.x - P.x, s.y - P.y);
@@ -1390,27 +1432,67 @@ function drawRock(r) {
   }
 }
 
-function drawPlayer() {
-  const P = G.player, tr = P.trail;
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+/* ---- comet skins: unlocked with stars, crystals, clears and endless records; chosen in the records tab ---- */
+const SKINS = [
+  { id: 'gold', name: '금빛 혜성', trail: [34, 48], head: '#fff8ec', glow: [255, 190, 110] },
+  { id: 'mint', name: '민트 혜성', trail: [158, 184], head: '#effff8', glow: [120, 240, 200], need: { stars: 2 } },
+  { id: 'rose', name: '장미 혜성', trail: [328, 352], head: '#fff0f5', glow: [255, 140, 180], need: { stars: 4 } },
+  { id: 'ice', name: '결정 혜성', trail: [188, 212], head: '#ffffff', glow: [170, 240, 255], need: { gems: 3 } },
+  { id: 'void', name: '블랙홀 혜성', trail: [262, 292], head: '#14081f', ring: true, glow: [190, 150, 255], need: { clear: 3 } },
+  { id: 'aurora', name: '오로라 혜성', rainbow: true, head: '#ffffff', glow: [200, 255, 230], need: { gems: 6 } },
+  { id: 'infinite', name: '무한 혜성', trail: [180, 320], head: '#f4fbff', glow: [160, 200, 255], need: { endless: 100 } },
+  { id: 'nova', name: '초신성', trail: [42, 58], head: '#ffffff', glow: [255, 240, 200], long: true, need: { stars: 9 } },
+  { id: 'star', name: '별빛 혜성', rainbow: true, star: true, head: '#ffffff', glow: [255, 255, 255], long: true, need: { gems: 9 } },
+];
+const skinOpen = sk => { const n = sk.need; if (!n) return true;
+  if (n.stars) return totalStars() >= n.stars; if (n.gems) return totalGems() >= n.gems;
+  if (n.clear) return !!(STATS[n.clear] && STATS[n.clear].clears > 0); if (n.endless) return best >= n.endless; return false; };
+// skins that opened since last checked (each is announced once)
+function newSkins() {
+  const seen = new Set(store.get('orbit.skinsSeen', ['gold'])), fresh = SKINS.filter(sk => skinOpen(sk) && !seen.has(sk.id));
+  if (fresh.length) store.set('orbit.skinsSeen', [...seen, ...fresh.map(x => x.id)]);
+  return fresh;
+}
+const skinNeed = sk => { const n = sk.need; return !n ? '처음부터' : n.stars ? `별 ${n.stars}개` : n.gems ? `결정 ${n.gems}개` : n.clear ? `스테이지 ${n.clear} 완주` : `무한 모드 ${n.endless}점`; };
+let skinId = store.get('orbit.skin', 'gold');
+const skin = () => { const k = SKINS.find(x => x.id === skinId); return k && skinOpen(k) ? k : SKINS[0]; };
+const trailMax = () => skin().long ? 96 : 56;
+// the trail and head of a comet, for the game and for the skin previews
+function drawComet(c, tr, x, y, sk, alive, t) {
+  c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
   const n = tr.length / 2;
   for (let i = 1; i < n; i++) {
-    const k = i / n;
-    ctx.strokeStyle = `hsla(${34 + k * 14},100%,${55 + k * 20}%,${k * 0.75})`;
-    ctx.lineWidth = 0.5 + k * 6;
-    ctx.beginPath(); ctx.moveTo(tr[i * 2 - 2], tr[i * 2 - 1]); ctx.lineTo(tr[i * 2], tr[i * 2 + 1]); ctx.stroke();
+    const k = i / n, hue = sk.rainbow ? (t * 140 + i * 9) % 360 : sk.trail[0] + k * (sk.trail[1] - sk.trail[0]);
+    c.strokeStyle = `hsla(${hue},100%,${55 + k * 20}%,${k * 0.75})`; c.lineWidth = 0.5 + k * (sk.long ? 7 : 6);
+    c.beginPath(); c.moveTo(tr[i * 2 - 2], tr[i * 2 - 1]); c.lineTo(tr[i * 2], tr[i * 2 + 1]); c.stroke();
   }
-  if (P.state !== 'dead' && P.state !== 'home') {
-    const gl = ctx.createRadialGradient(P.x, P.y, 0, P.x, P.y, 22);
-    gl.addColorStop(0, 'rgba(255,210,140,0.85)'); gl.addColorStop(0.3, 'rgba(255,160,70,0.3)'); gl.addColorStop(1, 'rgba(255,140,40,0)');
-    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(P.x, P.y, 22, 0, TAU); ctx.fill();
+  if (alive) {
+    const [r, g, b] = sk.glow, gl = c.createRadialGradient(x, y, 0, x, y, 22);
+    gl.addColorStop(0, `rgba(${r},${g},${b},0.85)`); gl.addColorStop(0.3, `rgba(${r},${g},${b},0.3)`); gl.addColorStop(1, `rgba(${r},${g},${b},0)`);
+    c.fillStyle = gl; c.beginPath(); c.arc(x, y, 22, 0, TAU); c.fill();
+  }
+  c.restore();
+  if (!alive) return;
+  if (sk.star) {   // a little turning star for a head
+    c.save(); c.translate(x, y); c.rotate(t * 2); c.fillStyle = sk.head; c.beginPath();
+    for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? 2.6 : 6.2; i ? c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : c.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+    c.closePath(); c.fill(); c.restore();
+  } else {
+    c.fillStyle = sk.head; c.beginPath(); c.arc(x, y, 4.5, 0, TAU); c.fill();
+    if (sk.ring) { c.strokeStyle = `rgba(${sk.glow.join(',')},0.95)`; c.lineWidth = 1.6; c.beginPath(); c.arc(x, y, 6, 0, TAU); c.stroke(); }
+  }
+}
+function drawPlayer() {
+  const P = G.player, tr = P.trail, sk = G.auto ? SKINS[0] : skin(), alive = P.state !== 'dead' && P.state !== 'home';
+  drawComet(ctx, tr, P.x, P.y, sk, alive, G.time);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  if (alive) {
     if (G.combo > 0) {
       ctx.strokeStyle = `rgba(255,196,107,${0.25 + 0.25 * Math.sin(G.time * 8)})`; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.arc(P.x, P.y, 10 + Math.min(G.combo, 8), 0, TAU); ctx.stroke();
     }
   }
   ctx.restore();
-  if (P.state !== 'dead' && P.state !== 'home') { ctx.fillStyle = '#fff8ec'; ctx.beginPath(); ctx.arc(P.x, P.y, 4.5, 0, TAU); ctx.fill(); }
   // ready ring: fills while input is held back after a restart, then flashes once
   if (!G.auto && P.state === 'orbit' && G.releases === 0) {
     const k = 1 - G.readyT / READY_TIME;
@@ -1512,6 +1594,11 @@ function draw() {
   ctx.globalAlpha = 1;
   drawEdges();
   ctx.restore();
+  if (G.stage && G.stage.fever) {
+    const k = G.stage.kick, g = ctx.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.35, VW / 2, VH / 2, Math.max(VW, VH) * 0.75);
+    g.addColorStop(0, 'rgba(255,200,110,0)'); g.addColorStop(1, `rgba(255,190,90,${0.16 + 0.14 * k})`);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
+  }
 }
 
 /* ---------- UI ---------- */
@@ -1553,6 +1640,7 @@ function showOver() {
   $('cause').textContent = CAUSE[G.cause] || CAUSE.drift;
   $('finalScore').textContent = G.score;
   $('bestLine').innerHTML = G.newBest && G.score > 0 ? '<span class="new">신기록</span>' : `최고 기록 ${best}`;
+  { const ns = newSkins(); if (ns.length) $('bestLine').innerHTML += ` · <span class="new">새 혜성 ${ns.map(x => x.name).join(', ')}</span>`; }
   $('stZone').textContent = zoneAt(G.zone).name;
   $('stCombo').textContent = `×${G.maxCombo}`;
   $('stStars').textContent = G.starsGot;
@@ -1628,6 +1716,7 @@ const STAGE1 = {
     long: [12, 36, 58, 74, 110],
   },
   checkpoints: [24, 42, 58, 74, 88],
+  gems: [20, 66, 104.5],   // the taps that carry a hidden crystal: take it with a tap within 35 ms
 };
 // Stage 2: the star that spins backward. Faster, denser, and some planets reverse mid-orbit: you land,
 // the orbit runs backward for one beat, then flips on the beat and swings you round to the release.
@@ -1649,6 +1738,7 @@ const STAGE2 = {
     flip: [14, 18, 28, 32, 41.5, 44, 54, 64, 74, 78, 80, 82, 84, 86, 89.5, 92, 98, 101, 104, 106, 109, 116, 118],
     long: [8, 46, 86, 110],
   },
+  gems: [26, 82, 115],
 };
 // flight length from the gap to the next tap: long gaps float, short gaps dash. A lap before the next tap
 // needs time on the planet, so that flight stays short.
@@ -1758,6 +1848,7 @@ const STAGE3 = {
     flip: [10, 14, 18, 22, 27, 30, 33, 36, 46, 49, 58, 60, 62, 67, 74, 77, 86, 89, 93, 113, 116, 118, 123, 127, 134, 137, 140, 142, 145],
     long: [38, 90, 104, 148],
   },
+  gems: [44, 85, 132],
 };
 // stages still in the making: shown locked in the menu
 const PLANNED = [];
@@ -1796,9 +1887,12 @@ let SECTIONS = SECTIONS1, SKY_HUE = SKY_HUE1, PLANET_HUE = PLANET_HUE1;
 function loadStats(n) {
   let st = store.get('orbit.stage' + n, null);
   if (!st || typeof st !== 'object' || !Array.isArray(st.hist)) st = { tries: 0, best: 0, clears: 0, firstClear: 0, bestPractice: 0, hist: [] };
+  if (!Array.isArray(st.gems)) st.gems = [false, false, false];
   return st;
 }
 const STATS = STAGE_DEFS.map((d, n) => n ? loadStats(n) : null);
+const GEM_WIN = 0.035;   // a crystal needs a tap this close to the beat
+const totalGems = () => STATS.reduce((a, st) => a + (st ? st.gems.filter(Boolean).length : 0), 0);
 let stats1 = STATS[1];   // the stats of the stage being played
 const saveStats1 = () => { if (!(STG && STG.botUsed)) store.set('orbit.stage' + STAGE_N, stats1); };
 /* Developer bot: plays for you (stages: every tap on the beat; endless: the demo pilot). Any run it touches is
@@ -1825,6 +1919,7 @@ let PRACTICE_CPS = SB.def.chart.filter((b, i) => i > 0 && i % PRACTICE.every ===
 /* First steps: until Stage 1 has been finished once, its first few taps teach the timing without words.
    A ring closes onto the release arrow, two soft ticks count in, and the timing is forgiving. */
 const LEARN = { taps: 4, early: 0.4, late: 0.42, guide: 2.2 };
+const FEVER_AT = 12;   // perfects in a row that start a fever
 const learning = () => !!(STG && STG.learn && G && G.stage && G.stage.k < LEARN.taps);
 const tolEarly = () => learning() ? LEARN.early : STG && STG.practice ? PRACTICE.early : STAGE_EARLY;
 const tolLate = () => learning() ? LEARN.late : STG && STG.practice ? PRACTICE.late : STAGE_LATE;
@@ -2348,6 +2443,7 @@ function schedule() {
     // If the run fails, musicStop() silences the voice before the note is heard.
     if (mus.voice && TAPS.has(i)) { const mel = MELODY.get(i); if (mel && !mel.pickup) voiceNote(t, mel.m, mel.dur, SONG.voice(i / 4), i / 4); }
     if (STG && STG.learn && LEARN_TICKS.has(i)) learnTick(mus.bus, t, LEARN_TICKS.get(i));
+    if (G && G.stage && G.stage.fever && i % 2 === 0) { const c = SONG.chordAt(Math.floor(i / 16)); box(mus.bus, t, c[(i >> 1) % 3] + 24, i % 8 === 0 ? 0.03 : 0.018, 0.3, i % 8 === 0 ? mus.send : null); if (i % 4 === 2) vNoise(mus.bus, t, 0.05, 'highpass', 10000, 0.05); }
     mus.next++;
   }
 }
@@ -2433,7 +2529,8 @@ function stageRestart(count, opt = {}) {
   const ch = SB.def.chart;
   const k = opt.resumeK != null ? opt.resumeK : STG.practice && STG.cpBeat ? ch.indexOf(STG.cpBeat) : 0;
   const planets = stagePlanets();
-  const startBeat = k ? Math.max(ch[k] - 2, planets[k].tc / SBEAT + 0.05) : 0;
+  // a retry skips most of the intro: the song picks up four beats before the first tap
+  const startBeat = k ? Math.max(ch[k] - 2, planets[k].tc / SBEAT + 0.05) : STG.attempts > 1 && opt.resumeK == null ? Math.max(0, ch[0] - 4) : 0;
   for (let i = 0; i <= k; i++) planets[i].visited = true;
   const p = planets[k];
   G = {
@@ -2446,6 +2543,8 @@ function stageRestart(count, opt = {}) {
   };
   G.player = { x: p.x, y: p.y, state: 'orbit', p, a: 0, r: p.rho, dir: p.dir, vx: 0, vy: 0, trail: [], flyT: 0, last: null, exited: true };
   G.camY = p.y - VH * 0.62;
+  G.stage.gemsRun = [false, false, false]; G.stage.pst = 0; G.stage.fever = false;
+  G.stage.gemK = new Map((SB.def.gems || []).map((b, gi) => [ch.indexOf(b), gi]).filter(([k]) => k >= 0));   // tap index -> crystal number
   if (opt.keep) { Object.assign(G.stage, opt.keep); G.stage.hint = false; }
   if (opt.countdown) { G.stage.frozenT = startBeat * SBEAT; startCountdown(() => musicStart(startBeat * SBEAT)); }
   else musicStart(startBeat * SBEAT);
@@ -2468,7 +2567,7 @@ function stagePlace(t) {
 function stagePress(forcedDelta) {
   const s = G.stage, P = G.player;
   if (s.cd) return;
-  if (P.state === 'dead') { if (s.deadT > 0.25) stageRestart(true); return; }
+  if (P.state === 'dead') { if (s.deadT > 0.12) stageRestart(true); return; }   // a tap retries at once
   if (P.state !== 'orbit' || P.p.goal || s.guard > 0 || (s.pending != null && forcedDelta == null)) return;
   const t = songTime(), p = P.p;
   // first steps: an early tap is remembered and the comet leaves from the arrow on the beat (the judgement still says early)
@@ -2481,7 +2580,20 @@ function stagePress(forcedDelta) {
   s.tr = t; s.ft = t; s.px = P.x; s.py = P.y; s.speedNow = p.v; s.f = p.f; s.vx = hx * p.v; s.vy = hy * p.v; s.delta = forcedDelta != null ? forcedDelta : t - p.tRel;
   s.voidShot = s.delta < -tolEarly();
   if (s.voidShot) { tapClick(false); if (mus && mus.voice && AC) mus.voice.gain.setTargetAtTime(0, AC.currentTime, 0.01); }   // a failed tap must not ring its note
-  else playerNote(s.k, s.delta);
+  else {
+    playerNote(s.k, s.delta);
+    const gi = s.gemK.get(s.k);
+    if (gi != null) {
+      if (Math.abs(s.delta) <= GEM_WIN) {
+        s.gemsRun[gi] = true;
+        const g = gemPos(p); for (let i = 0; i < 26; i++) { const a = rand(0, TAU), sp = rand(60, 200); addPart(g.x, g.y, Math.cos(a) * sp, Math.sin(a) * sp, rand(0.4, 0.8), 190, rand(1.5, 2.8)); }
+        s.rings.push({ x: g.x, y: g.y, r: 6, grow: 160, life: 0.5, max: 0.5, col: '170,240,255', w: 3 });
+        addText(g.x, g.y - 20, '결정 획득', '#aef0ff', 16); buzz([10, 30, 10]);
+        if (AC) { bell(93, 0, 0.07, 0.4); bell(100, 0.06, 0.06, 0.5); }
+      } else { s.gemMiss = s.gemMiss || {}; s.gemMiss[gi] = 1; }
+      updateStageHud();
+    }
+  }
   P.state = 'fly'; P.last = p;
   const ad = Math.abs(s.delta);
   s.rings.push({ x: P.x, y: P.y, r: 6, grow: 140, life: 0.4, max: 0.4, col: s.voidShot ? '255,111,145' : ad <= 0.05 ? '255,196,107' : '127,227,255', w: 3 });
@@ -2498,6 +2610,14 @@ function stageCapture(tgt, d, t) {
   const ad = Math.abs(s.delta), q = ad <= 0.05 ? 0 : ad <= 0.1 ? 1 : 2;
   s.judge[q]++;
   s.combo = q <= 1 ? s.combo + 1 : 0;
+  // fever: a long run of perfects lifts the whole stage until the first non-perfect
+  s.pst = q === 0 ? (s.pst || 0) + 1 : 0;
+  if (!s.fever && s.pst >= FEVER_AT) {
+    s.fever = true; s.flash = 1;
+    for (let i = 0; i < 3; i++) s.rings.push({ x: P.x, y: P.y, r: 10, grow: 220 + i * 90, life: 0.6, max: 0.6, col: '255,214,120', w: 4 - i });
+    addText(P.x, P.y - 46, '피버', '#ffd27a', 24); buzz([15, 40, 15]);
+    if (AC && mus && !mus.noAudio) { vNoise(mus.bus, AC.currentTime + 0.01, 1.4, 'highpass', 5000, 0.14, 0.5); [0, 4, 7, 12].forEach((d, i) => vTone(mus.bus, AC.currentTime + 0.02 + i * 0.05, 81 + d + SONG.key, 0.5, 'triangle', 0.06, null, 0.004)); }
+  } else if (s.fever && q > 0) { s.fever = false; addText(P.x, P.y - 46, '피버 끝', '#c9c9d9', 15); }
   const rc = ['255,196,107', '127,227,255', '238,240,255'][q];
   s.rings.push({ x: tgt.x, y: tgt.y, r: tgt.R, grow: 60, life: 0.45, max: 0.45, col: rc, w: q === 0 ? 4 : 2.5 });
   if (q === 0) { s.perfectFlash = 1; G.shake = Math.max(G.shake, reduceMotion ? 0 : 3); buzz(12); }
@@ -2534,6 +2654,8 @@ function stageCleared() {
   const s = G.stage, P = G.player; s.cleared = true; s.prog = 1;
   s.firstClearNow = !STG.practice && !STG.botUsed && !stats1.firstClear;
   const nextW = WORLDS[STAGE_N], wasOpen = nextW ? nextW.open : true;
+  s.gemsNew = 0;
+  if (!STG.practice) s.gemsRun.forEach((g, i) => { if (g && !stats1.gems[i]) { stats1.gems[i] = true; s.gemsNew++; } });
   if (!STG.practice) { stats1.clears++; if (!stats1.firstClear) stats1.firstClear = stats1.tries; stats1.best = 100; stats1.hist.push(100); }
   else stats1.bestPractice = 100;
   saveStats1();
@@ -2695,6 +2817,7 @@ function showStageClear() {
   const tot = j[0] + j[1] + j[2] || 1;
   const acc = (j[0] + 0.7 * j[1] + 0.4 * j[2]) / tot;
   const grade = acc >= 0.95 ? 'S' : acc >= 0.85 ? 'A' : acc >= 0.7 ? 'B' : 'C';
+  lastResult = { n: STAGE_N, name: SB.def.name, grade, acc, judge: j.slice(), gems: s.gemsRun.slice(), attempt: STG.attempts, practice: STG.practice, bot: !!STG.botUsed };
   const prevAcc = STG.practice ? 0 : stats1.bestAcc || 0, prevGrade = stats1.bestGrade;
   const newBest = !STG.practice && acc > prevAcc;
   if (newBest) { stats1.bestAcc = acc; stats1.bestGrade = grade; saveStats1(); }
@@ -2705,6 +2828,7 @@ function showStageClear() {
   $('cAccLabel').textContent = STG.practice ? '정확도 · 연습' : prevAcc > 0 && !newBest ? `정확도 · 최고 ${(prevAcc * 100).toFixed(1)}% ${prevGrade}` : '정확도';
   for (const id of ['cPerfect', 'cGood', 'cClose']) $(id).textContent = '0';
   $('cBadges').textContent = '';
+  $('cGems').innerHTML = [0, 1, 2].map(i => `<i class="${s.gemsRun[i] ? 'on pop' : stats1.gems[i] ? 'had' : ''}" style="animation-delay:${0.9 + i * 0.15}s"></i>`).join('');
   $('clearSub').textContent = STG.practice
     ? '연습 모드로 끝까지 왔어요. 이제 연습 모드를 끄고 처음부터 도전해 보세요.'
     : s.firstClearNow ? `첫 완주예요. 총 ${stats1.tries}번의 시도 끝에 해냈어요.` : `이번 세션 ${STG.attempts}번째 시도에서 완주했어요.`;
@@ -2740,6 +2864,9 @@ function showStageClear() {
     if (STG.practice) add('연습 완주', 'soft');
     if (STG.botUsed) add('봇 플레이 · 기록 안 됨', 'soft');
     if (s.unlocked) add(`스테이지 ${s.unlocked.n} 열림`, 'cool');
+    if (s.gemsNew) add(`결정 ${s.gemsNew}개 획득`, 'cool');
+    else if (STG.practice && s.gemsRun.some(Boolean)) add('연습에서는 결정이 저장되지 않아요', 'soft');
+    for (const sk of newSkins()) add(`새 혜성 · ${sk.name}`, 'cool');
     if ($('cBadges').children.length && AC) { uiTone(88, 0.3, 'sine', 0.07); uiTone(93, 0.35, 'sine', 0.06, 0.08); }
   }, instant ? 0 : 1450);
   // 4) the buttons, once the moment has landed
@@ -2773,7 +2900,7 @@ function resumeGame() {
   $('pause').hidden = true;
   if (pausedFrom === 'stage') {
     const s = G.stage, k = s.k;   // in flight or orbiting planet k: that planet's tap is played again
-    const keep = { judge: s.judge.slice(), combo: s.combo, prog: s.prog };
+    const keep = { judge: s.judge.slice(), combo: s.combo, prog: s.prog, pst: s.pst || 0, fever: !!s.fever, gemsRun: (s.gemsRun || [false, false, false]).slice() };
     mode = 'stage';
     stageRestart(false, { resumeK: k, keep, countdown: true });
   } else { mode = 'paused'; startCountdown(() => { mode = 'play'; lastT = performance.now(); endlessMusicStart(); }); }
@@ -3006,7 +3133,11 @@ function updateStageHud() {
   $('pFill').style.width = `${G.stage.prog * 100}%`;
   $('pPct').textContent = `${pct}%`;
   $('pTry').textContent = `시도 ${STG.attempts}${STG.practice ? ` · 연습 ${Math.round(PRACTICE.rate * 100)}% 속도` : ''}`;
-  const c = G.stage.combo, cs = c >= 3 ? `콤보 ${c}` : '';
+  const c = G.stage.combo, cs = G.stage.fever ? `피버 · 콤보 ${c}` : c >= 3 ? `콤보 ${c}` : '';
+  $('pCombo').classList.toggle('fever', !!G.stage.fever);
+  { const run = G.stage.gemsRun || [], miss = G.stage.gemMiss || {}, had = stats1.gems || [];
+    const gs = [0, 1, 2].map(i => run[i] ? '◆' : miss[i] ? '×' : had[i] ? '◇' : '◇').join('');
+    if ($('pGems').textContent !== gs) $('pGems').textContent = gs; }
   if ($('pCombo').textContent !== cs) $('pCombo').textContent = cs;
 }
 function updateStage(dt) {
@@ -3093,7 +3224,7 @@ function updateStage(dt) {
     else if (ft > s.f * SBEAT + 0.4 || P.x < -50 || P.x > FW + 50 || (s.voidShot && ft > s.f * SBEAT + 0.05)) stageDie(s.voidShot ? 'early' : 'miss');
   }
   if (P.state !== 'dead' && P.state !== 'home') {
-    P.trail.push(P.x, P.y); if (P.trail.length > 56) P.trail.splice(0, 2);
+    P.trail.push(P.x, P.y); while (P.trail.length > trailMax()) P.trail.splice(0, 2);
     if (!s.cleared) s.prog = Math.max(s.prog, clamp(t / SB.total, 0, 1));
   } else if (P.trail.length) P.trail.splice(0, 2);
   for (const q of G.parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 1 - 2.2 * dt; q.vy *= 1 - 2.2 * dt; q.life -= dt; }
@@ -3106,7 +3237,7 @@ function updateStage(dt) {
   }
   G.shake = Math.max(0, G.shake - dt * 40);
   G.hue += (keyLerp(SKY_HUE, b) - G.hue) * Math.min(1, dt * 3);
-  if (P.state === 'dead') { s.deadT += dt; if (s.deadT > 0.9) stageRestart(true); }
+  if (P.state === 'dead') { s.deadT += dt; if (s.deadT > 0.6) stageRestart(true); }
   updateStageHud();
 }
 /* ---- section backdrops: each part of the song gets its own sky, and it moves with the drums ---- */
@@ -3303,6 +3434,7 @@ function drawHoleBackdrop(b, beatEase, fr) {
     ctx.stroke();
   }
 }
+const gemPos = q => { const a = q.thRel, d = q.rho + 26; return { x: q.x + Math.cos(a) * d, y: q.y + Math.sin(a) * d }; };
 function drawStageGuides() {
   const s = G.stage, P = G.player, t = songTime(), ch = SB.def.chart;
   if (STG && STG.practice) for (const cb of PRACTICE_CPS) {
@@ -3326,6 +3458,19 @@ function drawStageGuides() {
       g.addColorStop(0, 'rgba(255,214,120,0.22)'); g.addColorStop(1, 'rgba(255,214,120,0)');
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(q.x, q.y, q.R + 18, 0, TAU); ctx.fill();
     }
+    ctx.restore();
+  }
+  // hidden crystals: a spinning diamond just outside the release arrow of their planet
+  if (!s.cleared) for (const [k, gi] of s.gemK) {
+    if (k < s.k || (k === s.k && P.state !== 'orbit') || s.gemsRun[gi] || (s.gemMiss && s.gemMiss[gi])) continue;
+    const q = G.planets[k]; if (!q || q.goal) continue;
+    const g = gemPos(q), had = stats1.gems[gi], sp = G.time * 2.4 + gi, h = 9 + Math.sin(G.time * 3 + gi) * 1.2, w = h * 0.62 * Math.abs(Math.cos(sp)) + 2;
+    ctx.save(); ctx.translate(g.x, g.y);
+    const gl = ctx.createRadialGradient(0, 0, 0, 0, 0, 26); gl.addColorStop(0, `rgba(170,240,255,${had ? 0.18 : 0.45})`); gl.addColorStop(1, 'rgba(170,240,255,0)');
+    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0, 0, 26, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0, -h); ctx.lineTo(w, 0); ctx.lineTo(0, h); ctx.lineTo(-w, 0); ctx.closePath();
+    if (had) { ctx.strokeStyle = 'rgba(200,245,255,0.75)'; ctx.lineWidth = 1.6; ctx.stroke(); }   // already yours: an outline, still worth taking
+    else { const f = ctx.createLinearGradient(0, -h, 0, h); f.addColorStop(0, '#ffffff'); f.addColorStop(0.5, '#aef0ff'); f.addColorStop(1, '#5ac8ff'); ctx.fillStyle = f; ctx.fill(); ctx.strokeStyle = 'rgba(26,36,64,0.7)'; ctx.lineWidth = 1.2; ctx.stroke(); }
     ctx.restore();
   }
   // planets that will reverse wear two little curved arrows
@@ -3396,7 +3541,7 @@ function drawStageGuides() {
     let shown = 0;
     for (let i = s.k + 1; i < G.planets.length && shown < 2; i++) {
       const q = G.planets[i]; if (q.goal) break;
-      const al = shown === 0 ? 0.42 : 0.2, nx = G.planets[i + 1];
+      const al = shown === 0 ? 0.3 : 0.14, nx = G.planets[i + 1];
       const sweep = (from, to, t0, t1, dir, col, lw) => {   // the angle covered between two times, never more than one turn
         const span = Math.min(TAU - 0.01, Math.abs(designAngle(q, t1) - designAngle(q, t0))); if (span <= 0.02) return;
         ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
@@ -3418,7 +3563,7 @@ function drawStageGuides() {
       // the release arrow and the flight that follows it
       const ra = q.thRel, gx = q.x + Math.cos(ra) * q.rho, gy = q.y + Math.sin(ra) * q.rho, hd = ra + q.dir * Math.PI / 2;
       ctx.save(); ctx.translate(gx, gy); ctx.rotate(hd); ctx.scale(1.15, 1.15);
-      ctx.fillStyle = `rgba(127,227,255,${al + 0.1})`;
+      ctx.fillStyle = `rgba(127,227,255,${al + 0.05})`;
       ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(-5, -8); ctx.lineTo(-1, 0); ctx.lineTo(-5, 8); ctx.closePath(); ctx.fill();
       ctx.restore();
       shown++;
@@ -3498,6 +3643,58 @@ function drawStageGuides() {
 $('menuBtn').addEventListener('click', e => { e.stopPropagation(); if (mode === 'stage' || mode === 'play') pauseGame(); else if (mode !== 'paused') toMenu(); });
 $('clearAgain').addEventListener('click', () => startStage(STG ? STG.practice : false, STAGE_N));
 $('clearMenu').addEventListener('click', toMenu);
+/* ---- result card: a 1080x1350 picture of the clear, to share or save ---- */
+let lastResult = null, shareBlob = null;
+function shareCard(r) {
+  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'), wd = WORLDS[r.n - 1] || WORLDS[0], hue = wd.hue;
+  const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, `hsl(${hue},45%,16%)`); bg.addColorStop(0.55, `hsl(${hue + 25},50%,9%)`); bg.addColorStop(1, `hsl(${hue + 40},45%,5%)`);
+  x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  const rnd = mulberry32(r.n * 97 + r.attempt);
+  for (let i = 0; i < 160; i++) { x.fillStyle = `rgba(230,235,255,${0.2 + rnd() * 0.6})`; const z = rnd() < 0.15 ? 3 : 1.6; x.fillRect(rnd() * W, rnd() * H, z, z); }
+  // the circle motif behind the grade
+  for (let k = 0; k < 7; k++) { x.strokeStyle = `hsla(${hue + k * 14},90%,72%,${0.16 - k * 0.015})`; x.lineWidth = k < 2 ? 4 : 2; x.setLineDash(k % 3 ? [60, 22] : []); x.beginPath(); x.arc(W / 2, 600, 210 + k * 62, 0, TAU); x.stroke(); }
+  x.setLineDash([]);
+  const glow = x.createRadialGradient(W / 2, 600, 40, W / 2, 600, 360); glow.addColorStop(0, 'rgba(255,214,140,0.35)'); glow.addColorStop(1, 'rgba(255,214,140,0)'); x.fillStyle = glow; x.fillRect(0, 200, W, 800);
+  // a comet arcing over the top, in the player's skin
+  const pts = []; for (let i = 0; i < 40; i++) { const u = i / 39; pts.push(120 + u * 840, 300 - Math.sin(u * Math.PI) * 150); }
+  x.save(); x.scale(1, 1); x.lineWidth = 1; drawComet(x, pts, pts[pts.length - 2], pts[pts.length - 1], skin(), true, 2); x.restore();
+  x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  x.fillStyle = 'rgba(255,214,140,0.9)'; x.font = '700 30px "JetBrains Mono", monospace'; x.fillText(`STAGE ${r.n} · CLEAR`, W / 2, 110);
+  x.fillStyle = '#fff'; x.font = '400 92px "Black Han Sans", "IBM Plex Sans KR", sans-serif'; x.fillText(r.name, W / 2, 215);
+  x.font = '400 330px "Black Han Sans", sans-serif'; x.fillStyle = r.grade === 'S' ? '#ffd27a' : r.grade === 'A' ? '#aef0ff' : '#eef0ff';
+  x.shadowColor = 'rgba(255,200,120,0.6)'; x.shadowBlur = 40; x.fillText(r.grade, W / 2, 720); x.shadowBlur = 0;
+  x.fillStyle = '#fff'; x.font = '700 76px "JetBrains Mono", monospace'; x.fillText(`${(r.acc * 100).toFixed(1)}%`, W / 2, 840);
+  x.fillStyle = 'rgba(238,240,255,0.75)'; x.font = '500 34px "IBM Plex Sans KR", sans-serif'; x.fillText('정확도', W / 2, 890);
+  // judgements
+  [['완벽', r.judge[0], '#ffc46b'], ['좋음', r.judge[1], '#7fe3ff'], ['아슬', r.judge[2], '#eef0ff']].forEach(([l, v, col], i) => {
+    const cx = W / 2 + (i - 1) * 250; x.fillStyle = col; x.font = '700 64px "JetBrains Mono", monospace'; x.fillText(String(v), cx, 1010);
+    x.fillStyle = 'rgba(238,240,255,0.7)'; x.font = '500 30px "IBM Plex Sans KR", sans-serif'; x.fillText(l, cx, 1052); });
+  // crystals
+  r.gems.forEach((g, i) => { const cx = W / 2 + (i - 1) * 70, cy = 1125; x.beginPath(); x.moveTo(cx, cy - 26); x.lineTo(cx + 17, cy); x.lineTo(cx, cy + 26); x.lineTo(cx - 17, cy); x.closePath();
+    if (g) { const f = x.createLinearGradient(0, cy - 26, 0, cy + 26); f.addColorStop(0, '#fff'); f.addColorStop(0.5, '#aef0ff'); f.addColorStop(1, '#5ac8ff'); x.fillStyle = f; x.fill(); } else { x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = 3; x.stroke(); } });
+  x.fillStyle = 'rgba(238,240,255,0.85)'; x.font = '500 34px "IBM Plex Sans KR", sans-serif';
+  x.fillText(r.bot ? '봇 플레이' : r.practice ? '연습 모드로 완주' : `${r.attempt}번째 시도에 완주`, W / 2, 1210);
+  x.fillStyle = 'rgba(238,240,255,0.5)'; x.font = '500 28px "JetBrains Mono", monospace'; x.fillText('궤도 도약 · oblocko.github.io/orbit-leap', W / 2, 1296);
+  return c;
+}
+$('clearShare').addEventListener('click', () => {
+  if (!lastResult) return;
+  const c = shareCard(lastResult), url = c.toDataURL('image/png');
+  $('shareImg').src = url; $('shareSave').href = url; $('shareSave').download = `orbit-leap-stage${lastResult.n}-${lastResult.grade}.png`;
+  shareBlob = null; c.toBlob(b => { shareBlob = b; }, 'image/png');
+  const can = !!(navigator.share && navigator.canShare);
+  $('shareGo').hidden = !can; $('shareNote').textContent = can ? '' : '이 브라우저에서는 바로 공유할 수 없어요. 이미지를 저장해서 올려 주세요';
+  $('shareSheet').hidden = false;
+});
+$('shareGo').addEventListener('click', async () => {
+  if (!shareBlob || !lastResult) return;
+  const file = new File([shareBlob], `orbit-leap-stage${lastResult.n}.png`, { type: 'image/png' });
+  const data = { files: [file], title: '궤도 도약', text: `${lastResult.name} ${lastResult.grade} 등급 · 정확도 ${(lastResult.acc * 100).toFixed(1)}%` };
+  try { if (navigator.canShare(data)) await navigator.share(data); else $('shareNote').textContent = '이 기기에서는 이미지 공유가 안 돼요. 이미지를 저장해서 올려 주세요'; }
+  catch (e) { if (e && e.name !== 'AbortError') $('shareNote').textContent = '공유하지 못했어요. 이미지를 저장해서 올려 주세요'; }
+});
+$('shareSheet').addEventListener('click', e => { if (e.target === $('shareSheet') || e.target.closest('[data-close]')) $('shareSheet').hidden = true; });
 // the next stage, straight from the clear card
 const nextWorld = () => { const w = WORLDS[STAGE_N]; return w && w.kind === 'stage' && w.open && STAGE_DEFS[w.n] ? w : null; };
 $('clearNext').addEventListener('click', () => { const w = nextWorld(); if (!w) return; menuSel = WORLDS.indexOf(w); startStage(STG ? STG.practice : false, w.n); });
@@ -3620,7 +3817,7 @@ function setTab(name) {
   if (name === 'settings' && menuTab !== 'settings') devSeq.settingsAt = devSeq.exits >= 5 && performance.now() - devSeq.lastExit <= 3000 ? performance.now() : 0;
   menuTab = name; $('title').dataset.tab = name;
   if (name === 'settings') requestAnimationFrame(() => { gfxPreview(); });
-  for (const [id, n] of [['paneHome', 'home'], ['paneStages', 'stages'], ['paneRecords', 'records'], ['paneSettings', 'settings']]) $(id).hidden = n !== name;
+  for (const [id, n] of [['paneHome', 'home'], ['paneStages', 'stages'], ['paneRecords', 'records'], ['paneSkins', 'skins'], ['paneSettings', 'settings']]) $(id).hidden = n !== name;
   for (const b of document.querySelectorAll('.tab')) { if (b.dataset.tab === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
   setSky(name === 'stages' ? WORLDS[menuSel].sky : HOME_SKY);
   refreshMenu();
@@ -3635,7 +3832,9 @@ function refreshMenu() {
   if (w.kind === 'endless') { pct = Math.min(1, best / 100); label = `최고 ${best}점`; }
   else if (w.open) { const st = STATS[w.n]; pct = st.best / 100; label = `${st.best}%` + (st.bestGrade ? ` · ${st.bestGrade}` : ''); }
   else label = '잠김';
+  if (w.kind === 'stage' && w.open && STATS[w.n]) label += `  ${STATS[w.n].gems.map(g => g ? '◆' : '◇').join('')}`;
   $('worldFill').style.width = `${pct * 100}%`; $('worldPct').textContent = label;
+  $('gemCount').textContent = `${totalGems()}`;
   $('worldSub').textContent = w.kind === 'endless' ? '음악 없이 끝없이 이어지는 궤도 · 표면 가까이 붙잡히면 콤보'
     : !w.open ? (w.needs || '다음 업데이트에서 열려요')
     : `${STAGE_DEFS[w.n].bpm} BPM · ${fmtLen(built(w.n).total)} · ${STATS[w.n].tries ? `시도 ${STATS[w.n].tries}회` : '첫 도전'}`;
@@ -3648,6 +3847,28 @@ function refreshMenu() {
   { const hn = homeStage(), st = STATS[hn]; $('homeSub').textContent = `스테이지 ${hn} · ${STAGE_DEFS[hn].name}` + (st.best ? ` · 최고 ${st.best}%` : ''); }
   // records
   const list = $('recList'); list.textContent = '';
+  {
+    const sl = $('skinList'); sl.textContent = '';
+    $('skinSub').textContent = `${SKINS.filter(skinOpen).length} / ${SKINS.length} 열림 · 별 ${totalStars()} · 결정 ${totalGems()}`;
+    const box = document.createElement('div'); box.className = 'skins';
+    const grid = document.createElement('div'); grid.className = 'skin-grid';
+    for (const sk of SKINS) {
+      const open = skinOpen(sk), on = skin().id === sk.id;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'skin' + (open ? '' : ' locked') + (on ? ' on' : '');
+      b.setAttribute('aria-pressed', String(on)); b.disabled = !open;
+      const cv2 = document.createElement('canvas'); cv2.width = 168; cv2.height = 112; cv2.setAttribute('aria-hidden', 'true');
+      const nm = document.createElement('b'); nm.textContent = sk.name;
+      const nd = document.createElement('small'); nd.textContent = on ? '사용 중' : open ? '고르기' : skinNeed(sk);
+      b.append(cv2, nm, nd); grid.appendChild(b);
+      b.addEventListener('click', () => { skinId = sk.id; store.set('orbit.skin', sk.id); refreshMenu(); });
+      // a curved stroke of trail ending in the head
+      const c2 = cv2.getContext('2d'); c2.scale(2, 2); const pts = [];
+      for (let i = 0; i < 28; i++) { const u = i / 27; pts.push(10 + u * 60, 42 - Math.sin(u * 2.4) * 26); }
+      if (!open) c2.globalAlpha = 0.35;
+      drawComet(c2, pts, pts[pts.length - 2], pts[pts.length - 1], sk, true, 1.3);
+    }
+    box.appendChild(grid); sl.appendChild(box);
+  }
   const card = (title, big, lines) => {
     const el = document.createElement('div'); el.className = 'mrec';
     const h = document.createElement('h3'); h.textContent = title;
@@ -3659,7 +3880,7 @@ function refreshMenu() {
   for (let n = 1; n <= STAGE_COUNT; n++) {
     const st = STATS[n], W = WORLDS[n - 1];
     card(`스테이지 ${n} · ${STAGE_DEFS[n].name}`, st.tries ? `${st.best}%` : '–', st.tries
-      ? [`등급 ${st.bestGrade || '–'}${st.bestAcc ? ` · 정확도 ${(st.bestAcc * 100).toFixed(1)}%` : ''}`, `시도 ${st.tries}회 · 완주 ${st.clears}회${st.firstClear ? ` · 첫 완주까지 ${st.firstClear}회` : ''}`]
+      ? [`등급 ${st.bestGrade || '–'}${st.bestAcc ? ` · 정확도 ${(st.bestAcc * 100).toFixed(1)}%` : ''} · 결정 ${st.gems.map(g => g ? '◆' : '◇').join('')}`, `시도 ${st.tries}회 · 완주 ${st.clears}회${st.firstClear ? ` · 첫 완주까지 ${st.firstClear}회` : ''}`]
       : [W.open ? '아직 도전 전이에요' : (W.needs || '잠겨 있어요')]);
   }
   card('무한 궤도', `${best}점`, [`플레이 ${endlessPlays}판`]);
@@ -3686,7 +3907,7 @@ function enterMenu() {
   mode = 'title';
   setTab(menuTab);
 }
-const sheetOpen = () => !$('howSheet').hidden || !$('syncSheet').hidden;
+const sheetOpen = () => !$('howSheet').hidden || !$('syncSheet').hidden || !$('shareSheet').hidden;
 /* ---- custom scroll bars for the menu lists and the sheets (the browser's own bars are hidden) ---- */
 const SBARS = [];
 function customScroll(el) {
