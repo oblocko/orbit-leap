@@ -60,6 +60,7 @@ html,body{height:100%;margin:0;background:var(--void);color:var(--ink);overflow:
 .pillc svg{flex:none;filter:drop-shadow(0 0 5px rgba(255,255,255,.7))}
 .pane{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;box-sizing:border-box;padding-top:calc(env(safe-area-inset-top,0px) + 62px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 84px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 #paneHome{cursor:pointer}
+.home-script{margin:6px 0 0;font-size:clamp(20px,6vw,30px);letter-spacing:.04em;color:rgba(255,255,255,.92);text-shadow:0 0 14px rgba(255,255,255,.55);position:relative;z-index:2;font-family:"Cambria Math","STIX Two Math","Noto Sans Math",serif}
 .home-title{margin:7vh 0 0;font-family:var(--f-body);font-weight:300;font-size:clamp(54px,17vw,104px);letter-spacing:.06em;line-height:1;text-shadow:0 0 28px rgba(255,255,255,.35);position:relative;z-index:2}
 .tap-start{margin:4.5vh 0 0;font-weight:300;font-size:clamp(22px,6.6vw,32px);letter-spacing:.14em;animation:breathe 2.4s ease-in-out infinite;position:relative;z-index:2}
 .home-sub{margin:1.2vh 0 0;font-size:13px;letter-spacing:.08em;opacity:.85;position:relative;z-index:2}
@@ -506,6 +507,7 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
 
   <div class="pane" id="paneHome">
     <h1 class="home-title">궤도 도약</h1>
+    <p class="home-script" aria-hidden="true">𝓸𝓻𝓫𝓲𝓽-𝓵𝓮𝓪𝓹</p>
     <p class="tap-start">터치하여 시작</p>
     <p class="home-sub" id="homeSub">스테이지 1 · 첫 공전</p>
     <button class="side-btn l" id="startBtn" type="button"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M7 8.5c-2 0-3.5 1.6-3.5 3.5S5 15.5 7 15.5c3.5 0 6.5-7 10-7 2 0 3.5 1.6 3.5 3.5S19 15.5 17 15.5c-3.5 0-6.5-7-10-7z"/></svg>무한 모드</button>
@@ -4462,8 +4464,9 @@ function shareCard(r) {
   r.gems.forEach((g, i) => { const cx = W / 2 + (i - 1) * 70, cy = 1125; x.beginPath(); x.moveTo(cx, cy - 26); x.lineTo(cx + 17, cy); x.lineTo(cx, cy + 26); x.lineTo(cx - 17, cy); x.closePath();
     if (g) { const f = x.createLinearGradient(0, cy - 26, 0, cy + 26); f.addColorStop(0, '#fff'); f.addColorStop(0.5, '#aef0ff'); f.addColorStop(1, '#5ac8ff'); x.fillStyle = f; x.fill(); } else { x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = 3; x.stroke(); } });
   x.fillStyle = 'rgba(238,240,255,0.85)'; x.font = '500 34px "IBM Plex Sans KR", sans-serif';
-  x.fillText(r.bot ? T('봇 플레이') : r.practice ? T('연습 모드로 완주') : T`${r.attempt}번째 시도에 완주`, W / 2, 1210);
-  x.fillStyle = 'rgba(238,240,255,0.5)'; x.font = '500 28px "JetBrains Mono", monospace'; x.fillText(T('궤도 도약 · oblocko.github.io/orbit-leap'), W / 2, 1296);
+  x.fillText(r.bot ? T('봇 플레이') : r.practice ? T('연습 모드로 완주') : T`${r.attempt}번째 시도에 완주`, W / 2, 1192);
+  x.fillStyle = 'rgba(238,240,255,0.5)'; x.font = '500 28px "JetBrains Mono", monospace'; x.fillText('oblocko.github.io/orbit-leap', W / 2, 1300);
+  x.fillStyle = 'rgba(255,255,255,0.85)'; x.font = '400 44px "Cambria Math", "STIX Two Math", "Noto Sans Math", serif'; x.fillText('𝓸𝓻𝓫𝓲𝓽-𝓵𝓮𝓪𝓹', W / 2, 1252);
   return c;
 }
 $('clearShare').addEventListener('click', () => {
