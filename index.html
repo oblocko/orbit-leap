@@ -286,6 +286,7 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
       <dt>탭 · 스페이스</dt><dd>궤도를 벗어나 접선 방향으로 날아갑니다</dd>
       <dt>박자</dt><dd>다음 고리로 날아갈 순간이 음악의 멜로디에 맞춰져 있어요. 성공한 탭이 곡을 연주합니다</dd>
       <dt>다가오는 링</dt><dd>궤도 위 점을 따라가다 화살표에서, 링이 목표 고리에 겹칠 때 누르세요. 너무 일찍 누르면 실패해요</dd>
+      <dt>역회전</dt><dd>스테이지 2의 분홍 화살표가 감긴 행성은 착지 후 한 박자 뒤에 방향이 뒤집혀요. 뒤집힌 다음 화살표에서 누르세요</dd>
       <dt>실패하면</dt><dd>바로 처음부터 다시. 연습 모드는 체크포인트에서 다시 시작해요</dd>
       <dt>무한 모드</dt><dd>음악 없이 끝없이 이어지는 궤도. 표면 가까이 붙잡히면 완벽 콤보가 쌓여요</dd>
     </dl>
@@ -1207,8 +1208,29 @@ const STAGE1 = {
   },
   checkpoints: [24, 42, 58, 74, 88],
 };
+// Stage 2: the star that spins backward. Faster, denser, and some planets reverse mid-orbit: you land,
+// the orbit runs backward for one beat, then flips on the beat and swings you round to the release.
+const STAGE2 = {
+  name: '스타리버셜', en: 'StarReversal', bpm: 112, endBeat: 136,
+  early: 0.22, late: 0.25,
+  chart: [
+    8, 12, 14, 16, 18, 20, 26, 28, 30, 32, 33.5, 35, 36, 38,       // twin stars: the first reversal at 26
+    40, 41.5, 43, 44, 46, 48, 53, 54, 56,                            // crossed orbits, off the grid
+    62, 64, 70, 72,                                                  // rewind: slow, backward swells
+    74, 76, 78, 79, 80, 82, 83, 84, 85, 86,                          // the undertow climbs
+    88, 89.5, 91, 92, 97, 98, 99.5, 101, 102, 104, 105, 106, 107.5, 109, 110, 115, 116, 118, 120],
+  styles: {
+    rev: [26, 53, 62, 97, 115],
+    lap: [70],
+    big: [12, 26, 48, 62, 70, 88, 115],
+    small: [33.5, 43, 79, 83, 99.5, 105],
+    flip: [14, 18, 28, 32, 41.5, 44, 54, 64, 74, 78, 80, 82, 84, 86, 89.5, 92, 98, 101, 104, 106, 109, 116, 118],
+    long: [8, 46, 86, 110],
+  },
+};
 // flight length from the gap to the next tap: long gaps float, short gaps dash. A lap before the next tap
 // needs time on the planet, so that flight stays short.
+const REVPRE = 1;   // beats a reversing planet runs backward after the landing
 const flightBeats = (gap, lapNext) => lapNext ? 1 : gap >= 4 ? 2 : gap >= 3 ? 1.5 : gap >= 2 ? 1 : gap >= 1.5 ? 0.75 : 0.5;
 function buildStage(def) {
   const beat = 60 / def.bpm, ch = def.chart, n = ch.length, st = def.styles || {};
@@ -1216,7 +1238,7 @@ function buildStage(def) {
   const RING = 30, EDGE = 8;
   const mk = (x, y, rho, dir) => ({ x, y, bx: x, rho, dir, R: rho + RING, r: Math.max(14, rho - 26), omega: 2 });
   const hop = k => {
-    const gap = k < n - 1 ? ch[k + 1] - ch[k] : 4, f = flightBeats(gap, k < n - 1 && has('lap', ch[k + 1]));
+    const gap = k < n - 1 ? ch[k + 1] - ch[k] : 4, f = flightBeats(gap, k < n - 1 && (has('lap', ch[k + 1]) || has('rev', ch[k + 1])));
     const fly = has('long', ch[k]) ? 210 : 112;
     return { f, v: fly / (f * beat), fly };
   };
@@ -1231,7 +1253,7 @@ function buildStage(def) {
     const thIn = heading + Math.PI;
     const rhos = last ? [68] : has('big', bNext) ? [92, 86] : has('small', bNext) ? [40, 44] : [52, 60, 68, 76];
     const dirs = last ? [1] : has('flip', bNext) ? [-cur.dir] : [1, -1];
-    const lap = !last && has('lap', bNext);
+    const lap = !last && has('lap', bNext), rev = !last && has('rev', bNext);
     const nextHop = last ? null : hop(k + 1);
     for (const dir of dirs) for (const rho of rhos) {
       const R = rho + RING, D = cur.fly + R, cx = rx + ux * D, cy = ry + uy * D;
@@ -1240,11 +1262,14 @@ function buildStage(def) {
       for (let j = 0; j < k && ok; j++) { const q = ps[j]; if (Math.hypot(cx - q.x, cy - q.y) < R + q.R + 20) ok = false; }
       if (!ok) continue;
       if (last) { out.push({ score: 0, dir, rho, w: 1.8, cx, cy, thIn, thRel: null, hOut: heading }); continue; }
-      const Tw = (ch[k + 1] - ch[k] - cur.f) * beat;     // time on the new planet, from landing to its tap
+      // time on the new planet, from landing to its tap. A reversing planet first runs back for REVPRE beats,
+      // which the forward swing has to win back, so the net sweep is shorter.
+      const Tw = (ch[k + 1] - ch[k] - cur.f - (rev ? 2 * REVPRE : 0)) * beat;
+      if (Tw <= 0.2) continue;
       const wide = has('long', bNext);                    // the flight leaving this planet crosses the screen
       const side = cx < FW / 2 ? 1 : -1;
       const pref = wide ? -Math.PI / 2 + side * 0.95 : -Math.PI / 2 + clamp((FW / 2 - cx) / 190, -1, 1) * 0.7;
-      const wMin = lap ? 1.0 : 1.4, wMax = 4.6, mMin = lap ? 1 : 0;
+      const wMin = lap ? 1.0 : rev ? 2.3 : 1.4, wMax = Tw < 0.4 ? 6.5 : 4.6, mMin = lap ? 1 : 0;   // quick taps may whip round faster
       for (const off of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9]) {
         const h = pref + off;
         if (Math.abs(angDiff(h, -Math.PI / 2)) > (wide ? 1.35 : 1.2)) continue;
@@ -1266,7 +1291,7 @@ function buildStage(def) {
     for (const c of cands(k, heading).slice(0, 10)) {
       const p = mk(c.cx, c.cy, c.rho, c.dir); p.omega = c.w;
       p.thIn = c.thIn; p.tc = (ch[k] + ps[k].f) * beat;
-      if (k < n - 1) { p.tRel = ch[k + 1] * beat; p.thRel = c.thRel; Object.assign(p, hop(k + 1)); p.lap = has('lap', ch[k + 1]); } else p.goal = true;
+      if (k < n - 1) { p.tRel = ch[k + 1] * beat; p.thRel = c.thRel; Object.assign(p, hop(k + 1)); p.lap = has('lap', ch[k + 1]); if (has('rev', ch[k + 1])) p.revT = p.tc + REVPRE * beat; } else p.goal = true;
       ps.push(p);
       if (dfs(k + 1, c.hOut)) return true;
       ps.pop();
@@ -1287,37 +1312,53 @@ function buildStage(def) {
   }
   return { def, beat, planets: ps, total: (ch[n - 1] + ps[n - 1].f) * beat, nodes };
 }
-return { buildStage, STAGE1, angDiff, flightBeats };
+return { buildStage, STAGE1, STAGE2, angDiff, flightBeats };
 })();
 
 /* ================= STAGE MODE: a designed level synced to music ================= */
-const STAGE_BUILT = SBUILD.buildStage(SBUILD.STAGE1);
-const SB = STAGE_BUILT, SBEAT = SB.beat, STEP = SBEAT / 4;
-const SECTIONS = [
+const STAGE_DEFS = [null, SBUILD.STAGE1, SBUILD.STAGE2];
+const BUILT = [];
+const built = n => BUILT[n] || (BUILT[n] = SBUILD.buildStage(STAGE_DEFS[n]));
+let STAGE_N = 1, SB = built(1), SBEAT = SB.beat, STEP = SBEAT / 4;
+const SECTIONS1 = [
   { at: 0, name: '도입', hue: 232, ph: 200 }, { at: 8, name: '첫 박자', hue: 205, ph: 192 },
   { at: 40, name: '엇박의 다리', hue: 276, ph: 268 }, { at: 58, name: '숨 고르기', hue: 214, ph: 172 },
   { at: 74, name: '상승 기류', hue: 340, ph: 336 }, { at: 88, name: '피날레', hue: 24, ph: 36 }, { at: 118, name: '착륙', hue: 190, ph: 48 }];
 // One colour story for the whole level, following the song: night blue, a violet swell, a gold drop, then dawn.
 const keyLerp = (keys, b) => { if (b <= keys[0][0]) return keys[0][1]; for (let i = 1; i < keys.length; i++) if (b <= keys[i][0]) { const [b0, v0] = keys[i - 1], [b1, v1] = keys[i], u = (b - b0) / (b1 - b0); return v0 + (v1 - v0) * u * u * (3 - 2 * u); } return keys[keys.length - 1][1]; };
-const SKY_HUE = [[0, 228], [40, 236], [58, 222], [74, 258], [87.5, 272], [88, 388], [116, 396], [122, 408]];   // hues past 360 keep turning forward (violet -> magenta -> gold)
-const PLANET_HUE = [[0, 200], [40, 214], [58, 196], [74, 248], [86, 268], [88, 394], [116, 404]];
+const SKY_HUE1 = [[0, 228], [40, 236], [58, 222], [74, 258], [87.5, 272], [88, 388], [116, 396], [122, 408]];   // hues past 360 keep turning forward (violet -> magenta -> gold)
+const PLANET_HUE1 = [[0, 200], [40, 214], [58, 196], [74, 248], [86, 268], [88, 394], [116, 404]];
 const sectionAt = b => { let s = SECTIONS[0]; for (const x of SECTIONS) if (b >= x.at) s = x; return s; };
-let stats1 = store.get('orbit.stage1', null);
-if (!stats1 || typeof stats1 !== 'object' || !Array.isArray(stats1.hist)) stats1 = { tries: 0, best: 0, clears: 0, firstClear: 0, bestPractice: 0, hist: [] };
-const saveStats1 = () => store.set('orbit.stage1', stats1);
+// Stage 2: violet night, a deep-blue rewind, then magenta into a rose-gold landing
+const SECTIONS2 = [
+  { at: 0, name: '역회전', hue: 270, ph: 262 }, { at: 8, name: '쌍둥이 별', hue: 262, ph: 250 },
+  { at: 40, name: '엇갈린 궤도', hue: 292, ph: 284 }, { at: 56, name: '되감기', hue: 238, ph: 226 },
+  { at: 72, name: '역류', hue: 312, ph: 300 }, { at: 88, name: '쌍둥이의 춤', hue: 330, ph: 320 }, { at: 120, name: '착륙', hue: 384, ph: 30 }];
+const SKY_HUE2 = [[0, 268], [40, 284], [56, 236], [72, 262], [87.5, 300], [88, 318], [118, 338], [124, 384]];
+const PLANET_HUE2 = [[0, 286], [40, 300], [56, 214], [72, 276], [86, 312], [88, 334], [118, 350]];
+let SECTIONS = SECTIONS1, SKY_HUE = SKY_HUE1, PLANET_HUE = PLANET_HUE1;
+function loadStats(n) {
+  let st = store.get('orbit.stage' + n, null);
+  if (!st || typeof st !== 'object' || !Array.isArray(st.hist)) st = { tries: 0, best: 0, clears: 0, firstClear: 0, bestPractice: 0, hist: [] };
+  return st;
+}
+const STATS = [null, loadStats(1), loadStats(2)];
+let stats1 = STATS[1];   // the stats of the stage being played
+const saveStats1 = () => store.set('orbit.stage' + STAGE_N, stats1);
 let STG = null;
 let syncOffset = store.get('orbit.offset', 0);   // ms the picture is delayed to match late audio (e.g. Bluetooth)
 if (typeof syncOffset !== 'number' || !isFinite(syncOffset)) syncOffset = 0;
 const STAGE_GUIDE = 1.4;   // rad/s the comet may bend toward its target while flying
-const STAGE_LATE = SB.def.late ?? 0.22;    // a release later than this after the beat counts as a missed beat
-const STAGE_EARLY = SB.def.early ?? 0.2;   // a release earlier than this before the beat is rejected by the target ring
+let STAGE_LATE = SB.def.late ?? 0.22;    // a release later than this after the beat counts as a missed beat
+let STAGE_EARLY = SB.def.early ?? 0.2;   // a release earlier than this before the beat is rejected by the target ring
 // Practice: the whole song runs slower, a checkpoint every fourth tap, roomier timing, a stronger guide, no records.
 const PRACTICE = { rate: 0.8, every: 4, early: 0.34, late: 0.38, guide: 2.2 };
-const PRACTICE_CPS = SB.def.chart.filter((b, i) => i > 0 && i % PRACTICE.every === 0);
+let PRACTICE_CPS = SB.def.chart.filter((b, i) => i > 0 && i % PRACTICE.every === 0);
 const tolEarly = () => STG && STG.practice ? PRACTICE.early : STAGE_EARLY;
 const tolLate = () => STG && STG.practice ? PRACTICE.late : STAGE_LATE;
 const playRate = () => STG && STG.practice && mode === 'stage' ? PRACTICE.rate : 1;
 const HINT_STAGE = '링이 목표 고리에 겹칠 때 탭하세요. 음악의 박자에 맞춰져 있어요';
+const HINT_REV = '이 행성은 한 박자 뒤에 방향이 뒤집혀요. 뒤집힌 다음 화살표에서 탭하세요';
 const HINT_ENDLESS = $('hint').textContent;
 
 /* ---- music ---- */
@@ -1377,8 +1418,9 @@ const BARS = [].concat(
 const chordAt = bar => BARS[clamp(bar, 0, BARS.length - 1)];
 const PENT = [57, 60, 62, 64, 67, 69, 72, 74, 76, 79, 81];
 const MOVES = [1, 1, -2, 2, -1, -1, 3, -2, 1, -1, 2, -3];
-const MELODY = new Map();   // step -> {m, dur}
-(() => {
+let MELODY = new Map();   // step -> {m, dur}, for the stage being played
+function melody1() {
+  const MELODY = new Map();
   const ch = SB.def.chart; let idx = 6;
   ch.forEach((b, j) => {
     const gapPrev = j ? b - ch[j - 1] : 9, gap = j < ch.length - 1 ? ch[j + 1] - b : 4;
@@ -1393,21 +1435,44 @@ const MELODY = new Map();   // step -> {m, dur}
     MELODY.set(Math.round(b * 4), { m, dur: Math.min(gap, 2) * SBEAT * 0.85 });
   });
   [[5, 64], [6, 67], [7, 69]].forEach(([b, m]) => MELODY.set(b * 4, { m, dur: SBEAT * 0.8, pickup: true }));
-})();
+  return MELODY;
+}
 const GUIDE = 0.32;   // the song's own melody is a quiet guide; the player's taps play it at full voice
 // The player's tap plays the melody note. A slightly early tap is held until the beat so the tune stays in time.
 function playerNote(k, delta) {
   if (!AC || !mus || mus.noAudio) return;
   const b = SB.def.chart[k], mel = MELODY.get(Math.round(b * 4)); if (!mel) return;
   const t = Math.max(AC.currentTime + 0.002, delta < 0 ? mus.t0 + b * SBEAT / mus.rate : 0);
-  const quiet = b >= 58 && b < 74, fin = b >= 88;
-  vTone(mus.bus, t, mel.m, mel.dur, 'triangle', quiet ? 0.13 : 0.15, null, 0.004, quiet ? mus.send : null);
-  vTone(mus.bus, t, mel.m + 12, Math.min(mel.dur, 0.35), 'sine', 0.055, null, 0.004);
-  if (fin) vTone(mus.bus, t, mel.m, Math.min(mel.dur, 0.3), 'square', 0.04, 3000);
+  voiceNote(t, mel.m, mel.dur, SONG.voice(b), b);
 }
-const TAPS = new Set(SB.def.chart.map(b => Math.round(b * 4)));
+// The player's instrument. Early on it is the bright triangle the tutorial teaches with; once the band fills
+// out it becomes a soft detuned lead with a harmony a chord tone below, so the taps sit inside the mix.
+function voiceNote(t, m, dur, v, b) {
+  const bus = mus.bus;
+  if (v === 'tri' || v === 'triQuiet') {
+    const quiet = v === 'triQuiet';
+    vTone(bus, t, m, dur, 'triangle', quiet ? 0.13 : 0.15, null, 0.004, quiet ? mus.send : null);
+    vTone(bus, t, m + 12, Math.min(dur, 0.35), 'sine', 0.055, null, 0.004);
+  } else if (v === 'bell' || v === 'bellEcho') {   // a music-box voice
+    const d = Math.min(1.3, dur + 0.4), echo = v === 'bellEcho' ? mus.send : null;
+    vTone(bus, t, m, d, 'sine', 0.12, null, 0.003, echo);
+    vTone(bus, t, m + 12, d * 0.45, 'sine', 0.035, null, 0.003);
+    vTone(bus, t, m + 19, d * 0.2, 'sine', 0.012, null, 0.003);
+    vTone(bus, t, m - 12, d * 0.7, 'triangle', 0.045, 1400, 0.008);
+  } else {   // 'lead' / 'leadEcho'
+    const d = Math.min(0.9, dur), echo = v === 'leadEcho' ? mus.send : null;
+    vTone(bus, t, m - 0.09, d, 'sawtooth', 0.04, 2400, 0.008);
+    vTone(bus, t, m + 0.09, d, 'sawtooth', 0.04, 2400, 0.008);
+    vTone(bus, t, m, d, 'triangle', 0.085, null, 0.006, echo);
+    vTone(bus, t, m - 12, d * 0.8, 'triangle', 0.035, 900, 0.01);
+    const ch = SONG.chordAt(Math.floor(b / 4)).map(x => x % 12);
+    let h = m - 3; while (h > m - 10 && !ch.includes(((h % 12) + 12) % 12)) h--;
+    vTone(bus, t, h, d * 0.9, 'sawtooth', 0.022, 1500, 0.01);
+  }
+}
+let TAPS = new Set(SB.def.chart.map(b => Math.round(b * 4)));
 // Drum hits for a 16th-note step. Shared by the audio and the visuals so the screen moves with what you hear.
-function drumAt(i) {
+function drumAt1(i) {
   const b = i / 4, pos = i % 16, out = { kick: 0, clap: 0, hat: 0, rim: 0, crash: 0, snare: 0 };
   if (b < 8) { if (b === 4 || b === 6) out.kick = 0.7; }   // no kick on beat 0: it would land on the launch sound
   else if (b < 40) { if (pos === 0 || pos === 8) out.kick = 0.8; if (pos === 4 || pos === 12) out.rim = 1; if (b >= 24 && pos % 4 === 2) out.hat = 0.06; }
@@ -1422,12 +1487,12 @@ function drumAt(i) {
   else if (b === 118) { out.kick = 0.9; out.crash = 0.2; }
   return out;
 }
-function playStep(bus, i, t) {
+function playStep1(bus, i, t) {
   const b = i / 4, bar = Math.floor(i / 16), pos = i % 16, end = SB.def.endBeat;
   if (b >= end) return;
   const name = chordAt(bar), ch = CHORD[name], root = CROOT[name];
   const sec = b < 8 ? 0 : b < 40 ? 1 : b < 58 ? 2 : b < 74 ? 3 : b < 88 ? 4 : b < 118 ? 5 : 6;
-  const d = drumAt(i);
+  const d = drumAt1(i);
   if (d.kick) vKick(bus, t, d.kick);
   if (d.clap) vNoise(bus, t, 0.16, 'bandpass', 1500, d.clap, 1.1);
   if (d.rim) vNoise(bus, t, 0.05, 'bandpass', 2600, 0.12, 2);
@@ -1455,10 +1520,156 @@ function playStep(bus, i, t) {
     if (mel.pickup) vTone(bus, t, mel.m + 12, Math.min(mel.dur, 0.35), 'sine', 0.03, null, 0.004);
   }
 }
+/* ---- Stage 2 song: "스타리버셜" (StarReversal), D minor, 112 BPM ----
+   A music box that seems to play in reverse: swells that breathe in instead of out, a bell arpeggio that
+   turns around at every reversal, then a full drop that resolves to D major at the landing. */
+const CH2 = { Dm: [57, 62, 65], Bb: [58, 62, 65], F: [57, 60, 65], C: [55, 60, 64], Gm: [55, 58, 62], A: [57, 61, 64], Am: [57, 60, 64], D: [57, 62, 66] };
+const RT2 = { Dm: 38, Bb: 46, F: 41, C: 48, Gm: 43, A: 45, Am: 45, D: 38 };
+const BARS2 = [].concat(
+  ['Dm', 'Bb'],                                    // intro
+  ['Dm', 'Bb', 'F', 'C', 'Dm', 'Bb', 'Gm', 'A'],   // twin stars
+  ['Bb', 'C', 'Am', 'Dm'],                         // crossed orbits
+  ['Gm', 'Dm', 'Bb', 'A'],                         // rewind
+  ['Bb', 'C', 'Dm', 'A'],                          // undertow
+  ['Dm', 'Bb', 'F', 'C', 'Dm', 'Bb', 'Gm', 'A'],   // the drop
+  ['D', 'D', 'D', 'D']);                           // the landing turns to the major chord
+const chordAt2 = bar => CH2[BARS2[clamp(bar, 0, BARS2.length - 1)]];
+const rootAt2 = bar => RT2[BARS2[clamp(bar, 0, BARS2.length - 1)]];
+const sec2 = b => b < 8 ? 0 : b < 40 ? 1 : b < 56 ? 2 : b < 72 ? 3 : b < 88 ? 4 : b < 120 ? 5 : 6;
+let REVSTEPS = new Set();   // 16th steps where a planet flips its spin
+function melody2() {
+  const M = new Map(), ch = SB.def.chart;
+  const SC = [57, 60, 62, 65, 67, 69, 72, 74, 77, 79, 81];   // D minor pentatonic, A3..A5
+  const MV = [1, 2, -1, -2, 1, 1, -3, 2, 1, -1, -1, 2];
+  const revTaps = new Set(SB.planets.filter(p => p.revT).map(p => Math.round(p.tRel / SBEAT * 4)));
+  let idx = 5;
+  ch.forEach((b, j) => {
+    const gapPrev = j ? b - ch[j - 1] : 9, gap = j < ch.length - 1 ? ch[j + 1] - b : 4, step = Math.round(b * 4);
+    idx = gapPrev >= 4 ? 5 : clamp(idx + MV[j % MV.length], 1, 9);
+    if (revTaps.has(step)) idx = clamp(idx + 3, 4, 10);   // the release after a reversal leaps up
+    if (b >= 88) idx = clamp(idx, 4, 10);
+    let m = SC[idx];
+    if (Math.abs(b % 2) < 1e-6) {          // tones on the strong beats belong to the chord
+      const pcs = chordAt2(Math.floor(b / 4)).map(x => x % 12);
+      let best = m, bd = 99;
+      for (const c of SC) if (pcs.includes(c % 12) && Math.abs(c - m) < bd) { bd = Math.abs(c - m); best = c; }
+      m = best; idx = SC.indexOf(m);
+    }
+    if (j === ch.length - 1) m = 74;
+    M.set(step, { m, dur: Math.min(gap, 2) * SBEAT * 0.85 });
+  });
+  [[6, 65], [6.5, 67], [7, 69]].forEach(([b, m]) => M.set(b * 4, { m, dur: SBEAT * 0.45, pickup: true }));
+  return M;
+}
+function drumAt2(i) {
+  const b = i / 4, pos = i % 16, o = { kick: 0, clap: 0, hat: 0, rim: 0, crash: 0, snare: 0, flip: 0 };
+  if (REVSTEPS.has(i)) o.flip = 1;
+  if (b < 8) { /* the music box alone */ }
+  else if (b < 40) { if (pos === 0 || pos === 10) o.kick = 0.75; if (pos === 8) o.clap = 0.16; if (b >= 24 && pos % 4 === 2) o.hat = 0.05; if (b === 8) o.crash = 0.1; }
+  else if (b < 56) { if (pos === 0 || pos === 6 || pos === 10) o.kick = 0.8; if (pos === 4 || pos === 12) o.clap = 0.22; if (pos % 2 === 0) o.hat = pos % 4 === 2 ? 0.07 : 0.03; if (b === 40) o.crash = 0.14; }
+  else if (b < 72) { if (pos === 0 && b % 8 === 0) o.kick = 0.5; if (b === 56) o.crash = 0.1; }
+  else if (b < 88) {
+    if (b < 76 && pos % 8 === 4) o.rim = 1;
+    if (b >= 76 && b < 87.5 && pos % 4 === 0) o.kick = 0.85;
+    const dens = b < 80 ? 4 : b < 84 ? 2 : 1;
+    if (b >= 78 && b < 87.5 && i % dens === 0) o.snare = 0.05 + (b - 78) * 0.01;
+  }
+  else if (b < 120) { if (pos % 4 === 0) o.kick = 0.9; if (pos === 4 || pos === 12) o.clap = 0.26; o.hat = pos % 4 === 2 ? 0.09 : 0.035; if (b === 88 || b === 104) o.crash = 0.2; }
+  else if (b === 120) { o.kick = 0.9; o.crash = 0.22; }
+  return o;
+}
+// a sound played backwards: it swells in and stops dead on the beat
+function vSwell(bus, t, m, dur, type, vol, cutoff, send) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(mtof(m), t);
+  let node = o;
+  if (cutoff) { const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(cutoff * 0.3, t); f.frequency.exponentialRampToValueAtTime(cutoff, t + dur); o.connect(f); node = f; }
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.97); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+  node.connect(g); g.connect(bus); if (send) g.connect(send);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+function vNoiseSwell(bus, t, dur, vol, from, to) {
+  const s = AC.createBufferSource(); s.buffer = getNoise(); s.loop = true;
+  const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.6;
+  f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + dur);
+  const g = AC.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.97); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+  s.connect(f); f.connect(g); g.connect(bus); s.start(t, Math.random() * 0.4); s.stop(t + dur + 0.02);
+}
+function box(bus, t, m, vol, len, send) {   // one music-box tine
+  vTone(bus, t, m, len, 'sine', vol, null, 0.003, send);
+  vTone(bus, t, m + 12, len * 0.35, 'sine', vol * 0.28, null, 0.003);
+}
+function playStep2(bus, i, t) {
+  const b = i / 4, bar = Math.floor(i / 16), pos = i % 16, end = SB.def.endBeat;
+  if (b >= end) return;
+  const ch = chordAt2(bar), root = rootAt2(bar), sec = sec2(b), d = drumAt2(i), send = mus.send;
+  if (d.kick) vKick(bus, t, d.kick);
+  if (d.clap) vNoise(bus, t, 0.16, 'bandpass', 1500, d.clap, 1.1);
+  if (d.rim) vNoise(bus, t, 0.05, 'bandpass', 2600, 0.12, 2);
+  if (d.hat) vNoise(bus, t, 0.035, 'highpass', 7800, d.hat);
+  if (d.snare) vNoise(bus, t, 0.08, 'bandpass', 1700 + (b - 78) * 120, d.snare, 1.2);
+  if (d.crash) vNoise(bus, t, 1.8, 'highpass', 4500, d.crash, 0.5);
+  if (i === 80 * 4) vRiser(bus, t, 7.5 * SBEAT);
+  // the reversal: a backward swell breathes in over the beat before, then a soft thump and a turned-around chime
+  if (REVSTEPS.has(i + 4)) { vNoiseSwell(bus, t, SBEAT / mus.rate, 0.11, 700, 5200); vSwell(bus, t, ch[2] + 12, SBEAT / mus.rate, 'triangle', 0.05, 2600, send); }
+  if (REVSTEPS.has(i)) { vKick(bus, t, 0.55); [ch[2] + 24, ch[1] + 24, ch[0] + 24].forEach((m, k) => box(bus, t + k * STEP / mus.rate * 0.5, m, 0.05, 0.6, send)); }
+  // intro bars and the rewind: chords that swell in backwards, a bar long
+  if ((sec === 0 || sec === 3) && pos === 0) ch.forEach(m => vSwell(bus, t, m, SBEAT * 4 / mus.rate, 'triangle', sec === 3 ? 0.05 : 0.035, 1600, send));
+  // pads
+  if ((sec === 1 || sec === 2 || sec === 4 || sec === 5) && pos === 0) ch.forEach(m => vTone(bus, t, m, SBEAT * 4, 'triangle', sec === 5 ? 0.026 : 0.03, 1400, 0.25));
+  if (sec === 6 && pos === 0 && b < end - 4) ch.forEach(m => vTone(bus, t, m, SBEAT * 8, 'triangle', 0.045, 1300, 0.4, send));
+  // bass
+  if (sec === 1 && (pos === 0 || pos === 10)) vTone(bus, t, root, SBEAT * (pos ? 1.4 : 2.4), 'triangle', 0.16, 600, 0.01);
+  if (sec === 2 && (pos === 0 || pos % 4 === 2)) vTone(bus, t, root + (pos % 8 === 6 ? 12 : 0), pos ? 0.2 : 0.4, 'sawtooth', 0.11, 850);
+  if (sec === 3 && pos === 0) vTone(bus, t, root, SBEAT * 3.8, 'triangle', 0.15, 500, 0.08);
+  if (sec === 4 && b >= 80 && b < 87.5 && pos % 2 === 0) vTone(bus, t, root, 0.16, 'sawtooth', 0.1, 900);
+  if (sec === 4 && b < 80 && pos === 0) vTone(bus, t, root, SBEAT * 3.5, 'triangle', 0.14, 600, 0.02);
+  if (sec === 5 && pos % 2 === 0) vTone(bus, t, root + (pos % 4 === 2 ? 12 : 0), 0.18, 'sawtooth', 0.11, 900);
+  // the music box: rising arpeggios, which turn round and fall after each reversal
+  const flips = SB.planets.filter(p => p.revT && p.revT / SBEAT <= b).length;
+  const up = flips % 2 === 0, arp = [ch[0], ch[1], ch[2], ch[0] + 12, ch[1] + 12, ch[2] + 12];
+  const at = k => up ? arp[k % 6] : arp[5 - (k % 6)];
+  if ((sec === 0 || sec === 1) && pos % 2 === 0) box(bus, t, at(i >> 1) + 12, sec === 0 ? 0.04 : 0.028, 0.5, send);
+  if (sec === 3 && pos % 4 === 0) box(bus, t, at(i >> 2) + 12, 0.035, 0.9, send);
+  if (sec === 6 && pos % 4 === 0 && b < end - 4) box(bus, t, [62, 66, 69, 74, 78, 81][(i >> 2) % 6] + 12, 0.035, 1.0, send);
+  if (sec === 2 && pos % 2 === 0 && !TAPS.has(i)) vTone(bus, t, at(i >> 1) + 12, 0.08, 'square', 0.02, 2400);
+  if (sec === 4) vTone(bus, t, at(i) + 12, 0.07, 'square', 0.016 + (b - 72) * 0.0008, 1400 + (b - 72) * 140);
+  if (sec === 5) { vTone(bus, t, at(i) + 12, 0.08, 'square', 0.026, 2600); if (pos % 4 === 0) box(bus, t, at(i >> 2) + 24, 0.02, 0.4, send); }
+  // the guide melody
+  const mel = MELODY.get(i);
+  if (mel) {
+    const loud = (sec === 5 ? 0.14 : 0.13) * GUIDE;
+    if (mel.pickup) box(bus, t, mel.m, 0.07, 0.6, send);
+    else vTone(bus, t, mel.m, mel.dur, 'triangle', loud, null, 0.004, sec === 3 ? send : null);
+  }
+}
+const SONGS = [null, {
+  key: 0, drum: i => drumAt1(i), step: (bus, i, t) => playStep1(bus, i, t), melody: () => melody1(), chordAt: bar => CHORD[chordAt(bar)],
+  voice: b => b < 58 ? 'tri' : b < 74 ? 'triQuiet' : b < 88 ? 'leadEcho' : 'lead',
+  bd: { aurora: [40, 58], dust: [58, 74], streak: [74, 88], drop: [88, 118], dawn: [116, 160] }, spin: 1, dropHue: 36,
+  sections: SECTIONS1, sky: SKY_HUE1, planet: PLANET_HUE1, hint: HINT_STAGE,
+}, {
+  key: -7, drum: i => drumAt2(i), step: (bus, i, t) => playStep2(bus, i, t), melody: () => melody2(), chordAt: bar => chordAt2(bar),
+  voice: b => b < 56 ? 'bell' : b < 72 ? 'bellEcho' : b < 88 ? 'leadEcho' : 'lead',
+  bd: { aurora: [40, 56], dust: [56, 72], streak: [72, 88], drop: [88, 120], dawn: [120, 170] }, spin: -1, dropHue: 300, twin: true,
+  sections: SECTIONS2, sky: SKY_HUE2, planet: PLANET_HUE2, hint: HINT_STAGE,
+}];
+let SONG = SONGS[1];
+function useStage(n) {
+  STAGE_N = n; SB = built(n); SBEAT = SB.beat; STEP = SBEAT / 4; SONG = SONGS[n];
+  SECTIONS = SONG.sections; SKY_HUE = SONG.sky; PLANET_HUE = SONG.planet;
+  STAGE_LATE = SB.def.late ?? 0.22; STAGE_EARLY = SB.def.early ?? 0.2;
+  PRACTICE_CPS = SB.def.chart.filter((b, i) => i > 0 && i % PRACTICE.every === 0);
+  TAPS = new Set(SB.def.chart.map(b => Math.round(b * 4)));
+  REVSTEPS = new Set(SB.planets.filter(p => p.revT).map(p => Math.round(p.revT / SBEAT * 4)));
+  MELODY = SONG.melody();
+  stats1 = STATS[n];
+}
+useStage(1);
 function schedule() {
   if (!mus || mus.noAudio) return;
   const horizon = AC.currentTime + 0.15;
-  while (mus.t0 + mus.next * STEP / mus.rate < horizon && mus.next / 4 < SB.def.endBeat) { playStep(mus.bus, mus.next, mus.t0 + mus.next * STEP / mus.rate); mus.next++; }
+  while (mus.t0 + mus.next * STEP / mus.rate < horizon && mus.next / 4 < SB.def.endBeat) { SONG.step(mus.bus, mus.next, mus.t0 + mus.next * STEP / mus.rate); mus.next++; }
 }
 function musicStart(from) {
   musicStop(false);
@@ -1518,14 +1729,19 @@ function stagePlanets() {
     amp: 0, freq: 0, phase: 0, crumbleT: null, dead: false, visited: false, pulse: 0, cracks: null
   }));
 }
-const designAngle = (p, t) => p.goal ? p.thIn + p.dir * p.omega * (t - p.tc) : p.thRel - p.dir * p.omega * (p.tRel - t);
-function startStage(practice) {
+// A reversing planet runs backward (-dir) until revT, then forward (dir) into the release.
+const designAngle = (p, t) => p.goal ? p.thIn + p.dir * p.omega * (t - p.tc)
+  : p.revT && t < p.revT ? p.thRel - p.dir * p.omega * (p.tRel - p.revT) + p.dir * p.omega * (p.revT - t)
+  : p.thRel - p.dir * p.omega * (p.tRel - t);
+const spinDir = (p, t) => p.revT && t < p.revT ? -p.dir : p.dir;
+function startStage(practice, n = STAGE_N) {
+  useStage(n);
   initAudio(); stopClearTimers(); $('stageHud').classList.remove('done'); $('clearTitle').classList.remove('show');
   mode = 'stage';
   for (const id of ['title', 'over', 'clear']) $(id).hidden = true;
   $('hud').hidden = true; $('bestHud').hidden = true; $('stageHud').hidden = false; $('menuBtn').hidden = false;
   $('banner').classList.remove('show');
-  STG = { practice: !!practice, attempts: 0, cpBeat: 0 };
+  STG = { practice: !!practice, attempts: 0, cpBeat: 0, n, revHinted: false };
   stageRestart(true);
 }
 function stageRestart(count) {
@@ -1549,7 +1765,7 @@ function stageRestart(count) {
   musicStart(startBeat * SBEAT);
   stagePlace(songTime());
   $('hint').textContent = HINT_STAGE; $('hint').hidden = !G.stage.hint;
-  if (STG.attempts === 1) showBannerText(STG.practice ? 'Stage 1 · 연습' : 'Stage 1', SB.def.name);
+  if (STG.attempts === 1) showBannerText(STG.practice ? `Stage ${STAGE_N} · 연습` : `Stage ${STAGE_N}`, SB.def.name);
   updateStageHud();
 }
 function stagePlace(t) {
@@ -1560,7 +1776,7 @@ function stagePlace(t) {
     th -= s.snap.e * (1 - sm); r = s.snap.r0 + (p.rho - s.snap.r0) * sm;
     if (u >= 1) s.snap = null;
   }
-  P.a = th; P.r = r; P.dir = p.dir; if (p.v) G.speed = p.v;
+  P.a = th; P.r = r; P.dir = spinDir(p, t); if (p.v) G.speed = p.v;
   P.x = p.x + Math.cos(th) * r; P.y = p.y + Math.sin(th) * r;
 }
 function stagePress() {
@@ -1576,7 +1792,7 @@ function stagePress() {
   P.state = 'fly'; P.last = p;
   const ad = Math.abs(s.delta);
   s.rings.push({ x: P.x, y: P.y, r: 6, grow: 140, life: 0.4, max: 0.4, col: s.voidShot ? '255,111,145' : ad <= 0.05 ? '255,196,107' : '127,227,255', w: 3 });
-  if (s.hint) { s.hint = false; $('hint').hidden = true; }
+  if (s.hint || s.revHint) { s.hint = false; s.revHint = false; $('hint').hidden = true; }
   for (let i = 0; i < 8; i++) addPart(P.x, P.y, -s.vx * rand(0.1, 0.3) + rand(-40, 40), -s.vy * rand(0.1, 0.3) + rand(-40, 40), rand(0.3, 0.6), 38, rand(1.5, 3));
 }
 function stageCapture(tgt, d, t) {
@@ -1596,7 +1812,12 @@ function stageCapture(tgt, d, t) {
   const label = ['완벽', '좋음', '아슬'][q], col = ['#ffc46b', '#7fe3ff', '#eef0ff'][q];
   addText(P.x, P.y - 18, q === 0 ? label : `${label} · ${s.delta < 0 ? '빠름' : '느림'}`, col, q === 0 ? 18 : 15);
   burst(P.x, P.y, q === 0 ? 22 : 12, q === 0 ? 40 : tgt.hue);
-  if (q === 0 && AC && mus && !mus.noAudio) vTone(mus.bus, AC.currentTime + 0.002, 100, 0.25, 'sine', 0.03);
+  if (q === 0 && AC && mus && !mus.noAudio) {
+    const v = SONG.voice(SB.def.chart[s.k - 1] || 0);
+    if (v === 'tri' || v === 'triQuiet') vTone(mus.bus, AC.currentTime + 0.002, 100, 0.25, 'sine', 0.03);
+    else vNoise(mus.bus, AC.currentTime + 0.002, 0.14, 'highpass', 8500, 0.05);
+  }
+  if (tgt.revT && !STG.revHinted) { STG.revHinted = true; $('hint').textContent = HINT_REV; $('hint').hidden = false; s.revHint = true; }
   const cb = SB.def.chart[s.k];
   if (STG.practice && PRACTICE_CPS.includes(cb) && STG.cpBeat !== cb) { STG.cpBeat = cb; addText(tgt.x, tgt.y - tgt.R - 16, '체크포인트', '#7fe3ff', 15); }
   if (tgt.goal) stageCleared();
@@ -1618,9 +1839,11 @@ function stageDie(cause) {
 function stageCleared() {
   const s = G.stage, P = G.player; s.cleared = true; s.prog = 1;
   s.firstClearNow = !STG.practice && !stats1.firstClear;
+  const nextW = WORLDS[STAGE_N], wasOpen = nextW ? nextW.open : true;
   if (!STG.practice) { stats1.clears++; if (!stats1.firstClear) stats1.firstClear = stats1.tries; stats1.best = 100; stats1.hist.push(100); }
   else stats1.bestPractice = 100;
   saveStats1();
+  s.unlocked = nextW && nextW.kind === 'stage' && !wasOpen && nextW.open ? nextW : null;
   s.outro = { t: 0, a: P.a, r: P.r, ignite: 0, fw: 0, lastBeat: Math.floor(songTime() / SBEAT) };
   G.zoom = 1; s.flash = 1;
   clearFanfare();
@@ -1662,8 +1885,9 @@ function stageOutro(dt) {
 function clearFanfare() {
   if (!AC || !mus || mus.noAudio) return;
   const t0 = AC.currentTime + 0.03, q = SBEAT / 4;
-  [57, 61, 64, 69, 73, 76, 81].forEach((m, i) => { vTone(mus.bus, t0 + i * q, m, 0.6, 'triangle', 0.13); vTone(mus.bus, t0 + i * q, m + 12, 0.3, 'sine', 0.04); });
-  [57, 61, 64, 69].forEach(m => vTone(mus.bus, t0 + 7 * q, m, SBEAT * 7, 'triangle', 0.05, 2200, 0.1, mus.send));
+  const K = SONG.key;
+  [57, 61, 64, 69, 73, 76, 81].forEach((m, i) => { vTone(mus.bus, t0 + i * q, m + K, 0.6, 'triangle', 0.13); vTone(mus.bus, t0 + i * q, m + K + 12, 0.3, 'sine', 0.04); });
+  [57, 61, 64, 69].forEach(m => vTone(mus.bus, t0 + 7 * q, m + K, SBEAT * 7, 'triangle', 0.05, 2200, 0.1, mus.send));
 }
 // little interface sounds for the result card (they go straight to the master bus)
 function uiTone(m, dur, type, vol, delay = 0) {
@@ -1819,6 +2043,7 @@ function showStageClear() {
     if (grade === 'S') add('S 등급', 'cool');
     if (j[1] === 0 && j[2] === 0) add('전부 완벽');
     if (STG.practice) add('연습 완주', 'soft');
+    if (s.unlocked) add(`스테이지 ${s.unlocked.n} 열림`, 'cool');
     if ($('cBadges').children.length && AC) { uiTone(88, 0.3, 'sine', 0.07); uiTone(93, 0.35, 'sine', 0.06, 0.08); }
   }, instant ? 0 : 1450);
   // 4) the buttons, once the moment has landed
@@ -1873,7 +2098,7 @@ function updateStage(dt) {
   if (s.lastStep === null) s.lastStep = si;
   if (si !== s.lastStep && P.state !== 'dead') {
     for (let i = Math.max(s.lastStep + 1, si - 3); i <= si; i++) {
-      const d = drumAt(i);
+      const d = SONG.drum(i);
       if (d.kick) { s.kick = Math.min(1, d.kick); for (const q of G.planets) if (Math.abs(q.y - G.camY - VH / 2) < VH) q.pulse = Math.max(q.pulse, 0.22 * d.kick); }
       if (d.clap || d.rim) s.clap = 1;
       if (d.crash) s.flash = 1;
@@ -1891,6 +2116,17 @@ function updateStage(dt) {
       if (left >= 1 && left <= 6) { for (let i = 0; i < 5; i++) addPart(P.x, P.y, rand(-50, 50), rand(-50, 50), 0.3, 190, 1.4); }
     }
   }
+  // the twin stars in the backdrop turn with the reversals
+  { let sign = 1; for (const q of G.planets) if (q.revT && q.revT <= t) sign = -sign; s.twinA = (s.twinA || 0) + sign * dt * 0.9; s.twinSign = sign; }
+  if (P.state === 'orbit' && P.p.revT && !P.p.flipped && t >= P.p.revT) {
+    const p = P.p; p.flipped = true; p.spin = -p.spin; p.pulse = 1;
+    s.rings.push({ x: p.x, y: p.y, r: p.rho, grow: 120, life: 0.45, max: 0.45, col: '255,140,220', w: 4 });
+    s.rings.push({ x: p.x, y: p.y, r: p.R, grow: -40, life: 0.3, max: 0.3, col: '255,200,240', w: 2 });
+    for (let i = 0; i < 18; i++) { const a = rand(0, TAU), sp = rand(60, 160); addPart(P.x, P.y, Math.cos(a) * sp, Math.sin(a) * sp, rand(0.3, 0.6), 320, rand(1.4, 2.6)); }
+    addText(P.x, P.y - 22, '역회전', '#ff9be0', 15);
+    G.shake = Math.max(G.shake, reduceMotion ? 0 : 3); s.flipFlash = 1;
+  }
+  s.flipFlash = Math.max(0, (s.flipFlash || 0) - dt * 3);
   if (s.cleared) stageOutro(dt);
   else if (P.state === 'orbit') {
     stagePlace(t);
@@ -1942,8 +2178,10 @@ const BD = (() => {
 })();
 const secWeight = (b, a, z) => clamp((b - a + 1) / 2, 0, 1) * clamp((z - b + 1) / 2, 0, 1);
 function drawStageBackdrop() {
-  const s = G.stage, b = songTime() / SBEAT, tm = G.time, kick = s.kick;
+  const s = G.stage, b = songTime() / SBEAT, tm = G.time, kick = s.kick, BDR = SONG.bd;
   const wrap = (v, m) => ((v % m) + m) % m;
+  // a beat clock that steps forward on every beat and eases between: waves and shapes move *on* the beat
+  const fr = b - Math.floor(b), beatEase = Math.floor(b) + (1 - Math.pow(1 - Math.min(1, fr * 2.2), 3));
   // a ringed giant far behind everything, drifting slowly past
   {
     const gx = VW * 0.16, gy = wrap(VH * 0.4 - G.camY * 0.012, VH * 2.2) - VH * 0.4, R = Math.min(130, VW * 0.3);
@@ -1954,10 +2192,10 @@ function drawStageBackdrop() {
     ctx.beginPath(); ctx.ellipse(gx, gy, R * 1.7, R * 0.32, -0.32, 0, TAU); ctx.stroke();
   }
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  const drop = secWeight(b, 88, 118);
+  const drop = secWeight(b, BDR.drop[0], BDR.drop[1]);
   let w = 1 - 0.55 * drop;
   if (w > 0) {   // spiral galaxy
-    const cx = VW * 0.74, cy = VH * 0.2 + wrap(-G.camY * 0.01, 40) - 20, rot = tm * 0.05, sz = Math.min(150, VW * 0.34);
+    const cx = VW * 0.74, cy = VH * 0.2 + wrap(-G.camY * 0.01, 40) - 20, rot = tm * 0.05 * SONG.spin, sz = Math.min(150, VW * 0.34);
     const cg = ctx.createRadialGradient(cx, cy, 0, cx, cy, sz * 0.5);
     cg.addColorStop(0, `rgba(200,220,255,${0.35 * w * (1 + kick)})`); cg.addColorStop(1, 'rgba(200,220,255,0)');
     ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(cx, cy, sz * 0.5, 0, TAU); ctx.fill();
@@ -1967,19 +2205,21 @@ function drawStageBackdrop() {
       ctx.fillRect(x, y, p.s, p.s);
     }
   }
-  w = 0.35 + 0.65 * secWeight(b, 40, 58) - 0.35 * drop;
-  if (w > 0) {   // aurora in the sky's own colour, swaying with the claps
+  w = 0.35 + 0.65 * secWeight(b, BDR.aurora[0], BDR.aurora[1]) - 0.35 * drop;
+  if (w > 0) {   // aurora in the sky's own colour: each beat pushes the wave along and swells it, claps shimmer it
+    const swell = 1 + 0.55 * kick + 0.35 * s.bump;
     for (let k = 0; k < 3; k++) {
       ctx.beginPath();
       for (let x = -20; x <= VW + 20; x += 16) {
-        const y = VH * (0.16 + 0.11 * k) + Math.sin(x * 0.008 + tm * (0.6 + 0.2 * k) + k * 2) * (24 + 22 * s.clap);
+        const ph = x * 0.008 + tm * (0.25 + 0.1 * k) + beatEase * (0.55 + 0.15 * k) * (k % 2 ? -1 : 1) + k * 2;
+        const y = VH * (0.16 + 0.11 * k) + Math.sin(ph) * (24 + 22 * s.clap) * swell;
         x < 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
       }
-      ctx.strokeStyle = `hsla(${G.hue - 40 + k * 25},80%,60%,${0.08 * w})`; ctx.lineWidth = 46; ctx.stroke();
-      ctx.strokeStyle = `hsla(${G.hue - 40 + k * 25},90%,75%,${(0.12 + 0.2 * s.clap) * w})`; ctx.lineWidth = 3; ctx.stroke();
+      ctx.strokeStyle = `hsla(${G.hue - 40 + k * 25},80%,60%,${(0.08 + 0.06 * kick) * w})`; ctx.lineWidth = 46 + 14 * kick; ctx.stroke();
+      ctx.strokeStyle = `hsla(${G.hue - 40 + k * 25},90%,75%,${(0.12 + 0.2 * s.clap + 0.15 * kick) * w})`; ctx.lineWidth = 3; ctx.stroke();
     }
   }
-  w = 0.35 + 0.65 * secWeight(b, 58, 74);
+  w = 0.35 + 0.65 * secWeight(b, BDR.dust[0], BDR.dust[1]);
   if (w > 0) {   // drifting dust, thickest in the quiet part
     for (const d of BD.dust) {
       const x = d.x * VW + Math.sin(tm * 0.3 * d.sp + d.ph) * 30, y = wrap(d.y * VH - G.camY * 0.05 * d.sp + tm * 6 * d.sp, VH);
@@ -1988,9 +2228,9 @@ function drawStageBackdrop() {
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, d.r * 4, 0, TAU); ctx.fill();
     }
   }
-  w = Math.max(secWeight(b, 74, 88), 0.4 * drop);
+  w = Math.max(secWeight(b, BDR.streak[0], BDR.streak[1]), 0.4 * drop);
   if (w > 0) {   // speed lines that quicken through the build-up and keep running under the drop
-    const k = b < 88 ? clamp((b - 74) / 14, 0, 1) : 0.6;
+    const k = b < BDR.streak[1] ? clamp((b - BDR.streak[0]) / (BDR.streak[1] - BDR.streak[0]), 0, 1) : 0.6;
     ctx.lineWidth = 1.5;
     for (const st of BD.streaks) {
       const len = 30 + 140 * k * st.l, y = wrap(st.y * VH + tm * VH * st.sp * (0.3 + 1.7 * k), VH + len) - len * 0.2;
@@ -1998,25 +2238,27 @@ function drawStageBackdrop() {
       ctx.beginPath(); ctx.moveTo(st.x * VW, y); ctx.lineTo(st.x * VW, y - len); ctx.stroke();
     }
   }
-  w = secWeight(b, 88, 118);
+  w = secWeight(b, BDR.drop[0], BDR.drop[1]);
   if (w > 0) {   // parallel light shafts drifting across the sky, brightening on the kick, and embers rising
     const tilt = 0.35, H = VH * 1.2;
     for (let i = 0; i < 6; i++) {
       const cx = ((i / 6) * (VW + 300) + tm * 18) % (VW + 300) - 150, wd = 46 + (i % 3) * 22;
       const g = ctx.createLinearGradient(cx - wd, 0, cx + wd, 0);
       const al = (0.035 + 0.07 * kick) * w * (i % 2 ? 0.8 : 1);
-      g.addColorStop(0, 'hsla(36,100%,65%,0)'); g.addColorStop(0.5, `hsla(${36 + i * 3},100%,68%,${al})`); g.addColorStop(1, 'hsla(36,100%,65%,0)');
+      const dh = SONG.dropHue;
+      g.addColorStop(0, `hsla(${dh},100%,65%,0)`); g.addColorStop(0.5, `hsla(${dh + i * 3},100%,68%,${al})`); g.addColorStop(1, `hsla(${dh},100%,65%,0)`);
       ctx.save(); ctx.translate(cx, -20); ctx.transform(1, 0, -tilt, 1, 0, 0); ctx.translate(-cx, 20);
       ctx.fillStyle = g; ctx.fillRect(cx - wd, -20, wd * 2, H);
       ctx.restore();
     }
     for (const d of BD.dust) {
       const x = d.x * VW + Math.sin(tm * 0.8 * d.sp + d.ph) * 16, y = VH - wrap(d.y * VH + tm * 40 * d.sp, VH + 20);
-      ctx.fillStyle = `hsla(${40 + d.r * 6},100%,70%,${(0.35 + 0.3 * kick) * w})`;
+      ctx.fillStyle = `hsla(${SONG.dropHue + 4 + d.r * 6},100%,70%,${(0.35 + 0.3 * kick) * w})`;
       ctx.beginPath(); ctx.arc(x, y, d.r * 0.7, 0, TAU); ctx.fill();
     }
   }
-  w = secWeight(b, 116, 160);
+  if (SONG.twin) drawTwinBackdrop(b, beatEase, fr);
+  w = secWeight(b, BDR.dawn[0], BDR.dawn[1]);
   if (w > 0) {   // dawn along the horizon at the landing
     const g = ctx.createLinearGradient(0, VH, 0, VH * 0.35);
     g.addColorStop(0, `hsla(40,100%,62%,${0.34 * w})`); g.addColorStop(0.35, `hsla(18,85%,58%,${0.16 * w})`);
@@ -2024,6 +2266,52 @@ function drawStageBackdrop() {
     ctx.fillStyle = g; ctx.fillRect(0, VH * 0.35, VW, VH * 0.65);
   }
   ctx.restore();
+}
+// Stage 2's own sky: a pair of stars waltzing round each other (they turn back at every reversal),
+// beat rings that pulse out from them, and a lattice of light that flashes on the claps in the drop.
+function drawTwinBackdrop(b, beatEase, fr) {
+  const s = G.stage, kick = s.kick, BDR = SONG.bd;
+  const cx = VW * 0.3, cy = VH * 0.3 + Math.sin(G.time * 0.3) * 10, A = s.twinA || 0, rr = Math.min(70, VW * 0.16);
+  const live = b >= 8 ? 1 : clamp(b / 8, 0, 1);
+  // beat rings: one every beat from the A section on, two per beat in the drop
+  const per = b >= BDR.drop[0] && b < BDR.drop[1] ? 0.5 : 1;
+  if (b >= 8 && !(b >= BDR.dust[0] && b < BDR.dust[1])) {
+    for (let k = 0; k < 4; k++) {
+      const age = ((b / per) % 1 + k) * per; if (age > 2.2) continue;
+      const R = rr * 0.6 + age * Math.min(VW, VH) * 0.28, a = (1 - age / 2.2) * (0.16 + 0.12 * kick);
+      ctx.strokeStyle = `hsla(${G.hue + 20},90%,75%,${a})`; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(cx, cy, R, R * 0.62, -0.25, 0, TAU); ctx.stroke();
+    }
+  }
+  // the twins themselves
+  const sw = 1 + 0.35 * kick + 0.5 * (s.flipFlash || 0);
+  for (const [off, hue] of [[0, 330], [Math.PI, 195]]) {
+    const x = cx + Math.cos(A + off) * rr, y = cy + Math.sin(A + off) * rr * 0.55, R = 10 * sw;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, R * 5);
+    g.addColorStop(0, `hsla(${hue},100%,90%,${0.9 * live})`); g.addColorStop(0.2, `hsla(${hue},100%,70%,${0.45 * live})`); g.addColorStop(1, `hsla(${hue},100%,60%,0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R * 5, 0, TAU); ctx.fill();
+    // a short comet tail showing which way they turn
+    ctx.strokeStyle = `hsla(${hue},100%,80%,${0.35 * live})`; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(cx, cy, rr, rr * 0.55, 0, A + off - 0.7 * (s.twinSign || 1), A + off, (s.twinSign || 1) < 0); ctx.stroke();
+  }
+  // drop: a tilted lattice that flashes on the beat and scrolls on the beat
+  const w = secWeight(b, BDR.drop[0], BDR.drop[1]);
+  if (w > 0) {
+    const step = 70, off = (beatEase * 18) % step, a = (0.05 + 0.16 * kick + 0.1 * s.clap) * w;
+    ctx.strokeStyle = `hsla(${SONG.dropHue + 20},100%,75%,${a})`; ctx.lineWidth = 1.4;
+    for (let x = -VH; x < VW + VH; x += step) {
+      ctx.beginPath(); ctx.moveTo(x + off, 0); ctx.lineTo(x + off + VH * 0.6, VH); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x - off + VH * 0.6, 0); ctx.lineTo(x - off, VH); ctx.stroke();
+    }
+  }
+  // build: the sky pulses brighter on each beat as the riser climbs
+  const bw = secWeight(b, BDR.streak[0], BDR.streak[1]);
+  if (bw > 0) {
+    const k = clamp((b - BDR.streak[0]) / (BDR.streak[1] - BDR.streak[0]), 0, 1), pulse = Math.pow(1 - fr, 3);
+    const g = ctx.createLinearGradient(0, VH, 0, 0);
+    g.addColorStop(0, `hsla(${G.hue + 30},100%,65%,${(0.04 + 0.14 * k) * pulse * bw})`); g.addColorStop(1, `hsla(${G.hue + 30},100%,65%,0)`);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
+  }
 }
 function drawStageGuides() {
   const s = G.stage, P = G.player, t = songTime(), ch = SB.def.chart;
@@ -2049,6 +2337,18 @@ function drawStageGuides() {
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(q.x, q.y, q.R + 18, 0, TAU); ctx.fill();
     }
     ctx.restore();
+  }
+  // planets that will reverse wear two little curved arrows
+  for (let i = s.k; i < Math.min(G.planets.length, s.k + 8); i++) {
+    const q = G.planets[i]; if (!q.revT || q.flipped) continue;
+    const rr = q.R + 7, a0 = G.time * 1.2 * q.dir;
+    ctx.strokeStyle = 'rgba(255,150,225,0.75)'; ctx.lineWidth = 2.2;
+    for (const off of [0, Math.PI]) {
+      ctx.beginPath(); ctx.arc(q.x, q.y, rr, a0 + off, a0 + off + 1.1); ctx.stroke();
+      const ea = a0 + off + 1.1, ex = q.x + Math.cos(ea) * rr, ey = q.y + Math.sin(ea) * rr;
+      ctx.save(); ctx.translate(ex, ey); ctx.rotate(ea + Math.PI / 2); ctx.fillStyle = 'rgba(255,150,225,0.75)';
+      ctx.beginPath(); ctx.moveTo(5, 0); ctx.lineTo(-3, -4.5); ctx.lineTo(-3, 4.5); ctx.closePath(); ctx.fill(); ctx.restore();
+    }
   }
   // the route ahead, drawn as a faint constellation
   ctx.setLineDash([2, 8]); ctx.lineWidth = 1.2;
@@ -2111,15 +2411,27 @@ function drawStageGuides() {
   if (P.state !== 'orbit' || P.p.goal) return;
   const p = P.p, tgt = G.planets[s.k + 1], lead = (p.tRel - t) / SBEAT, half = SBEAT / 2;
   const relA = p.thRel, near = clamp(1 - lead / 2, 0, 1);
+  // a planet about to reverse: arrows show the backward spin, a ring closes onto the orbit at the flip
+  if (p.revT && t < p.revT) {
+    const u = clamp((p.revT - t) / SBEAT, 0, 1), d0 = -p.dir;
+    ctx.strokeStyle = `rgba(255,140,220,${0.35 + 0.5 * (1 - u)})`; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.rho + 4 + u * 60, 0, TAU); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,170,230,0.85)';
+    for (let k = 0; k < 3; k++) {
+      const a = P.a + d0 * (0.5 + k * 0.45), ax = p.x + Math.cos(a) * (p.rho + 12), ay = p.y + Math.sin(a) * (p.rho + 12);
+      ctx.save(); ctx.translate(ax, ay); ctx.rotate(a + d0 * Math.PI / 2); ctx.globalAlpha = 1 - k * 0.28;
+      ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(-4, -5); ctx.lineTo(-1, 0); ctx.lineTo(-4, 5); ctx.closePath(); ctx.fill(); ctx.restore();
+    }
+  }
   // fuse: the stretch of orbit still to travel before the release, burning down toward the gate
-  if (lead > 0 && lead < 4) {
+  if (lead > 0 && lead < 4 && !(p.revT && t < p.revT)) {
     const a0 = P.a, a1 = designAngle(p, p.tRel);
     ctx.strokeStyle = `rgba(127,227,255,${0.18 + 0.5 * near})`; ctx.lineWidth = 3 + 3 * near; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.arc(p.x, p.y, p.rho, a0, a1, p.dir < 0); ctx.stroke(); ctx.lineCap = 'butt';
   }
   // count-in dots every half beat along the orbit
   for (let j = 1; j <= 8; j++) {
-    const tj = p.tRel - j * half; if (tj <= t) break;
+    const tj = p.tRel - j * half; if (tj <= t || (p.revT && tj < p.revT)) break;
     const aj = designAngle(p, tj), on = j % 2 === 0;
     const jx = p.x + Math.cos(aj) * p.rho, jy = p.y + Math.sin(aj) * p.rho;
     ctx.fillStyle = on ? `rgba(238,240,255,${0.55 + 0.35 * s.bump})` : 'rgba(238,240,255,0.35)';
@@ -2154,7 +2466,7 @@ function drawStageGuides() {
   }
 }
 $('menuBtn').addEventListener('click', e => { e.stopPropagation(); toMenu(); });
-$('clearAgain').addEventListener('click', () => startStage(STG ? STG.practice : false));
+$('clearAgain').addEventListener('click', () => startStage(STG ? STG.practice : false, STAGE_N));
 $('clearMenu').addEventListener('click', toMenu);
 $('overMenu').addEventListener('click', () => { if (mode === 'over') toMenu(); });
 document.addEventListener('visibilitychange', () => {
@@ -2168,14 +2480,17 @@ document.addEventListener('visibilitychange', () => {
 const fmtLen = sec => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
 const HOME_SKY = ['#a6dad6', '#79acc6', '#3c5b8c'];
 const WORLDS = [
-  { kind: 'stage', n: 1, name: SB.def.name, open: true, diff: 1, art: 'dawn', hue: 205, sky: ['#a8dcd9', '#79a9cc', '#3a5688'] },
-  { kind: 'stage', n: 2, name: '거꾸로 도는 별', open: false, diff: 2, art: 'twin', hue: 280, sky: ['#d9c8ee', '#a690d0', '#4c3a7a'] },
+  { kind: 'stage', n: 1, name: STAGE_DEFS[1].name, open: true, diff: 1, art: 'dawn', hue: 205, sky: ['#a8dcd9', '#79a9cc', '#3a5688'] },
+  { kind: 'stage', n: 2, name: STAGE_DEFS[2].name, get open() { return STATS[1].clears > 0 || STATS[1].bestPractice >= 100; }, needs: '스테이지 1을 완주하면 열려요', diff: 2, art: 'twin', hue: 280, sky: ['#d9c8ee', '#a690d0', '#4c3a7a'] },
   { kind: 'stage', n: 3, name: '블랙홀 스윙', open: false, diff: 3, art: 'hole', hue: 255, sky: ['#cbbbe8', '#8676bd', '#2c2558'] },
   { kind: 'endless', name: '무한 궤도', open: true, art: 'endless', hue: 222, sky: ['#b0cdf2', '#7193d3', '#2e4182'] },
 ];
 let menuSel = 0, menuTab = 'home', menuDrag = null, menuSlide = 0;
 const practiceOn = () => $('practiceChk').getAttribute('aria-pressed') === 'true';
 const gradeStars = g => ({ S: 3, A: 2, B: 1, C: 1 })[g] || 0;
+const totalStars = () => gradeStars(STATS[1].bestGrade) + gradeStars(STATS[2].bestGrade);
+// "tap to start" on the home screen: the newest stage that is open and not yet cleared, else the newest open one
+function homeStage() { const open = WORLDS.filter(w => w.kind === 'stage' && w.open); const fresh = open.find(w => !STATS[w.n].clears); return (fresh || open[open.length - 1]).n; }
 function setSky(c) { const t = $('title'); t.style.setProperty('--sky1', c[0]); t.style.setProperty('--sky2', c[1]); t.style.setProperty('--sky3', c[2]); }
 function setTab(name) {
   menuTab = name; $('title').dataset.tab = name;
@@ -2185,23 +2500,24 @@ function setTab(name) {
   refreshMenu();
 }
 function refreshMenu() {
-  $('starCount').textContent = gradeStars(stats1.bestGrade);
+  if (M3 && M3.sync) M3.sync();
+  $('starCount').textContent = totalStars();
   $('bestTitle').textContent = best;
   const w = WORLDS[menuSel];
   $('worldName').textContent = w.name;
   let pct = 0, label = '';
   if (w.kind === 'endless') { pct = Math.min(1, best / 100); label = `최고 ${best}점`; }
-  else if (w.open) { pct = stats1.best / 100; label = `${stats1.best}%` + (stats1.bestGrade ? ` · ${stats1.bestGrade}` : ''); }
+  else if (w.open) { const st = STATS[w.n]; pct = st.best / 100; label = `${st.best}%` + (st.bestGrade ? ` · ${st.bestGrade}` : ''); }
   else label = '잠김';
   $('worldFill').style.width = `${pct * 100}%`; $('worldPct').textContent = label;
   $('worldSub').textContent = w.kind === 'endless' ? '음악 없이 끝없이 이어지는 궤도 · 표면 가까이 붙잡히면 콤보'
-    : !w.open ? '다음 업데이트에서 열려요'
-    : `${SB.def.bpm} BPM · ${fmtLen(SB.total)} · ${stats1.tries ? `시도 ${stats1.tries}회` : '첫 도전'}`;
+    : !w.open ? (w.needs || '다음 업데이트에서 열려요')
+    : `${STAGE_DEFS[w.n].bpm} BPM · ${fmtLen(built(w.n).total)} · ${STATS[w.n].tries ? `시도 ${STATS[w.n].tries}회` : '첫 도전'}`;
   $('playBtn').setAttribute('aria-disabled', String(!w.open)); $('playBtn').classList.toggle('locked', !w.open); $('playLbl').textContent = w.open ? '출발' : '잠김';
   $('practiceChk').hidden = !(w.open && w.kind === 'stage');
   $('practiceNote').hidden = $('practiceChk').hidden || !practiceOn();
   $('carPrev').disabled = menuSel === 0; $('carNext').disabled = menuSel === WORLDS.length - 1;
-  $('homeSub').textContent = `스테이지 1 · ${SB.def.name}` + (stats1.best ? ` · 최고 ${stats1.best}%` : '');
+  { const hn = homeStage(), st = STATS[hn]; $('homeSub').textContent = `스테이지 ${hn} · ${STAGE_DEFS[hn].name}` + (st.best ? ` · 최고 ${st.best}%` : ''); }
   // records
   const list = $('recList'); list.textContent = '';
   const card = (title, big, lines) => {
@@ -2212,11 +2528,14 @@ function refreshMenu() {
     for (const l of lines) { const p = document.createElement('p'); p.textContent = l; el.appendChild(p); }
     list.appendChild(el);
   };
-  card(`스테이지 1 · ${SB.def.name}`, stats1.tries ? `${stats1.best}%` : '–', stats1.tries
-    ? [`등급 ${stats1.bestGrade || '–'}${stats1.bestAcc ? ` · 정확도 ${(stats1.bestAcc * 100).toFixed(1)}%` : ''}`, `시도 ${stats1.tries}회 · 완주 ${stats1.clears}회${stats1.firstClear ? ` · 첫 완주까지 ${stats1.firstClear}회` : ''}`]
-    : ['아직 도전 전이에요']);
+  for (const n of [1, 2]) {
+    const st = STATS[n], W = WORLDS[n - 1];
+    card(`스테이지 ${n} · ${STAGE_DEFS[n].name}`, st.tries ? `${st.best}%` : '–', st.tries
+      ? [`등급 ${st.bestGrade || '–'}${st.bestAcc ? ` · 정확도 ${(st.bestAcc * 100).toFixed(1)}%` : ''}`, `시도 ${st.tries}회 · 완주 ${st.clears}회${st.firstClear ? ` · 첫 완주까지 ${st.firstClear}회` : ''}`]
+      : [W.open ? '아직 도전 전이에요' : (W.needs || '잠겨 있어요')]);
+  }
   card('무한 궤도', `${best}점`, [`플레이 ${endlessPlays}판`]);
-  card('모은 별', `${gradeStars(stats1.bestGrade)} / 3`, ['스테이지 등급에 따라 별을 모아요. S 등급이면 별 3개']);
+  card('모은 별', `${totalStars()} / 6`, ['스테이지 등급에 따라 별을 모아요. S 등급이면 별 3개']);
 }
 function refreshStageTitle() { refreshMenu(); }
 function menuGo(d) {
@@ -2230,10 +2549,10 @@ function menuGo(d) {
 function startWorld() {
   const w = WORLDS[menuSel];
   if (!w.open) { uiSfx('locked'); menuSlide += 0.06; return; }
-  if (w.kind === 'endless') start(); else startStage(practiceOn());
+  if (w.kind === 'endless') start(); else startStage(practiceOn(), w.n);
 }
-// "Tap to start" on the home screen plays the first stage
-function startSelected() { if (menuTab === 'stages') startWorld(); else startStage(practiceOn()); }
+// "Tap to start" on the home screen plays the newest open stage
+function startSelected() { if (menuTab === 'stages') startWorld(); else startStage(practiceOn(), homeStage()); }
 function enterMenu() {
   G = { menu: true, hue: 220, camY: 0, time: 0, shake: 0, stage: null, planets: [], parts: [], texts: [] };
   mode = 'title';
@@ -2247,7 +2566,7 @@ for (const b of document.querySelectorAll('.tab')) b.addEventListener('click', (
 $('gearBtn').addEventListener('click', () => setTab('settings'));
 $('homeHow').addEventListener('click', e => { e.stopPropagation(); openHow(); });
 $('setHow').addEventListener('click', openHow);
-$('paneHome').addEventListener('click', e => { if (e.target.closest('button')) return; initAudio(); if (mode === 'title') { uiSfx('play'); startStage(practiceOn()); } });
+$('paneHome').addEventListener('click', e => { if (e.target.closest('button')) return; initAudio(); if (mode === 'title') { uiSfx('play'); startStage(practiceOn(), homeStage()); } });
 $('playBtn').addEventListener('click', () => { initAudio(); if (mode === 'title') startWorld(); });
 $('carPrev').addEventListener('click', () => menuGo(-1));
 $('carNext').addEventListener('click', () => menuGo(1));
@@ -2740,7 +3059,7 @@ const M3 = (() => {
     // stages: islands side by side, the camera glides between them
     const sr = makeRenderer($('dioCv')), ss = new T.Scene(), sc = new T.PerspectiveCamera(36, 1, 0.1, 80);
     lightUp(ss);
-    const islands = WORLDS.map(W => { const g = makeIsland(W); g.rotation.y = -0.62; ss.add(g); return g; });
+    const islands = WORLDS.map(W => { const g = makeIsland(W); g.userData.wasOpen = W.open; g.rotation.y = -0.62; ss.add(g); return g; });
     stages = { r: sr, s: ss, c: sc, islands, camX: 0, SP: 2.6 };
   } catch (e) { return null; }
   return {
@@ -2762,6 +3081,13 @@ const M3 = (() => {
       stages.r.render(stages.s, c);
     },
     snapTo(i) { stages.camX = i * stages.SP; },
+    sync() {   // an island unlocked since it was built: build it again in colour
+      stages.islands.forEach((g, i) => {
+        if (g.userData.wasOpen === WORLDS[i].open) return;
+        const n = makeIsland(WORLDS[i]); n.userData.wasOpen = WORLDS[i].open; n.rotation.y = -0.62; n.position.copy(g.position);
+        stages.s.remove(g); stages.s.add(n); stages.islands[i] = n;
+      });
+    },
   };
 })();
 

@@ -37,9 +37,18 @@ A one-song stage (100 BPM) that starts slow, like a tutorial. Different kinds of
 
 If you fail, the song starts again from the beginning.
 
+## Stage 2 · StarReversal (스타리버셜)
+
+The second stage (112 BPM), unlocked by finishing Stage 1. Faster and denser leaps, set to a music-box song in D minor.
+
+- **Reversing planets:** a planet wrapped in two pink curved arrows flips its spin partway round. After you land, it turns backward for one beat, flips on the beat, and then you tap at the arrow as usual. Tapping before the flip is too early and misses.
+- **Quick runs:** stretches of taps one beat apart, with planets often spinning the other way.
+- **Rewind:** a slow middle section where the music sounds like it is playing backward. One big planet takes a full lap.
+- **Finale:** a fast run to the end, landing on a bright D major chord.
+
 ### Practice mode
 
-Turn it on in the stage select screen.
+Turn it on in the stage select screen. It works on every stage.
 
 - The song is slower (0.8×).
 - Timing is more forgiving.
