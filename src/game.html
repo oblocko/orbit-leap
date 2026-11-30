@@ -705,8 +705,8 @@ function startDrone() {
   lfo.frequency.value = 0.07; lg.gain.value = 170; lfo.connect(lg); lg.connect(lp.frequency); lfo.start();
   lp.connect(g); g.connect(musOut());
 }
-const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28];
-const note = i => 392 * Math.pow(2, SCALE[clamp(i, 0, SCALE.length - 1)] / 12);
+const SCALE = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24, 27, 29];   // E minor pentatonic, with the endless music
+const note = i => 329.63 * Math.pow(2, SCALE[clamp(i, 0, SCALE.length - 1)] / 12);
 const sfx = {
   capture(i, perfect) {
     tone(note(i), 0.35, { type: 'triangle', vol: 0.18 });
@@ -717,7 +717,7 @@ const sfx = {
   release() { noise(0.18, { vol: 0.12, freq: 700, slide: 3, q: 1.2 }); },
   star() { tone(1568, 0.1, { type: 'square', vol: 0.035 }); tone(2093, 0.2, { vol: 0.08, delay: 0.05 }); },
   die() { noise(0.8, { vol: 0.4, freq: 1000, slide: 0.12, type: 'lowpass', q: 0.5 }); tone(170, 0.9, { type: 'sawtooth', vol: 0.1, slide: 0.25 }); },
-  zone() { [0, 4, 7, 12].forEach((s, i) => tone(262 * Math.pow(2, s / 12), 1.5, { vol: 0.07, delay: i * 0.09, attack: 0.06 })); },
+  zone() { [0, 3, 7, 12].forEach((s, i) => tone(329.63 * Math.pow(2, s / 12), 1.5, { vol: 0.07, delay: i * 0.09, attack: 0.06 })); },
   crumble() { noise(0.6, { vol: 0.35, freq: 400, slide: 0.4, type: 'lowpass' }); tone(90, 0.5, { type: 'square', vol: 0.06, slide: 0.5 }); },
 };
 function play(name, ...a) { if (G && !G.auto) sfx[name](...a); }
@@ -933,6 +933,7 @@ function explodePlanet(p) {
 function die(cause) {
   const P = G.player; if (P.state === 'dead') return;
   P.state = 'dead'; G.cause = cause; G.deadT = 0;
+  if (!G.auto) endlessMusicStop(true);
   if (G.lockPending) { G.lockMiss++; G.lockPending = false; }
   burst(P.x, P.y, 70, 38);
   for (let i = 0; i < 20; i++) { const a = rand(0, TAU), s = rand(20, 90); addPart(P.x, P.y, Math.cos(a) * s, Math.sin(a) * s, rand(1, 2), 200, rand(1, 2)); }
@@ -1129,7 +1130,7 @@ function drawBackground() {
     for (const s of L.stars) {
       const y = ((s.y * tile - G.camY * L.par) % tile + tile) % tile;
       if (y > VH + 4) continue;
-      const a = Math.min(1, 0.35 + 0.45 * Math.sin(G.time * 1.3 + s.tw) * 0.5 + 0.25 + (G.stage ? G.stage.kick * 0.3 : 0));
+      const a = Math.min(1, 0.35 + 0.45 * Math.sin(G.time * 1.3 + s.tw) * 0.5 + 0.25 + (G.stage ? G.stage.kick * 0.3 : endlessKick() * 0.35));
       ctx.fillStyle = `rgba(220,226,255,${a})`;
       ctx.fillRect(s.x * VW, y, s.s, s.s);
     }
@@ -1419,7 +1420,7 @@ function showBanner(z) {
 function refreshBest() { $('bestTitle').textContent = best; $('bestHud').textContent = `최고 ${best}`; }
 
 function start() {
-  initAudio(); musicStop(true); stopClearTimers(); $('clearTitle').classList.remove('show'); $('stageHud').classList.remove('done');
+  initAudio(); musicStop(false); endlessMusicStart(); stopClearTimers(); $('clearTitle').classList.remove('show'); $('stageHud').classList.remove('done');
   mode = 'play';
   $('title').hidden = true; $('over').hidden = true;
   $('hud').hidden = false; $('bestHud').hidden = false;
@@ -1968,6 +1969,71 @@ function useStage(n) {
   stats1 = STATS[n];
 }
 useStage(1);
+/* ---- Endless mode music: an E minor loop that grows with the zones ----
+   Zone 1 is a music box over a soft pad. Each zone adds a layer: a kick and hats, a syncopated bass, claps
+   and sixteenth hats, saw stabs, and finally a darker filtered drive. A new layer arrives with a crash on
+   the next bar, so reaching a zone is something you hear. The capture notes are in the same key. */
+const EM = { bpm: 104, bars: ['Em', 'C', 'G', 'D'] };
+const EM_CH = { Em: [55, 59, 64], C: [55, 60, 64], G: [55, 59, 62], D: [54, 57, 62] };
+const EM_RT = { Em: 40, C: 36, G: 43, D: 38 };
+let em = null;
+const emStep = () => 60 / EM.bpm / 4;
+function endlessMusicStart() {
+  endlessMusicStop(false);
+  if (!AC) return;
+  const bus = AC.createGain(); bus.gain.setValueAtTime(0.0001, AC.currentTime); bus.gain.exponentialRampToValueAtTime(0.85, AC.currentTime + 0.6); bus.connect(musOut());
+  const dl = AC.createDelay(1); dl.delayTime.value = emStep() * 3;
+  const fb = AC.createGain(); fb.gain.value = 0.35; const send = AC.createGain(); send.gain.value = 0.5;
+  const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400;
+  send.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(bus);
+  em = { bus, send, t0: AC.currentTime + 0.1, next: 0, lvl: 0 };
+  if (droneGain) droneGain.gain.setTargetAtTime(0, AC.currentTime, 0.3);
+  em.timer = setInterval(emSchedule, 25); emSchedule();
+}
+function endlessMusicStop(restoreDrone) {
+  if (em) {
+    clearInterval(em.timer);
+    const b = em.bus; b.gain.cancelScheduledValues(AC.currentTime); b.gain.setTargetAtTime(0, AC.currentTime, 0.12);
+    setTimeout(() => { try { b.disconnect(); } catch (e) {} }, 900);
+    em = null;
+  }
+  if (restoreDrone && droneGain && AC) droneGain.gain.setTargetAtTime(0.03, AC.currentTime, 0.5);
+}
+function emSchedule() {
+  if (!em || !AC) return;
+  while (em.t0 + em.next * emStep() < AC.currentTime + 0.15) { emPlay(em.next, em.t0 + em.next * emStep()); em.next++; }
+}
+// how loud the kick is right now, read from the audio clock, so the stars can pulse with it
+function endlessKick() {
+  if (!em || !AC || em.lvl < 1) return 0;
+  const lat = AC.outputLatency || AC.baseLatency || 0, s = (AC.currentTime - lat - em.t0) / emStep();
+  if (s < 0) return 0;
+  const step = Math.floor(s), pos = step % 16, every = em.lvl >= 3 ? 4 : 8;
+  return pos % every === 0 ? Math.max(0, 1 - (s - step) * 1.6) : 0;
+}
+function emPlay(i, t) {
+  const bar = Math.floor(i / 16), pos = i % 16, name = EM.bars[bar % 4], ch = EM_CH[name], root = EM_RT[name], bus = em.bus, send = em.send;
+  if (pos === 0) {   // the level is read once per bar, so layers come in on the downbeat
+    const z = G && !G.stage && !G.menu ? Math.min(5, G.zone || 0) : em.lvl;
+    if (z > em.lvl && bar > 0) vNoise(bus, t, 1.6, 'highpass', 4500, 0.16, 0.5);
+    em.lvl = z;
+  }
+  const L = em.lvl, dark = L >= 5;
+  // pad, every bar; darker and closer in the last zone
+  if (pos === 0) ch.forEach(m => vTone(bus, t, m - (dark ? 12 : 0), emStep() * 16, 'triangle', dark ? 0.04 : L === 0 ? 0.05 : 0.032, dark ? 900 : 1500, 0.3, send));
+  // music box: eighths, sixteenths from zone 4, an octave lower in the deep
+  const arp = [ch[0], ch[1], ch[2], ch[0] + 12, ch[2], ch[1]];
+  if (L < 3 ? pos % 2 === 0 : true) { if (L < 4 || pos % 2 === 0) box(bus, t, arp[(L < 3 ? i >> 1 : i) % 6] + (dark ? 12 : 24), L === 0 ? 0.05 : L < 3 ? 0.03 : 0.02, 0.45, pos % 4 === 0 ? send : null); }
+  if (L >= 1) {
+    if (pos === 0 || pos === 8 || (L >= 3 && pos % 4 === 0)) vKick(bus, t, L >= 3 ? 0.85 : 0.7);
+    if (pos % 4 === 2) vNoise(bus, t, 0.04, 'highpass', 7800, 0.055);
+    if (L >= 3 && pos % 2 === 1) vNoise(bus, t, 0.025, 'highpass', 9000, 0.025);
+  }
+  if (L >= 2 && (pos === 0 || pos === 6 || pos === 10)) vTone(bus, t, root + (pos === 6 ? 12 : 0), pos ? 0.22 : 0.4, 'sawtooth', 0.1, dark ? 600 : 850);
+  if (L >= 3 && (pos === 4 || pos === 12)) vNoise(bus, t, 0.16, 'bandpass', 1500, 0.22, 1.1);
+  if (L >= 4 && (pos === 0 || pos === 3 || pos === 6) && bar % 2 === 0) ch.forEach(m => vTone(bus, t, m + 12, 0.14, 'sawtooth', 0.016, dark ? 1400 : 2400));
+  if (dark && pos === 0 && bar % 8 === 4) vRiser(bus, t, emStep() * 16 * 4);
+}
 // the count-in ticks before the first taps: two beats and one beat ahead, when there is room
 var LEARN_TICKS = new Map();   // var: useStage() fills it before this line runs
 function buildLearnTicks() {
@@ -2397,6 +2463,7 @@ function pauseGame() {
     if (!s || s.cleared || P.state === 'dead' || P.state === 'home') return;
     s.frozenT = songTime(); musicStop(false);
   } else if (mode !== 'play' || G.player.state === 'dead') return;
+  else endlessMusicStop(false);
   stopCountdown();
   pausedFrom = mode; mode = 'paused';
   const st = pausedFrom === 'stage';
@@ -2415,7 +2482,7 @@ function resumeGame() {
     const keep = { judge: s.judge.slice(), combo: s.combo, prog: s.prog };
     mode = 'stage';
     stageRestart(false, { resumeK: k, keep, countdown: true });
-  } else { mode = 'paused'; startCountdown(() => { mode = 'play'; lastT = performance.now(); }); }
+  } else { mode = 'paused'; startCountdown(() => { mode = 'play'; lastT = performance.now(); endlessMusicStart(); }); }
   pausedFrom = null;
 }
 function startCountdown(done) {
@@ -2437,7 +2504,7 @@ function toMenu() {
   if (mode === 'stage' || mode === 'stageClear' || (mode === 'paused' && pausedFrom === 'stage')) { devSeq.exits++; devSeq.lastExit = performance.now(); }
   else devSeq.exits = 0;
   pausedFrom = null;
-  musicStop(true); stopClearTimers(); $('stageHud').classList.remove('done');
+  endlessMusicStop(false); musicStop(true); stopClearTimers(); $('stageHud').classList.remove('done');
   mode = 'title';
   for (const id of ['stageHud', 'menuBtn', 'clear', 'over', 'hint', 'hud', 'bestHud']) $(id).hidden = true;
   $('title').hidden = false; $('banner').classList.remove('show');
