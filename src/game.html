@@ -139,7 +139,6 @@ html,body{height:100%;margin:0;background:var(--void);color:var(--ink);overflow:
 .skin.on small{color:#ffd27a;opacity:1}
 .skin.locked{cursor:default}.skin.locked b{opacity:.6}
 .skin:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.dev-card{background:linear-gradient(135deg,rgba(255,196,107,.28),rgba(255,111,145,.22));border-color:rgba(255,214,150,.75);box-shadow:0 0 18px rgba(255,196,107,.25)}
 .sset{flex:none;background:rgba(14,26,52,.4);border:1px solid rgba(255,255,255,.26);border-radius:18px;padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px}
 .sset-h{margin:0 0 2px;display:flex;align-items:center;gap:8px;font-family:var(--f-display);font-weight:400;font-size:20px;letter-spacing:.04em}
 .sset-h svg{width:22px;height:22px;opacity:.9}
@@ -197,11 +196,6 @@ html,body{height:100%;margin:0;background:var(--void);color:var(--ink);overflow:
 .sync-dots i.miss{background:#ff6f91}
 .sync-res{min-height:2.8em;margin:6px 0 10px;font-size:14px;line-height:1.45}
 .sync-act{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.dev-card{position:relative;flex:none;margin:4px 4px 2px;border-radius:18px;padding:14px 14px 12px;color:#fff;background:linear-gradient(160deg,rgba(20,24,48,.82),rgba(34,22,58,.82));border:1.5px solid rgba(255,214,150,.7);box-shadow:0 0 0 3px rgba(26,36,64,.35),0 8px 22px rgba(8,10,30,.35),0 0 22px rgba(255,196,107,.22)}
-.dev-card[hidden]{display:none}
-.dev-head{display:flex;align-items:center;gap:10px}
-.dev-ic{flex:none;width:40px;height:40px;display:block;filter:drop-shadow(0 3px 0 rgba(10,16,40,.35))}
-.dev-ic svg{width:100%;height:100%;display:block}
 /* the unlock moment: the screen dims, a lock pops in and springs open, turns into the developer badge, light bursts */
 #devUnlock{position:fixed;inset:0;z-index:30;display:grid;place-items:center;pointer-events:auto;cursor:pointer}
 #devUnlock[hidden]{display:none!important}
@@ -233,41 +227,51 @@ html,body{height:100%;margin:0;background:var(--void);color:var(--ink);overflow:
 @keyframes duText{to{opacity:1;transform:none}}
 @keyframes duOut{to{opacity:0}}
 @media (prefers-reduced-motion:reduce){#devUnlock *{animation-duration:.01s!important;animation-delay:0s!important}}
-.dev-ttl{flex:1;display:flex;align-items:center;gap:8px;min-width:0;appearance:none;border:0;background:none;color:inherit;font:inherit;padding:4px 0;cursor:pointer;text-align:left}
-.dev-chev{width:20px;height:20px;margin-left:auto;opacity:.85;transition:transform .25s ease}
+.dev-card{position:relative;flex:none;margin:2px;border-radius:14px;color:#e6e9f2;background:rgba(10,12,20,.93);border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 24px rgba(4,6,16,.35);font-family:var(--f-body);overflow:hidden}
+.dev-card[hidden]{display:none}
+.dev-head{display:flex;align-items:center;gap:10px;padding:11px 12px}
+.dev-ic{flex:none;width:30px;height:30px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);display:grid;place-items:center;color:#c7cde0}
+.dev-ic svg{width:16px;height:16px;display:block}
+.dev-ttl{flex:1;display:flex;align-items:center;gap:10px;min-width:0;appearance:none;border:0;background:none;color:inherit;font:inherit;padding:4px 0;cursor:pointer;text-align:left}
+.dev-ttl h3{margin:0;font-size:14.5px;font-weight:700;letter-spacing:0}
+.dev-pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#8d96ab}
+.dev-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:#4ade80;box-shadow:0 0 6px rgba(74,222,128,.8)}
+.dev-chev{width:18px;height:18px;margin-left:auto;color:#8d96ab;transition:transform .25s ease}
 .dev-card.open .dev-chev{transform:rotate(180deg)}
+.dev-off{appearance:none;flex:none;height:28px;padding:0 10px;border-radius:7px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#c7cde0;font:inherit;font-size:12px;cursor:pointer}
+.dev-off:hover{border-color:rgba(248,113,113,.6);color:#fca5a5}
 .dev-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}
 .dev-card.open .dev-body{grid-template-rows:1fr}
-.dev-inner{overflow:hidden;min-height:0}
+.dev-inner{overflow:hidden;min-height:0;padding:0 12px}
+.dev-card.open .dev-inner{padding-bottom:12px;border-top:1px solid rgba(255,255,255,.08)}
 .dev-card:not(.open) .dev-inner{visibility:hidden;transition:visibility 0s .28s}
-.dev-ttl:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:8px}
-.dev-ttl h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:20px;letter-spacing:.04em}
-.dev-pill{font-size:11px;font-weight:700;letter-spacing:.06em;padding:3px 8px;border-radius:999px;background:#3ddc97;color:#06281a}
-.dev-off{appearance:none;flex:none;border:1.5px solid rgba(255,255,255,.6);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;height:32px;padding:0 14px;font:inherit;font-size:13px;cursor:pointer}
-.dev-sec{margin:14px 0 8px;font-size:12px;font-weight:700;letter-spacing:.12em;color:rgba(255,226,170,.9)}
-.dev-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.dev-row{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:6px 10px;align-items:center;padding:10px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
-.dev-dot{grid-row:1/3;width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.7),transparent 40%),linear-gradient(165deg,hsl(var(--h) 72% 62%),hsl(calc(var(--h) + 40) 55% 24%))}
-.dev-row.is-locked .dev-dot{filter:grayscale(1) brightness(.85)}
-.dev-name{display:flex;align-items:baseline;gap:8px;min-width:0}
-.dev-name b{font-family:var(--f-display);font-weight:400;font-size:16px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dev-state{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}
-.dev-state.open{background:rgba(61,220,151,.2);color:#8ff0c3}.dev-state.locked{background:rgba(255,111,145,.2);color:#ffb1c4}.dev-state.na{background:rgba(255,255,255,.12);color:rgba(255,255,255,.7)}
-.dev-seg{display:grid;grid-template-columns:repeat(3,1fr);background:rgba(0,0,0,.28);border-radius:10px;padding:3px;gap:3px}
-.dev-seg button{appearance:none;border:0;border-radius:8px;height:30px;background:transparent;color:rgba(255,255,255,.78);font:inherit;font-size:13px;cursor:pointer}
-.dev-seg button[aria-checked="true"]{background:#fff;color:#1a2440;font-weight:700;box-shadow:0 2px 0 rgba(0,0,0,.25)}
-.dev-seg button[data-v="open"][aria-checked="true"]{background:#8ff0c3;color:#06281a}
-.dev-seg button[data-v="locked"][aria-checked="true"]{background:#ffb1c4;color:#3a0a18}
-.dev-seg button:focus-visible,.dev-off:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.dev-fixed{font-size:12px;color:rgba(255,255,255,.7)}
-.dev-rec{grid-template-columns:1fr;grid-template-rows:auto}
-.dev-recctl{display:grid;grid-template-columns:40px 1fr 40px;gap:8px;align-items:center}
-.dev-num{width:100%;box-sizing:border-box;height:40px;border-radius:10px;border:1.5px solid rgba(255,255,255,.35);background:rgba(0,0,0,.3);color:#fff;font-family:var(--f-num);font-size:16px;font-weight:700;text-align:center}
-.dev-back{width:100%;height:36px;font-size:13px}
-.dev-back:disabled{opacity:.4;cursor:default}
-.dev-foot{margin:10px 2px 0;font-size:12px;line-height:1.5;color:rgba(255,255,255,.72)}
+.dev-sec{margin:14px 2px 7px;font-size:11.5px;font-weight:700;letter-spacing:.04em;color:#7a8398}
+.dev-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.08);border-radius:10px;overflow:hidden;background:rgba(255,255,255,.02)}
+.dev-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 11px}
+.dev-row + .dev-row{border-top:1px solid rgba(255,255,255,.07)}
+.dev-name{display:flex;flex-direction:column;gap:3px;min-width:0}
+.dev-name b{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dev-idx{font-family:var(--f-num);font-weight:500;color:#6f788d;margin-right:7px}
+.dev-state{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-variant-numeric:tabular-nums;color:#8d96ab;white-space:nowrap}
+.dev-state::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:currentColor}
+.dev-state.open{color:#4ade80}.dev-state.locked{color:#f87171}.dev-state.na{color:#6b7280}.dev-state.mod{color:#fbbf24}
+.dev-seg{display:inline-grid;grid-auto-flow:column;border:1px solid rgba(255,255,255,.14);border-radius:8px;overflow:hidden}
+.dev-seg button{appearance:none;border:0;height:28px;padding:0 10px;background:transparent;color:#8d96ab;font:inherit;font-size:12px;cursor:pointer}
+.dev-seg button + button{border-left:1px solid rgba(255,255,255,.1)}
+.dev-seg button:hover{color:#e6e9f2}
+.dev-seg button[aria-checked="true"]{background:rgba(255,255,255,.1);color:#fff;font-weight:600}
+.dev-fixed{font-size:11.5px;color:#6f788d;text-align:right;max-width:150px}
+.dev-step{display:inline-grid;grid-template-columns:28px 62px 28px;height:30px;border:1px solid rgba(255,255,255,.14);border-radius:8px;overflow:hidden}
+.dev-step button{appearance:none;border:0;background:transparent;color:#c7cde0;font:inherit;font-size:15px;cursor:pointer;padding:0}
+.dev-step button:hover{background:rgba(255,255,255,.07)}
+.dev-num{width:100%;box-sizing:border-box;border:0;border-left:1px solid rgba(255,255,255,.1);border-right:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.25);color:#fff;font-family:var(--f-num);font-size:13px;font-weight:700;text-align:center;-moz-appearance:textfield;appearance:textfield}
+.dev-num::-webkit-inner-spin-button,.dev-num::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.dev-back{appearance:none;border:0;background:none;padding:0;margin-left:4px;color:#93c5fd;font:inherit;font-size:11px;cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:2px}
+.dev-back[hidden]{display:none}
+.dev-foot{margin:10px 2px 0;font-size:11.5px;line-height:1.55;color:#6f788d}
+.dev-ttl:focus-visible,.dev-off:focus-visible,.dev-seg button:focus-visible,.dev-step button:focus-visible,.dev-num:focus-visible,.dev-back:focus-visible{outline:2px solid #93c5fd;outline-offset:2px}
 .dev-card.flash{animation:devFlash 1.2s ease-out}
-@keyframes devFlash{0%{transform:scale(.92);box-shadow:0 0 0 0 rgba(255,214,150,.9)}40%{transform:scale(1.03)}100%{transform:none;box-shadow:0 0 18px rgba(255,196,107,.25)}}
+@keyframes devFlash{0%{box-shadow:0 0 0 0 rgba(147,197,253,.7)}100%{box-shadow:0 0 0 10px rgba(147,197,253,0),0 8px 24px rgba(4,6,16,.35)}}
 .mbtn{appearance:none;border:2px solid rgba(255,255,255,.7);background:rgba(18,40,64,.25);color:#fff;border-radius:14px;padding:12px;font:inherit;font-size:15px;cursor:pointer}
 body:has(#title:not([hidden])) #mute{background:rgba(18,40,64,.22);border-color:rgba(255,255,255,.55);color:#fff}
 .tabbar{position:absolute;left:0;right:0;bottom:0;z-index:4;display:grid;grid-template-columns:repeat(4,1fr);background:#22324a;padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
@@ -487,7 +491,7 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
     <div class="mlist">
       <section class="dev-card" id="devCard" hidden aria-labelledby="devTitle">
         <header class="dev-head">
-          <span class="dev-ic"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="devg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c8"/><stop offset=".5" stop-color="#ffc95e"/><stop offset="1" stop-color="#ff9e3d"/></linearGradient></defs><rect x="2" y="2" width="36" height="36" rx="11" fill="url(#devg)" stroke="#1a2440" stroke-width="2.5"/><path d="M4 30.5c0 3.6 3 6.4 6.6 6.4h18.8c3.6 0 6.6-2.8 6.6-6.4" fill="none" stroke="#e0861b" stroke-width="2.4" opacity=".75"/><ellipse cx="20" cy="20" rx="15" ry="5.2" transform="rotate(-20 20 20)" fill="none" stroke="#fff" stroke-width="1.4" opacity=".55"/><path d="M14.2 14.5 8.8 20l5.4 5.5M25.8 14.5l5.4 5.5-5.4 5.5" fill="none" stroke="#1a2440" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M22.2 12.4 17.8 27.6" stroke="#1a2440" stroke-width="2.8" stroke-linecap="round"/><path d="M31.5 6.2l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z" fill="#fff"/></svg></span>
+          <span class="dev-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M5.5 4 2 8l3.5 4M10.5 4 14 8l-3.5 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <button class="dev-ttl" id="devFold" type="button" aria-expanded="false" aria-controls="devBody"><h3 id="devTitle">개발자 모드</h3><span class="dev-pill">켜짐</span><svg class="dev-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <button id="devOff" class="dev-off" type="button">끄기</button>
         </header>
@@ -496,7 +500,7 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
           <ul class="dev-list" id="devList"></ul>
           <h4 class="dev-sec">기록 바꾸기</h4>
           <ul class="dev-list" id="devRecList"></ul>
-          <p class="dev-foot">자동은 원래 규칙을 따라요. 개발자 모드를 끄면 모든 스테이지가 원래 규칙으로 돌아가요</p>
+          <p class="dev-foot">잠금의 자동은 원래 규칙을 따르고, 바꾼 기록은 되돌리기로 실제 기록에 돌아가요. 개발자 모드를 끄면 모두 원래대로 보여요</p>
         </div></div>
       </section>
       <section class="sset" aria-labelledby="hLang">
@@ -944,7 +948,10 @@ const EN = {
 "실제 기록": "Real",
 "{0} 줄이기": "Minus {0}",
 "{0} 늘리기": "Plus {0}",
-"되돌리기 · 실제 {0}": "Revert · real {0}"
+"되돌리기 · 실제 {0}": "Revert · real {0}",
+"바꾼 값 · 실제 {0}": "Changed · real {0}",
+"되돌리기": "Revert",
+"잠금의 자동은 원래 규칙을 따르고, 바꾼 기록은 되돌리기로 실제 기록에 돌아가요. 개발자 모드를 끄면 모두 원래대로 보여요": "Auto locks follow the normal rule; changed records go back to the real ones with Revert. Turning developer mode off shows everything as it really is"
 };
 function T(s, ...v) {
   if (typeof s === 'string') return LANG === 'en' && EN[s] != null ? EN[s] : s;
@@ -4058,20 +4065,21 @@ function renderDevRecords() {
     { k: 'best', label: T('무한 모드 최고 기록'), real: best, shown: bestShown(), step: 10, min: 0, max: 99999 },
   ];
   for (const r of rows) {
-    const li = document.createElement('li'); li.className = 'dev-row dev-rec';
+    const li = document.createElement('li'); li.className = 'dev-row';
     const nm = document.createElement('div'); nm.className = 'dev-name';
     const b = document.createElement('b'); b.textContent = r.label;
-    const st = document.createElement('span'); st.className = 'dev-state ' + (devRecOn(r.k) ? 'locked' : 'open'); st.textContent = devRecOn(r.k) ? T('바꾼 값') : T('실제 기록');
+    const on = devRecOn(r.k), st = document.createElement('span'); st.className = 'dev-state ' + (on ? 'mod' : 'open');
+    st.textContent = on ? T`바꾼 값 · 실제 ${r.real}` : T('실제 기록');
+    const back = document.createElement('button'); back.type = 'button'; back.className = 'dev-back'; back.textContent = T('되돌리기'); back.hidden = !on;
+    back.addEventListener('click', () => setDevRec(r.k, null)); st.appendChild(back);
     nm.append(b, st);
-    const ctl = document.createElement('div'); ctl.className = 'dev-recctl';
-    const mk = (txt, fn, lbl) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'sbtn sq'; x.textContent = txt; x.setAttribute('aria-label', lbl); x.addEventListener('click', fn); return x; };
+    const ctl = document.createElement('div'); ctl.className = 'dev-step';
+    const mk = (txt, fn, lbl) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = txt; x.setAttribute('aria-label', lbl); x.addEventListener('click', fn); return x; };
     const val = document.createElement('input'); val.type = 'number'; val.inputMode = 'numeric'; val.min = r.min; val.max = r.max; val.value = r.shown; val.className = 'dev-num'; val.setAttribute('aria-label', r.label);
     const put = v => setDevRec(r.k, clamp(Math.round(v) || 0, r.min, r.max));
     val.addEventListener('change', () => put(+val.value));
     ctl.append(mk('−', () => put(r.shown - r.step), T`${r.step} 줄이기`), val, mk('+', () => put(r.shown + r.step), T`${r.step} 늘리기`));
-    const back = document.createElement('button'); back.type = 'button'; back.className = 'sbtn dev-back'; back.textContent = T`되돌리기 · 실제 ${r.real}`; back.disabled = !devRecOn(r.k);
-    back.addEventListener('click', () => setDevRec(r.k, null));
-    li.append(nm, ctl, back); list.appendChild(li);
+    li.append(nm, ctl); list.appendChild(li);
   }
 }
 const devLock = n => devMode && (devLocks[n] === 'open' || devLocks[n] === 'locked') ? devLocks[n] : null;   // null: the normal rule
@@ -4081,13 +4089,12 @@ function renderDev() {
   const list = $('devList'); list.textContent = '';
   for (const W of WORLDS) {
     if (W.kind !== 'stage') continue;
-    const li = document.createElement('li'); li.className = 'dev-row' + (W.open ? '' : ' is-locked'); li.style.setProperty('--h', W.hue);
-    const dot = document.createElement('span'); dot.className = 'dev-dot'; dot.setAttribute('aria-hidden', 'true');
+    const li = document.createElement('li'); li.className = 'dev-row';
     const nm = document.createElement('div'); nm.className = 'dev-name';
-    const b = document.createElement('b'); b.textContent = `${W.n} · ${W.name}`;
+    const b = document.createElement('b'), ix = document.createElement('span'); ix.className = 'dev-idx'; ix.textContent = String(W.n).padStart(2, '0'); b.append(ix, W.name);
     const real = !!STAGE_DEFS[W.n], st = document.createElement('span');
-    st.className = 'dev-state ' + (!real ? 'na' : W.open ? 'open' : 'locked'); st.textContent = !real ? T('준비 중') : W.open ? T('열림') : T('잠김');
-    nm.append(b, st); li.append(dot, nm);
+    st.className = 'dev-state ' + (!real ? 'na' : devLock(W.n) ? 'mod' : W.open ? 'open' : 'locked'); st.textContent = !real ? T('준비 중') : W.open ? T('열림') : T('잠김');
+    nm.append(b, st); li.append(nm);
     if (W.n === 1 || !real) {
       const f = document.createElement('span'); f.className = 'dev-fixed';
       f.textContent = W.n === 1 ? T('첫 스테이지는 항상 열려 있어요') : T('아직 만들어지지 않은 스테이지라 열 수 없어요');
