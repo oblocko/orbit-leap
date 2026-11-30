@@ -142,7 +142,14 @@ html,body{height:100%;margin:0;background:var(--void);color:var(--ink);overflow:
 .dev-card[hidden]{display:none}
 .dev-head{display:flex;align-items:center;gap:10px}
 .dev-ic{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-family:var(--f-num);font-weight:700;font-size:13px;color:#2a1606;background:linear-gradient(180deg,#ffe2a6,#ffb340);box-shadow:inset 0 -3px 0 #e0861b}
-.dev-ttl{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
+.dev-ttl{flex:1;display:flex;align-items:center;gap:8px;min-width:0;appearance:none;border:0;background:none;color:inherit;font:inherit;padding:4px 0;cursor:pointer;text-align:left}
+.dev-chev{width:20px;height:20px;margin-left:auto;opacity:.85;transition:transform .25s ease}
+.dev-card.open .dev-chev{transform:rotate(180deg)}
+.dev-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}
+.dev-card.open .dev-body{grid-template-rows:1fr}
+.dev-inner{overflow:hidden;min-height:0}
+.dev-card:not(.open) .dev-inner{visibility:hidden;transition:visibility 0s .28s}
+.dev-ttl:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:8px}
 .dev-ttl h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:20px;letter-spacing:.04em}
 .dev-pill{font-size:11px;font-weight:700;letter-spacing:.06em;padding:3px 8px;border-radius:999px;background:#3ddc97;color:#06281a}
 .dev-off{appearance:none;flex:none;border:1.5px solid rgba(255,255,255,.6);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;height:32px;padding:0 14px;font:inherit;font-size:13px;cursor:pointer}
@@ -328,12 +335,14 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
       <section class="dev-card" id="devCard" hidden aria-labelledby="devTitle">
         <header class="dev-head">
           <span class="dev-ic" aria-hidden="true">&lt;/&gt;</span>
-          <div class="dev-ttl"><h3 id="devTitle">개발자 모드</h3><span class="dev-pill">켜짐</span></div>
+          <button class="dev-ttl" id="devFold" type="button" aria-expanded="false" aria-controls="devBody"><h3 id="devTitle">개발자 모드</h3><span class="dev-pill">켜짐</span><svg class="dev-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <button id="devOff" class="dev-off" type="button">끄기</button>
         </header>
-        <h4 class="dev-sec">스테이지 잠금</h4>
-        <ul class="dev-list" id="devList"></ul>
-        <p class="dev-foot">자동은 원래 규칙을 따라요. 개발자 모드를 끄면 모든 스테이지가 원래 규칙으로 돌아가요</p>
+        <div class="dev-body" id="devBody"><div class="dev-inner">
+          <h4 class="dev-sec">스테이지 잠금</h4>
+          <ul class="dev-list" id="devList"></ul>
+          <p class="dev-foot">자동은 원래 규칙을 따라요. 개발자 모드를 끄면 모든 스테이지가 원래 규칙으로 돌아가요</p>
+        </div></div>
       </section>
       <div class="mrec">
         <h3>싱크 보정</h3><span></span>
@@ -2607,6 +2616,7 @@ function renderDev() {
   }
 }
 const devSeq = { exits: 0, lastExit: 0, settingsAt: 0 };
+function devFold(open) { $('devCard').classList.toggle('open', open); $('devFold').setAttribute('aria-expanded', String(open)); }
 function setDevMode(on) {
   devMode = on; store.set('orbit.dev', on);
   $('devCard').hidden = !on;
@@ -2619,6 +2629,7 @@ const totalStars = () => gradeStars(STATS[1].bestGrade) + gradeStars(STATS[2].be
 function homeStage() { const open = WORLDS.filter(w => w.kind === 'stage' && w.open); const fresh = open.find(w => !STATS[w.n].clears); return (fresh || open[open.length - 1]).n; }
 function setSky(c) { const t = $('title'); t.style.setProperty('--sky1', c[0]); t.style.setProperty('--sky2', c[1]); t.style.setProperty('--sky3', c[2]); }
 function setTab(name) {
+  if (name === 'settings' && menuTab !== 'settings') devFold(false);
   if (name === 'settings' && menuTab !== 'settings') devSeq.settingsAt = devSeq.exits >= 5 && performance.now() - devSeq.lastExit <= 3000 ? performance.now() : 0;
   menuTab = name; $('title').dataset.tab = name;
   for (const [id, n] of [['paneHome', 'home'], ['paneStages', 'stages'], ['paneRecords', 'records'], ['paneSettings', 'settings']]) $(id).hidden = n !== name;
@@ -2696,7 +2707,7 @@ $('gearBtn').addEventListener('click', () => setTab('settings'));
 $('homeHow').addEventListener('click', e => { e.stopPropagation(); openHow(); });
 $('setHow').addEventListener('click', () => {
   if (!devMode && devSeq.settingsAt && performance.now() - devSeq.settingsAt <= 2000) {
-    devSeq.exits = 0; devSeq.settingsAt = 0; setDevMode(true);
+    devSeq.exits = 0; devSeq.settingsAt = 0; setDevMode(true); devFold(true);
     const c = $('devCard'); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash');
     if (AC) { bell(81, 0, 0.06, 0.3); bell(85, 0.07, 0.06, 0.3); bell(88, 0.14, 0.07, 0.5); }
     $('devCard').scrollIntoView({ block: 'nearest' });
@@ -2705,6 +2716,7 @@ $('setHow').addEventListener('click', () => {
   openHow();
 });
 $('devOff').addEventListener('click', () => setDevMode(false));
+$('devFold').addEventListener('click', () => devFold(!$('devCard').classList.contains('open')));
 $('devCard').hidden = !devMode; if (devMode) renderDev();
 $('paneHome').addEventListener('click', e => { if (e.target.closest('button')) return; initAudio(); if (mode === 'title') { uiSfx('play'); startStage(practiceOn(), homeStage()); } });
 // the launch: the button swells, a ring of light bursts out, then the stage begins
