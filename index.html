@@ -1359,7 +1359,7 @@ function drawAim() {
     ctx.strokeStyle = `rgba(127,227,255,${0.55 + 0.25 * Math.sin(G.time * 18)})`; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(hit.x, hit.y, hit.R, 0, TAU); ctx.stroke();
   }
-  const step = guide ? 5 : 6;
+  const step = guide ? 4 : 6;   // pts holds x, y pairs: the step must stay even or x and y swap places
   for (let i = 4; i < pts.length; i += step) {
     const k = guide ? 1 - 0.6 * i / pts.length : 1 - i / pts.length;
     ctx.fillStyle = lock ? `rgba(127,227,255,${0.35 + k * 0.6})` : `rgba(255,220,170,${k * 0.6})`;
