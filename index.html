@@ -758,15 +758,29 @@ function setMuted(m) {
 setMuted(muted);
 
 /* ---------- world ---------- */
-const ZONES = [
-  { at: 0,  name: '고요한 궤도',   hue: 232 },
-  { at: 8,  name: '떠도는 쌍성',   hue: 205 },
-  { at: 18, name: '소행성 띠',     hue: 24 },
-  { at: 30, name: '붕괴하는 세계', hue: 352 },
-  { at: 44, name: '사건의 지평선', hue: 276 },
-  { at: 62, name: '심연',          hue: 186 },
+/* Zones never run out: after the named ones, a new stretch begins every 45 planets with its own colour. */
+const ZONES_BASE = [
+  { at: 0,   name: '고요한 궤도',   hue: 232 },
+  { at: 8,   name: '떠도는 쌍성',   hue: 205 },
+  { at: 18,  name: '소행성 띠',     hue: 24 },
+  { at: 30,  name: '붕괴하는 세계', hue: 352 },
+  { at: 44,  name: '사건의 지평선', hue: 276 },
+  { at: 62,  name: '심연',          hue: 186 },
+  { at: 85,  name: '오로라 성운',   hue: 150 },
+  { at: 110, name: '유리 행성대',   hue: 198 },
+  { at: 140, name: '잊힌 항로',     hue: 34 },
+  { at: 175, name: '별의 요람',     hue: 318 },
+  { at: 215, name: '끝없는 궤도',   hue: 258 },
 ];
-const zoneIndex = idx => { let z = 0; for (let i = 0; i < ZONES.length; i++) if (idx >= ZONES[i].at) z = i; return z; };
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+const zoneAt = z => {
+  if (z < ZONES_BASE.length) return ZONES_BASE[z];
+  const k = z - ZONES_BASE.length + 2, last = ZONES_BASE[ZONES_BASE.length - 1];
+  return { at: last.at + (k - 1) * 45, name: `끝없는 궤도 ${ROMAN[k] || k}`, hue: (last.hue + (k - 1) * 47) % 360 };
+};
+const zoneIndex = idx => { const last = ZONES_BASE.length - 1; if (idx >= ZONES_BASE[last].at) return last + Math.floor((idx - ZONES_BASE[last].at) / 45); let z = 0; for (let i = 0; i <= last; i++) if (idx >= ZONES_BASE[i].at) z = i; return z; };
+// difficulty rises quickly at first, then levels off, so a long run stays playable
+const ramp = idx => 1 - Math.exp(-idx / 70);
 
 // background starfield, normalized coordinates
 const SKY = [0.06, 0.16, 0.32].map((par, li) => ({
@@ -813,7 +827,7 @@ function newGame(auto, seed) {
     auto, seed: seed != null ? seed : null, rockK: 0, planets: [], stars: [], rocks: [], holes: [], parts: [], texts: [],
     score: 0, combo: 0, maxCombo: 0, perfects: 0, starsGot: 0, maxIdx: 0, zone: 0,
     time: 0, shake: 0, rockT: 3, speed: CFG.baseSpeed, decay: 5, assist: ENDLESS_ASSIST, released: false, deadT: 0, cause: '',
-    hue: ZONES[0].hue, aiWait: 0, newBest: false, releases: 0, startedAt: performance.now(),
+    hue: zoneAt(0).hue, aiWait: 0, newBest: false, releases: 0, startedAt: performance.now(),
     readyT: auto ? 0 : READY_TIME, hops: 0, lockOn: false, lockRel: 0, lockMiss: 0, lockPending: false
   };
   const p0 = mkPlanet(FW / 2, 0, 34, 'normal', 0); p0.R = 92; p0.visited = true; p0.hue = 44;
@@ -835,7 +849,7 @@ function spawnNext() {
   else if (z >= 3 && q < 0.84) type = 'crumble';
   if (idx < 2) type = 'normal';
 
-  let r = type === 'fast' ? grand(13, 19) : clamp(grand(18, 36) - idx * 0.06, 14, 36);
+  let r = type === 'fast' ? grand(13, 19) : clamp(grand(18, 36) - 7 * ramp(idx), 14, 36);
   const R = r + (type === 'fast' ? 42 : grand(46, 58) - Math.min(8, idx * 0.08));
   let amp = 0;
   if (type === 'moving') amp = grand(40, 80);
@@ -941,8 +955,8 @@ function capture(p, d) {
     burst(P.x, P.y, perfect ? 30 : 14, perfect ? 40 : p.hue);
     if (perfect && G.combo >= 3) G.shake = Math.max(G.shake, reduceMotion ? 0 : 4);
     if (p.type === 'crumble' && p.crumbleT == null) p.crumbleT = 2.6;
-    G.speed = CFG.baseSpeed + Math.min(180, G.maxIdx * 2.4);
-    G.decay = 5 + Math.min(12, G.maxIdx * 0.16);
+    G.speed = CFG.baseSpeed + 150 * ramp(G.maxIdx);
+    G.decay = 5 + 9 * ramp(G.maxIdx);
     const z = zoneIndex(p.idx);
     if (z > G.zone) { G.zone = z; if (!G.auto) { showBanner(z); play('zone'); } }
     updateHUD();
@@ -994,7 +1008,7 @@ function predict(T) {
     }
     if (hit) break;
     for (const r of G.rocks) {
-      if (Math.hypot(x - (r.x + r.vx * ft), y - (r.y + r.vy * ft)) < r.r + 8) { fail = 'rock'; break; }
+      if (Math.hypot(x - (r.x + r.vx * (ft + PRED_SHIFT)), y - (r.y + r.vy * (ft + PRED_SHIFT))) < r.r + 8) { fail = 'rock'; break; }
     }
     if (fail) break;
     if (x < -50 || x > FW + 50) { fail = 'edge'; break; }
@@ -1002,6 +1016,55 @@ function predict(T) {
   return { pts, hit, fail };
 }
 
+// The developer bot's pilot. Every frame it plans: for each moment it could leave in the next 1.6 s, it
+// predicts the flight (with the rocks moved on to that moment) and scores how centrally it would land,
+// how far it would pass from rocks and black holes, and whether waiting that long would get the comet hit
+// in its orbit. It leaves now only if now is the best moment; otherwise it waits and plans again.
+function botThink(dt) {
+  G.aiWait += dt;
+  const P = G.player, p = P.p;
+  if (G.aiWait < 0.1) return;
+  const decaying = p.idx > 0 || G.releases > 0;
+  const life = decaying ? Math.max(0, (P.r - p.r - 5) / Math.max(0.1, G.decay)) : 3;   // time before the orbit touches the surface
+  const horizon = Math.min(1.6, life);
+  let best = null, now = null;
+  for (let d = 0; d <= horizon + 1e-6; d += d < 0.12 ? 1 / 240 : 1 / 60) {
+    // where the comet will be in its orbit, and whether a rock gets there first
+    const rr = Math.max(p.r + 5, P.r - (decaying ? G.decay * d : 0)), a = P.a + P.dir * orbitSpeed(p) / rr * d;
+    const cx = p.x + Math.cos(a) * rr, cy = p.y + Math.sin(a) * rr;
+    if (G.rocks.some(r => Math.hypot(cx - (r.x + r.vx * d), cy - (r.y + r.vy * d)) < r.r + 14)) break;
+    const q = d === 0 ? predict(2.2) : predictAhead(d, 2.2);
+    const sc = botScore(q, d, p);
+    if (sc != null && d === 0) now = sc;
+    if (sc != null && (!best || sc < best.sc)) best = { d, sc };
+  }
+  // leave now if now is good enough: the best moment may fall between two frames and never come again,
+  // and waiting a lap costs orbit; otherwise wait for it
+  if (now != null && (best.d < 1 / 60 || now < best.sc + 0.3 || life < 1.2)) release();
+  else if (!best && life < 0.08) release();
+}
+function botScore(q, d, p) {
+  if (!q.hit || q.fail || q.hit.idx <= p.idx) return null;
+  const t = q.hit, pts = q.pts, h = 1 / 60, n = pts.length;
+  let margin = Infinity;
+  for (let i = 0; i < n; i += 2) {
+    const ft = (i / 2 + 1) * h + d, x = pts[i], y = pts[i + 1];
+    for (const r of G.rocks) margin = Math.min(margin, Math.hypot(x - (r.x + r.vx * ft), y - (r.y + r.vy * ft)) - r.r);
+    for (const H of G.holes) margin = Math.min(margin, Math.hypot(x - H.x, y - H.y) - H.core);
+  }
+  if (margin < 18) return null;
+  // the path stops at the ring: carry its last direction on to see how close to the centre it would pass
+  let close = t.R;
+  if (n >= 4) {
+    const x1 = pts[n - 2], y1 = pts[n - 1], dx = x1 - pts[n - 4], dy = y1 - pts[n - 3], dl = Math.hypot(dx, dy) || 1;
+    const ft = n / 2 * h + d, qx = t.amp ? t.bx + Math.sin((G.time + ft) * t.freq + t.phase) * t.amp : t.x;
+    const along = ((qx - x1) * dx + (t.y - y1) * dy) / dl;
+    close = along > 0 ? Math.abs((qx - x1) * dy - (t.y - y1) * dx) / dl : Math.hypot(qx - x1, t.y - y1);
+  }
+  const k = close / t.R;
+  if (k > 0.85) return null;
+  return k + Math.max(0, 40 - margin) * 0.01 + d * 0.02;   // central, clear of danger, and soon
+}
 function aiThink(dt) {
   G.aiWait += dt;
   const P = G.player;
@@ -1035,7 +1098,8 @@ function updatePlayer(dt) {
     if (p.crumbleT != null && !reduceMotion) { px += rand(-1, 1) * (2.6 - p.crumbleT); py += rand(-1, 1) * (2.6 - p.crumbleT); }
     P.x = px + Math.cos(P.a) * P.r; P.y = py + Math.sin(P.a) * P.r;
     if (P.r < p.r + 5) return die('crash');
-    if (G.auto || (botOn && devMode && !G.stage)) { if (!G.auto) botMark(); aiThink(dt); }
+    if (G.auto) aiThink(dt);
+    else if (botOn && devMode && !G.stage) { botMark(); botThink(dt); }
   } else if (P.state === 'fly') {
     const n = 3, h = dt / n;
     for (let i = 0; i < n && P.state === 'fly'; i++) {
@@ -1096,7 +1160,7 @@ function update(dt) {
     G.rockT -= dt;
     if (G.rockT <= 0 && P.state === 'orbit') {
       G.rockK++; if (G.seed != null) rockRng = mulberry32(hash2(G.seed ^ 0x5bd1e995, G.rockK));
-      G.rockT = Math.max(1.2, rrand(2.4, 4.2) - (G.maxIdx - 18) * 0.03); spawnRock(); }
+      G.rockT = Math.max(1.6, rrand(2.4, 4.2) - 1.3 * ramp(Math.max(0, G.maxIdx - 18))); spawnRock(); }
   }
   for (const r of G.rocks) {
     r.x += r.vx * dt; r.y += r.vy * dt; r.rot += r.vr * dt;
@@ -1131,7 +1195,7 @@ function update(dt) {
   G.holes = G.holes.filter(h => h.y - h.pull < bottom);
 
   G.shake = Math.max(0, G.shake - dt * 40);
-  const th = ZONES[G.zone].hue;
+  const th = zoneAt(G.zone).hue;
   G.hue += (th - G.hue) * Math.min(1, dt * 0.8);
 }
 
@@ -1345,13 +1409,14 @@ function drawPlayer() {
 // The "tap now" signal leads by a human reaction time and only lights when there is margin on both
 // sides, so a player who taps when they see it still lands inside the window.
 const LOCK_OFFSETS = [0.15, 0.2, 0.25]; // tap 0.15-0.25 s after the ring lights still lands
+let PRED_SHIFT = 0;   // while looking ahead, rocks are where they will be by then
 function predictAhead(ahead, T) {
   const P = G.player, p = P.p, save = [P.a, P.r, P.x, P.y, G.time];
   const decaying = p.idx > 0 || G.releases > 0;
   const r = Math.max(p.r + 5, P.r - (decaying ? G.decay * ahead : 0));
   P.a += P.dir * orbitSpeed(p) / r * ahead; P.r = r; G.time += ahead;
   P.x = p.x + Math.cos(P.a) * r; P.y = p.y + Math.sin(P.a) * r;
-  const q = predict(T);
+  PRED_SHIFT = ahead; const q = predict(T); PRED_SHIFT = 0;
   [P.a, P.r, P.x, P.y, G.time] = save;
   return q;
 }
@@ -1441,7 +1506,7 @@ function updateHUD() {
 }
 function showBanner(z) {
   $('bannerEye').textContent = `구역 ${z + 1}`;
-  $('bannerName').textContent = ZONES[z].name;
+  $('bannerName').textContent = zoneAt(z).name;
   const b = $('banner'); b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
 }
 function refreshBest() { $('bestTitle').textContent = best; $('bestHud').textContent = `최고 ${best}`; }
@@ -1464,7 +1529,7 @@ function showOver() {
   $('cause').textContent = CAUSE[G.cause] || CAUSE.drift;
   $('finalScore').textContent = G.score;
   $('bestLine').innerHTML = G.newBest && G.score > 0 ? '<span class="new">신기록</span>' : `최고 기록 ${best}`;
-  $('stZone').textContent = ZONES[G.zone].name;
+  $('stZone').textContent = zoneAt(G.zone).name;
   $('stCombo').textContent = `×${G.maxCombo}`;
   $('stStars').textContent = G.starsGot;
   refreshBest();
@@ -2053,11 +2118,11 @@ function endlessKick() {
 function emPlay(i, t) {
   const bar = Math.floor(i / 16), pos = i % 16, name = EM.bars[bar % 4], ch = EM_CH[name], root = EM_RT[name], bus = em.bus, send = em.send;
   if (pos === 0) {   // the level is read once per bar, so layers come in on the downbeat
-    const z = G && !G.stage && !G.menu ? Math.min(5, G.zone || 0) : em.lvl;
-    if (z > em.lvl && bar > 0) vNoise(bus, t, 1.6, 'highpass', 4500, 0.16, 0.5);
-    em.lvl = z;
+    const zone = G && !G.stage && !G.menu ? (G.zone || 0) : em.zone || 0;
+    if (zone > (em.zone || 0) && bar > 0) vNoise(bus, t, 1.6, 'highpass', 4500, 0.16, 0.5);
+    em.zone = zone; em.lvl = Math.min(5, zone);
   }
-  const L = em.lvl, dark = L >= 5;
+  const L = em.lvl, dark = L >= 5 && (em.zone || 0) % 2 === 1;
   // pad, every bar; darker and closer in the last zone
   if (pos === 0) ch.forEach(m => vTone(bus, t, m - (dark ? 12 : 0), emStep() * 16, 'triangle', dark ? 0.04 : L === 0 ? 0.05 : 0.032, dark ? 900 : 1500, 0.3, send));
   // music box: eighths, sixteenths from zone 4, an octave lower in the deep
