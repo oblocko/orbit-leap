@@ -1495,8 +1495,13 @@ const SBUILD = (() => {
 const FW = 480, TAU = Math.PI * 2;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const angDiff = (a, b) => { let d = (a - b) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
+/* ---- STAGES ----
+   A stage is one definition here (chart, styles, timing, menu island) plus one entry in SONGS (its song,
+   drums, voice, backdrop and colours). Add both, with the same number, and the menu, records, stars,
+   unlocking (finish the stage before) and the developer panel pick it up. */
 const STAGE1 = {
   name: '첫 공전', bpm: 100, endBeat: 128,
+  world: { art: 'dawn', hue: 205, sky: ['#a8dcd9', '#79a9cc', '#3a5688'] },
   early: 0.25, late: 0.28,   // tutorial tolerances: taps further off than this miss
   // tap beats, written as phrases of the melody. Stage 1 is the tutorial: slow, roomy, no fast runs.
   chart: [
@@ -1520,6 +1525,7 @@ const STAGE1 = {
 // the orbit runs backward for one beat, then flips on the beat and swings you round to the release.
 const STAGE2 = {
   name: '스타리버셜', en: 'StarReversal', bpm: 112, endBeat: 136,
+  world: { art: 'twin', hue: 280, sky: ['#d9c8ee', '#a690d0', '#4c3a7a'] },
   early: 0.22, late: 0.25,
   chart: [
     8, 12, 14, 16, 18, 20, 26, 28, 30, 32, 33.5, 35, 36, 38,       // twin stars: the first reversal at 26
@@ -1620,11 +1626,13 @@ function buildStage(def) {
   }
   return { def, beat, planets: ps, total: (ch[n - 1] + ps[n - 1].f) * beat, nodes };
 }
-return { buildStage, STAGE1, STAGE2, angDiff, flightBeats };
+// stages still in the making: shown locked in the menu
+const PLANNED = [{ name: '블랙홀 스윙', world: { art: 'hole', hue: 255, sky: ['#cbbbe8', '#8676bd', '#2c2558'] } }];
+return { buildStage, DEFS: [null, STAGE1, STAGE2], PLANNED, STAGE1, STAGE2, angDiff, flightBeats };
 })();
 
 /* ================= STAGE MODE: a designed level synced to music ================= */
-const STAGE_DEFS = [null, SBUILD.STAGE1, SBUILD.STAGE2];
+const STAGE_DEFS = SBUILD.DEFS, STAGE_COUNT = STAGE_DEFS.length - 1;
 const BUILT = [];
 const built = n => BUILT[n] || (BUILT[n] = SBUILD.buildStage(STAGE_DEFS[n]));
 let STAGE_N = 1, SB = built(1), SBEAT = SB.beat, STEP = SBEAT / 4;
@@ -1650,7 +1658,7 @@ function loadStats(n) {
   if (!st || typeof st !== 'object' || !Array.isArray(st.hist)) st = { tries: 0, best: 0, clears: 0, firstClear: 0, bestPractice: 0, hist: [] };
   return st;
 }
-const STATS = [null, loadStats(1), loadStats(2)];
+const STATS = STAGE_DEFS.map((d, n) => n ? loadStats(n) : null);
 let stats1 = STATS[1];   // the stats of the stage being played
 const saveStats1 = () => store.set('orbit.stage' + STAGE_N, stats1);
 let STG = null;
@@ -1662,8 +1670,12 @@ let STAGE_EARLY = SB.def.early ?? 0.2;   // a release earlier than this before t
 // Practice: the whole song runs slower, a checkpoint every fourth tap, roomier timing, a stronger guide, no records.
 const PRACTICE = { rate: 0.8, every: 4, early: 0.34, late: 0.38, guide: 2.2 };
 let PRACTICE_CPS = SB.def.chart.filter((b, i) => i > 0 && i % PRACTICE.every === 0);
-const tolEarly = () => STG && STG.practice ? PRACTICE.early : STAGE_EARLY;
-const tolLate = () => STG && STG.practice ? PRACTICE.late : STAGE_LATE;
+/* First steps: until Stage 1 has been finished once, its first few taps teach the timing without words.
+   A ring closes onto the release arrow, two soft ticks count in, and the timing is forgiving. */
+const LEARN = { taps: 4, early: 0.4, late: 0.42, guide: 2.2 };
+const learning = () => !!(STG && STG.learn && G && G.stage && G.stage.k < LEARN.taps);
+const tolEarly = () => learning() ? LEARN.early : STG && STG.practice ? PRACTICE.early : STAGE_EARLY;
+const tolLate = () => learning() ? LEARN.late : STG && STG.practice ? PRACTICE.late : STAGE_LATE;
 const playRate = () => STG && STG.practice && mode === 'stage' ? PRACTICE.rate : 1;
 const HINT_STAGE = '링이 목표 고리에 겹칠 때 탭하세요. 음악의 박자에 맞춰져 있어요';
 const HINT_REV = '이 행성은 한 박자 뒤에 방향이 뒤집혀요. 뒤집힌 다음 화살표에서 탭하세요';
@@ -1960,10 +1972,25 @@ function useStage(n) {
   PRACTICE_CPS = SB.def.chart.filter((b, i) => i > 0 && i % PRACTICE.every === 0);
   TAPS = new Set(SB.def.chart.map(b => Math.round(b * 4)));
   REVSTEPS = new Set(SB.planets.filter(p => p.revT).map(p => Math.round(p.revT / SBEAT * 4)));
+  buildLearnTicks();
   MELODY = SONG.melody();
   stats1 = STATS[n];
 }
 useStage(1);
+// the count-in ticks before the first taps: two beats and one beat ahead, when there is room
+var LEARN_TICKS = new Map();   // var: useStage() fills it before this line runs
+function buildLearnTicks() {
+  LEARN_TICKS = new Map(); const ch = SB.def.chart;
+  for (let k = 0; k < Math.min(LEARN.taps, ch.length); k++) for (const ahead of [2, 1]) {
+    const b = ch[k] - ahead; if (b > (k ? ch[k - 1] : 0) + 0.01) LEARN_TICKS.set(Math.round(b * 4), ahead);
+  }
+}
+function learnTick(bus, t, ahead) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(ahead === 1 ? 1568 : 1319, t);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+  o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.14);
+}
 function schedule() {
   if (!mus || mus.noAudio) return;
   const horizon = AC.currentTime + 0.15;
@@ -1974,6 +2001,7 @@ function schedule() {
     // a sound started at the tap would reach the ear one output latency late and drag behind the band.
     // If the run fails, musicStop() silences the voice before the note is heard.
     if (mus.voice && TAPS.has(i)) { const mel = MELODY.get(i); if (mel && !mel.pickup) voiceNote(t, mel.m, mel.dur, SONG.voice(i / 4), i / 4); }
+    if (STG && STG.learn && LEARN_TICKS.has(i)) learnTick(mus.bus, t, LEARN_TICKS.get(i));
     mus.next++;
   }
 }
@@ -2048,7 +2076,7 @@ function startStage(practice, n = STAGE_N) {
   for (const id of ['title', 'over', 'clear']) $(id).hidden = true;
   $('hud').hidden = true; $('bestHud').hidden = true; $('stageHud').hidden = false; $('menuBtn').hidden = false;
   $('banner').classList.remove('show');
-  STG = { practice: !!practice, attempts: 0, cpBeat: 0, n, revHinted: false };
+  STG = { practice: !!practice, attempts: 0, cpBeat: 0, n, revHinted: false, learn: n === 1 && !practice && !STATS[1].clears };
   stageRestart(true);
 }
 function stageRestart(count, opt = {}) {
@@ -2088,15 +2116,20 @@ function stagePlace(t) {
   P.a = th; P.r = r; P.dir = spinDir(p, t); if (p.v) G.speed = p.v;
   P.x = p.x + Math.cos(th) * r; P.y = p.y + Math.sin(th) * r;
 }
-function stagePress() {
+function stagePress(forcedDelta) {
   const s = G.stage, P = G.player;
   if (s.cd) return;
   if (P.state === 'dead') { if (s.deadT > 0.25) stageRestart(true); return; }
-  if (P.state !== 'orbit' || P.p.goal || s.guard > 0) return;
+  if (P.state !== 'orbit' || P.p.goal || s.guard > 0 || (s.pending != null && forcedDelta == null)) return;
   const t = songTime(), p = P.p;
+  // first steps: an early tap is remembered and the comet leaves from the arrow on the beat (the judgement still says early)
+  if (forcedDelta == null && learning()) {
+    const d = t - p.tRel;
+    if (d < -0.03 && d >= -tolEarly()) { s.pending = d; s.rings.push({ x: P.x, y: P.y, r: 6, grow: 90, life: 0.3, max: 0.3, col: '127,227,255', w: 2.5 }); if (s.hint) { s.hint = false; $('hint').hidden = true; } return; }
+  }
   stagePlace(t);
   const hx = -Math.sin(P.a) * P.dir, hy = Math.cos(P.a) * P.dir;
-  s.tr = t; s.ft = t; s.px = P.x; s.py = P.y; s.speedNow = p.v; s.f = p.f; s.vx = hx * p.v; s.vy = hy * p.v; s.delta = t - p.tRel;
+  s.tr = t; s.ft = t; s.px = P.x; s.py = P.y; s.speedNow = p.v; s.f = p.f; s.vx = hx * p.v; s.vy = hy * p.v; s.delta = forcedDelta != null ? forcedDelta : t - p.tRel;
   s.voidShot = s.delta < -tolEarly();
   if (s.voidShot) { tapClick(false); if (mus && mus.voice && AC) mus.voice.gain.setTargetAtTime(0, AC.currentTime, 0.01); }   // a failed tap must not ring its note
   else playerNote(s.k, s.delta);
@@ -2538,7 +2571,7 @@ $('resetRec').addEventListener('click', () => {
   const b = $('resetRec');
   if (performance.now() - resetArm > 3000) { resetArm = performance.now(); b.classList.add('armed'); b.textContent = '한 번 더 누르면 모든 기록이 지워져요';
     setTimeout(() => { if (performance.now() - resetArm >= 2900) { b.classList.remove('armed'); b.textContent = '기록 초기화'; } }, 3000); return; }
-  for (const k of ['orbit.stage1', 'orbit.stage2', 'orbit.best', 'orbit.plays']) { try { localStorage.removeItem(k); } catch (e) {} }
+  for (const k of [...STAGE_DEFS.slice(1).map((d, i) => 'orbit.stage' + (i + 1)), 'orbit.best', 'orbit.plays']) { try { localStorage.removeItem(k); } catch (e) {} }
   location.reload();
 });
 /* ---- sync calibration ----
@@ -2673,6 +2706,8 @@ function updateStage(dt) {
     G.shake = Math.max(G.shake, reduceMotion ? 0 : 3); s.flipFlash = 1; buzz(8);
   }
   s.flipFlash = Math.max(0, (s.flipFlash || 0) - dt * 3);
+  // a remembered early tap (first steps) leaves exactly on the beat
+  if (!s.cleared && P.state === 'orbit' && s.pending != null && t >= P.p.tRel) { const d = s.pending; s.pending = null; stagePress(d); }
   if (s.cleared) stageOutro(dt);
   else if (P.state === 'orbit') {
     stagePlace(t);
@@ -2685,7 +2720,7 @@ function updateStage(dt) {
     while (rem > 0) {
       const h = Math.min(rem, 1 / 120); rem -= h;
       const want = Math.atan2(tgt.y - s.py, tgt.x - s.px), have = Math.atan2(s.vy, s.vx);
-      const g = s.voidShot ? 0 : STG.practice ? PRACTICE.guide : STAGE_GUIDE;
+      const g = s.voidShot ? 0 : learning() ? LEARN.guide : STG.practice ? PRACTICE.guide : STAGE_GUIDE;
       const turn = clamp(SBUILD.angDiff(want, have), -g * h, g * h), nh = have + turn;
       s.vx = Math.cos(nh) * s.speedNow; s.vy = Math.sin(nh) * s.speedNow;
       s.px += s.vx * h; s.py += s.vy * h;
@@ -3036,6 +3071,17 @@ function drawStageGuides() {
     ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(-5, -8); ctx.lineTo(-1, 0); ctx.lineTo(-5, 8); ctx.closePath(); ctx.fill();
     ctx.restore();
   }
+  // first steps: a gold ring closes onto the release arrow and meets it exactly on the tap
+  if (learning() && lead > -0.12 && lead < 2.2) {
+    const gx = p.x + Math.cos(relA) * p.rho, gy = p.y + Math.sin(relA) * p.rho, u = clamp(lead / 2, 0, 1);
+    const rr = 15 + 78 * u, al = 0.35 + 0.6 * (1 - u);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = `rgba(255,214,140,${al * 0.35})`; ctx.lineWidth = 12; ctx.beginPath(); ctx.arc(gx, gy, rr, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = `rgba(255,226,170,${al})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(gx, gy, rr, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,240,210,0.5)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(gx, gy, 15, 0, TAU); ctx.stroke();
+    if (Math.abs(lead) < 0.1) { const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, 34); g.addColorStop(0, 'rgba(255,236,190,0.8)'); g.addColorStop(1, 'rgba(255,236,190,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(gx, gy, 34, 0, TAU); ctx.fill(); }
+    ctx.restore();
+  }
   // approach ring: closes onto the target ring exactly on the release beat
   if (tgt && lead >= -0.15 && lead <= 2) {
     const k = Math.max(0, lead) / 2, rr = tgt.R + k * 80;
@@ -3072,10 +3118,14 @@ document.addEventListener('visibilitychange', () => {
 /* ================= MAIN MENU: a lobby with tabs, floating 3D islands for the stages ================= */
 const fmtLen = sec => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
 const HOME_SKY = ['#a6dad6', '#79acc6', '#3c5b8c'];
+const stageDone = n => STATS[n].clears > 0 || STATS[n].bestPractice >= 100;
 const WORLDS = [
-  { kind: 'stage', n: 1, name: STAGE_DEFS[1].name, open: true, diff: 1, art: 'dawn', hue: 205, sky: ['#a8dcd9', '#79a9cc', '#3a5688'] },
-  { kind: 'stage', n: 2, name: STAGE_DEFS[2].name, get open() { const o = devLock(2); return o ? o === 'open' : STATS[1].clears > 0 || STATS[1].bestPractice >= 100; }, needs: '스테이지 1을 완주하면 열려요', diff: 2, art: 'twin', hue: 280, sky: ['#d9c8ee', '#a690d0', '#4c3a7a'] },
-  { kind: 'stage', n: 3, name: '블랙홀 스윙', open: false, diff: 3, art: 'hole', hue: 255, sky: ['#cbbbe8', '#8676bd', '#2c2558'] },
+  ...STAGE_DEFS.slice(1).map((d, i) => { const n = i + 1; return {
+    kind: 'stage', n, name: d.name, diff: n, ...d.world,
+    // the first stage is always open; each later one opens when the one before is finished
+    get open() { if (n === 1) return true; const o = devLock(n); return o ? o === 'open' : stageDone(n - 1); },
+    needs: n > 1 ? `스테이지 ${n - 1}을 완주하면 열려요` : '' }; }),
+  ...SBUILD.PLANNED.map((d, i) => ({ kind: 'stage', n: STAGE_COUNT + 1 + i, name: d.name, open: false, diff: STAGE_COUNT + 1 + i, ...d.world })),
   { kind: 'endless', name: '무한 궤도', open: true, art: 'endless', hue: 222, sky: ['#b0cdf2', '#7193d3', '#2e4182'] },
 ];
 let menuSel = 0, menuTab = 'home', menuDrag = null, menuSlide = 0;
@@ -3148,7 +3198,7 @@ function setDevMode(on) {
 }
 const practiceOn = () => $('practiceChk').getAttribute('aria-pressed') === 'true';
 const gradeStars = g => ({ S: 3, A: 2, B: 1, C: 1 })[g] || 0;
-const totalStars = () => gradeStars(STATS[1].bestGrade) + gradeStars(STATS[2].bestGrade);
+const totalStars = () => STATS.reduce((a, st) => a + (st ? gradeStars(st.bestGrade) : 0), 0);
 // "tap to start" on the home screen: the newest stage that is open and not yet cleared, else the newest open one
 function homeStage() { const open = WORLDS.filter(w => w.kind === 'stage' && w.open); const fresh = open.find(w => !STATS[w.n].clears); return (fresh || open[open.length - 1]).n; }
 // The phone's status bar takes its colour from the page. Keep telling it the colour at the very top of the
@@ -3209,14 +3259,14 @@ function refreshMenu() {
     for (const l of lines) { const p = document.createElement('p'); p.textContent = l; el.appendChild(p); }
     list.appendChild(el);
   };
-  for (const n of [1, 2]) {
+  for (let n = 1; n <= STAGE_COUNT; n++) {
     const st = STATS[n], W = WORLDS[n - 1];
     card(`스테이지 ${n} · ${STAGE_DEFS[n].name}`, st.tries ? `${st.best}%` : '–', st.tries
       ? [`등급 ${st.bestGrade || '–'}${st.bestAcc ? ` · 정확도 ${(st.bestAcc * 100).toFixed(1)}%` : ''}`, `시도 ${st.tries}회 · 완주 ${st.clears}회${st.firstClear ? ` · 첫 완주까지 ${st.firstClear}회` : ''}`]
       : [W.open ? '아직 도전 전이에요' : (W.needs || '잠겨 있어요')]);
   }
   card('무한 궤도', `${best}점`, [`플레이 ${endlessPlays}판`]);
-  card('모은 별', `${totalStars()} / 6`, ['스테이지 등급에 따라 별을 모아요. S 등급이면 별 3개']);
+  card('모은 별', `${totalStars()} / ${STAGE_COUNT * 3}`, ['스테이지 등급에 따라 별을 모아요. S 등급이면 별 3개']);
 }
 function refreshStageTitle() { refreshMenu(); }
 function menuGo(d) {
