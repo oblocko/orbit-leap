@@ -57,6 +57,15 @@ The third stage (124 BPM), unlocked by finishing Stage 2. A tech/core song with 
 - **Reversals:** Stage 2's reversing planets come back.
 - **Ending:** past the last drop, you escape on a bright F# major chord.
 
+## Stage 4 · PrismWarp (프리즘워프)
+
+The fourth stage (172 BPM), unlocked by finishing Stage 3. A drum & bass song with taps mostly two beats apart, so the rhythm is easy. The challenge is reading where the next planet will come from.
+
+- **Warp gates:** halfway through some flights there is a ring of light (the entrance). Fly in and you come out of the **exit ring of the same colour**, somewhere else and heading another way, and the next planet catches you. The exit's arrow points to the next planet. The first two gates are close; later ones throw you farther and turn you harder.
+- **Spectrum · White light:** the half-time part and the bright major-key part slow down to wide orbits four beats apart.
+- **Warp drop:** the drops mix in off-beat taps 1.5 beats apart on the kick, and every gate rings out in the song as you pass it.
+- **Ending:** after the last spectrum, the rainbow closes on a D major chord.
+
 ### Practice mode
 
 Turn it on in the stage select screen. It works on every stage.

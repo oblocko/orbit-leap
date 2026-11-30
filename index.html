@@ -672,6 +672,7 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
       <dt>박자</dt><dd>다음 고리로 날아갈 순간이 음악의 멜로디에 맞춰져 있어요. 성공한 탭이 곡을 연주합니다</dd>
       <dt>다가오는 링</dt><dd>궤도 위 점을 따라가다 화살표에서, 링이 목표 고리에 겹칠 때 누르세요. 너무 일찍 누르면 실패해요</dd>
       <dt>스윙</dt><dd>스테이지 3의 블랙홀 행성은 착지 후 한 박자 뒤에 두 배 속도로 휘감겨요. 빨라진 다음 화살표에서 누르세요</dd>
+      <dt>워프</dt><dd>스테이지 4의 빛의 고리로 들어가면 같은 색의 출구 고리로 나와요. 출구의 화살표가 다음 행성을 가리켜요</dd>
       <dt>역회전</dt><dd>스테이지 2의 분홍 화살표가 감긴 행성은 착지 후 한 박자 뒤에 방향이 뒤집혀요. 뒤집힌 다음 화살표에서 누르세요</dd>
       <dt>실패하면</dt><dd>바로 처음부터 다시. 연습 모드는 체크포인트에서 다시 시작해요</dd>
       <dt>무한 모드</dt><dd>음악 없이 끝없이 이어지는 궤도. 표면 가까이 붙잡히면 완벽 콤보가 쌓여요</dd>
@@ -1106,7 +1107,24 @@ const EN = {
 "아이폰은 홈 화면에 추가한 뒤 그 아이콘으로 열어야 알림을 받을 수 있어요": "On iPhone, add the game to your home screen and open it from that icon to get notifications",
 "이 브라우저는 알림을 지원하지 않아요": "This browser does not support notifications",
 "알림이 막혀 있어요. 브라우저 설정에서 이 사이트의 알림을 허용해 주세요": "Notifications are blocked. Allow them for this site in your browser settings",
-"알림을 켜지 못했어요. 잠시 뒤 다시 해 주세요": "Could not turn on notifications. Please try again in a moment"
+"알림을 켜지 못했어요. 잠시 뒤 다시 해 주세요": "Could not turn on notifications. Please try again in a moment",
+"프리즘워프": "PrismWarp",
+"프리즘": "Prism",
+"굴절": "Refraction",
+"분광": "Spectrum",
+"가속": "Acceleration",
+"워프 드롭": "Warp Drop",
+"백색광": "White Light",
+"마지막 분광": "Last Spectrum",
+"무지개 끝": "End of the Rainbow",
+"빛의 고리로 들어가면 짝이 되는 고리에서 나와요. 출구의 화살표가 다음 행성을 가리켜요": "Fly into a ring of light and you come out of its twin. The arrow at the exit points to the next planet",
+"무지개 너머": "Over the Rainbow",
+"프리즘워프를 완주하기": "Finish PrismWarp",
+"워프 항법사": "Warp Navigator",
+"워프 게이트를 지나 완벽 10번": "10 perfects through warp gates",
+"프리즘 혜성": "Prism Comet",
+"워프": "Warp",
+"스테이지 4의 빛의 고리로 들어가면 같은 색의 출구 고리로 나와요. 출구의 화살표가 다음 행성을 가리켜요": "In Stage 4, fly into a ring of light and you come out of the exit ring of the same colour. The exit's arrow points to the next planet",
 };
 function T(s, ...v) {
   if (typeof s === 'string') return LANG === 'en' && EN[s] != null ? EN[s] : s;
@@ -1914,6 +1932,7 @@ const SKINS = [
   { id: 'rose', name: T('장미 혜성'), trail: [328, 352], head: '#fff0f5', glow: [255, 140, 180], need: { stars: 4 } },
   { id: 'ice', name: T('결정 혜성'), trail: [188, 212], head: '#ffffff', glow: [170, 240, 255], need: { gems: 3 } },
   { id: 'void', name: T('블랙홀 혜성'), trail: [262, 292], head: '#14081f', ring: true, glow: [190, 150, 255], need: { clear: 3 } },
+  { id: 'prism', name: T('프리즘 혜성'), prism: true, head: '#ffffff', glow: [190, 250, 255], need: { clear: 4 } },
   { id: 'aurora', name: T('오로라 혜성'), aurora: true, head: '#eafff2', glow: [120, 255, 170], need: { gems: 6 } },
   { id: 'infinite', name: T('무한 혜성'), trail: [180, 320], head: '#f4fbff', glow: [160, 200, 255], need: { endless: 100 } },
   { id: 'nova', name: T('초신성'), trail: [42, 58], head: '#ffffff', glow: [255, 240, 200], long: true, need: { stars: 9 } },
@@ -1962,6 +1981,18 @@ function drawComet(c, tr, x, y, sk, alive, t) {
         c.strokeStyle = g; c.lineWidth = 1.6; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x + p.nx * h * 2.4, p.y + p.ny * h * 2.4); c.stroke();
       }
     }
+  } else if (sk.prism) {
+    // white at the head, splitting into six coloured strands that fan apart toward the tail, like light out of a prism
+    for (let i = 1; i < n; i++) {
+      const k = i / n, x0 = tr[i * 2 - 2], y0 = tr[i * 2 - 1], x1 = tr[i * 2], y1 = tr[i * 2 + 1];
+      const dl = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / dl, ny = (x1 - x0) / dl, spread = (1 - k) * 2.6;
+      if (k > 0.72) { c.strokeStyle = `rgba(255,255,255,${(k - 0.72) * 2.6})`; c.lineWidth = 2 + k * 4; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); }
+      for (let j = 0; j < 6; j++) {
+        const o = (j - 2.5) * spread, o0 = (j - 2.5) * (spread + 2.6 / n);
+        c.strokeStyle = `hsla(${j * 52},100%,66%,${k * 0.6})`; c.lineWidth = 0.6 + k * 1.8;
+        c.beginPath(); c.moveTo(x0 + nx * o0, y0 + ny * o0); c.lineTo(x1 + nx * o, y1 + ny * o); c.stroke();
+      }
+    }
   } else for (let i = 1; i < n; i++) {
     const k = i / n, hue = sk.rainbow ? (t * 140 + i * 9) % 360 : sk.trail[0] + k * (sk.trail[1] - sk.trail[0]);
     c.strokeStyle = `hsla(${hue},100%,${55 + k * 20}%,${k * 0.75})`; c.lineWidth = 0.5 + k * (sk.long ? 7 : 6);
@@ -1983,7 +2014,7 @@ function drawComet(c, tr, x, y, sk, alive, t) {
     if (sk.ring) { c.strokeStyle = `rgba(${sk.glow.join(',')},0.95)`; c.lineWidth = 1.6; c.beginPath(); c.arc(x, y, 6, 0, TAU); c.stroke(); }
   }
 }
-/* ---- achievements: 25 goals on seven branches, drawn as a mind map of planets (records tab → 업적) ---- */
+/* ---- achievements: 27 goals on seven branches, drawn as a mind map of planets (records tab → 업적) ---- */
 const ACH_BRANCH = [
   { id: 'journey', name: T('여정'), col: '#7fd6c8' }, { id: 'precise', name: T('정확'), col: '#ffd27a' },
   { id: 'fever', name: T('피버'), col: '#ff9fb5' }, { id: 'gems', name: T('결정'), col: '#9fdcff' },
@@ -2002,6 +2033,7 @@ const ACH = [
   { id: 'clear1', b: 'journey', name: T('첫 궤도'), desc: T('첫 공전을 완주하기'), p: () => [STATS[1].clears ? 1 : 0, 1] },
   { id: 'clear2', b: 'journey', name: T('별을 뒤집다'), desc: T('스타리버셜을 완주하기'), p: () => [STATS[2].clears ? 1 : 0, 1] },
   { id: 'clear3', b: 'journey', name: T('중력의 새총'), desc: T('그래비슬링을 완주하기'), p: () => [STATS[3].clears ? 1 : 0, 1] },
+  { id: 'clear4', b: 'journey', name: T('무지개 너머'), desc: T('프리즘워프를 완주하기'), p: () => [STATS[4].clears ? 1 : 0, 1] },
   { id: 'clearAll', b: 'journey', name: T('모든 궤도'), desc: T('모든 스테이지를 완주하기'), p: () => [STATS.filter((st, n) => n && st.clears).length, STAGE_COUNT] },
   { id: 'rankS', b: 'precise', name: T('첫 S'), desc: T('아무 스테이지에서 S 등급 받기'), p: () => [anyStage(st => st.bestGrade === 'S') ? 1 : 0, 1] },
   { id: 'rankAllS', b: 'precise', name: T('완벽한 항해'), desc: T('모든 스테이지에서 S 등급 받기'), p: () => [STATS.filter((st, n) => n && st.bestGrade === 'S').length, STAGE_COUNT] },
@@ -2022,6 +2054,7 @@ const ACH = [
   { id: 'skinAll', b: 'comets', name: T('혜성 박물관'), desc: T('혜성 모두 열기'), p: () => [SKINS.filter(skinOpen).length, SKINS.length] },
   { id: 'rev10', b: 'grit', name: T('되감기 달인'), desc: T('역회전 행성에서 완벽 10번'), p: () => [achC('rev'), 10] },
   { id: 'swing10', b: 'grit', name: T('중력 조련사'), desc: T('블랙홀 스윙에서 완벽 10번'), p: () => [achC('swing'), 10] },
+  { id: 'warp10', b: 'grit', name: T('워프 항법사'), desc: T('워프 게이트를 지나 완벽 10번'), p: () => [achC('warp'), 10] },
   { id: 'tries50', b: 'grit', name: T('포기하지 않는 혜성'), desc: T('스테이지에 50번 도전하기'), p: () => [Math.min(50, totalTries()), 50] },
   { id: 'practice', b: 'grit', name: T('연습의 별'), desc: T('연습 모드로 완주하기'), p: () => [anyStage(st => st.bestPractice >= 100) ? 1 : 0, 1] },
 ];
@@ -2123,6 +2156,7 @@ const LANDS = [
   { id: 'infinity', name: T('무한 고리'), col: '#8fb4ff', ach: 'end100' },
   { id: 'nova', name: T('초신성'), col: '#fff1c4', ach: 'rankAllS' },
   { id: 'stars', name: T('별빛'), col: '#ffffff', ach: 'clearAll' },
+  { id: 'spectrum', name: T('분광'), col: '#b4f4ff', ach: 'clear4' },
 ];
 let landId = store.get('orbit.land', 'dust');
 const landOpen = L => !L.ach || !!ACHS.got[L.ach];
@@ -2214,6 +2248,18 @@ function drawFx(c, f, age) {
     for (let i = 0; i < 16; i++) { const an = r(i, TAU), d = ease * (40 + r(i + 2, 40)) * s, l = 10 * s * (1 - u);
       c.strokeStyle = `rgba(255,${210 + (i % 3) * 15},150,${fade})`; c.lineWidth = 1.6; c.beginPath();
       c.moveTo(x + Math.cos(an) * d, y + Math.sin(an) * d); c.lineTo(x + Math.cos(an) * (d - l), y + Math.sin(an) * (d - l)); c.stroke(); }
+  } else if (f.k === 'spectrum') {
+    // a white flash goes into a small turning prism and comes out as six coloured rays, then the colours drift apart
+    glow(x, y, 30 * s * (1 - u * 0.4), '255,255,255', 0.55 * fade);
+    const rot = f.seed + age * 1.6, P = (8 + ease * 10) * s;
+    c.strokeStyle = `rgba(235,252,255,${0.9 * fade})`; c.lineWidth = 1.8; c.beginPath();
+    for (let q = 0; q < 3; q++) { const aa = rot + q * TAU / 3; q ? c.lineTo(x + Math.cos(aa) * P, y + Math.sin(aa) * P) : c.moveTo(x + Math.cos(aa) * P, y + Math.sin(aa) * P); } c.closePath(); c.stroke();
+    for (let i = 0; i < 6; i++) {
+      const an = f.seed * 0.7 + i * TAU / 6 + u * 0.4, d0 = P * 1.1, d1 = d0 + ease * 36 * s;
+      c.strokeStyle = `hsla(${i * 52},100%,70%,${0.85 * fade})`; c.lineWidth = 2.6 * (1 - u * 0.5);
+      c.beginPath(); c.moveTo(x + Math.cos(an) * d0, y + Math.sin(an) * d0); c.lineTo(x + Math.cos(an) * d1, y + Math.sin(an) * d1); c.stroke();
+      glow(x + Math.cos(an) * d1, y + Math.sin(an) * d1, 7 * s, `${i < 2 ? '255,170,190' : i < 4 ? '190,255,200' : '170,210,255'}`, 0.6 * fade);
+    }
   } else if (f.k === 'stars') {
     // a scatter of little stars in pastel light, turning, with twinkles
     glow(x, y, 28 * s, '255,255,255', 0.35 * fade);
@@ -2504,6 +2550,19 @@ const STAGE2 = {
 const REVPRE = 1;   // beats a reversing planet runs backward after the landing
 const SWPRE = 1;    // beats a black hole planet turns at its normal speed before it swings at double speed
 const flightBeats = (gap, lapNext) => lapNext ? 1 : gap >= 4 ? 2 : gap >= 3 ? 1.5 : gap >= 2 ? 1 : gap >= 1.5 ? 0.75 : 0.5;
+/* Warp gates (stage 4): halfway through a flight the comet enters a gate and leaves its twin somewhere else.
+   The jump is a rigid move: whatever is off about the flight going in (a little early, a little wide) comes out
+   the same way, turned with the gate. */
+const WARP_GATE = 30;   // gate radius: the comet must pass within this of the entrance's centre
+const warpTurn = W => W.hb - W.ha;
+function warpThrough(W, x, y) {   // a point (or a velocity, with W.ax = W.ay = W.bx = W.by = 0) through the gate
+  const d = warpTurn(W), c = Math.cos(d), sn = Math.sin(d), rx = x - W.ax, ry = y - W.ay;
+  return { x: W.bx + rx * c - ry * sn, y: W.by + rx * sn + ry * c };
+}
+function warpBack(W, x, y) {      // where a point past the exit sits, seen from the entrance side
+  const d = -warpTurn(W), c = Math.cos(d), sn = Math.sin(d), rx = x - W.bx, ry = y - W.by;
+  return { x: W.ax + rx * c - ry * sn, y: W.ay + rx * sn + ry * c };
+}
 function buildStage(def) {
   const beat = 60 / def.bpm, ch = def.chart, n = ch.length, st = def.styles || {};
   const has = (tag, b) => (st[tag] || []).includes(b);
@@ -2522,18 +2581,36 @@ function buildStage(def) {
     const cur = ps[k], last = k === n - 1, bNext = last ? null : ch[k + 1];
     const rx = cur.x + Math.cos(cur.thRel) * cur.rho, ry = cur.y + Math.sin(cur.thRel) * cur.rho;
     const ux = Math.cos(heading), uy = Math.sin(heading), out = [];
-    const thIn = heading + Math.PI;
     const rhos = last ? [68] : has('swing', bNext) ? [44, 48, 52] : has('big', bNext) ? [92, 86] : has('small', bNext) ? [40, 44] : [52, 60, 68, 76];
     const dirs = last ? [1] : has('flip', bNext) ? [-cur.dir] : [1, -1];
     const lap = !last && has('lap', bNext), rev = !last && has('rev', bNext), swing = !last && has('swing', bNext);
     const nextHop = last ? null : hop(k + 1);
-    for (const dir of dirs) for (const rho of rhos) {
-      const R = rho + RING, D = cur.fly + R, cx = rx + ux * D, cy = ry + uy * D;
+    // where the rest of the flight starts: the release point, or the exit of a warp gate halfway along
+    const starts = [{ sx: rx, sy: ry, h: heading, len: cur.fly, pen: 0, warp: null }];
+    if (has('warp', ch[k])) {
+      starts.length = 0;
+      const ax = rx + ux * cur.fly / 2, ay = ry + uy * cur.fly / 2, wi = st.warp.indexOf(ch[k]);
+      for (const bx of [70, 130, 190, 250, 310, 370, 410]) for (const dy of [-150, -210, -270, -330]) for (const dh of [0, 0.5, -0.5, 0.9, -0.9]) {
+        const by = ay + dy, jump = Math.abs(bx - ax);
+        if (jump < 60) continue;
+        let ok = true;
+        for (let j = 0; j <= k && ok; j++) { const q = ps[j]; if (Math.hypot(bx - q.x, by - q.y) < q.R + 34) ok = false; }
+        if (!ok) continue;
+        // the first two gates throw the comet a short way and keep its heading, later ones across the screen and turned
+        const pen = wi < 2 ? Math.abs(jump - 120) / 120 + Math.abs(dh) * 2 + (dy < -210 ? 0.4 : 0) : Math.max(0, 1 - jump / 260) + (dh === 0 ? 0.6 : 0) + (wi % 2 ? (dh > 0) - (dh < 0) : (dh < 0) - (dh > 0)) * 0.3;
+        const far = [-150, -150, -210, -210, -270, -210, -270, -330, -270, -330][Math.min(wi, 9)];   // later gates throw farther
+        starts.push({ sx: bx, sy: by, h: -Math.PI / 2 + dh, len: cur.fly / 2, pen: pen + Math.abs(dy - far) / 200, warp: { ax, ay, bx, by, ha: heading, hb: -Math.PI / 2 + dh } });
+      }
+      starts.sort((a, b) => a.pen - b.pen); starts.length = Math.min(starts.length, 24);
+    }
+    for (const S of starts) for (const dir of dirs) for (const rho of rhos) {
+      const R = rho + RING, D = S.len + R, cx = S.sx + Math.cos(S.h) * D, cy = S.sy + Math.sin(S.h) * D, thIn = S.h + Math.PI;
       if (cx < R + EDGE || cx > FW - R - EDGE) continue;
       let ok = true;
       for (let j = 0; j < k && ok; j++) { const q = ps[j]; if (Math.hypot(cx - q.x, cy - q.y) < R + q.R + 20) ok = false; }
+      if (S.warp && Math.hypot(cx - S.warp.ax, cy - S.warp.ay) < R + 30) ok = false;
       if (!ok) continue;
-      if (last) { out.push({ score: 0, dir, rho, w: 1.8, cx, cy, thIn, thRel: null, hOut: heading }); continue; }
+      if (last) { out.push({ score: S.pen, dir, rho, w: 1.8, cx, cy, thIn, thRel: null, hOut: S.h, warp: S.warp }); continue; }
       // time on the new planet, from landing to its tap. A reversing planet first runs back for REVPRE beats,
       // which the forward swing has to win back, so the net sweep is shorter.
       // a swing turns at w for SWPRE beats and at 2w after: the same sweep as w over (time on planet + time after the swing)
@@ -2553,7 +2630,7 @@ function buildStage(def) {
         const thRel = thIn + dir * w * Tw, hOut = thRel + dir * Math.PI / 2;
         const nx = cx + Math.cos(thRel) * rho + Math.cos(hOut) * (nextHop.fly + 96);
         if (nx < 96 + EDGE || nx > FW - 96 - EDGE) continue;
-        out.push({ score: Math.abs(off) + 0.12 * (w - wMin) + 0.003 * Math.abs(rho - 64), dir, rho, w, cx, cy, thIn, thRel, hOut });
+        out.push({ score: S.pen + Math.abs(off) + 0.12 * (w - wMin) + 0.003 * Math.abs(rho - 64), dir, rho, w, cx, cy, thIn, thRel, hOut, warp: S.warp });
       }
     }
     return out.sort((a, b) => a.score - b.score);
@@ -2563,7 +2640,7 @@ function buildStage(def) {
     if (++nodes > 400000) return false;
     for (const c of cands(k, heading).slice(0, 10)) {
       const p = mk(c.cx, c.cy, c.rho, c.dir); p.omega = c.w;
-      p.thIn = c.thIn; p.tc = (ch[k] + ps[k].f) * beat;
+      p.thIn = c.thIn; p.tc = (ch[k] + ps[k].f) * beat; ps[k].warp = c.warp || null;
       if (k < n - 1) { p.tRel = ch[k + 1] * beat; p.thRel = c.thRel; Object.assign(p, hop(k + 1)); p.lap = has('lap', ch[k + 1]); if (has('rev', ch[k + 1])) p.revT = p.tc + REVPRE * beat; if (has('swing', ch[k + 1])) p.swT = p.tc + SWPRE * beat; } else p.goal = true;
       ps.push(p);
       if (dfs(k + 1, c.hOut)) return true;
@@ -2574,11 +2651,13 @@ function buildStage(def) {
   if (!dfs(0, -Math.PI / 2)) throw new Error('stage could not be placed (' + nodes + ' nodes)');
   for (let k = 0; k < n; k++) {
     const a = ps[k], b = ps[k + 1]; let lo = null, hi = null;
+    const W = a.warp, tb = W ? warpBack(W, b.x, b.y) : b;
     for (let d = -0.35; d <= 0.35001; d += 0.005) {
       const th = a.thRel + a.dir * a.omega * (a.swT ? 2 : 1) * d, px = a.x + Math.cos(th) * a.rho, py = a.y + Math.sin(th) * a.rho;
       const hx = Math.cos(th + a.dir * Math.PI / 2), hy = Math.sin(th + a.dir * Math.PI / 2);
-      const wx = b.x - px, wy = b.y - py, along = wx * hx + wy * hy, perp2 = wx * wx + wy * wy - along * along;
-      const okk = along > 0 && perp2 < b.R * b.R && (along - Math.sqrt(b.R * b.R - perp2)) <= a.v * (a.f * beat + 0.3);
+      const wx = tb.x - px, wy = tb.y - py, along = wx * hx + wy * hy, perp2 = wx * wx + wy * wy - along * along;
+      const gx = W ? W.ax - px : 0, gy = W ? W.ay - py : 0, gAlong = gx * hx + gy * hy, gPerp2 = gx * gx + gy * gy - gAlong * gAlong;
+      const okk = along > 0 && perp2 < b.R * b.R && (along - Math.sqrt(b.R * b.R - perp2)) <= a.v * (a.f * beat + 0.3) && (!W || (gAlong > 0 && gPerp2 < WARP_GATE * WARP_GATE));
       if (okk) { if (lo === null) lo = d; hi = d; }
     }
     a.win = [lo, hi];
@@ -2609,9 +2688,36 @@ const STAGE3 = {
   },
   gems: [44, 85, 132],
 };
+// Stage 4: PrismWarp (프리즘워프). Liquid into neuro drum & bass at 172 BPM. The taps are easy (mostly every
+// two beats); the difficulty is reading where a warp gate throws the comet out.
+const STAGE4 = {
+  name: T('프리즘워프'), en: 'PrismWarp', bpm: 172, endBeat: 252,
+  world: { art: 'prism', hue: 190, sky: ['#c9f1f4', '#7fb8d8', '#24345e'] },
+  early: 0.21, late: 0.24,
+  chart: [
+    8, 12, 14,                                                                                     // prism: the light comes in
+    16, 18, 20, 22, 24, 26, 28, 30, 32, 36, 38, 40, 42, 44, 46, 48, 52, 54, 56, 58, 60, 62,        // refraction: the first gates
+    64, 68, 72, 76, 80, 84, 88, 92,                                                                // spectrum: half time, wide orbits
+    96, 98, 100, 102, 104, 106, 108, 110,                                                          // acceleration
+    112, 114, 116, 118, 120, 122, 124, 126,                                                        // warp drop: on the beat, then
+    128, 130.5, 132, 134, 136, 138.5, 140, 142,                                                    // with the kick on the "and"
+    144, 146, 148, 150, 152, 154.5, 156, 158,
+    160, 162, 164, 166, 168, 170.5, 172, 174,
+    176, 180, 184, 188, 192, 196, 200, 202, 204, 206,                                              // white light
+    208, 210.5, 212, 214, 216, 218, 220, 222, 224, 226.5, 228, 230, 232, 234, 236, 238,             // the last spectrum
+    240],                                                                                          // the end of the rainbow
+  styles: {
+    warp: [32, 48, 68, 80, 120, 144, 168, 184, 216, 232],
+    big: [64, 72, 88, 176, 192],
+    small: [130.5, 138.5, 154.5, 170.5, 210.5, 226.5],
+    flip: [18, 22, 26, 30, 38, 42, 46, 54, 58, 62, 76, 84, 98, 102, 106, 110, 116, 124, 132, 140, 148, 152, 158, 162, 172, 180, 196, 204, 212, 222, 228, 236],
+    long: [92, 188, 238],
+  },
+  gems: [48, 120, 232],
+};
 // stages still in the making: shown locked in the menu
 const PLANNED = [];
-return { buildStage, DEFS: [null, STAGE1, STAGE2, STAGE3], PLANNED, STAGE1, STAGE2, STAGE3, angDiff, flightBeats };
+return { buildStage, DEFS: [null, STAGE1, STAGE2, STAGE3, STAGE4], PLANNED, STAGE1, STAGE2, STAGE3, STAGE4, angDiff, flightBeats, warpThrough, warpBack, WARP_GATE };
 })();
 
 /* ================= STAGE MODE: a designed level synced to music ================= */
@@ -2642,6 +2748,13 @@ const SECTIONS3 = [
   { at: 96, name: T('특이점'), hue: 240, ph: 230 }, { at: 112, name: T('두 번째 낙하'), hue: 300, ph: 290 }, { at: 120, name: T('그래비슬링'), hue: 330, ph: 200 }, { at: 152, name: T('탈출'), hue: 400, ph: 40 }];
 const SKY_HUE3 = [[0, 255], [40, 272], [56, 290], [63.5, 300], [64, 322], [95.5, 330], [96, 238], [112, 280], [119.5, 305], [120, 335], [150, 352], [154, 404]];
 const PLANET_HUE3 = [[0, 262], [40, 280], [64, 318], [96, 236], [112, 290], [120, 190], [150, 210]];
+// Stage 4: prism cyan, a rose spectrum, the warp drop running through the rainbow, white light, then gold
+const SECTIONS4 = [
+  { at: 0, name: T('프리즘'), hue: 190, ph: 186 }, { at: 16, name: T('굴절'), hue: 200, ph: 176 },
+  { at: 64, name: T('분광'), hue: 330, ph: 300 }, { at: 96, name: T('가속'), hue: 250, ph: 220 }, { at: 112, name: T('워프 드롭'), hue: 190, ph: 170 },
+  { at: 176, name: T('백색광'), hue: 210, ph: 200 }, { at: 208, name: T('마지막 분광'), hue: 290, ph: 180 }, { at: 240, name: T('무지개 끝'), hue: 400, ph: 40 }];
+const SKY_HUE4 = [[0, 196], [16, 204], [63.5, 214], [64, 318], [95.5, 300], [96, 252], [111.5, 268], [112, 190], [175.5, 240], [176, 214], [207.5, 220], [208, 286], [239.5, 320], [242, 404]];
+const PLANET_HUE4 = [[0, 186], [16, 176], [64, 300], [96, 226], [112, 170], [176, 200], [208, 180], [240, 210]];
 let SECTIONS = SECTIONS1, SKY_HUE = SKY_HUE1, PLANET_HUE = PLANET_HUE1;
 function loadStats(n) {
   let st = store.get('orbit.stage' + n, null);
@@ -2686,6 +2799,7 @@ const playRate = () => STG && STG.practice && mode === 'stage' ? PRACTICE.rate :
 const HINT_STAGE = T('링이 목표 고리에 겹칠 때 탭하세요. 음악의 박자에 맞춰져 있어요');
 const HINT_REV = T('이 행성은 한 박자 뒤에 방향이 뒤집혀요. 뒤집힌 다음 화살표에서 탭하세요');
 const HINT_SWING = T('블랙홀은 한 박자 뒤에 두 배로 빨라져요. 빨라진 다음 화살표에서 탭하세요');
+const HINT_WARP = T('빛의 고리로 들어가면 짝이 되는 고리에서 나와요. 출구의 화살표가 다음 행성을 가리켜요');
 const HINT_ENDLESS = $('hint').textContent;
 
 /* ---- music ---- */
@@ -2771,7 +2885,8 @@ function playerNote(k, delta) {}
 // out it becomes a soft detuned lead with a harmony a chord tone below, so the taps sit inside the mix.
 function voiceNote(t, m, dur, v, b) {
   const bus = mus.voice || mus.bus;
-  if (v === 'tri' || v === 'triQuiet') {
+  if (v === 'fm' || v === 'fmEcho' || v === 'fmLead') voice4(t, m, dur, v, b);
+  else if (v === 'tri' || v === 'triQuiet') {
     const quiet = v === 'triQuiet';
     vTone(bus, t, m, dur, 'triangle', quiet ? 0.13 : 0.15, null, 0.004, quiet ? mus.send : null);
     vTone(bus, t, m + 12, Math.min(dur, 0.35), 'sine', 0.055, null, 0.004);
@@ -3082,6 +3197,238 @@ function playStep3(bus, i, t) {
   const mel = MELODY.get(i);
   if (mel && mel.pickup) vTone(bus, t, mel.m, mel.dur, 'sawtooth', 0.04, 2000);
 }
+/* ---- Stage 4 song: "프리즘워프" (PrismWarp), D minor, 172 BPM, liquid -> neuro drum & bass ----
+   Glass bells and a vowel choir in the prism, a liquid two-step with FM electric piano, a half-time spectrum,
+   a snare-roll acceleration, the warp drop with a growling reese bass, a major-key white light, a last drop,
+   and D major at the end of the rainbow. Every warp gate shimmers up through the beat before and lands as a zap. */
+const CH4 = {                    // jazz voicings, liquid style: the same upper notes move over a moving bass
+  Dm9: [53, 57, 60, 64], Bbmaj7: [53, 57, 58, 62], Gm9: [53, 57, 58, 62], A7: [55, 57, 61, 64],
+  C: [55, 60, 62, 64], F: [53, 57, 60, 64], Am7: [52, 55, 60, 64], D: [54, 57, 61, 64],
+};
+const RT4 = { Dm9: 38, Bbmaj7: 34, Gm9: 31, A7: 33, C: 36, F: 41, Am7: 33, D: 38 };
+const LOOP4 = ['Dm9', 'Bbmaj7', 'Gm9', 'A7'];
+const BARS4 = [].concat(
+  ['Dm9', 'Dm9', 'Bbmaj7', 'A7'],                          // prism
+  LOOP4, LOOP4, LOOP4,                                     // refraction
+  ['Bbmaj7', 'F', 'Gm9', 'Dm9', 'Bbmaj7', 'F', 'Gm9', 'A7'], // spectrum
+  ['Gm9', 'Bbmaj7', 'C', 'A7'],                            // acceleration
+  LOOP4, LOOP4, LOOP4, LOOP4,                              // warp drop
+  ['Bbmaj7', 'C', 'F', 'Am7', 'Bbmaj7', 'C', 'Gm9', 'A7'], // white light
+  LOOP4, LOOP4,                                            // the last spectrum
+  ['D', 'D', 'D', 'D']);                                   // the end of the rainbow: D major
+const chordAt4 = bar => CH4[BARS4[clamp(bar, 0, BARS4.length - 1)]];
+const rootAt4 = bar => RT4[BARS4[clamp(bar, 0, BARS4.length - 1)]];
+const sec4 = b => b < 16 ? 0 : b < 64 ? 1 : b < 96 ? 2 : b < 112 ? 3 : b < 176 ? 4 : b < 208 ? 5 : b < 240 ? 6 : 7;
+// the 16th steps where the comet passes through a warp gate (halfway through the flight), set by useStage
+let WARPSTEPS = new Set();
+
+// The tune, written out tap by tap (MIDI notes). The drops share one hook: A F D F | G A E C#.
+// Every warp tap leaps up, so the jump through a gate is also the high point of its phrase.
+const N4 = { C4: 60, D4: 62, E4: 64, F4: 65, G4: 67, A4: 69, Bb4: 70, C5: 72, 'C#5': 73, D5: 74, E5: 76, F5: 77, G5: 79, A5: 81, Bb5: 82, 'C#6': 85 };
+const MEL4 = Object.fromEntries(Object.entries({
+  8: 'D5', 12: 'C#5', 14: 'E5',                                                              // prism
+  16: 'A4', 18: 'C5', 20: 'D5', 22: 'F5', 24: 'D5', 26: 'Bb4', 28: 'A4', 30: 'E5',            // refraction
+  32: 'A5', 36: 'F5', 38: 'D5', 40: 'D5', 42: 'Bb4', 44: 'C#5', 46: 'E5',
+  48: 'A5', 52: 'F5', 54: 'D5', 56: 'G5', 58: 'F5', 60: 'E5', 62: 'C#5',
+  64: 'D5', 68: 'A5', 72: 'G5', 76: 'F5', 80: 'A5', 84: 'F5', 88: 'D5', 92: 'E5',            // spectrum
+  96: 'D4', 98: 'F4', 100: 'A4', 102: 'D5', 104: 'E5', 106: 'G5', 108: 'A5', 110: 'C#6',     // acceleration
+  112: 'A5', 114: 'F5', 116: 'D5', 118: 'F5', 120: 'G5', 122: 'A5', 124: 'E5', 126: 'C#5',   // warp drop: the hook
+  128: 'D5', 130.5: 'E5', 132: 'F5', 134: 'A5', 136: 'Bb5', 138.5: 'A5', 140: 'G5', 142: 'E5',
+  144: 'A5', 146: 'F5', 148: 'D5', 150: 'F5', 152: 'G5', 154.5: 'A5', 156: 'E5', 158: 'C#5',
+  160: 'D5', 162: 'F5', 164: 'A5', 166: 'F5', 168: 'Bb5', 170.5: 'A5', 172: 'G5', 174: 'E5',
+  176: 'D5', 180: 'E5', 184: 'A5', 188: 'E5', 192: 'F5', 196: 'G5', 200: 'G5', 202: 'A5', 204: 'C#5', 206: 'E5', // white light
+  208: 'A5', 210.5: 'F5', 212: 'D5', 214: 'F5', 216: 'G5', 218: 'A5', 220: 'E5', 222: 'C#5', // the last spectrum
+  224: 'D5', 226.5: 'F5', 228: 'A5', 230: 'F5', 232: 'Bb5', 234: 'A5', 236: 'G5', 238: 'E5',
+  240: 'D5',
+}).map(([b, n]) => [b, N4[n]]));
+function melody4() {
+  const M = new Map(), ch = SB.def.chart;
+  let cur = 69;
+  ch.forEach((b, j) => {
+    const gap = j < ch.length - 1 ? ch[j + 1] - b : 4;
+    if (MEL4[b] != null) cur = MEL4[b];
+    else {   // a tap without a written note (if the chart changes): the nearest chord tone
+      const pcs = chordAt4(Math.floor(b / 4)).map(x => x % 12); let best = cur, bd = 99;
+      for (let m = 60; m <= 81; m++) if (pcs.includes(m % 12) && Math.abs(m - cur) < bd) { bd = Math.abs(m - cur); best = m; }
+      cur = best;
+    }
+    M.set(Math.round(b * 4), { m: cur, dur: Math.min(gap, 2) * SBEAT * 0.8 });
+  });
+  [[6, 65], [6.5, 67], [7, 69], [7.5, 72]].forEach(([b, m]) => M.set(b * 4, { m, dur: SBEAT * 0.5, pickup: true }));
+  return M;
+}
+
+// the two-step break: kick on 1 and the "and" of 3, snare on 2 and 4, ghost notes between
+function drumAt4(i) {
+  const b = i / 4, pos = i % 16, bar = Math.floor(b / 4), o = { kick: 0, clap: 0, hat: 0, rim: 0, crash: 0, snare: 0, flip: 0, core: 0, ghost: 0, open: 0, ride: 0 };
+  if (WARPSTEPS.has(i)) o.flip = 1;
+  const sec = sec4(b);
+  const twoStep = (k, sn) => {
+    if (pos === 0 || pos === 10) o.kick = k;
+    if (pos === 4 || pos === 12) o.clap = sn;
+    if (pos === 7 || pos === 14 || (bar % 2 === 1 && pos === 9)) o.ghost = 0.07;
+  };
+  if (sec === 0) { if (b >= 8 && pos % 2 === 0) o.hat = pos % 4 === 2 ? 0.03 : 0.015; if (b >= 12 && (pos === 0 || pos === 10)) o.kick = 0.5; }
+  else if (sec === 1) {
+    twoStep(0.68, 0.24); o.hat = pos % 2 === 0 ? (pos % 4 === 2 ? 0.05 : 0.028) : (b >= 32 ? 0.014 : 0); if (pos === 6 && bar % 2) o.open = 0.05;
+    if (b === 16 || b === 48) o.crash = 0.14;
+  }
+  else if (sec === 2) { if (pos === 0) o.kick = 0.75; if (pos === 8) o.clap = 0.3; if (b >= 80 && pos % 4 === 2) o.hat = 0.03; if (b === 64) o.crash = 0.12; }
+  else if (sec === 3) {
+    if (pos % 4 === 0) o.kick = 0.8;
+    const dens = b < 100 ? 8 : b < 104 ? 4 : b < 108 ? 2 : 1;
+    if (b < 111.5 && i % dens === 0) o.snare = 0.05 + (b - 96) * 0.012;
+  }
+  else if (sec === 4 || sec === 6) {
+    twoStep(0.85, 0.32); o.core = o.kick ? 1 : 0;
+    o.hat = pos % 2 === 0 ? (pos % 4 === 2 ? 0.075 : 0.035) : 0.022;
+    if (pos % 4 === 0) o.ride = 0.03;
+    if (pos === 6 || pos === 14) o.open = 0.05;
+    if (b === 112 || b === 128 || b === 144 || b === 160 || b === 208 || b === 224) o.crash = 0.22;
+  }
+  else if (sec === 5) {
+    if (b < 192) { if (pos === 0) o.kick = 0.6; if (b === 176) o.crash = 0.16; }
+    else { if (pos % 4 === 0) o.kick = 0.75; const dens = b < 200 ? 4 : b < 204 ? 2 : 1; if (b < 207.5 && i % dens === 0) o.snare = 0.05 + (b - 192) * 0.01; if (b === 192) o.crash = 0.12; }
+  }
+  else if (b === 240) { o.kick = 1; o.core = 1; o.crash = 0.26; }
+  return o;
+}
+
+/* ---- instruments, new for this stage: a breakbeat kit, FM keys, a reese bass, a vowel pad ---- */
+function vKick4(bus, t, vol) {   // a short, punchy DnB kick with a click on top
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.frequency.setValueAtTime(185, t); o.frequency.exponentialRampToValueAtTime(46, t + 0.07);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+  o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.26);
+  vNoise(bus, t, 0.012, 'highpass', 3500, vol * 0.12, 0.7);
+}
+function vSnare4(bus, t, vol, send) {   // a tight snare: a tone body under bright noise
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = 'triangle'; o.frequency.setValueAtTime(230, t); o.frequency.exponentialRampToValueAtTime(170, t + 0.06);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol * 0.7, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+  o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.1);
+  vNoise(bus, t, 0.15, 'bandpass', 2000, vol, 0.9);
+  vNoise(send || bus, t, 0.07, 'highpass', 5200, vol * 0.5, 0.7);
+}
+function vFM(bus, t, m, dur, vol, ratio, index, send) {   // two-operator FM: an electric piano at ratio 1, a glass bell at 3.5
+  const f = mtof(m), c = AC.createOscillator(), mo = AC.createOscillator(), mg = AC.createGain(), g = AC.createGain();
+  c.frequency.value = f; mo.frequency.value = f * ratio;
+  mg.gain.setValueAtTime(f * index, t); mg.gain.exponentialRampToValueAtTime(f * index * 0.08 + 1, t + Math.min(dur, 0.6));
+  mo.connect(mg); mg.connect(c.frequency);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  c.connect(g); g.connect(bus); if (send) g.connect(send);
+  c.start(t); mo.start(t); c.stop(t + dur + 0.05); mo.stop(t + dur + 0.05);
+}
+function vReese(bus, t, m, dur, vol, cut, lfoHz, depth) {   // two detuned saws through a filter that a synced LFO pulls open
+  const g = AC.createGain(), f = AC.createBiquadFilter(), lfo = AC.createOscillator(), lg = AC.createGain();
+  f.type = 'lowpass'; f.Q.value = 6; f.frequency.value = cut;
+  lfo.type = 'triangle'; lfo.frequency.value = lfoHz; lg.gain.value = depth; lfo.connect(lg); lg.connect(f.frequency);
+  for (const det of [-0.16, 0.16]) { const o = AC.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m + det); o.connect(f); o.start(t); o.stop(t + dur + 0.05); }
+  const sq = AC.createOscillator(); sq.type = 'square'; sq.frequency.value = mtof(m - 12); const sg = AC.createGain(); sg.gain.value = 0.35; sq.connect(sg); sg.connect(f); sq.start(t); sq.stop(t + dur + 0.05);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.setValueAtTime(vol, t + dur * 0.85); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  f.connect(g); g.connect(bus); lfo.start(t); lfo.stop(t + dur + 0.05);
+}
+function vSub(bus, t, m, dur, vol) {   // a clean sine sub under everything
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.frequency.value = mtof(m);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.setValueAtTime(vol, t + dur * 0.8); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + 0.05);
+}
+function vPad4(bus, t, m, dur, vol, cut, send) {   // a slow detuned-saw pad
+  const g = AC.createGain(), f = AC.createBiquadFilter();
+  f.type = 'lowpass'; f.frequency.value = cut; f.Q.value = 0.5;
+  for (const det of [-0.1, 0.1]) { const o = AC.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m + det); o.connect(f); o.start(t); o.stop(t + dur + 0.1); }
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.35); g.gain.setValueAtTime(vol, t + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  f.connect(g); g.connect(bus); if (send) g.connect(send);
+}
+const VOWEL4 = { a: [800, 1200], o: [480, 850], e: [420, 2000] };
+function vVox(bus, t, m, dur, vol, vowel, send) {   // a wordless "ah": a saw through two formant filters
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = 'sawtooth'; o.frequency.value = mtof(m);
+  const vib = AC.createOscillator(), vg = AC.createGain(); vib.frequency.value = 5; vg.gain.value = mtof(m) * 0.006; vib.connect(vg); vg.connect(o.frequency);
+  for (const fr of VOWEL4[vowel]) { const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = fr; f.Q.value = 7; o.connect(f); f.connect(g); }
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.12, dur * 0.3)); g.gain.setValueAtTime(vol, t + dur * 0.75); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  g.connect(bus); if (send) g.connect(send);
+  o.start(t); vib.start(t); o.stop(t + dur + 0.05); vib.stop(t + dur + 0.05);
+}
+function vZap(bus, t, vol) {   // the warp: a falling glassy zap
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = 'square'; o.frequency.setValueAtTime(2800, t); o.frequency.exponentialRampToValueAtTime(140, t + 0.16);
+  const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 4000;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+  o.connect(f); f.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.2);
+}
+
+// The player's instrument: an FM pluck, glassy in the quiet parts, with a detuned lead layer in the drops.
+function voice4(t, m, dur, v, b) {
+  const bus = mus.voice || mus.bus, d = Math.min(0.8, dur + 0.15);
+  if (v === 'fm' || v === 'fmEcho') {
+    vFM(bus, t, m, d, 0.13, 2, 2.2, v === 'fmEcho' ? mus.send : null);
+    vFM(bus, t, m + 12, d * 0.5, 0.03, 3.5, 1.5, null);
+  } else {   // 'fmLead'
+    vFM(bus, t, m, d, 0.1, 2, 2.6, null);
+    vTone(bus, t, m - 0.1, d, 'sawtooth', 0.035, 3200, 0.006);
+    vTone(bus, t, m + 0.1, d, 'sawtooth', 0.035, 3200, 0.006);
+    vTone(bus, t, m - 12, d * 0.8, 'triangle', 0.035, 1000, 0.01);
+    const ch = chordAt4(Math.floor(b / 4)).map(x => x % 12);
+    let h = m - 3; while (h > m - 10 && !ch.includes(((h % 12) + 12) % 12)) h--;
+    vTone(bus, t, h, d * 0.9, 'sawtooth', 0.02, 1800, 0.01);
+  }
+}
+
+function playStep4(bus, i, t) {
+  const b = i / 4, bar = Math.floor(i / 16), pos = i % 16, end = SB.def.endBeat;
+  if (b >= end) return;
+  const ch = chordAt4(bar), root = rootAt4(bar), sec = sec4(b), d = drumAt4(i), send = mus.send, r = mus.rate, beat = SBEAT / r, st = STEP / r;
+  // drums
+  if (d.kick) vKick4(bus, t, d.kick);
+  if (d.clap) vSnare4(bus, t, d.clap, send);
+  if (d.ghost) vNoise(bus, t, 0.05, 'bandpass', 2300, d.ghost, 1.1);
+  if (d.snare) { vSnare4(bus, t, d.snare, null); }
+  if (d.hat) vNoise(bus, t, 0.028, 'highpass', 9000, d.hat);
+  if (d.open) vNoise(bus, t, 0.2, 'highpass', 7500, d.open);
+  if (d.ride) vNoise(bus, t, 0.35, 'bandpass', 5600, d.ride, 3);
+  if (d.crash) vNoise(bus, t, 2.2, 'highpass', 4200, d.crash, 0.5);
+  if (i === 96 * 4 || i === 192 * 4) vRiser(bus, t, 15.5 * beat);
+  // warp gates: a prism shimmer climbs through the beat before, then the zap, a glass chord, and a sub thump
+  if (WARPSTEPS.has(i + 4)) { vNoiseSwell(bus, t, beat, 0.1, 500, 9000); [0, 1, 2, 3].forEach(k => vFM(bus, t + k * st, ch[k % ch.length] + 24 + (k >> 2) * 12, 0.25, 0.022, 3.5, 1.2, send)); }
+  if (WARPSTEPS.has(i)) { vZap(bus, t, 0.07); vDrop(bus, t, 160, 40, 0.45, 0.4); ch.forEach(m => vFM(bus, t, m + 24, 0.9, 0.022, 3.5, 1.4, send)); }
+  // pads and the vowel choir
+  if ((sec === 0 || sec === 2 || sec === 5) && pos === 0) ch.forEach(m => vPad4(bus, t, m, beat * 4.2, sec === 5 ? 0.02 : 0.015, sec === 5 ? 2200 : 1200, send));
+  if ((sec === 1 || sec === 4 || sec === 6) && pos === 0) ch.forEach(m => vPad4(bus, t, m, beat * 4.1, 0.012, 900, null));
+  if ((sec === 2 || (sec === 0 && b >= 8)) && pos === 0) vVox(bus, t, ch[1] + 12, beat * 3.6, 0.04, bar % 2 ? 'o' : 'a', send);
+  if (sec === 5 && pos === 0) { vVox(bus, t, ch[3] + 12, beat * 3.8, 0.045, 'a', send); vVox(bus, t, ch[1] + 12, beat * 3.8, 0.04, 'o', send); }
+  if (sec === 7 && pos === 0 && b < end - 4) { ch.forEach(m => vPad4(bus, t, m, beat * 8, 0.03, 2400, send)); vVox(bus, t, 69 + 12, beat * 6, 0.04, 'a', send); }
+  // FM electric piano: liquid comping, on the one and pushed a 16th before the half-bar
+  if ((sec === 1 || sec === 4 || sec === 6) && (pos === 0 || pos === 7 || (pos === 10 && bar % 2 === 0))) ch.forEach(m => vFM(bus, t, m, pos ? beat * 0.6 : beat * 1.5, (pos ? 0.016 : 0.022) * (sec === 1 ? 0.7 : 1), 1, 1.4, sec === 1 ? send : null));
+  // glass bells: a rising arpeggio through the chord, an octave up
+  const arp = [ch[0], ch[1], ch[2], ch[3], ch[2] + 12, ch[3] + 12, ch[0] + 24, ch[2] + 12];
+  if (sec === 0 && pos % 2 === 0) vFM(bus, t, arp[(i >> 1) % 8] + 12, 0.5, 0.022 + b * 0.001, 3.5, 1.1, send);
+  if (sec === 2 && pos % 4 === 0 && !TAPS.has(i)) vFM(bus, t, arp[(i >> 2) % 8] + 12, 0.8, 0.024, 3.5, 1.1, send);
+  if (sec === 5 && pos % 2 === 0 && !TAPS.has(i)) vFM(bus, t, arp[(i >> 1) % 8] + 12, 0.4, 0.02, 3.5, 1.0, send);
+  if (sec === 7 && pos % 2 === 0 && b < end - 4) vFM(bus, t, [62, 66, 69, 73, 76, 78, 81, 85][(i >> 1) % 8] + 12, 0.7, 0.024, 3.5, 1.0, send);
+  if (sec === 6 && pos % 2 === 1 && !TAPS.has(i + 1) && !TAPS.has(i - 1)) vFM(bus, t, arp[i % 8] + 24, 0.12, 0.01, 3.5, 0.8, null);
+  // bass: a round sub in the liquid parts, the reese growls in the drops
+  if (sec === 0 && b >= 12 && pos === 0) vSub(bus, t, root + 12, beat * 3.8, 0.08);
+  if (sec === 1 && (pos === 0 || pos === 10)) vSub(bus, t, root + 12, pos ? beat * 1.4 : beat * 2.3, 0.09);
+  if (sec === 1 && pos === 14 && bar % 2) vSub(bus, t, root + 24, beat * 0.45, 0.07);
+  if (sec === 2 && pos === 0) vSub(bus, t, root + 12, beat * 3.9, 0.07);
+  if (sec === 3 && pos % 8 === 0) vReese(bus, t, root + 12, beat * 1.95, 0.05 + (b - 96) * 0.004, 200 + (b - 96) * 60, 2.87 * (b < 104 ? 1 : 2), 150 + (b - 96) * 30);
+  if ((sec === 4 || sec === 6) && pos % 8 === 0) {
+    const fast = sec === 6 || bar % 4 === 3;   // the last bar of each phrase and the whole last drop growl in 16ths
+    vReese(bus, t, root + 12, beat * 1.95, 0.06, 500, fast ? 11.47 : 5.73, 420);
+    vSub(bus, t, root + 12, beat * 1.9, 0.12);
+  }
+  if (sec === 5 && pos === 0) vSub(bus, t, root + 12, beat * 3.9, b < 192 ? 0.09 : 0.11);
+  if (sec === 5 && b >= 192 && pos % 4 === 2) vReese(bus, t, root + 12, beat * 0.45, 0.04, 300 + (b - 192) * 70, 5.73, 200);
+  // stabs: a bright chord answering the reese at the end of every other bar
+  if ((sec === 4 || sec === 6) && bar % 2 === 1 && (pos === 13 || pos === 15)) ch.forEach(m => vFM(bus, t, m + 12, 0.18, 0.016, 1, 2.4, null));
+  if (b === 240) { vSub(bus, t, 26 + 12, beat * 8, 0.13); }
+  // pickup notes before the first taps
+  const mel = MELODY.get(i);
+  if (mel && mel.pickup) vFM(bus, t, mel.m, 0.6, 0.06, 3.5, 1.2, send);
+}
+
 const SONGS = [null, {
   key: 0, drum: i => drumAt1(i), step: (bus, i, t) => playStep1(bus, i, t), melody: () => melody1(), chordAt: bar => CHORD[chordAt(bar)],
   voice: b => b < 58 ? 'tri' : b < 74 ? 'triQuiet' : b < 88 ? 'leadEcho' : 'lead',
@@ -3097,6 +3444,11 @@ const SONGS = [null, {
   voice: b => b < 96 || b >= 112 ? 'lead' : 'leadEcho',
   bd: { aurora: [40, 56], dust: [96, 112], streak: [112, 120], drop: [120, 152], dawn: [152, 190] }, spin: 1, dropHue: 285, hole: true,
   sections: SECTIONS3, sky: SKY_HUE3, planet: PLANET_HUE3, hint: HINT_STAGE,
+}, {
+  key: 2, drum: i => drumAt4(i), step: (bus, i, t) => playStep4(bus, i, t), melody: () => melody4(), chordAt: bar => chordAt4(bar),
+  voice: b => b < 64 ? 'fm' : b < 112 ? 'fmEcho' : b < 176 ? 'fmLead' : b < 208 ? 'fmEcho' : 'fmLead',
+  bd: { aurora: [16, 64], dust: [64, 96], streak: [96, 112], drop: [112, 176], dawn: [240, 280] }, spin: 1, dropHue: 190, prism: true,
+  sections: SECTIONS4, sky: SKY_HUE4, planet: PLANET_HUE4, hint: HINT_STAGE,
 }];
 let SONG = SONGS[1];
 function useStage(n) {
@@ -3107,6 +3459,7 @@ function useStage(n) {
   TAPS = new Set(SB.def.chart.map(b => Math.round(b * 4)));
   REVSTEPS = new Set(SB.planets.filter(p => p.revT).map(p => Math.round(p.revT / SBEAT * 4)));
   SWSTEPS = new Set(SB.planets.filter(p => p.swT).map(p => Math.round(p.swT / SBEAT * 4)));
+  WARPSTEPS = new Set(SB.planets.filter(p => p.warp).map(p => Math.round((p.tRel + p.f * SBEAT / 2) / SBEAT * 4)));
   buildLearnTicks();
   MELODY = SONG.melody();
   stats1 = STATS[n];
@@ -3337,6 +3690,7 @@ function stagePress(forcedDelta) {
   stagePlace(t);
   const hx = -Math.sin(P.a) * P.dir, hy = Math.cos(P.a) * P.dir;
   s.tr = t; s.ft = t; s.px = P.x; s.py = P.y; s.speedNow = p.v; s.f = p.f; s.vx = hx * p.v; s.vy = hy * p.v; s.delta = forcedDelta != null ? forcedDelta : t - p.tRel;
+  s.warp = p.warp ? { W: p.warp, done: false, missed: false } : null;
   s.voidShot = s.delta < -tolEarly();
   if (s.voidShot) { tapClick(false); if (mus && mus.voice && AC) mus.voice.gain.setTargetAtTime(0, AC.currentTime, 0.01); }   // a failed tap must not ring its note
   else {
@@ -3371,7 +3725,7 @@ function stageCapture(tgt, d, t) {
   s.combo = q <= 1 ? s.combo + 1 : 0;
   if (q === 0) {   // achievement counters: perfects, and perfect leaps out of reversals and swings
     achAdd('perfect'); const left = G.planets[s.k - 1];
-    if (left && left.revT) achAdd('rev'); if (left && left.swT) achAdd('swing');
+    if (left && left.revT) achAdd('rev'); if (left && left.swT) achAdd('swing'); if (left && left.warp) achAdd('warp');
     if ((s.pst || 0) + 1 > achC('pstMax')) ACHS.c.pstMax = (s.pst || 0) + 1;
   }
   // fever: a long run of perfects lifts the whole stage until the first non-perfect
@@ -3396,6 +3750,7 @@ function stageCapture(tgt, d, t) {
   }
   if (tgt.revT && !STG.revHinted) { STG.revHinted = true; $('hint').textContent = HINT_REV; $('hint').hidden = false; s.revHint = true; }
   if (tgt.swT && !STG.swHinted) { STG.swHinted = true; $('hint').textContent = HINT_SWING; $('hint').hidden = false; s.revHint = true; }
+  if (tgt.warp && !STG.warpHinted) { STG.warpHinted = true; $('hint').textContent = HINT_WARP; $('hint').hidden = false; s.revHint = true; }
   const cb = SB.def.chart[s.k];
   if (STG.practice && PRACTICE_CPS.includes(cb) && STG.cpBeat !== cb) { STG.cpBeat = cb; addText(tgt.x, tgt.y - tgt.R - 16, T('체크포인트'), '#7fe3ff', 15); }
   if (tgt.goal) stageCleared();
@@ -3997,20 +4352,32 @@ function updateStage(dt) {
     if (!p.goal && t > p.tRel + tolLate()) stageDie('late');
   } else if (P.state === 'fly') {
     // Flight follows the song clock; it bends gently toward the target (gravity guide) so near-misses still land.
-    const tgt = G.planets[s.k + 1];
+    const tgt = G.planets[s.k + 1], wp = s.warp;
     let rem = Math.max(0, t - s.ft); s.ft = t;
     while (rem > 0) {
       const h = Math.min(rem, 1 / 120); rem -= h;
-      const want = Math.atan2(tgt.y - s.py, tgt.x - s.px), have = Math.atan2(s.vy, s.vx);
+      const aim = wp && !wp.done ? { x: wp.W.ax, y: wp.W.ay } : tgt;   // before a warp gate, the guide steers into the gate
+      const want = Math.atan2(aim.y - s.py, aim.x - s.px), have = Math.atan2(s.vy, s.vx);
       const g = s.voidShot ? 0 : learning() ? LEARN.guide : STG.practice ? PRACTICE.guide : STAGE_GUIDE;
       const turn = clamp(SBUILD.angDiff(want, have), -g * h, g * h), nh = have + turn;
       s.vx = Math.cos(nh) * s.speedNow; s.vy = Math.sin(nh) * s.speedNow;
       s.px += s.vx * h; s.py += s.vy * h;
+      if (wp && !wp.done) {   // crossing the entrance's plane: through the gate if close enough to its centre
+        const W = wp.W, rx = s.px - W.ax, ry = s.py - W.ay, ca = Math.cos(W.ha), sa = Math.sin(W.ha);
+        if (rx * ca + ry * sa >= 0) {
+          wp.done = true;
+          if (!s.voidShot && Math.abs(rx * sa - ry * ca) <= SBUILD.WARP_GATE * 1.25) {
+            const np = SBUILD.warpThrough(W, s.px, s.py), dv = SBUILD.warpThrough({ ax: 0, ay: 0, bx: 0, by: 0, ha: W.ha, hb: W.hb }, s.vx, s.vy);
+            warpFx(W, s.px, s.py, np.x, np.y);
+            s.px = np.x; s.py = np.y; s.vx = dv.x; s.vy = dv.y; P.trail.length = 0;
+          } else wp.missed = true;
+        }
+      }
     }
     const ft = t - s.tr;
     P.x = s.px; P.y = s.py;
     const d = Math.hypot(P.x - tgt.x, P.y - tgt.y);
-    if (d <= tgt.R && !s.voidShot) stageCapture(tgt, d, t);
+    if (d <= tgt.R && !s.voidShot && (!wp || (wp.done && !wp.missed))) stageCapture(tgt, d, t);
     else if (ft > s.f * SBEAT + 0.4 || P.x < -50 || P.x > FW + 50 || (s.voidShot && ft > s.f * SBEAT + 0.05)) stageDie(s.voidShot ? 'early' : 'miss');
   }
   if (P.state !== 'dead' && P.state !== 'home') {
@@ -4022,8 +4389,9 @@ function updateStage(dt) {
   for (const x of G.texts) { x.y -= 34 * dt; x.life -= dt; }
   G.texts = G.texts.filter(x => x.life > 0);
   if (P.state !== 'dead' && !s.cleared) {
-    const focusY = P.state === 'orbit' ? P.p.y : Math.min(P.last ? P.last.y : P.y, P.y);
-    G.camY += (focusY - VH * 0.62 - G.camY) * Math.min(1, dt * 3);
+    const focusY = P.state === 'orbit' ? P.p.y : s.warp && s.warp.done ? P.y : Math.min(P.last ? P.last.y : P.y, P.y);
+    s.camRush = Math.max(0, (s.camRush || 0) - dt * 1.5);   // after a warp the camera catches up quickly
+    G.camY += (focusY - VH * 0.62 - G.camY) * Math.min(1, dt * (3 + 9 * s.camRush));
   }
   G.shake = Math.max(0, G.shake - dt * 40);
   G.hue += (keyLerp(SKY_HUE, b) - G.hue) * Math.min(1, dt * 3);
@@ -4124,6 +4492,7 @@ function drawStageBackdrop() {
   }
   if (SONG.twin) drawTwinBackdrop(b, beatEase, fr);
   if (SONG.hole) drawHoleBackdrop(b, beatEase, fr);
+  if (SONG.prism) drawPrismBackdrop(b, beatEase, fr);
   w = secWeight(b, BDR.dawn[0], BDR.dawn[1]);
   if (w > 0) {   // dawn along the horizon at the landing
     const g = ctx.createLinearGradient(0, VH, 0, VH * 0.35);
@@ -4224,9 +4593,131 @@ function drawHoleBackdrop(b, beatEase, fr) {
     ctx.stroke();
   }
 }
+// Warp gates: the entrance is a portal seen edge-on, the exit its twin with an arrow along the way out.
+// Each pair has its own colour from the spectrum. The gate of the flight being flown is bright, the next ones faint.
+const warpHue = q => (q.idx * 47 + 170) % 360;
+function drawGate(x, y, h, hue, al, exit, t) {
+  const R = SBUILD.WARP_GATE;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(h);
+  ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 1.6);
+  g.addColorStop(0, `hsla(${hue},100%,75%,${0.28 * al})`); g.addColorStop(1, `hsla(${hue},100%,70%,0)`);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, R * 0.7, R * 1.6, 0, 0, TAU); ctx.fill();
+  for (let k = 0; k < 3; k++) {   // three bands of the spectrum, turning
+    const ph = t * 2.2 * (exit ? -1 : 1) + k * 2.1;
+    ctx.strokeStyle = `hsla(${hue + (k - 1) * 40},100%,${70 + k * 6}%,${(0.85 - k * 0.2) * al})`; ctx.lineWidth = 3 - k * 0.7;
+    ctx.beginPath(); ctx.ellipse(0, 0, 7 + k * 2.5, R - k * 3, 0, ph, ph + TAU * 0.82); ctx.stroke();
+  }
+  for (let j = 0; j < 6; j++) {   // a thin rim of the whole spectrum, so every gate reads as a prism gate
+    const a0 = t * 1.4 + j * TAU / 6;
+    ctx.strokeStyle = `hsla(${j * 60},100%,72%,${0.55 * al})`; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.ellipse(0, 0, 11, R + 4, 0, a0, a0 + TAU / 9); ctx.stroke();
+  }
+  if (exit) {   // the way out
+    ctx.fillStyle = `hsla(${hue},100%,82%,${0.9 * al})`;
+    ctx.beginPath(); ctx.moveTo(R + 16, 0); ctx.lineTo(R + 2, -9); ctx.lineTo(R + 6, 0); ctx.lineTo(R + 2, 9); ctx.closePath(); ctx.fill();
+  } else {         // the way in: a small prism
+    ctx.strokeStyle = `rgba(255,255,255,${0.8 * al})`; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(-5, -7); ctx.lineTo(6, 0); ctx.lineTo(-5, 7); ctx.closePath(); ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawWarpGates() {
+  const s = G.stage, P = G.player, t = G.time;
+  if (!G.planets.some(q => q.warp)) return;
+  for (let i = s.k; i < Math.min(G.planets.length, s.k + 4); i++) {
+    const q = G.planets[i], W = q.warp; if (!W) continue;
+    const passed = i === s.k && P.state === 'fly' && s.warp && s.warp.done;
+    const al = i === s.k ? (passed ? 0.35 : 1) : i === s.k + 1 ? 0.5 : 0.25;
+    const hue = warpHue(q);
+    drawGate(W.ax, W.ay, W.ha, hue, al, false, t + i);
+    drawGate(W.bx, W.by, W.hb, hue, al, true, t + i);
+  }
+}
+function warpFx(W, x1, y1, x2, y2) {
+  const s = G.stage, P = G.player, hue = P.last ? warpHue(P.last) : 190;
+  for (let i = 0; i < 28; i++) {   // the light splits into its colours at the entrance...
+    const c = i % 7, a = W.ha + (c - 3) * 0.16 + rand(-0.05, 0.05), sp = rand(90, 220);
+    addPart(x1, y1, Math.cos(a) * sp, Math.sin(a) * sp, rand(0.3, 0.6), c * 45, rand(1.4, 2.6));
+  }
+  for (let i = 0; i < 22; i++) {   // ...and gathers again at the exit
+    const a = rand(0, TAU), d = rand(30, 60);
+    addPart(x2 + Math.cos(a) * d, y2 + Math.sin(a) * d, -Math.cos(a) * d * 4, -Math.sin(a) * d * 4, 0.25, (i % 7) * 45, rand(1.4, 2.4));
+  }
+  s.rings.push({ x: x1, y: y1, r: 8, grow: 160, life: 0.35, max: 0.35, col: '170,240,255', w: 3 });
+  s.rings.push({ x: x2, y: y2, r: 60, grow: -140, life: 0.3, max: 0.3, col: '255,255,255', w: 3 });
+  s.rings.push({ x: x2, y: y2, r: 6, grow: 120, life: 0.45, max: 0.45, col: '255,190,240', w: 2 });
+  s.flipFlash = 1; s.camRush = 1; G.shake = Math.max(G.shake, reduceMotion ? 0 : 3); buzz(8);
+}
+// Stage 4's sky: a great prism. A white beam goes in and fans out into the spectrum; the spectrum curls into
+// rings in the half-time part, gathers to a point in the acceleration, becomes a tunnel of colour rings in the
+// drops, washes to white in the white light, and closes into one rainbow circle at the end.
+function drawPrismBackdrop(b, beatEase, fr) {
+  const s = G.stage, kick = s.kick, sec = sec4(b), drop = sec === 4 || sec === 6, tm = G.time, lite = gfx().bd < 2;
+  const cx = VW * 0.5, cy = VH * 0.27 + Math.sin(tm * 0.25) * 6, P = Math.min(VW, VH) * 0.11;
+  const rot = tm * 0.08 + beatEase * 0.03;
+  const corner = k => [cx + Math.cos(rot + k * TAU / 3 - Math.PI / 2) * P, cy + Math.sin(rot + k * TAU / 3 - Math.PI / 2) * P];
+  // the tunnel: coloured rings that leave the prism on every beat in the drops
+  if (drop) {
+    const n = lite ? 4 : 7;
+    for (let k = 0; k < n; k++) {
+      const ph = (fr + k) / n, rr = P * (1.2 + ph * 9);
+      ctx.strokeStyle = `hsla(${(Math.floor(b) - k) * 51 % 360 + 360},100%,68%,${(0.22 + 0.25 * kick) * (1 - ph)})`; ctx.lineWidth = 2 + 5 * (1 - ph);
+      ctx.beginPath(); ctx.arc(cx, cy, rr, 0, TAU); ctx.stroke();
+    }
+  }
+  // the spectrum curled into turning rings (half time) or closed into one rainbow circle (the end)
+  if (sec === 2 || sec === 7) {
+    const close = sec === 7 ? clamp((b - 240) / 6, 0, 1) : 1;
+    for (let k = 0; k < 6; k++) {
+      const rr = P * (1.7 + k * 0.32), dir = k % 2 ? -1 : 1, a0 = tm * 0.25 * dir + k;
+      ctx.strokeStyle = `hsla(${k * 52},100%,70%,${(sec === 7 ? 0.35 : 0.16) + 0.12 * kick})`; ctx.lineWidth = sec === 7 ? 4 : 2.5;
+      ctx.beginPath(); ctx.arc(cx, cy, rr, a0, a0 + TAU * (sec === 7 ? close : 0.7)); ctx.stroke();
+    }
+  }
+  // the white beam in from the left
+  const [ix, iy] = [cx - P * 0.55, cy];
+  const beamA = sec === 5 ? 0.5 : 0.22 + 0.2 * kick;
+  ctx.strokeStyle = `rgba(255,255,255,${beamA * 0.35})`; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(-10, cy + P * 0.9); ctx.lineTo(ix, iy); ctx.stroke();
+  ctx.strokeStyle = `rgba(255,255,255,${beamA})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(-10, cy + P * 0.9); ctx.lineTo(ix, iy); ctx.stroke();
+  // the fan of colours out to the right: wide in the refraction, gathering in the acceleration, white in the white light
+  const gather = sec === 3 ? clamp((b - 96) / 16, 0, 1) : sec === 5 ? 1 : 0, spread = 0.09 * (1 - 0.85 * gather) * (drop ? 1.3 : 1);
+  const fanA = (sec === 0 ? clamp(b / 12, 0, 1) * 0.5 : 0.45) + 0.35 * kick + (drop ? 0.15 : 0);
+  const ox = cx + P * 0.5, oy = cy;
+  for (let k = 0; k < 7; k++) {
+    const a = 0.12 + (k - 3) * spread + Math.sin(tm * 0.6 + k) * 0.01, L = VW * 1.2;
+    const hue = k * 46, sat = sec === 5 ? 30 : 100;
+    const g = ctx.createLinearGradient(ox, oy, ox + Math.cos(a) * L, oy + Math.sin(a) * L);
+    g.addColorStop(0, `hsla(${hue},${sat}%,72%,${fanA * 0.7})`); g.addColorStop(1, `hsla(${hue},${sat}%,65%,0)`);
+    ctx.strokeStyle = g; ctx.lineWidth = lite ? 6 : 10 + 6 * kick;
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + Math.cos(a) * L, oy + Math.sin(a) * L); ctx.stroke();
+  }
+  // the prism itself: a glass triangle with a bright edge, a little bigger on each kick
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(1 + 0.05 * kick, 1 + 0.05 * kick); ctx.translate(-cx, -cy);
+  const c3 = [0, 1, 2].map(corner);
+  const fill = ctx.createLinearGradient(c3[0][0], c3[0][1], c3[1][0], c3[1][1]);
+  fill.addColorStop(0, `hsla(${G.hue},80%,80%,0.12)`); fill.addColorStop(1, `hsla(${G.hue + 120},80%,80%,0.06)`);
+  ctx.fillStyle = fill; ctx.beginPath(); ctx.moveTo(...c3[0]); ctx.lineTo(...c3[1]); ctx.lineTo(...c3[2]); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = `rgba(235,252,255,${0.5 + 0.4 * kick})`; ctx.lineWidth = 2; ctx.stroke();
+  ctx.restore();
+  // the white light: everything washes toward white
+  if (sec === 5) {
+    const u = secWeight(b, 176, 208);
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, VH * 0.9);
+    g.addColorStop(0, `rgba(255,255,255,${0.16 * u + 0.08 * kick})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
+  }
+  // tech: scan lines that run faster through the acceleration and on the beat in the drops
+  if ((sec === 3 || drop) && gfx().bd >= 1) {
+    const cell = 40, speed = sec === 3 ? (b - 96) * 0.3 : 0, off = ((beatEase + tm * speed) * cell) % cell;
+    ctx.strokeStyle = `hsla(${SONG.dropHue},100%,75%,${0.05 + 0.1 * kick})`; ctx.lineWidth = 1;
+    ctx.beginPath(); for (let y = VH * 0.6 + off; y < VH; y += cell) { ctx.moveTo(0, y); ctx.lineTo(VW, y); } ctx.stroke();
+  }
+}
 const gemPos = q => { const a = q.thRel, d = q.rho + 26; return { x: q.x + Math.cos(a) * d, y: q.y + Math.sin(a) * d }; };
 function drawStageGuides() {
   const s = G.stage, P = G.player, t = songTime(), ch = SB.def.chart;
+  if (!s.cleared) drawWarpGates();
   if (STG && STG.practice) for (const cb of PRACTICE_CPS) {
     const p = G.planets[ch.indexOf(cb)]; if (!p) continue;
     const y = p.y - p.R - 12, on = STG.cpBeat >= cb;
@@ -4889,6 +5380,8 @@ const PALETTE = {
     spots: [{ lat: -0.25, lon: 0.3, r: 0.32, spin: 0.35, col: 'rgba(150,235,225,0.35)' }, { lat: 0.3, lon: 2.4, r: 0.28, spin: 0.35, col: 'rgba(255,236,200,0.32)' }, { lat: 0.05, lon: 4.3, r: 0.3, spin: 0.35, col: 'rgba(40,70,170,0.4)' }] },
   twin: { light: '#fff0ff', base: '#b06cd9', dark: '#2a0f48', atmo: 'rgba(240,180,255,0.42)', rim: 'rgba(255,225,255,0.7)', ring: '240,190,255', comet: '240,180,255',
     spots: [{ lat: 0.2, lon: 1, r: 0.3, spin: -0.35, col: 'rgba(255,200,240,0.35)' }, { lat: -0.3, lon: 3.6, r: 0.28, spin: -0.35, col: 'rgba(90,40,170,0.4)' }] },
+  prism: { light: '#f2fdff', base: '#5fc6dc', dark: '#16305a', atmo: 'rgba(170,240,255,0.45)', rim: 'rgba(255,235,250,0.7)', ring: '255,200,240', comet: '200,250,255',
+    spots: [{ lat: -0.2, lon: 0.8, r: 0.3, spin: 0.4, col: 'rgba(255,190,235,0.35)' }, { lat: 0.28, lon: 3, r: 0.26, spin: 0.4, col: 'rgba(40,90,170,0.4)' }] },
   endless: { light: '#f0f3ff', base: '#6c82f0', dark: '#141a58', atmo: 'rgba(170,185,255,0.45)', rim: 'rgba(235,240,255,0.7)', ring: '180,210,255', comet: '255,210,150',
     spots: [{ lat: -0.2, lon: 1, r: 0.3, spin: 0.45, col: 'rgba(200,220,255,0.35)' }, { lat: 0.3, lon: 3.2, r: 0.28, spin: 0.45, col: 'rgba(60,70,190,0.4)' }] },
 };
@@ -4988,6 +5481,7 @@ const ISLAND = {
   dawn: { top: '#9fe8cf', left: '#5fa996', right: '#3e7a6c', under: [160, 22, 34] },
   twin: { top: '#d7b6f6', left: '#9b74cc', right: '#6f509a', under: [275, 25, 30] },
   hole: { top: '#aab3d3', left: '#727b9f', right: '#525a7c', under: [232, 15, 28] },
+  prism: { top: '#c3f1f6', left: '#7cc3d3', right: '#5294ab', under: [205, 28, 30] },
   endless: { top: '#b8ccff', left: '#7d93df', right: '#5466b4', under: [228, 30, 30] },
 };
 // one floating island per world, each with its own shape and props
@@ -5038,6 +5532,22 @@ function drawWorld(x, cx, cy, size, W, t, dim) {
       const dx = cx + Math.cos(ang) * rr, dy = py + Math.sin(ang) * rr * 0.35, ds = size * 0.018 * (1 - ph * 0.6);
       isoBlock(x, dx, dy, ds, ds, C);
     }
+  } else if (W.art === 'prism') {
+    // a glass island: a tall prism splits a beam of light into a fan of colours across it
+    const pts = hexPrism(x, cx, ty, a * 0.95, d, C);
+    const bottom = pts.filter(q => q[1] >= ty - 0.01).sort((p1, p2) => p1[0] - p2[0]).map(q => [q[0], q[1] + d]);
+    underside(x, bottom, cx, ty, ty + a * 0.5 + d + size * 0.2, C.under[0], C.under[1], C.under[2] + 8);
+    hexPrism(x, cx, ty, a * 0.95, d, C);
+    shadow(cx, ty + a * 0.05, R * 1.2);
+    const px = cx - a * 0.1, pyb = ty + a * 0.08;
+    x.save(); x.globalCompositeOperation = 'lighter';
+    x.strokeStyle = 'rgba(255,255,255,0.8)'; x.lineWidth = 2; x.beginPath(); x.moveTo(cx - a * 0.9, pyb - size * 0.08); x.lineTo(px, pyb - size * 0.06); x.stroke();
+    for (let i = 0; i < 6; i++) {
+      x.strokeStyle = `hsla(${i * 50 + Math.sin(t) * 8},100%,68%,0.75)`; x.lineWidth = 2.2;
+      x.beginPath(); x.moveTo(px + size * 0.03, pyb - size * 0.06); x.lineTo(cx + a * 0.85, pyb - size * 0.14 + i * size * 0.03); x.stroke();
+    }
+    x.restore();
+    crystal(x, px, pyb, size * 0.06, size * 0.3, '#eafcff', '#8fd8e8');
   } else {
     // a ring-shaped island; lights run around it without end
     ringIsland(x, cx, ty, a, d, C);
@@ -5109,7 +5619,7 @@ const M3 = (() => {
   const texCache = {};
   function planetTex(art) {
     if (texCache[art]) return texCache[art];
-    const P = { dawn: ['#6fa6f5', '#2f62cf', '#152a7a', '#62d4c8', '#ffcf8a'], twin: ['#d08ef0', '#8f43c4', '#3e1477', '#ff9fdc', '#a98af5'], endless: ['#8798f5', '#4a5ee0', '#1c2694', '#8fb0ff', '#ffc98f'] }[art];
+    const P = { prism: ['#8fe6f2', '#3d9cc4', '#1a3270', '#ffb2e6', '#fff1a8'], dawn: ['#6fa6f5', '#2f62cf', '#152a7a', '#62d4c8', '#ffcf8a'], twin: ['#d08ef0', '#8f43c4', '#3e1477', '#ff9fdc', '#a98af5'], endless: ['#8798f5', '#4a5ee0', '#1c2694', '#8fb0ff', '#ffc98f'] }[art];
     const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d');
     const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, P[0]); g.addColorStop(0.5, P[1]); g.addColorStop(1, P[2]);
     x.fillStyle = g; x.fillRect(0, 0, 512, 256);
@@ -5189,12 +5699,15 @@ const M3 = (() => {
     grp.add(body);
     const clouds = new T.Mesh(new T.SphereGeometry(R * 1.025, 48, 32), new T.MeshStandardMaterial({ map: cloudTex(), transparent: true, opacity: 0.45, depthWrite: false, roughness: 1 }));
     grp.add(clouds);
-    const atmo = new T.Mesh(new T.SphereGeometry(R * 1.16, 48, 32), fresnel({ dawn: 0x9fd6ff, twin: 0xf0b4ff, endless: 0xaab8ff }[art]));
+    const atmo = new T.Mesh(new T.SphereGeometry(R * 1.16, 48, 32), fresnel({ dawn: 0x9fd6ff, twin: 0xf0b4ff, endless: 0xaab8ff, prism: 0xb4f4ff }[art]));
     grp.add(atmo);
     const tilt = new T.Group(); tilt.rotation.set(-1.15, 0, -0.38); grp.add(tilt);
     if (art !== 'twin') {
       const ringCol = { dawn: '255,222,160', endless: '180,210,255' }[art];
-      const ring = new T.Mesh(ringGeo(R * 1.38, R * 2.05), new T.MeshBasicMaterial({ map: bandTex([[0, `rgba(${ringCol},0)`], [0.08, `rgba(${ringCol},0.55)`], [0.3, `rgba(${ringCol},0.8)`], [0.42, `rgba(${ringCol},0.15)`], [0.5, `rgba(${ringCol},0.6)`], [0.8, `rgba(${ringCol},0.35)`], [1, `rgba(${ringCol},0)`]]), transparent: true, side: T.DoubleSide, depthWrite: false }));
+      // the prism world wears a rainbow ring
+      const stops = art === 'prism' ? [[0, 'rgba(255,120,150,0)'], [0.1, 'rgba(255,130,160,0.6)'], [0.28, 'rgba(255,210,120,0.7)'], [0.45, 'rgba(150,255,170,0.6)'], [0.62, 'rgba(120,220,255,0.75)'], [0.8, 'rgba(180,150,255,0.6)'], [1, 'rgba(180,150,255,0)']]
+        : [[0, `rgba(${ringCol},0)`], [0.08, `rgba(${ringCol},0.55)`], [0.3, `rgba(${ringCol},0.8)`], [0.42, `rgba(${ringCol},0.15)`], [0.5, `rgba(${ringCol},0.6)`], [0.8, `rgba(${ringCol},0.35)`], [1, `rgba(${ringCol},0)`]];
+      const ring = new T.Mesh(ringGeo(R * 1.38, R * 2.05), new T.MeshBasicMaterial({ map: bandTex(stops), transparent: true, side: T.DoubleSide, depthWrite: false }));
       tilt.add(ring);
     }
     const comets = [];
@@ -5208,7 +5721,7 @@ const M3 = (() => {
       tilt.add(path);
       comets.push({ A, speed, phase, head, core, trail });
     };
-    addComet(R * 2.45, 0.9, 0, { dawn: 0xffc878, twin: 0xf0b4ff, endless: 0xffd296 }[art]);
+    addComet(R * 2.45, 0.9, 0, { dawn: 0xffc878, twin: 0xf0b4ff, endless: 0xffd296, prism: 0xc8faff }[art]);
     if (art === 'twin') addComet(R * 2.45, -0.9, 2, 0xa0dcff);
     if (art === 'endless') addComet(R * 1.9, 1.25, 3, 0xc8aaff);
     grp.userData = { body, clouds, comets };
@@ -5258,6 +5771,19 @@ const M3 = (() => {
         p.userData.ph = i * 2.1; top.add(p); lights.push({ frag: p, base: [x, y, z] });
       });
       for (let i = 0; i < 10; i++) { const d = new T.Mesh(new T.BoxGeometry(0.07, 0.07, 0.07), mat('#c2c9e2', L)); d.userData.debris = i; top.add(d); lights.push({ debris: d, i }); }
+    } else if (W.art === 'prism') {
+      // a glass slab with a tall triangular prism; a white beam goes in, a fan of coloured beams comes out
+      const hex = new T.Mesh(new T.CylinderGeometry(0.98, 0.98, 0.3, 6), mat('#9fdfeb', L)); top.add(hex);
+      const cone = underCone(0.98, 1.0, 6, '#3f6f86', L); cone.position.y = -0.65; top.add(cone);
+      const prGeo = new T.CylinderGeometry(0.32, 0.32, 0.6, 3); prGeo.rotateX(Math.PI / 2); prGeo.rotateZ(Math.PI);   // the triangle faces the camera
+      const pr = new T.Mesh(prGeo, mat('#e8fcff', L, { transparent: true, opacity: 0.82, emissive: lin('#7fd9ea').multiplyScalar(0.25), roughness: 0.2 }));
+      pr.position.set(-0.1, 0.42, 0.35); top.add(pr); lights.push({ prism: pr });
+      const beam = (len, col, op) => new T.Mesh(new T.BoxGeometry(len, 0.035, 0.035), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: L ? op * 0.4 : op }));
+      const white = beam(0.75, 0xffffff, 0.9); white.position.set(-0.55, 0.36, 0.38); white.rotation.z = -0.12; top.add(white);
+      ['#ff6b8a', '#ffb36b', '#fff27a', '#7dff9a', '#6bd8ff', '#a98bff'].forEach((c, i) => {
+        const b = beam(0.85, new T.Color(c).convertSRGBToLinear(), 0.85), a = 0.18 - i * 0.07;
+        b.position.set(0.28 + Math.cos(a) * 0.42, 0.42 + Math.sin(a) * 0.42, 0.38); b.rotation.z = a; top.add(b); lights.push({ beam: b, i, op: L ? 0.4 : 1 });
+      });
     } else {
       const shape = new T.Shape(); shape.absarc(0, 0, 1.0, 0, TAU, false);
       const hole = new T.Path(); hole.absarc(0, 0, 0.52, 0, TAU, true); shape.holes.push(hole);
@@ -5279,6 +5805,8 @@ const M3 = (() => {
       if (l.isMesh) l.material.color.setHSL(0.02, 1, 0.55 + 0.25 * Math.sin(t * 4));
       else if (l.frag) { const k = 1 + 0.05 * Math.sin(t * 0.9 + l.frag.userData.ph); l.frag.position.set(l.base[0] * k, l.base[1] + Math.sin(t * 1.1 + l.frag.userData.ph) * 0.04, l.base[2] * k); l.frag.rotation.y = Math.sin(t * 0.5 + l.frag.userData.ph) * 0.1; }
       else if (l.debris) { const ph = (t * 0.22 + l.i / 10) % 1, a = l.i * 2.4 + t * (1 + ph * 2), r = 1.25 - ph * 0.95; l.debris.position.set(Math.cos(a) * r, 1.1 + (1 - ph) * 0.05, Math.sin(a) * r); l.debris.rotation.set(t + l.i, t * 1.3, 0); l.debris.scale.setScalar(1 - ph * 0.7); }
+      else if (l.prism) l.prism.rotation.z = Math.sin(t * 0.6) * 0.15;
+      else if (l.beam) l.beam.material.opacity = (0.55 + 0.35 * Math.sin(t * 3 + l.i * 0.9)) * l.op;
       else if (l.run) { const a = t * 0.9 + l.i * TAU / 12; l.run.position.set(Math.cos(a) * 0.76, 0.2, Math.sin(a) * 0.76); l.run.material.color.setHSL(0.11, 1, 0.65 + 0.25 * Math.sin(t * 3 + l.i)); }
     }
   }
