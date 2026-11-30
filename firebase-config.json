@@ -1,0 +1,9 @@
+{
+  "_note": "Firebase web app settings (public values, safe to commit). Fill these in to turn on push notifications.",
+  "apiKey": "",
+  "authDomain": "",
+  "projectId": "",
+  "messagingSenderId": "",
+  "appId": "",
+  "vapidKey": ""
+}

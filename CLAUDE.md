@@ -71,6 +71,13 @@ node test-endless.js 20 10         # 개발자 봇이 무한 모드를 비행: �
 - 착지 효과 8가지(`LANDS`)는 혜성과 짝을 이루고 업적으로 열립니다(`ach`). 혜성 탭 아래에서 고릅니다(`orbit.land`). 그리기는 `drawFx`.
 - 오로라 혜성은 실제 오로라처럼 가운데 초록, 위 가장자리 빨강, 아래 가장자리 보라·파랑입니다.
 
+## 푸시 알림 (Firebase)
+
+- `firebase-config.json`(공개 값: apiKey, authDomain, projectId, messagingSenderId, appId, vapidKey)을 채우면 `build.js`가 GitHub 빌드에 알림 기능을 넣습니다(`tools/push-client.js`, `tools/sw-push.js`). 비어 있으면 아무것도 넣지 않습니다. claude.ai 아티팩트에는 들어가지 않습니다.
+- 설정 → 기타 → 업데이트 알림: 허락을 받아 토큰을 Firestore `pushTokens/{token}`(lang 포함)에 저장합니다. 보안 규칙은 `firestore.rules`.
+- **알림 보내기:** `updates/latest.json`의 `id`와 한국어·영어 문구를 바꿔 main에 올리면 `.github/workflows/notify.yml`이 `tools/notify.js`로 모든 기기에 보냅니다. GitHub 저장소 Secrets의 `FIREBASE_SERVICE_ACCOUNT`(서비스 계정 JSON)가 필요하고, 없으면 조용히 건너뜁니다.
+- 문구는 유치하지 않게, 무엇이 새로 생겼는지와 열어 볼 이유를 짧게.
+
 ## 코드 구조 메모
 
 - 스테이지 배치는 `SBUILD`(`STAGE1`~`STAGE3` 정의 + `buildStage`)가 차트와 스타일 태그로 만듭니다. 기믹: `rev`(역회전, 스테이지 2), `swing`(블랙홀: 1박 뒤 두 배 속도, 스테이지 3).

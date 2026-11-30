@@ -1,0 +1,12 @@
+rules_version = '2';
+// Paste into Firebase console → Firestore → Rules. Devices may add or remove their own token; nobody can read the list.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /pushTokens/{token} {
+      allow create, update: if request.resource.data.keys().hasOnly(['lang', 'ios', 'created'])
+                            && request.resource.data.lang in ['ko', 'en'];
+      allow delete: if true;
+      allow read: if false;
+    }
+  }
+}

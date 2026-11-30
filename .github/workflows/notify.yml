@@ -1,0 +1,29 @@
+name: Update notification
+# Sends a push to every device that turned on update notifications, whenever updates/latest.json changes on main.
+on:
+  push:
+    branches: [main]
+    paths: [updates/latest.json]
+  workflow_dispatch:
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    env:
+      READY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - name: Skip until Firebase is connected
+        if: env.READY != 'true'
+        run: echo "FIREBASE_SERVICE_ACCOUNT secret is not set yet; nothing sent."
+      - uses: actions/checkout@v4
+        if: env.READY == 'true'
+      - uses: actions/setup-node@v4
+        if: env.READY == 'true'
+        with:
+          node-version: 20
+      - run: npm install --no-save firebase-admin@12.7.0
+        if: env.READY == 'true'
+        working-directory: tools
+      - run: node tools/notify.js
+        if: env.READY == 'true'
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
