@@ -3016,7 +3016,7 @@ function buildStage(def) {
       const wide = has('long', bNext), sideways = has('side', bNext);   // the flight leaving this planet crosses the screen / goes sideways
       const side = cx < FW / 2 ? 1 : -1;
       const pref = wide ? -Math.PI / 2 + side * 0.95 : sideways ? -Math.PI / 2 + side * 1.15 : -Math.PI / 2 + clamp((FW / 2 - cx) / 190, -1, 1) * 0.7;
-      const wMin = lap ? 1.0 : rev ? 2.3 : 1.4, wMax = swing ? 3.4 : Tw < 0.4 ? 6.5 : 4.6, mMin = lap ? 1 : 0;   // quick taps may whip round faster
+      const wMin = lap ? 1.0 : rev ? 2.3 : swing ? (def.swingMin || 1.4) : 1.4, wMax = swing ? 3.4 : Tw < 0.4 ? 6.5 : 4.6, mMin = lap ? 1 : 0;   // quick taps may whip round faster
       for (const off of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9]) {
         const h = pref + off;
         if (Math.abs(angDiff(h, -Math.PI / 2)) > (wide || sideways ? 1.35 : 1.2)) continue;
@@ -3188,8 +3188,9 @@ const STAGE5 = {
   chart: SEG5.flatMap(s => s.ph.taps.map(o => s.at + o)),
   styles: {},
   gems: [],
-  repeat: { from: 16, to: 96, until: 176 },
-  minTw: 0.18,   // lets the last chorus's one-beat runs (half a beat on each planet at 152 BPM) be placed   // taps 96-175 run the road of 16-95 again (the repeat sign)
+  repeat: { from: 16, to: 96, until: 176 },   // taps 96-175 run the road of 16-95 again (the repeat sign)
+  minTw: 0.18,      // lets the last chorus's one-beat runs (half a beat on each planet at 152 BPM) be placed
+  swingMin: 2.0,    // black holes start fast enough (about 3.4 rad/s) that the double-speed fling after the swing is felt
   view: { mirror: [null, 175.5], turn: 215 },   // mirrored for the second pass, turned over for the last chorus
 };
 // How each leap moves, written per tap so the song's parts feel different: the verse weaves left and right, the
@@ -4256,7 +4257,7 @@ const SONGS = [null, {
   bd: { aurora: [16, 64], dust: [64, 96], streak: [96, 112], drop: [112, 176], dawn: [240, 280] }, spin: 1, dropHue: 190, prism: true,
   sections: SECTIONS4, sky: SKY_HUE4, planet: PLANET_HUE4, hint: HINT_STAGE,
 }, {
-  ver: 4, key: 2, drum: i => drumAt5(i), step: (bus, i, t) => playStep5(bus, i, t), melody: () => melody5(), chordAt: bar => chordAt5(bar),
+  ver: 5, key: 2, drum: i => drumAt5(i), step: (bus, i, t) => playStep5(bus, i, t), melody: () => melody5(), chordAt: bar => chordAt5(bar),
   voice: b => { const s = seg5(b); return s.k === 'intro' ? 'leadSoft' : s.k === 'bridge' ? 'leadEcho5' : (s.pass === 2 && (s.k === 'chorus' || s.k === 'end2')) || s.k === 'final' || s.k === 'outro' ? 'leadBig' : 'lead5'; },
   bd: { aurora: [16, 48], dust: [176, 208], streak: [48, 64], drop: [64, 96], dawn: [248, 290] }, spin: 1, dropHue: 330, higher: true,
   sections: SECTIONS5, sky: SKY_HUE5, planet: PLANET_HUE5, hint: HINT_STAGE,
