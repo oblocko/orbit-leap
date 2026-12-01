@@ -18,9 +18,9 @@ inject += `window.__render = async (n) => {
   const dl = AC.createDelay(1); dl.delayTime.value = SBEAT * 0.75; const fb = AC.createGain(); fb.gain.value = 0.38; const send = AC.createGain(); send.gain.value = 0.55;
   const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600; send.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(bus);
   mus = { bus, voice, send, rate: 1, t0: 0.05, noAudio: false };
-  for (let i = 0; i < SB.def.endBeat * 4; i++) {
+  for (let i = 0; i < SB.def.endBeat * SUB; i++) {
     const t = mus.t0 + i * STEP; SONG.step(bus, i, t);
-    if (TAPS.has(i)) { const mel = MELODY.get(i); if (mel && !mel.pickup) (SONG.voiceFn || voiceNote)(t, mel.m, mel.dur, SONG.voice(i / 4), i / 4); }
+    if (TAPS.has(i)) { const mel = MELODY.get(i); if (mel && !mel.pickup) (SONG.voiceFn || voiceNote)(t, mel.m, mel.dur, SONG.voice(i / SUB), i / SUB); }
   }
   const buf = await AC.startRendering(), L = buf.getChannelData(0), R = buf.getChannelData(1), n2 = L.length, out = new DataView(new ArrayBuffer(44 + n2 * 4));
   const w = (o, str) => { for (let i = 0; i < str.length; i++) out.setUint8(o + i, str.charCodeAt(i)); };
@@ -35,7 +35,7 @@ inject += `window.__render = async (n) => {
   const db = rms.map(x => Math.round(10 * Math.log10(x / (beatLen * 8) + 1e-12)));
   const bytes = new Uint8Array(out.buffer); let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
   const NM = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
-  const mel = [...MELODY.entries()].sort((a, b) => a[0] - b[0]).map(([k, v]) => k / 4 + ':' + NM[v.m % 12] + (Math.floor(v.m / 12) - 1) + (v.pickup ? '*' : '')).join(' ');
+  const mel = [...MELODY.entries()].sort((a, b) => a[0] - b[0]).map(([k, v]) => +(k / SUB).toFixed(2) + ':' + NM[v.m % 12] + (Math.floor(v.m / 12) - 1) + (v.pickup ? '*' : '')).join(' ');
   return { b64: btoa(bin), peak: pk, clip, db, mel, taps: TAPS.size, planets: SB.planets.length };
 };
 `;

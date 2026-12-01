@@ -3233,7 +3233,7 @@ const STAGE2 = {
 // needs time on the planet, so that flight stays short.
 const REVPRE = 1;   // beats a reversing planet runs backward after the landing
 const SWPRE = 1;    // beats a black hole planet turns at its normal speed before it swings at double speed
-const flightBeats = (gap, lapNext) => lapNext ? 1 : gap >= 4 ? 2 : gap >= 3 ? 1.5 : gap >= 2 ? 1 : gap >= 1.5 ? 0.75 : 0.5;
+const flightBeats = (gap, lapNext) => lapNext ? 1 : gap >= 4 ? 2 : gap >= 3 ? 1.5 : gap >= 2 ? 1 : gap >= 1.5 ? 0.75 : gap >= 1 ? 0.5 : gap * 0.5;   // under a beat (triplet runs): half the gap
 /* Warp gates (stage 4): halfway through a flight the comet enters a gate and leaves its twin somewhere else.
    The jump is a rigid move: whatever is off about the flight going in (a little early, a little wide) comes out
    the same way, turned with the gate. */
@@ -3523,7 +3523,8 @@ return { buildStage, DEFS: [null, STAGE1, STAGE2, STAGE3, STAGE4, STAGE5], PLANN
 const STAGE_DEFS = SBUILD.DEFS, STAGE_COUNT = STAGE_DEFS.length - 1;
 const BUILT = [];
 const built = n => BUILT[n] || (BUILT[n] = SBUILD.buildStage(STAGE_DEFS[n]));
-let STAGE_N = 1, SB = built(1), SBEAT = SB.beat, STEP = SBEAT / 4;
+// SUB: grid steps per beat. 4 (sixteenth notes) unless a stage needs triplets too (12 holds both).
+let STAGE_N = 1, SB = built(1), SBEAT = SB.beat, SUB = SB.def.sub || 4, STEP = SBEAT / SUB;
 const SECTIONS1 = [
   { at: 0, name: T('도입'), hue: 232, ph: 200 }, { at: 8, name: T('첫 박자'), hue: 205, ph: 192 },
   { at: 40, name: T('엇박의 다리'), hue: 276, ph: 268 }, { at: 58, name: T('숨 고르기'), hue: 214, ph: 172 },
@@ -4567,14 +4568,14 @@ const SONGS = [null, {
 }];
 let SONG = SONGS[1];
 function useStage(n) {
-  STAGE_N = n; SB = built(n); SBEAT = SB.beat; STEP = SBEAT / 4; SONG = SONGS[n];
+  STAGE_N = n; SB = built(n); SBEAT = SB.beat; SUB = SB.def.sub || 4; STEP = SBEAT / SUB; SONG = SONGS[n];
   SECTIONS = SONG.sections; SKY_HUE = SONG.sky; PLANET_HUE = SONG.planet;
   STAGE_LATE = SB.def.late ?? 0.22; STAGE_EARLY = SB.def.early ?? 0.2;
   PRACTICE_CPS = SB.def.chart.filter((b, i) => i > 0 && i % PRACTICE.every === 0);
-  TAPS = new Set(SB.def.chart.map(b => Math.round(b * 4)));
-  REVSTEPS = new Set(SB.planets.filter(p => p.revT).map(p => Math.round(p.revT / SBEAT * 4)));
-  SWSTEPS = new Set(SB.planets.filter(p => p.swT).map(p => Math.round(p.swT / SBEAT * 4)));
-  WARPSTEPS = new Set(SB.planets.filter(p => p.warp).map(p => Math.round((p.tRel + p.f * SBEAT / 2) / SBEAT * 4)));
+  TAPS = new Set(SB.def.chart.map(b => Math.round(b * SUB)));
+  REVSTEPS = new Set(SB.planets.filter(p => p.revT).map(p => Math.round(p.revT / SBEAT * SUB)));
+  SWSTEPS = new Set(SB.planets.filter(p => p.swT).map(p => Math.round(p.swT / SBEAT * SUB)));
+  WARPSTEPS = new Set(SB.planets.filter(p => p.warp).map(p => Math.round((p.tRel + p.f * SBEAT / 2) / SBEAT * SUB)));
   buildLearnTicks();
   MELODY = SONG.melody();
   stats1 = STATS[n];
@@ -4650,7 +4651,7 @@ var LEARN_TICKS = new Map();   // var: useStage() fills it before this line runs
 function buildLearnTicks() {
   LEARN_TICKS = new Map(); const ch = SB.def.chart;
   for (let k = 0; k < Math.min(LEARN.taps, ch.length); k++) for (const ahead of [2, 1]) {
-    const b = ch[k] - ahead; if (b > (k ? ch[k - 1] : 0) + 0.01) LEARN_TICKS.set(Math.round(b * 4), ahead);
+    const b = ch[k] - ahead; if (b > (k ? ch[k - 1] : 0) + 0.01) LEARN_TICKS.set(Math.round(b * SUB), ahead);
   }
 }
 function learnTick(bus, t, ahead) {
@@ -4662,15 +4663,16 @@ function learnTick(bus, t, ahead) {
 function schedule() {
   if (!mus || mus.noAudio) return;
   const horizon = AC.currentTime + 0.15;
-  while (mus.t0 + mus.next * STEP / mus.rate < horizon && mus.next / 4 < SB.def.endBeat) {
+  while (mus.t0 + mus.next * STEP / mus.rate < horizon && mus.next / SUB < SB.def.endBeat) {
     const i = mus.next, t = mus.t0 + i * STEP / mus.rate;
     if (!mus.packed) SONG.step(mus.bus, i, t);
     // The player's melody note is scheduled on the beat with the song, not played when the tap arrives:
     // a sound started at the tap would reach the ear one output latency late and drag behind the band.
     // If the run fails, musicStop() silences the voice before the note is heard.
-    if (mus.voice && TAPS.has(i)) { const mel = MELODY.get(i); if (mel && !mel.pickup) voiceNote(t, mel.m, mel.dur, SONG.voice(i / 4), i / 4); }
+    if (mus.voice && TAPS.has(i)) { const mel = MELODY.get(i); if (mel && !mel.pickup) voiceNote(t, mel.m, mel.dur, SONG.voice(i / SUB), i / SUB); }
     if (STG && STG.learn && LEARN_TICKS.has(i)) learnTick(mus.bus, t, LEARN_TICKS.get(i));
-    if (G && G.stage && G.stage.fever && i % 2 === 0) { const c = SONG.chordAt(Math.floor(i / 16)); box(mus.bus, t, c[(i >> 1) % 3] + 24, i % 8 === 0 ? 0.03 : 0.018, 0.3, i % 8 === 0 ? mus.send : null); if (i % 4 === 2) vNoise(mus.bus, t, 0.05, 'highpass', 10000, 0.05); }
+    const h = SUB / 2;   // an eighth note
+    if (G && G.stage && G.stage.fever && i % h === 0) { const c = SONG.chordAt(Math.floor(i / SUB / 4)); box(mus.bus, t, c[(i / h) % 3] + 24, i % (SUB * 2) === 0 ? 0.03 : 0.018, 0.3, i % (SUB * 2) === 0 ? mus.send : null); if (i % SUB === h) vNoise(mus.bus, t, 0.05, 'highpass', 10000, 0.05); }
     mus.next++;
   }
 }
@@ -4741,7 +4743,7 @@ async function packMake(n, onP) {
   const sr = PACK.sr, here = STAGE_N;
   try {
     useStage(n);
-    const beat = SBEAT, step = STEP, steps = SB.def.endBeat * 4, len = (SB.def.endBeat + 6) * beat;
+    const beat = SBEAT, step = STEP, sub = SUB, steps = SB.def.endBeat * SUB, len = (SB.def.endBeat + 6) * beat;
     useStage(here);
     const off = new OfflineAudioContext(1, Math.ceil(sr * len), sr);
     let M = null, next = 0;
@@ -4755,7 +4757,7 @@ async function packMake(n, onP) {
       const lp = off.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600; send.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(bus);
       M = { bus, voice: null, send, rate: 1, t0: 0 }; mus = M;
     });
-    const CH = 4 * 16;   // steps per chunk: four bars
+    const CH = 16 * sub;   // steps per chunk: sixteen beats
     const fill = () => inOff(() => { const until = Math.min(steps, next + CH); for (; next < until; next++) SONGS[n].step(M.bus, next, next * step); });
     fill(); fill();
     if (typeof off.suspend === 'function') {
@@ -5536,7 +5538,7 @@ function updateStage(dt) {
   const si = Math.floor(t / STEP);
   if (s.lastStep === null) s.lastStep = si;
   if (si !== s.lastStep && P.state !== 'dead') {
-    for (let i = Math.max(s.lastStep + 1, si - 3); i <= si; i++) {
+    for (let i = Math.max(s.lastStep + 1, si - SUB + 1); i <= si; i++) {
       const d = SONG.drum(i);
       if (d.kick) { s.kick = Math.min(1, d.kick); for (const q of G.planets) if (Math.abs(q.y - G.camY - VH / 2) < VH) q.pulse = Math.max(q.pulse, 0.22 * d.kick); }
       if (d.clap || d.rim) s.clap = 1;
