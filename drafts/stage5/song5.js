@@ -1,4 +1,4 @@
-/* ---- Stage 5 draft: "뫼비우스루프" (MobiusLoop), D major -> E major, 152 BPM, eurobeat-flavoured synth pop ----
+/* ---- Stage 5 draft: "하이어키" (HigherKey), D major -> E major, 152 BPM, eurobeat-flavoured synth pop ----
    Draft only: pasted into src/game.html when stage 5 is built. tools/render-song.js injects it to hear the song first.
 
    A real song form: intro, verse, pre-chorus, chorus, then a repeat sign (도돌이표) sends the whole verse-to-chorus
@@ -58,8 +58,8 @@ const REPEAT5 = { from: 16, to: 96, len: 72 };   // beats 16-88 come round again
 const seg5 = b => { let s = SEG5[0]; for (const x of SEG5) if (b >= x.at) s = x; return s; };
 
 const STAGE5 = {
-  name: '뫼비우스루프', en: 'MobiusLoop', bpm: 152, endBeat: 264,
-  world: { art: 'mobius', hue: 330, sky: ['#ffd9e8', '#d79ac8', '#4a2a6e'] },
+  name: '하이어키', en: 'HigherKey', bpm: 152, endBeat: 264,
+  world: { art: 'higher', hue: 330, sky: ['#ffd9e8', '#d79ac8', '#4a2a6e'] },
   early: 0.21, late: 0.24,
   chart: SEG5.flatMap(s => s.ph.taps.map(o => s.at + o)),
   styles: {},
