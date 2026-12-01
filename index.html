@@ -2797,7 +2797,7 @@ function buildStage(def) {
   const mk = (x, y, rho, dir) => ({ x, y, bx: x, rho, dir, R: rho + RING, r: Math.max(14, rho - 26), omega: 2 });
   const hop = k => {
     const gap = k < n - 1 ? ch[k + 1] - ch[k] : 4, f = flightBeats(gap, k < n - 1 && (has('lap', ch[k + 1]) || has('rev', ch[k + 1]) || has('swing', ch[k + 1])));
-    const fly = has('long', ch[k]) ? 210 : 112;
+    const fly = has('long', ch[k]) ? 210 : has('short', ch[k]) ? 74 : 112;   // long: across the screen, short: a quick hop to a close planet
     return { f, v: fly / (f * beat), fly };
   };
   // a repeat sign (stage 5): the planets of taps [to, until) are the planets of [from, ...) again, reached through a
@@ -2859,13 +2859,13 @@ function buildStage(def) {
       // a swing turns at w for SWPRE beats and at 2w after: the same sweep as w over (time on planet + time after the swing)
       const Tw = (ch[k + 1] - ch[k] - cur.f - (rev ? 2 * REVPRE : 0) + (swing ? ch[k + 1] - ch[k] - cur.f - SWPRE : 0)) * beat;
       if (Tw <= 0.2) continue;
-      const wide = has('long', bNext);                    // the flight leaving this planet crosses the screen
+      const wide = has('long', bNext), sideways = has('side', bNext);   // the flight leaving this planet crosses the screen / goes sideways
       const side = cx < FW / 2 ? 1 : -1;
-      const pref = wide ? -Math.PI / 2 + side * 0.95 : -Math.PI / 2 + clamp((FW / 2 - cx) / 190, -1, 1) * 0.7;
+      const pref = wide ? -Math.PI / 2 + side * 0.95 : sideways ? -Math.PI / 2 + side * 1.15 : -Math.PI / 2 + clamp((FW / 2 - cx) / 190, -1, 1) * 0.7;
       const wMin = lap ? 1.0 : rev ? 2.3 : 1.4, wMax = swing ? 3.4 : Tw < 0.4 ? 6.5 : 4.6, mMin = lap ? 1 : 0;   // quick taps may whip round faster
       for (const off of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9]) {
         const h = pref + off;
-        if (Math.abs(angDiff(h, -Math.PI / 2)) > (wide ? 1.35 : 1.2)) continue;
+        if (Math.abs(angDiff(h, -Math.PI / 2)) > (wide || sideways ? 1.35 : 1.2)) continue;
         let base = (dir * (h - thIn) - Math.PI / 2) % TAU; if (base < 0) base += TAU;
         let w = null;
         for (let m = mMin; m < 4; m++) { const ww = (base + TAU * m) / Tw; if (lap && ww * Tw < TAU + 0.4) continue; if (ww >= wMin && ww <= wMax) { w = ww; break; } }
@@ -2992,7 +2992,7 @@ const PH5 = {
       [20, 'G4', 0.5], [20.5, 'B4', 0.5], [21, 'D5', 1], [22, 'G5', 1], [23, 'F#5', 1],
       [24, 'E5', 1.5], [25.5, 'D5', 0.5], [26, 'C#5', 1], [27, 'A4', 1],
       [28, 'E5', 3], [31, 'D5', 0.5], [31.5, 'E5', 0.5]] },
-  pre: { chords: ['Em', 'F#m', 'G', 'A'], taps: [0, 2, 4, 6, 8, 10, 12, 14],
+  pre: { chords: ['Em', 'F#m', 'G', 'A'], taps: [0, 2, 6, 8, 10, 14],   // three beats on each swinging black hole
     mel: [[0, 'G4', 1], [1, 'B4', 1], [2, 'E5', 1.5], [3.5, 'D5', 0.5],
       [4, 'A4', 1], [5, 'C#5', 1], [6, 'F#5', 1.5], [7.5, 'E5', 0.5],
       [8, 'B4', 1], [9, 'D5', 1], [10, 'G5', 1], [11, 'F#5', 1],
@@ -3011,9 +3011,9 @@ const PH5 = {
   bridge: { chords: ['Bm', 'A', 'G', 'Gm', 'Em', 'F#m', 'G', 'A'], taps: [0, 4, 8, 12, 16, 20, 24, 28, 30],
     mel: [[0, 'F#5', 3], [3, 'E5', 1], [4, 'E5', 2], [6, 'C#5', 2], [8, 'D5', 3], [11, 'B4', 1], [12, 'Bb4', 4],
       [16, 'B4', 2], [18, 'E5', 2], [20, 'C#5', 2], [22, 'F#5', 2], [24, 'G5', 2], [26, 'F#5', 2], [28, 'E5', 2], [30, 'A5', 2]] },
-  pivot: { chords: ['C', 'D'], taps: [0, 2, 4, 6],    // bVI - bVII of the new key
+  pivot: { chords: ['C', 'D'], taps: [0, 4, 6],    // bVI - bVII of the new key
     mel: [[0, 'E5', 1], [1, 'G5', 1], [2, 'C6', 1.5], [3.5, 'B5', 0.5], [4, 'A5', 1], [5, 'F#5', 0.5], [5.5, 'A5', 0.5], [6, 'A5', 1], [7, 'B5', 0.5]] },
-  final: { chords: ['G', 'A', 'F#m', 'Bm', 'G', 'A', 'D', 'D'], taps: [0, 2, 4, 5.5, 8, 10, 12, 14, 16, 18, 20, 21.5, 24, 26, 28],
+  final: { chords: ['G', 'A', 'F#m', 'Bm', 'G', 'A', 'D', 'D'], taps: [0, 2, 4, 5.5, 8, 12, 14, 16, 18, 20, 21.5, 24, 26, 28],
     mel: null },   // the chorus, plus a resolved ending (below)
   outro: { chords: ['G', 'A', 'D', 'D'], taps: [0, 4, 8],
     mel: [[0, 'A5', 2], [2, 'F#5', 2], [4, 'G5', 2], [6, 'E5', 2], [8, 'D5', 4]] },
@@ -3041,15 +3041,17 @@ const STAGE5 = {
 // bridge slows into reversing planets and a long flight, the pivot swings again, and the last chorus throws the comet
 // through a warp gate. The first pass (16-95) is copied to the second (96-175), styles and all.
 STAGE5.styles = {
-  long: [12, 206],
-  big: [16, 24, 32, 40, 64, 80, 176, 180, 188, 192, 196, 216, 248],
-  small: [69.5, 85.5, 208, 210, 221.5, 237.5],
+  long: [12, 46, 64, 206, 216],                                    // flights across the screen
+  short: [18, 20, 26, 28, 34, 36, 90, 92, 244],                    // quick hops between close planets
+  side: [22, 30, 38, 42, 66, 74, 180, 196, 218, 234, 240],         // flights that cut sideways
+  big: [16, 24, 32, 40, 80, 176, 180, 188, 192, 196, 248],
+  small: [69.5, 85.5, 208, 221.5, 237.5],
   swing: [54, 62, 212, 228],
   rev: [184, 200],
   warp: [232],
-  flip: [18, 22, 26, 30, 34, 38, 42, 50, 58, 66, 72, 76, 82, 90, 94, 170, 214, 218, 224, 236, 240, 244],
+  flip: [18, 26, 34, 50, 72, 76, 90, 94, 170, 214, 220, 224, 236, 242],
 };
-for (const k of ['big', 'small', 'swing', 'flip', 'long']) for (const b of STAGE5.styles[k].slice()) if (b >= 16 && b < 96 && b !== 94) STAGE5.styles[k].push(b + 80);
+for (const k of ['big', 'small', 'swing', 'flip', 'long', 'short', 'side']) for (const b of STAGE5.styles[k].slice()) if (b >= 16 && b < 96 && b !== 94) STAGE5.styles[k].push(b + 80);
 STAGE5.gems = [85.5, 206, 237.5];
 
 // stages still in the making: shown locked in the menu
@@ -4098,7 +4100,7 @@ const SONGS = [null, {
   bd: { aurora: [16, 64], dust: [64, 96], streak: [96, 112], drop: [112, 176], dawn: [240, 280] }, spin: 1, dropHue: 190, prism: true,
   sections: SECTIONS4, sky: SKY_HUE4, planet: PLANET_HUE4, hint: HINT_STAGE,
 }, {
-  ver: 2, key: 2, drum: i => drumAt5(i), step: (bus, i, t) => playStep5(bus, i, t), melody: () => melody5(), chordAt: bar => chordAt5(bar),
+  ver: 3, key: 2, drum: i => drumAt5(i), step: (bus, i, t) => playStep5(bus, i, t), melody: () => melody5(), chordAt: bar => chordAt5(bar),
   voice: b => { const s = seg5(b); return s.k === 'intro' ? 'leadSoft' : s.k === 'bridge' ? 'leadEcho5' : (s.pass === 2 && (s.k === 'chorus' || s.k === 'end2')) || s.k === 'final' || s.k === 'outro' ? 'leadBig' : 'lead5'; },
   bd: { aurora: [16, 48], dust: [176, 208], streak: [48, 64], drop: [64, 96], dawn: [248, 290] }, spin: 1, dropHue: 330, higher: true,
   sections: SECTIONS5, sky: SKY_HUE5, planet: PLANET_HUE5, hint: HINT_STAGE,

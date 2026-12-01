@@ -22,13 +22,13 @@ node render-song.js 3 out.wav       # 스테이지 곡을 오프라인으로 뽑
 ```
 
 스테이지나 판정을 바꾸면 `test-bot.js`의 클리어율을 바꾸기 전과 비교합니다.
-기준(2026-11, 30회): 스테이지 1은 ±80ms 30/30, ±100ms 약 17/30. 스테이지 2는 ±60ms 26/30, ±80ms 약 17/30. 스테이지 3은 ±40ms 29/30, ±60ms 약 16/30, ±80ms 약 3/30. 스테이지 4는 ±60ms 29/30, ±80ms 약 10/30(박자가 쉬운 대신 워프 읽기가 어려움). 스테이지 5는 ±60ms 30/30, ±80ms 약 15/30(어려움은 반전·회전된 화면 읽기). 한 스테이지만: `STAGES=5 node test-bot.js 30`.
+기준(2026-11, 30회): 스테이지 1은 ±80ms 30/30, ±100ms 약 17/30. 스테이지 2는 ±60ms 26/30, ±80ms 약 17/30. 스테이지 3은 ±40ms 29/30, ±60ms 약 16/30, ±80ms 약 3/30. 스테이지 4는 ±60ms 29/30, ±80ms 약 10/30(박자가 쉬운 대신 워프 읽기가 어려움). 스테이지 5는 ±60ms 29/30, ±80ms 약 13/30(어려움은 반전·회전된 화면 읽기와 섞인 점프). 한 스테이지만: `STAGES=5 node test-bot.js 30`.
 
 ## 새 스테이지 추가
 
 만들기 전에 곡부터 들어 보려면 초안을 `drafts/stageN/songN.js`(`STAGEN`, `SONGN` 정의)로 두고 `node render-song.js N out.wav ../drafts/stageN/songN.js`로 뽑습니다. 스테이지 4, 5는 이렇게 곡을 먼저 만든 뒤 옮겼습니다. 곡은 실제 노래처럼 구간(인트로·절·후렴·브리지)을 나누고, 멜로디를 탭 음만이 아니라 전부 작곡합니다(스테이지 5의 `PH5`/`MEL5`).
 
-1. `SBUILD` 안에 `STAGE3`처럼 정의를 추가합니다: `name`, `bpm`, `endBeat`, `early`/`late`, `chart`(탭 박자), `styles`(lap/big/small/flip/long/rev/swing), `world`(메뉴 섬: `art`, `hue`, `sky`).
+1. `SBUILD` 안에 `STAGE3`처럼 정의를 추가합니다: `name`, `bpm`, `endBeat`, `early`/`late`, `chart`(탭 박자), `styles`(lap/big/small/flip/long/short/side/rev/swing/warp), `world`(메뉴 섬: `art`, `hue`, `sky`).
 2. `DEFS` 배열에 넣고, `PLANNED`에 같은 스테이지가 있으면 뺍니다.
 3. `SONGS` 배열의 같은 번호 자리에 곡을 추가합니다: `step`(16분음표마다 소리), `drum`(화면 효과와 공유), `melody`, `voice`, `chordAt`, `key`, `bd`(배경 구간), `sections`/`sky`/`planet`(색).
 4. 메뉴, 기록, 별, 잠금(앞 스테이지 완주 시 열림), 개발자 패널, 기록 초기화는 자동으로 따라옵니다.
@@ -87,6 +87,7 @@ node render-song.js 3 out.wav       # 스테이지 곡을 오프라인으로 뽑
 
 ## 코드 구조 메모
 
+- 점프 방식(기믹이 아닌 것): `long`(화면을 가로지르는 긴 비행), `short`(가까운 행성으로 짧게 톡), `side`(옆으로 꺾어 나감), `big`/`small`(궤도 크기), `flip`(방향 반대). 스윙은 착지 후 1박은 보통 속도라 그 행성에 머무는 시간이 3박쯤은 돼야 두 배 속도가 보입니다.
 - 스테이지 배치는 `SBUILD`(`STAGE1`~`STAGE3` 정의 + `buildStage`)가 차트와 스타일 태그로 만듭니다. 기믹: `rev`(역회전, 스테이지 2), `swing`(블랙홀: 1박 뒤 두 배 속도, 스테이지 3), `warp`(워프 게이트, 스테이지 4: 비행 절반에 입구, `warpThrough`로 출구에 같은 어긋남 그대로 옮김. 판정 창 `win`은 `warpBack`으로 계산). 도돌이표(스테이지 5, 정의의 `repeat: {from, to, until}`): `to` 앞 탭의 비행 절반에 도돌이 게이트가 있고, `to`~`until` 탭의 행성은 `from`부터의 행성을 그대로 복사(`copyOf`, 원본은 `hideAt`, 복사본은 `showAt`). 화면 반전·회전은 정의의 `view`와 `stageView()`, 월드 글자는 `uprightText()`로 바로 세워 그림.
 - 화면 그리기가 목표 프레임보다 느리면 그 판 동안 해상도를 자동으로 낮춥니다(`DYN`, `adaptResolution`).
 - 곡은 스테이지마다 `SONGS[n]`(`step`, `drum`, `melody`, `voice`, 배경 구간 `bd`, 색 `sky`/`planet`)로 묶여 있고, `useStage(n)`이 전환합니다.
