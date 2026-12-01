@@ -60,6 +60,9 @@ const END6 = SEG6[SEG6.length - 1].at + SEG6[SEG6.length - 1].len;
 const seg6 = b => { let s = SEG6[0]; for (const x of SEG6) if (b >= x.at - 1e-6) s = x; return s; };
 const chordAtBeat6 = b => { const s = seg6(b), name = s.ph.chords[Math.max(0, Math.min(s.ph.chords.length - 1, Math.floor((b - s.at + 1e-6) / s.ph.meter)))]; return { ch: CH6[name], root: RT6[name] }; };
 
+// a diatonic third (or fourth) under a note, in F major: the harmony line of the choruses
+const KEY6 = [5, 7, 9, 10, 0, 2, 4];
+const harm6 = m => { let h = m - 3; while (h > m - 5 && !KEY6.includes(((h % 12) + 12) % 12)) h--; return h; };
 const STAGE6 = {
   name: T('트리플릿'), en: 'Triplet', bpm: 140, endBeat: END6, sub: SUB6,
   world: { art: 'higher', hue: 40, sky: ['#ffe9c9', '#e0a98a', '#4a2a5e'] },
@@ -156,7 +159,7 @@ function voice6(t, m, dur, v, b) {
   const bus = mus.voice || mus.bus, d = Math.min(1.4, dur);
   if (v === 'box6') { vBox6(bus, t, m, 0.1, mus.send); vBox6(bus, t, m - 12, 0.03, null); }
   else if (v === 'violin6') { vViolin6(bus, t, m, d, 0.06, mus.send); vPiano5(bus, t, m, d, 0.035, null); }
-  else { vLead5(bus, t, m, d, 0.058, null); vViolin6(bus, t, m + 12, d, 0.02, null); if (v === 'big6') vLead5(bus, t, m - 12, d, 0.025, null); }
+  else { vLead5(bus, t, m, d, 0.055, null); vLead5(bus, t, harm6(m), d, 0.024, null); vViolin6(bus, t, m + 12, d, 0.02, null); if (v === 'big6') vLead5(bus, t, m - 12, d, 0.022, null); }
 }
 
 // the countermelody of the second chorus and the last one
@@ -196,7 +199,7 @@ function playStep6(bus, i, t) {
     if (k === 'intro' || k === 'outro') vBox6(bus, t, mel.m, 0.06, send);
     else if (k === 'verse' || k === 'verse2' || k === 'pre') vViolin6(bus, t, mel.m, dd, 0.045, send);
     else if (k === 'bridge' && lb < 16) vViolin6(bus, t, mel.m, dd, 0.04, send);
-    else { vLead5(bus, t, mel.m, dd, 0.045, null); if (full) vLead5(bus, t, mel.m - 12, dd, 0.018, null); }
+    else { vLead5(bus, t, mel.m, dd, 0.043, null); if (chorus) vLead5(bus, t, harm6(mel.m), dd, 0.019, null); if (full) vLead5(bus, t, mel.m - 12, dd, 0.016, null); }
   }
   // waltz accompaniment: oom on one, pah-pah on two and three
   if ((k === 'intro' && lb >= 12) || k === 'verse' || k === 'verse2' || (k === 'pre' && lb < 12) || (k === 'outro' && lb < 9)) {
@@ -217,7 +220,16 @@ function playStep6(bus, i, t) {
   }
   // rock: power chords on eighths, piano, strings, the octave bass
   if (chorus && !(fin && lb >= 32)) {
-    if (f % 6 === 0) vGuitar6(bus, t, root + 12, f === 0 ? beat * 0.45 : beat * 0.4, 0.016);
+    if (f % 6 === 0) vGuitar6(bus, t, root + 12, f === 0 ? beat * 0.45 : beat * 0.4, 0.015);
+    if (f === 0) vGuitar6(bus, t, root + 24, beat * 0.9, 0.006);                                  // a second guitar, an octave up
+    if (f === 0 && beatN === 0) vTone(bus, t, root - 12, beat * 3.8, 'sine', 0.07, null, 0.02);  // sub
+    if (f === 6) ch.forEach(m => vStr5(bus, t, m + 12, beat * 0.4, 0.0055, null));             // strings breathing on the off-beats
+    if (f % 6 === 0) vPiano5(bus, t, [ch[0], ch[1], ch[2], ch[1]][(sb / 6) % 4] + 24, beat * 0.5, 0.008, send);   // piano eighths, high
+    if (f % 3 === 0) vNoise(bus, t, 0.05, 'bandpass', 8200, f % 6 === 0 ? 0.012 : 0.008, 2);     // tambourine
+    if (f === 6 && (beatN === 1 || beatN === 3)) vNoise(bus, t, 0.18, 'highpass', 7200, 0.03);   // open hat
+    if (bar % 2 === 1 && beatN === 3 && (f === 0 || f === 6)) ch.forEach(m => vBrass5(bus, t, m + 12, 0.18, 0.014, null));   // brass answers
+    if (f === 0 && beatN === 0 && bar % 2 === 0) vChoir5(bus, t, ch, beat * 7.8, fin ? 0.012 : 0.013, fin ? 'o' : 'a', send);
+    { const cm = CMSTEP6.get(sb); if (cm) vStr5(bus, t, cm.m - 12, cm.dur * beat, 0.011, send); }   // the countermelody on strings, from the first chorus
     if (f === 0 && beatN === 0) { ch.forEach(m => vStr5(bus, t, m + 12, beat * 4.1, 0.011, null)); ch.forEach(m => vPiano5(bus, t, m + 12, beat * 2, 0.022, null)); }
     if (f === 0 && beatN === 2) ch.forEach(m => vPiano5(bus, t, m + 12, beat * 1.5, 0.016, null));
     if (f % 6 === 0) vOct5(bus, t, root + (f === 6 ? 12 : 0), 0.07);
@@ -247,7 +259,6 @@ function playStep6(bus, i, t) {
     if (cm) { vGlock5(bus, t, cm.m, 0.03, send); if (fin) vBrass5(bus, t, cm.m - 12, cm.dur * beat, 0.02, null); }
     if (fin && f === 0 && beatN === 0 && bar % 2 === 0) vChoir5(bus, t, ch, beat * 7.8, 0.02, 'a', send);
     if (fin && f % 3 === 0) vChip5(bus, t, [ch[0], ch[1], ch[2], ch[0] + 12][(sb / 3) % 4] + 24, 0.06, 0.007);
-    if (bar % 2 === 1 && beatN === 3 && (f === 0 || f === 6)) ch.forEach(m => vBrass5(bus, t, m + 12, 0.18, 0.015, null));
   }
   if (k === 'verse2' && f === 0 && beatN === 0 && bar % 2 === 0) vGlock5(bus, t, ch[2] + 24, 0.02, send);
 }
@@ -256,7 +267,7 @@ const SKY_HUE6 = [[0, 40], [24, 30], [60, 15], [84, 0], [116, 30], [140, 15], [1
 const PLANET_HUE6 = [[0, 35], [24, 25], [84, 5], [116, 25], [164, 0], [196, 270], [228, 10], [260, 40]];
 const SECTIONS6 = SEG6.map(s => ({ at: s.at, name: { intro: T('오르골'), verse: T('1절 · 왈츠'), verse2: T('2절 · 왈츠'), pre: T('헤미올라'), chorus: T('후렴 · 4박'), chorus2: T('후렴 · 4박'), bridge: T('삼중성'), final: T('마지막 후렴'), outro: T('오르골') }[s.k], hue: 30, ph: 25 }));
 const SONG6 = {
-  ver: 1, key: 5, sub: SUB6, drum: i => drumAt6(i), step: (bus, i, t) => playStep6(bus, i, t), melody: () => melody6(),
+  ver: 2, key: 5, sub: SUB6, drum: i => drumAt6(i), step: (bus, i, t) => playStep6(bus, i, t), melody: () => melody6(),
   chordAt: bar => chordAtBeat6(bar * 4).ch,
   voice: b => { const k = seg6(b).k; return k === 'intro' || k === 'outro' ? 'box6' : k === 'verse' || k === 'verse2' || k === 'pre' ? 'violin6' : k === 'final' || k === 'chorus2' ? 'big6' : 'rock6'; },
   voiceFn: voice6,
