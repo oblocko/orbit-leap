@@ -94,6 +94,14 @@ No music, just orbits that go on forever. See how far you can get.
 - You can collect stars.
 - Later zones add new hazards such as binary stars, asteroid belts and black holes. Hitting an asteroid or falling into a black hole ends the run.
 
+## Leaderboard
+
+On the GitHub site, the **Records** tab has a **Leaderboard** under the achievements, ranking endless best scores and stars collected.
+
+- Type a name under **My name** at the top and save to appear (up to 12 characters as you see them; fancy letters work).
+- Only records you actually played go up.
+- To stay off it, turn off **Settings → Other → Show me on the leaderboard**.
+
 ## Settings
 
 - **Language:** choose 한국어 (Korean) or English at the top of the settings.

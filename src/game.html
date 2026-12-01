@@ -2405,7 +2405,7 @@ function achDetail(a, b) {
 $('achClose').addEventListener('click', () => { $('achView').hidden = true; });
 /* ---- online: players and the leaderboard. Only the GitHub build has it (window.orbitOnline, from tools/online-client.js);
    the claude.ai copy hides it all. Only real records go up: never the developer panel's changed values. ---- */
-let myName = store.get('orbit.name', ''), rankKind = 'endless', onlineBlocked = false, syncTimer = 0;
+let myName = store.get('orbit.name', ''), rankKind = 'endless', onlineBlocked = false, syncTimer = 0, onlineOk = false;   // onlineOk: the server has answered once
 const boardOn = () => store.get('orbit.board', true) !== false;
 function onlineData() {
   const stages = {};
@@ -2419,7 +2419,9 @@ function onlineSync(now) {
   clearTimeout(syncTimer);
   syncTimer = setTimeout(async () => {
     try {
-      onlineBlocked = await window.orbitOnline.blocked(); if (onlineBlocked) return;
+      onlineBlocked = await window.orbitOnline.blocked();
+      if (!onlineOk) { onlineOk = true; if (mode === 'title') refreshMenu(); }
+      if (onlineBlocked) return;
       const r = await window.orbitOnline.sync(onlineData());
       if (r && r.renamed) { myName = r.renamed; store.set('orbit.name', myName); toast(T`닉네임이 ${myName}(으)로 바뀌었어요`); if (mode === 'title') refreshMenu(); if (!$('rankView').hidden) { $('rankName').value = myName; rankRender(); } }
     } catch (e) {}
@@ -6217,7 +6219,7 @@ function refreshMenu() {
     tx.append(tb, ts); const go = document.createElement('span'); go.className = 'ach-go'; go.textContent = '›'; go.setAttribute('aria-hidden', 'true');
     bt.append(tx, go); bt.addEventListener('click', achOpen); list.appendChild(bt);
   }
-  if (window.orbitOnline) {   // the leaderboard, under the achievements
+  if (window.orbitOnline && onlineOk) {   // the leaderboard, under the achievements (once the server has answered)
     const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'ach-open';
     bt.innerHTML = '<svg class="ach-mini" viewBox="0 0 54 40" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><rect x="6" y="20" width="12" height="16" rx="2"/><rect x="21" y="10" width="12" height="26" rx="2"/><rect x="36" y="16" width="12" height="20" rx="2"/><path d="M27 2.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#fff" stroke="none"/></svg>';
     const tx = document.createElement('span'); const tb = document.createElement('b'); tb.textContent = T('순위표'); const ts = document.createElement('small'); ts.textContent = myName ? T`${myName} · 무한 모드와 모은 별` : T('무한 모드와 모은 별 순위');
@@ -6337,7 +6339,11 @@ function placeScrollbars() { for (const f of SBARS) f(); }
 function closeSheets() { $('howSheet').hidden = true; if (!$('syncSheet').hidden) { $('syncSheet').hidden = true; calStop(); } }
 function openHow() { $('howSheet').hidden = false; const b = $('howSheet').querySelector('[data-close]'); if (b) b.focus({ preventScroll: true }); }
 $('howSheet').addEventListener('click', e => { if (e.target === $('howSheet') || e.target.closest('[data-close]')) closeSheets(); });
-for (const b of document.querySelectorAll('.tab')) b.addEventListener('click', () => setTab(b.dataset.tab));
+for (const b of document.querySelectorAll('.tab')) b.addEventListener('click', () => {
+  // tapping the tab you are on glides it back to the top
+  if (menuTab === b.dataset.tab) { const el = $({ home: 'paneHome', stages: 'paneStages', records: 'paneRecords', skins: 'paneSkins', settings: 'paneSettings' }[menuTab]); if (el) for (const x of [el, ...el.querySelectorAll('*')]) if (x.scrollTop) x.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); return; }
+  setTab(b.dataset.tab);
+});
 $('gearBtn').addEventListener('click', () => setTab('settings'));
 $('homeHow').addEventListener('click', e => { e.stopPropagation(); openHow(); });
 $('setHow').addEventListener('click', () => {
