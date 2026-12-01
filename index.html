@@ -5921,6 +5921,7 @@ function drawHigherBackdrop(b, beatEase, fr) {
   const loud = k === 'chorus' || k === 'final' || k === 'end1' || k === 'end2' || (k === 'outro' && b < 256), quiet = k === 'bridge';
   const up = easeIO((b - 215) / 1.5), g = Math.min(VW, VH) * 0.04, top = VH * (0.17 - 0.04 * up), play = VW * 0.24, ppb = Math.min(VW, VH) * 0.14;
   const al = quiet ? 0.2 : 0.38 + 0.1 * kick, lineY = i => top + i * g, bx = bb => play + (bb - b) * ppb;
+  ctx.save(); ctx.globalCompositeOperation = 'source-over';   // overlapping marks must not add up to brighter spots
   // the equaliser, under everything
   if (loud && !lite) {
     const n = 22, w = VW / n;
@@ -5960,10 +5961,11 @@ function drawHigherBackdrop(b, beatEase, fr) {
   // eighth notes in pairs on a beat share a beam
   for (let i = 0; i < vis.length - 1; i++) { const p = vis[i], q = vis[i + 1];
     if (!p.beam && p.n.dur === 0.5 && q.n.dur === 0.5 && q.nb - p.nb === 0.5 && Math.abs(p.nb % 1) < 1e-6) { const d = p.st + q.st > 8; p.beam = q; p.down = q.down = d; q.beamed = true; } }
+  let nearest = null; for (const v of vis) if (!nearest || Math.abs(v.nb - b) < Math.abs(nearest.nb - b)) nearest = v;
   const colOf = v => { const past = v.nb < b - 0.05, a = (past ? 0.38 : 0.92) * (quiet ? 0.65 : 1); return TAPS.has(v.step) ? `rgba(255,206,120,${a})` : `rgba(244,244,255,${a * 0.85})`; };
   const stemX = v => v.x + (v.down ? -1 : 1) * g * 0.58, stemEnd = v => v.y + (v.down ? 1 : -1) * g * 3.4;
   for (const v of vis) {
-    const col = colOf(v), dur = v.n.dur, near = Math.max(0, 1 - Math.abs(v.nb - b) * 3);
+    const col = colOf(v), dur = v.n.dur, near = v === nearest ? Math.max(0, 1 - Math.abs(v.nb - b) * 3) : 0;
     if (near > 0) { const gl = ctx.createRadialGradient(v.x, v.y, 0, v.x, v.y, g * 2.6); gl.addColorStop(0, `rgba(255,236,190,${0.65 * near})`); gl.addColorStop(1, 'rgba(255,236,190,0)'); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(v.x, v.y, g * 2.6, 0, TAU); ctx.fill(); }
     ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.beginPath();   // ledger lines
     for (let l = -2; l >= v.st; l -= 2) { const y = lineY(4) - l * g / 2; ctx.moveTo(v.x - g * 1.05, y); ctx.lineTo(v.x + g * 1.05, y); }
@@ -5997,6 +5999,7 @@ function drawHigherBackdrop(b, beatEase, fr) {
     ctx.fillStyle = gl; ctx.fillRect(play - g, y0, g * 2, y1 - y0);
     ctx.fillStyle = `rgba(255,244,222,${0.75 + 0.25 * pb})`; ctx.fillRect(play - 1, y0, 2, y1 - y0);
     const cap = g * 0.45; ctx.beginPath(); ctx.moveTo(play - cap, y0); ctx.lineTo(play + cap, y0); ctx.lineTo(play, y0 + cap * 1.1); ctx.closePath(); ctx.moveTo(play - cap, y1); ctx.lineTo(play + cap, y1); ctx.lineTo(play, y1 - cap * 1.1); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
   // the key change: gold rings out of the key signature
   if (b >= 215 && b < 218) { const u = (b - 215) / 3; for (let i = 0; i < 3; i++) { const v = clamp(u * 1.5 - i * 0.15, 0, 1); if (v <= 0 || v >= 1) continue;
     ctx.strokeStyle = `rgba(255,214,140,${(1 - v) * 0.7})`; ctx.lineWidth = 3 * (1 - v) + 0.5; ctx.beginPath(); ctx.arc(40, lineY(2), 20 + v * VW * 0.8, 0, TAU); ctx.stroke(); } }
