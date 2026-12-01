@@ -102,12 +102,11 @@ html,body{height:100%;margin:0;background:var(--void);color:var(--ink);overflow:
 .play-big .ic-dl{display:none}
 .play-big.dl .ic-play{display:none}.play-big.dl .ic-dl{display:block}
 /* the song download: a ring fills round the button while the song is being made and saved */
-.play-big::after{content:"";position:absolute;inset:-12px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .25s;
-  background:conic-gradient(#ffd27a calc(var(--p,0) * 1turn),rgba(255,255,255,.35) 0);-webkit-mask:radial-gradient(circle,transparent 59px,#000 60px);mask:radial-gradient(circle,transparent 59px,#000 60px);filter:drop-shadow(0 0 6px rgba(255,210,120,.8))}
+.play-big.dl .ic-dl{width:48px;height:48px;filter:drop-shadow(0 2px 0 rgba(10,16,40,.35)) drop-shadow(0 0 5px rgba(255,210,120,.45))}
+#dlRing{transition:stroke-dashoffset .35s ease}
 .play-big.dl #playLbl{font-size:16px;letter-spacing:.02em}
-.play-big.loading::after{opacity:1}
 .play-big.loading{animation:none;cursor:progress}
-.play-big.loading .ic-dl{animation:dlBob 1s ease-in-out infinite}
+.play-big.loading .dl-arrow{animation:dlBob 1s ease-in-out infinite}
 @keyframes dlBob{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
 .play-big.ready-pop{animation:readyPop .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes readyPop{0%{transform:scale(.86)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
@@ -533,7 +532,7 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
       <button class="w-arrow" id="carPrev" type="button" aria-label="이전 스테이지"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <div class="launch" id="launch">
         <svg class="orbit back" viewBox="0 0 184 184" aria-hidden="true"><g transform="rotate(-16 92 92)"><ellipse cx="92" cy="92" rx="80" ry="24"/><g class="comet"><g><path d="M0,0 L-16,-2.4 L-16,2.4 Z" fill="rgba(255,214,150,.55)"/><circle r="5.2" fill="#fff4d8"/><circle r="3" fill="#ffc46b"/><animateMotion dur="4.2s" repeatCount="indefinite" rotate="auto" path="M172,92 A80,24 0 0 1 12,92 A80,24 0 0 1 172,92"/><animate attributeName="opacity" dur="4.2s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5" values="0;1"/></g></g></g></svg>
-        <button class="play-big" id="playBtn" type="button"><svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="pgold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".55" stop-color="#ffc95e"/><stop offset="1" stop-color="#ff9e3d"/></linearGradient></defs><path d="M3.2 9.2h3.2M2.2 12h4.2M3.2 14.8h3.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".85"/><path d="M9 5.6v12.8l10.4-6.4z" fill="url(#pgold)" stroke="#1a2440" stroke-width="2" stroke-linejoin="round"/></svg><svg class="ic-dl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v10.2M7.4 9.6l4.6 4.6 4.6-4.6" fill="none" stroke="#fff1c4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 15.5v2.6a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2.6" fill="none" stroke="#fff1c4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="ic-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="10" rx="2.5" fill="#eef1f7" stroke="#1a2440" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="#1a2440" stroke-width="2.2"/><circle cx="12" cy="15.4" r="1.4" fill="#1a2440"/></svg><span id="playLbl">출발</span></button>
+        <button class="play-big" id="playBtn" type="button"><svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="pgold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".55" stop-color="#ffc95e"/><stop offset="1" stop-color="#ff9e3d"/></linearGradient></defs><path d="M3.2 9.2h3.2M2.2 12h4.2M3.2 14.8h3.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".85"/><path d="M9 5.6v12.8l10.4-6.4z" fill="url(#pgold)" stroke="#1a2440" stroke-width="2" stroke-linejoin="round"/></svg><svg class="ic-dl" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="rgba(10,16,40,.28)" stroke="rgba(255,255,255,.3)" stroke-width="3"/><circle id="dlRing" cx="16" cy="16" r="14" fill="none" stroke="#ffd27a" stroke-width="3" stroke-linecap="round" stroke-dasharray="87.96" stroke-dashoffset="87.96" transform="rotate(-90 16 16)"/><g class="dl-arrow"><path d="M16 8.6v10.2M12 14.6l4 4.2 4-4.2" fill="none" stroke="#fff1c4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.4 22.4h11.2" stroke="#fff1c4" stroke-width="2.4" stroke-linecap="round"/></g></svg><svg class="ic-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="10" rx="2.5" fill="#eef1f7" stroke="#1a2440" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="#1a2440" stroke-width="2.2"/><circle cx="12" cy="15.4" r="1.4" fill="#1a2440"/></svg><span id="playLbl">출발</span></button>
         <svg class="orbit front" viewBox="0 0 184 184" aria-hidden="true"><g transform="rotate(-16 92 92)"><path class="arc" d="M172,92 A80,24 0 0 1 12,92"/><g class="comet"><g><path d="M0,0 L-16,-2.4 L-16,2.4 Z" fill="rgba(255,214,150,.55)"/><circle r="5.2" fill="#fff4d8"/><circle r="3" fill="#ffc46b"/><animateMotion dur="4.2s" repeatCount="indefinite" rotate="auto" path="M172,92 A80,24 0 0 1 12,92 A80,24 0 0 1 172,92"/><animate attributeName="opacity" dur="4.2s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5" values="1;0"/></g></g></g></svg>
         <span class="burst" aria-hidden="true"></span>
       </div>
@@ -2876,6 +2875,7 @@ function buildStage(def) {
     if (RP && k >= kTo && k + 1 < kUntil) {   // inside the repeat: the next planet is the first pass's, again
       const src = ps[k + 1 - M], p = mk(src.x, src.y, src.rho, src.dir);
       Object.assign(p, { omega: src.omega, thIn: src.thIn, thRel: src.thRel, tc: (ch[k] + ps[k].f) * beat, tRel: ch[k + 1] * beat, copyOf: k + 1 - M }, hop(k + 1));
+      const shift = p.tc - src.tc; if (src.swT) p.swT = src.swT + shift; if (src.revT) p.revT = src.revT + shift; if (src.lap) p.lap = true;   // gimmicks come along, on time
       ps.push(p);
       if (dfs(k + 1, src.thRel + src.dir * Math.PI / 2)) return true;
       ps.pop(); return false;
@@ -3027,17 +3027,21 @@ const STAGE5 = {
   repeat: { from: 16, to: 96, until: 176 },   // taps 96-175 run the road of 16-95 again (the repeat sign)
   view: { mirror: [null, 175.5], turn: 215 },   // mirrored for the second pass, turned over for the last chorus
 };
-(() => {   // styles for the draft layout: big planets for the bridge's four-beat taps, small ones before the pushed notes
-  const ch = STAGE5.chart, st = STAGE5.styles = { big: [], small: [], flip: [], long: [] };
-  ch.forEach((b, j) => {
-    const gp = j ? b - ch[j - 1] : 9;
-    if (gp >= 4) st.big.push(b);
-    else if (gp === 1.5) st.small.push(b);
-    else if (j % 3 === 1) st.flip.push(b);
-  });
-  st.long.push(214);
-  STAGE5.gems = [ch.find(b => b === 85.5), ch.find(b => b === 206), ch.find(b => b === 237.5)];
-})();
+// How each leap moves, written per tap so the song's parts feel different: the verse weaves left and right, the
+// pre-chorus climbs through two black hole swings, the chorus pushes up to small planets on its off-beat notes, the
+// bridge slows into reversing planets and a long flight, the pivot swings again, and the last chorus throws the comet
+// through a warp gate. The first pass (16-95) is copied to the second (96-175), styles and all.
+STAGE5.styles = {
+  long: [12, 206],
+  big: [16, 24, 32, 40, 64, 80, 176, 180, 188, 192, 196, 216, 248],
+  small: [69.5, 85.5, 208, 210, 221.5, 237.5],
+  swing: [54, 62, 212, 228],
+  rev: [184, 200],
+  warp: [232],
+  flip: [18, 22, 26, 30, 34, 38, 42, 50, 58, 66, 72, 76, 82, 90, 94, 170, 214, 218, 224, 236, 240, 244],
+};
+for (const k of ['big', 'small', 'swing', 'flip', 'long']) for (const b of STAGE5.styles[k].slice()) if (b >= 16 && b < 96 && b !== 94) STAGE5.styles[k].push(b + 80);
+STAGE5.gems = [85.5, 206, 237.5];
 
 // stages still in the making: shown locked in the menu
 const PLANNED = [];
@@ -3970,7 +3974,14 @@ function playStep5(bus, i, t) {
   if (i === 8 * 4 || i === 48 * 4 || i === 128 * 4) vRiser(bus, t, (i === 8 * 4 ? 8 : 16) * beat - 0.05);
   if (i === 208 * 4) vRiser(bus, t, 7.5 * beat);
   if ([63, 143, 215].includes(b)) vNoiseSwell(bus, t, beat, 0.12, 500, 8000);
-  if (i === 375) vRewind5(bus, t, beat * 0.75);   // the tape spins back just before the comet passes the repeat sign
+  if (i === 375) vRewind5(bus, t, beat * 0.75);
+  // the borrowed gimmicks get their sounds: a whoosh into each swing and a drop on it, a backward breath before a
+  // reversal, the warp's zap
+  if (SWSTEPS.has(i + 4)) vNoiseSwell(bus, t, beat, 0.09, 400, 6500);
+  if (SWSTEPS.has(i)) { vDrop(bus, t, 140, 38, 0.45, 0.4); ch.forEach(m => vGlock5(bus, t, m + 24, 0.02, send)); }
+  if (REVSTEPS.has(i + 4)) vNoiseSwell(bus, t, beat, 0.08, 700, 5200);
+  if (REVSTEPS.has(i)) vKick5(bus, t, 0.45);
+  if (WARPSTEPS.has(i)) { vZap(bus, t, 0.06); vDrop(bus, t, 160, 40, 0.4, 0.35); }   // the tape spins back just before the comet passes the repeat sign
   if (b === 64 || b === 144 || b === 216 || b === 256) vImpact5(bus, t, b === 216 ? 0.6 : 0.45);
   if (b === 216) [0, 4, 7, 12].forEach((x, n) => vTone(bus, t + n * 0.03, ch[0] + 24 + x, 0.6, 'triangle', 0.04, null, 0.004, send));
   // the tune between the taps, on the band's bus (the taps are the player's)
@@ -4078,7 +4089,7 @@ const SONGS = [null, {
   bd: { aurora: [16, 64], dust: [64, 96], streak: [96, 112], drop: [112, 176], dawn: [240, 280] }, spin: 1, dropHue: 190, prism: true,
   sections: SECTIONS4, sky: SKY_HUE4, planet: PLANET_HUE4, hint: HINT_STAGE,
 }, {
-  ver: 1, key: 2, drum: i => drumAt5(i), step: (bus, i, t) => playStep5(bus, i, t), melody: () => melody5(), chordAt: bar => chordAt5(bar),
+  ver: 2, key: 2, drum: i => drumAt5(i), step: (bus, i, t) => playStep5(bus, i, t), melody: () => melody5(), chordAt: bar => chordAt5(bar),
   voice: b => { const s = seg5(b); return s.k === 'intro' ? 'leadSoft' : s.k === 'bridge' ? 'leadEcho5' : (s.pass === 2 && (s.k === 'chorus' || s.k === 'end2')) || s.k === 'final' || s.k === 'outro' ? 'leadBig' : 'lead5'; },
   bd: { aurora: [16, 48], dust: [176, 208], streak: [48, 64], drop: [64, 96], dawn: [248, 290] }, spin: 1, dropHue: 330, higher: true,
   sections: SECTIONS5, sky: SKY_HUE5, planet: PLANET_HUE5, hint: HINT_STAGE,
@@ -5403,61 +5414,84 @@ function drawSharp(x, y, z, al) {
 function drawHigherBackdrop(b, beatEase, fr) {
   const s = G.stage, kick = s.kick, sg = seg5(b), k = sg.k, lite = gfx().bd < 2;
   const loud = k === 'chorus' || k === 'final' || k === 'end1' || k === 'end2' || (k === 'outro' && b < 256), quiet = k === 'bridge';
-  const up = easeIO((b - 215) / 1.5), gap = Math.min(VW, VH) * 0.026, top = VH * (0.2 - 0.05 * up), play = VW * 0.26, ppb = Math.min(VW, VH) * 0.1;
-  const al = quiet ? 0.16 : 0.3 + 0.1 * kick, lineY = i => top + i * gap;
+  const up = easeIO((b - 215) / 1.5), g = Math.min(VW, VH) * 0.04, top = VH * (0.17 - 0.04 * up), play = VW * 0.24, ppb = Math.min(VW, VH) * 0.14;
+  const al = quiet ? 0.2 : 0.38 + 0.1 * kick, lineY = i => top + i * g, bx = bb => play + (bb - b) * ppb;
   // the equaliser, under everything
   if (loud && !lite) {
     const n = 22, w = VW / n;
     for (let i = 0; i < n; i++) {
       const h = VH * (0.05 + 0.14 * kick * (0.5 + 0.5 * Math.sin(i * 1.7 + b * 2.3)) + 0.03 * Math.sin(i * 0.9 + G.time * 3));
-      const g = ctx.createLinearGradient(0, VH, 0, VH - h);
-      g.addColorStop(0, `hsla(${G.hue + i * 6},100%,65%,${0.22 + 0.2 * kick})`); g.addColorStop(1, `hsla(${G.hue + i * 6},100%,75%,0)`);
-      ctx.fillStyle = g; ctx.fillRect(i * w + 2, VH - h, w - 4, h);
+      const gr = ctx.createLinearGradient(0, VH, 0, VH - h);
+      gr.addColorStop(0, `hsla(${G.hue + i * 6},100%,65%,${0.22 + 0.2 * kick})`); gr.addColorStop(1, `hsla(${G.hue + i * 6},100%,75%,0)`);
+      ctx.fillStyle = gr; ctx.fillRect(i * w + 2, VH - h, w - 4, h);
     }
   }
-  // the staff
-  ctx.strokeStyle = `hsla(${G.hue},60%,88%,${al})`; ctx.lineWidth = 1.2; ctx.beginPath();
-  for (let i = 0; i < 5; i++) { ctx.moveTo(0, lineY(i)); ctx.lineTo(VW, lineY(i)); } ctx.stroke();
+  // the staff, and a bar line at every bar
+  ctx.strokeStyle = `hsla(${G.hue},50%,90%,${al})`; ctx.lineWidth = 1.3; ctx.beginPath();
+  for (let i = 0; i < 5; i++) { ctx.moveTo(0, lineY(i)); ctx.lineTo(VW, lineY(i)); }
+  for (let bar = Math.ceil((b - play / ppb) / 4) * 4; bx(bar) < VW; bar += 4) { const x = bx(bar); if (bar % 8 && bar !== 16 && bar !== 96 && bar !== 176) { ctx.moveTo(x, lineY(0)); ctx.lineTo(x, lineY(4)); } else if (bar !== 16 && bar !== 96 && bar !== 176) { ctx.moveTo(x, lineY(0)); ctx.lineTo(x, lineY(4)); } }
+  ctx.stroke();
   // the key signature: D major (two sharps), then E major (four) as the key goes up
   const sharps = b >= 215.5 ? [8, 5, 9, 6] : [8, 5], ks = up > 0 && up < 1 ? 1 + 0.6 * Math.sin(up * Math.PI) : 1;
-  sharps.forEach((st, j) => drawSharp(14 + j * gap * 0.9, lineY(4) - st * gap / 2, gap * 0.55 * ks, 0.55 + 0.3 * kick));
+  sharps.forEach((st, j) => drawSharp(16 + j * g * 0.85, lineY(4) - st * g / 2, g * 0.5 * ks, 0.6 + 0.3 * kick));
   // repeat signs and the endings, where they fall in the song
-  const bx = bb => play + (bb - b) * ppb;
-  const bar = (bb, end) => { const x = bx(bb); if (x < -20 || x > VW + 20) return;
-    ctx.fillStyle = `rgba(255,236,190,${0.55 + 0.3 * kick})`; ctx.fillRect(end ? x - 2 : x - 6, lineY(0), 6, gap * 4); ctx.fillRect(end ? x - 7 : x + 2, lineY(0), 1.6, gap * 4);
-    for (const i of [1.5, 2.5]) { ctx.beginPath(); ctx.arc(end ? x - 12 : x + 8, lineY(i), 2.4, 0, TAU); ctx.fill(); } };
-  bar(16, false); bar(96, true); bar(96, false); bar(176, true);
+  const rep = (bb, end) => { const x = bx(bb); if (x < -30 || x > VW + 30) return;
+    ctx.fillStyle = `rgba(255,236,190,${0.7 + 0.3 * kick})`; ctx.fillRect(end ? x - 4 : x, lineY(0), g * 0.4, g * 4); ctx.fillRect(end ? x - 4 - g * 0.4 : x + g * 0.62, lineY(0), 1.6, g * 4);
+    for (const i of [1.5, 2.5]) { ctx.beginPath(); ctx.arc(end ? x - 4 - g * 0.85 : x + g * 1.05, lineY(i), g * 0.17, 0, TAU); ctx.fill(); } };
+  rep(16, false); rep(96, true); rep(96, false); rep(176, true);
   for (const [a, z, lab] of [[88, 96, '1.'], [168, 176, '2.']]) {
     const xa = bx(a), xz = bx(z); if (xz < 0 || xa > VW) continue;
-    ctx.strokeStyle = 'rgba(255,236,190,0.6)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(xa, lineY(0) - gap * 1.6); ctx.lineTo(xa, lineY(0) - gap * 2.4); ctx.lineTo(xz, lineY(0) - gap * 2.4); ctx.stroke();
-    ctx.fillStyle = 'rgba(255,236,190,0.8)'; ctx.font = `700 ${Math.round(gap * 1.2)}px "IBM Plex Sans KR", sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(lab, xa + 4, lineY(0) - gap * 1.6);
+    ctx.strokeStyle = 'rgba(255,236,190,0.7)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(xa, lineY(0) - g * 1.4); ctx.lineTo(xa, lineY(0) - g * 2.2); ctx.lineTo(xz - 4, lineY(0) - g * 2.2); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,236,190,0.85)'; ctx.font = `700 ${Math.round(g * 0.95)}px "IBM Plex Sans KR", sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(lab, xa + 4, lineY(0) - g * 1.3);
   }
-  // the playhead
-  const pg = ctx.createLinearGradient(play - 14, 0, play + 14, 0);
-  pg.addColorStop(0, 'rgba(255,220,170,0)'); pg.addColorStop(0.5, `rgba(255,230,190,${0.25 + 0.35 * s.bump})`); pg.addColorStop(1, 'rgba(255,220,170,0)');
-  ctx.fillStyle = pg; ctx.fillRect(play - 14, lineY(0) - gap * 2, 28, gap * 8);
-  // the notes of the song: gold for the player's, pale for the band's, a flash as each one crosses the playhead
-  const lo = b - play / ppb - 1, hi = b + (VW - play) / ppb + 1;
+  // the notes of the song, engraved: gold for the player's, pale for the band's
+  const lo = b - play / ppb - 1, hi = b + (VW - play) / ppb + 1, vis = [];
   for (const [step, n] of MEL5) {
     const nb = step / 4; if (nb < lo || nb > hi) continue;
-    const [let5, acc] = spell5(n.m, nb), oct = Math.floor((n.m - (acc === 'b' && n.m % 12 === 11 ? 12 : 0)) / 12) - 1;
-    const x = bx(nb), st = oct * 7 + let5 - (4 * 7 + 2), y = lineY(4) - st * gap / 2;
-    const mine = TAPS.has(step), past = nb < b, near = Math.max(0, 1 - Math.abs(nb - b) * 3);
-    const a = (past ? 0.35 : 0.8) * (quiet ? 0.6 : 1);
-    if (near > 0) { const g = ctx.createRadialGradient(x, y, 0, x, y, gap * 3); g.addColorStop(0, `rgba(255,236,190,${0.6 * near})`); g.addColorStop(1, 'rgba(255,236,190,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, gap * 3, 0, TAU); ctx.fill(); }
-    for (let l = -2; l >= st; l -= 2) { ctx.strokeStyle = `rgba(255,255,255,${a * 0.5})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - gap, lineY(4) - l * gap / 2); ctx.lineTo(x + gap, lineY(4) - l * gap / 2); ctx.stroke(); }   // ledger lines
-    for (let l = 10; l <= st; l += 2) { ctx.strokeStyle = `rgba(255,255,255,${a * 0.5})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - gap, lineY(4) - l * gap / 2); ctx.lineTo(x + gap, lineY(4) - l * gap / 2); ctx.stroke(); }
-    const col = mine ? `rgba(255,206,120,${a})` : `rgba(240,240,255,${a * 0.8})`;
-    ctx.save(); ctx.translate(x, y); ctx.rotate(-0.35); ctx.beginPath(); ctx.ellipse(0, 0, gap * 0.62, gap * 0.44, 0, 0, TAU); ctx.restore();
-    if (n.dur >= 2) { ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.stroke(); } else { ctx.fillStyle = col; ctx.fill(); }
-    if (acc) drawAccidental(x - gap * 1.4, y, gap * 0.55, acc, col);
-    if (n.dur < 4) {   // stems, and a flag for eighth notes
-      const sx = x + gap * 0.56, down = st > 4; ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.beginPath();
-      if (down) { ctx.moveTo(x - gap * 0.56, y); ctx.lineTo(x - gap * 0.56, y + gap * 3.2); } else { ctx.moveTo(sx, y); ctx.lineTo(sx, y - gap * 3.2); }
-      if (n.dur <= 0.5) { if (down) { ctx.moveTo(x - gap * 0.56, y + gap * 3.2); ctx.quadraticCurveTo(x + gap * 0.4, y + gap * 2.4, x + gap * 0.4, y + gap * 1.4); } else { ctx.moveTo(sx, y - gap * 3.2); ctx.quadraticCurveTo(sx + gap, y - gap * 2.4, sx + gap * 0.9, y - gap * 1.4); } }
-      ctx.stroke();
+    const [let5, acc] = spell5(n.m, nb), oct = Math.floor(n.m / 12) - 1, st = oct * 7 + let5 - (4 * 7 + 2);
+    vis.push({ nb, step, n, st, acc, x: bx(nb), y: lineY(4) - st * g / 2, down: st > 4 });
+  }
+  vis.sort((p, q) => p.nb - q.nb);
+  // eighth notes in pairs on a beat share a beam
+  for (let i = 0; i < vis.length - 1; i++) { const p = vis[i], q = vis[i + 1];
+    if (!p.beam && p.n.dur === 0.5 && q.n.dur === 0.5 && q.nb - p.nb === 0.5 && Math.abs(p.nb % 1) < 1e-6) { const d = p.st + q.st > 8; p.beam = q; p.down = q.down = d; q.beamed = true; } }
+  const colOf = v => { const past = v.nb < b - 0.05, a = (past ? 0.38 : 0.92) * (quiet ? 0.65 : 1); return TAPS.has(v.step) ? `rgba(255,206,120,${a})` : `rgba(244,244,255,${a * 0.85})`; };
+  const stemX = v => v.x + (v.down ? -1 : 1) * g * 0.58, stemEnd = v => v.y + (v.down ? 1 : -1) * g * 3.4;
+  for (const v of vis) {
+    const col = colOf(v), dur = v.n.dur, near = Math.max(0, 1 - Math.abs(v.nb - b) * 3);
+    if (near > 0) { const gl = ctx.createRadialGradient(v.x, v.y, 0, v.x, v.y, g * 2.6); gl.addColorStop(0, `rgba(255,236,190,${0.65 * near})`); gl.addColorStop(1, 'rgba(255,236,190,0)'); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(v.x, v.y, g * 2.6, 0, TAU); ctx.fill(); }
+    ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.beginPath();   // ledger lines
+    for (let l = -2; l >= v.st; l -= 2) { const y = lineY(4) - l * g / 2; ctx.moveTo(v.x - g * 1.05, y); ctx.lineTo(v.x + g * 1.05, y); }
+    for (let l = 10; l <= v.st; l += 2) { const y = lineY(4) - l * g / 2; ctx.moveTo(v.x - g * 1.05, y); ctx.lineTo(v.x + g * 1.05, y); }
+    ctx.stroke();
+    // the note head: a tilted oval, open (with a slanted hole) for half and whole notes
+    ctx.save(); ctx.translate(v.x, v.y); ctx.rotate(dur >= 4 ? -0.1 : -0.36); ctx.fillStyle = col; ctx.beginPath();
+    const rx = g * (dur >= 4 ? 0.8 : 0.64), ry = g * 0.47; ctx.ellipse(0, 0, rx, ry, 0, 0, TAU);
+    if (dur >= 2) { ctx.ellipse(0, 0, rx * (dur >= 4 ? 0.55 : 0.72), ry * (dur >= 4 ? 0.62 : 0.42), dur >= 4 ? 1.1 : -0.25, 0, TAU, true); }
+    ctx.fill('evenodd'); ctx.restore();
+    if (dur === 1.5 || dur === 3) { const dy = v.st % 2 === 0 ? -g / 2 : 0; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(v.x + g * 1.05, v.y + dy, g * 0.15, 0, TAU); ctx.fill(); }   // the dot
+    if (v.acc) drawAccidental(v.x - g * 1.35, v.y, g * 0.5, v.acc, col);
+    if (dur >= 4) continue;
+    // stem
+    const sx = stemX(v); let se = stemEnd(v);
+    if (v.beam || v.beamed) { const p = v.beam ? v : vis[vis.indexOf(v) - 1], q = p.beam;
+      const e = p.down ? Math.max(stemEnd(p), stemEnd(q)) : Math.min(stemEnd(p), stemEnd(q)); se = e; }
+    ctx.fillStyle = col; ctx.fillRect(sx - g * 0.055, Math.min(v.y, se), g * 0.11, Math.abs(se - v.y));
+    if (v.beam) {   // the beam to its partner
+      const q = v.beam, qx = stemX(q), th = g * 0.48 * (v.down ? -1 : 1);
+      ctx.beginPath(); ctx.moveTo(sx - g * 0.055, se); ctx.lineTo(qx + g * 0.055, se); ctx.lineTo(qx + g * 0.055, se + th); ctx.lineTo(sx - g * 0.055, se + th); ctx.closePath(); ctx.fill();
+    } else if (dur <= 0.5 && !v.beamed) {   // a single eighth gets its flag
+      const d = v.down ? -1 : 1; ctx.beginPath(); ctx.moveTo(sx, se);
+      ctx.bezierCurveTo(sx + g * 0.15, se + d * g * 1.0, sx + g * 1.25, se + d * g * 1.35, sx + g * 0.85, se + d * g * 2.75);
+      ctx.bezierCurveTo(sx + g * 1.0, se + d * g * 1.8, sx + g * 0.35, se + d * g * 1.45, sx, se + d * g * 1.1); ctx.closePath(); ctx.fill();
     }
   }
+  // the playhead: a clean line across the staff where each note sounds, with little caps, pulsing on the beat
+  { const y0 = lineY(0) - g * 1.6, y1 = lineY(4) + g * 1.6, pb = s.bump;
+    const gl = ctx.createLinearGradient(play - g, 0, play + g, 0); gl.addColorStop(0, 'rgba(255,220,170,0)'); gl.addColorStop(0.5, `rgba(255,226,180,${0.22 + 0.3 * pb})`); gl.addColorStop(1, 'rgba(255,220,170,0)');
+    ctx.fillStyle = gl; ctx.fillRect(play - g, y0, g * 2, y1 - y0);
+    ctx.fillStyle = `rgba(255,244,222,${0.75 + 0.25 * pb})`; ctx.fillRect(play - 1, y0, 2, y1 - y0);
+    const cap = g * 0.45; ctx.beginPath(); ctx.moveTo(play - cap, y0); ctx.lineTo(play + cap, y0); ctx.lineTo(play, y0 + cap * 1.1); ctx.closePath(); ctx.moveTo(play - cap, y1); ctx.lineTo(play + cap, y1); ctx.lineTo(play, y1 - cap * 1.1); ctx.closePath(); ctx.fill(); }
   // the key change: gold rings out of the key signature
   if (b >= 215 && b < 218) { const u = (b - 215) / 3; for (let i = 0; i < 3; i++) { const v = clamp(u * 1.5 - i * 0.15, 0, 1); if (v <= 0 || v >= 1) continue;
     ctx.strokeStyle = `rgba(255,214,140,${(1 - v) * 0.7})`; ctx.lineWidth = 3 * (1 - v) + 0.5; ctx.beginPath(); ctx.arc(40, lineY(2), 20 + v * VW * 0.8, 0, TAU); ctx.stroke(); } }
@@ -6129,7 +6163,7 @@ let launching = false;
 function syncPackBtn() {
   const w = WORLDS[menuSel], b = $('playBtn'), need = w && w.kind === 'stage' && w.open && needsPack(w.n) && !packReady(w.n), st = need ? packState(w.n) : null;
   b.classList.toggle('dl', !!need); b.classList.toggle('loading', !!(st && st.state === 'loading'));
-  b.style.setProperty('--p', st ? st.p : 0);
+  $('dlRing').setAttribute('stroke-dashoffset', String(87.96 * (1 - (st ? st.p : 0))));   // the ring round the arrow fills as the song is made
   if (need) { $('playLbl').textContent = st.state === 'loading' ? `${Math.round(st.p * 100)}%` : T('다운로드'); b.setAttribute('aria-label', T('곡 다운로드')); }
   else b.removeAttribute('aria-label');
 }

@@ -73,6 +73,7 @@ The fifth stage (152 BPM), unlocked by finishing Stage 4. An upbeat synth-pop so
 - **Repeat sign:** at the end of the first ending you pass a repeat sign (:‖) and go back to the start of the verse. The second time is the same tune and the same road, but **the screen is mirrored** and only the next planet is previewed. Picture the road you learned, in a mirror.
 - **2nd ending:** at the same spot, this time you do not go through the repeat sign; you fly on up into the bridge.
 - **Key change:** in the last chorus the song goes up a key and at that moment **the screen turns upside down**, so the road runs downward.
+- **Every part leaps differently:** the verse weaves left and right, the pre-chorus climbs through black hole swings, the chorus pushes up to small planets on its off-beat notes, the bridge slows into reversing planets and a long flight, and the last chorus has a warp gate.
 
 ### Practice mode
 
