@@ -111,11 +111,12 @@ html,body{height:100%;margin:0;background:var(--void);color:var(--ink);overflow:
 .play-big .ic-dl{display:none}
 .play-big.dl .ic-play{display:none}.play-big.dl .ic-dl{display:block}
 /* the song download: a ring fills round the button while the song is being made and saved */
-.play-big.dl .ic-dl{width:48px;height:48px;filter:drop-shadow(0 2px 0 rgba(10,16,40,.35)) drop-shadow(0 0 5px rgba(255,210,120,.45))}
-#dlRing{transition:stroke-dashoffset .35s ease}
+.play-big::after{content:"";position:absolute;inset:-12px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .25s;
+  background:conic-gradient(#ffd27a calc(var(--p,0) * 1turn),rgba(255,255,255,.35) 0);-webkit-mask:radial-gradient(circle,transparent 59px,#000 60px);mask:radial-gradient(circle,transparent 59px,#000 60px);filter:drop-shadow(0 0 6px rgba(255,210,120,.8))}
 .play-big.dl #playLbl{font-size:16px;letter-spacing:.02em}
+.play-big.loading::after{opacity:1}
 .play-big.loading{animation:none;cursor:progress}
-.play-big.loading .dl-arrow{animation:dlBob 1s ease-in-out infinite}
+.play-big.loading .ic-dl{animation:dlBob 1s ease-in-out infinite}
 @keyframes dlBob{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
 .play-big.ready-pop{animation:readyPop .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes readyPop{0%{transform:scale(.86)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
@@ -255,6 +256,21 @@ html,body{height:100%;margin:0;background:var(--void);color:var(--ink);overflow:
 .ach-top .pane-title{margin:0;text-align:center}
 .ach-back{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.85);color:#fff;box-shadow:0 0 12px rgba(255,255,255,.35)}
 .ach-count{justify-self:end;font-family:var(--f-num);font-weight:700;font-size:14px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.85);box-shadow:0 0 10px rgba(255,255,255,.3);white-space:nowrap}
+.rank-tabs{display:flex;gap:8px;justify-content:center;margin:10px 16px 0}
+.rank-tab{appearance:none;font:inherit;font-weight:700;font-size:14px;color:#fff;padding:7px 16px;border-radius:999px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.55);cursor:pointer}
+.rank-tab[aria-selected="true"]{background:rgba(255,255,255,.22);border-color:#fff;box-shadow:0 0 12px rgba(255,255,255,.45)}
+.rank-me{display:flex;gap:8px;align-items:center;justify-content:center;margin:12px 16px 0;font-size:13px}
+.rank-me input{width:9.5em;font:inherit;font-weight:700;color:#fff;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.7);border-radius:10px;padding:6px 9px;outline:none}
+.rank-me input:focus{border-color:#fff;box-shadow:0 0 10px rgba(255,255,255,.5)}
+.rank-me button{appearance:none;font:inherit;font-weight:700;color:#1a2440;background:#fff;border:0;border-radius:10px;padding:7px 12px;cursor:pointer}
+.rank-msg{margin:10px 16px 0;text-align:center;font-size:13px;min-height:1.2em;text-shadow:0 1px 3px rgba(10,20,40,.5)}
+.rank-list{list-style:none;margin:8px 0 0;padding:0 16px calc(16px + env(safe-area-inset-bottom,0px));overflow:auto;flex:1;min-height:0}
+.rank-list li{display:grid;grid-template-columns:2.4em 1fr auto;align-items:center;gap:8px;padding:9px 12px;margin-top:6px;border-radius:14px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.35)}
+.rank-list li.me{border-color:#fff;background:rgba(255,255,255,.2);box-shadow:0 0 14px rgba(255,255,255,.45)}
+.rank-list .rk{font-family:var(--f-num);font-weight:700;text-align:center}
+.rank-list li:nth-child(-n+3) .rk{color:#ffe7a8;text-shadow:0 0 8px rgba(255,214,140,.8)}
+.rank-list .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank-list .vl{font-family:var(--f-num);font-weight:700}
 .ach-tip{margin:4px 0 0;text-align:center;font-size:12px;opacity:.85;text-shadow:0 1px 3px rgba(10,20,40,.5)}
 .ach-scroll{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .ach-scroll.drag{cursor:grabbing}
@@ -316,6 +332,15 @@ html,body{height:100%;margin:0;background:var(--void);color:var(--ink);overflow:
 .dev-card:not(.open) .dev-inner{visibility:hidden;transition:visibility 0s .28s}
 .dev-sec{margin:14px 2px 7px;font-size:11.5px;font-weight:700;letter-spacing:.04em;color:#7a8398}
 .dev-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.08);border-radius:10px;overflow:hidden;background:rgba(255,255,255,.02)}
+.dev-players{padding:4px 11px 10px;font-size:12px;color:#c3cad8}
+.dev-btn{appearance:none;font:inherit;font-size:12px;color:#e6ebf5;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 10px;cursor:pointer}
+.dev-btn + .dev-btn{margin-left:6px}
+.dev-btn.warn{color:#ffb4c2;border-color:rgba(255,120,150,.4)}
+.dev-pl{list-style:none;margin:8px 0 0;padding:0;max-height:380px;overflow:auto}
+.dev-pl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.07)}
+.dev-pl b{color:#fff;font-weight:600}.dev-pl small{grid-column:1;color:#8d96ab;font-family:var(--f-num)}
+.dev-pl .blk{color:#ff9fb2}.dev-pl .dv{color:#ffd27a}
+.dev-pl input,.dev-search{width:100%;box-sizing:border-box;margin-top:8px;font:inherit;font-size:12px;color:#fff;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 8px}
 .dev-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 11px}
 .dev-row + .dev-row{border-top:1px solid rgba(255,255,255,.07)}
 .dev-name{display:flex;flex-direction:column;gap:3px;min-width:0}
@@ -541,7 +566,7 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
       <button class="w-arrow" id="carPrev" type="button" aria-label="이전 스테이지"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <div class="launch" id="launch">
         <svg class="orbit back" viewBox="0 0 184 184" aria-hidden="true"><g transform="rotate(-16 92 92)"><ellipse cx="92" cy="92" rx="80" ry="24"/><g class="comet"><g><path d="M0,0 L-16,-2.4 L-16,2.4 Z" fill="rgba(255,214,150,.55)"/><circle r="5.2" fill="#fff4d8"/><circle r="3" fill="#ffc46b"/><animateMotion dur="4.2s" repeatCount="indefinite" rotate="auto" path="M172,92 A80,24 0 0 1 12,92 A80,24 0 0 1 172,92"/><animate attributeName="opacity" dur="4.2s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5" values="0;1"/></g></g></g></svg>
-        <button class="play-big" id="playBtn" type="button"><svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="pgold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".55" stop-color="#ffc95e"/><stop offset="1" stop-color="#ff9e3d"/></linearGradient></defs><path d="M3.2 9.2h3.2M2.2 12h4.2M3.2 14.8h3.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".85"/><path d="M9 5.6v12.8l10.4-6.4z" fill="url(#pgold)" stroke="#1a2440" stroke-width="2" stroke-linejoin="round"/></svg><svg class="ic-dl" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="rgba(10,16,40,.28)" stroke="rgba(255,255,255,.3)" stroke-width="3"/><circle id="dlRing" cx="16" cy="16" r="14" fill="none" stroke="#ffd27a" stroke-width="3" stroke-linecap="round" stroke-dasharray="87.96" stroke-dashoffset="87.96" transform="rotate(-90 16 16)"/><g class="dl-arrow"><path d="M16 8.6v10.2M12 14.6l4 4.2 4-4.2" fill="none" stroke="#fff1c4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.4 22.4h11.2" stroke="#fff1c4" stroke-width="2.4" stroke-linecap="round"/></g></svg><svg class="ic-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="10" rx="2.5" fill="#eef1f7" stroke="#1a2440" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="#1a2440" stroke-width="2.2"/><circle cx="12" cy="15.4" r="1.4" fill="#1a2440"/></svg><span id="playLbl">출발</span></button>
+        <button class="play-big" id="playBtn" type="button"><svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="pgold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".55" stop-color="#ffc95e"/><stop offset="1" stop-color="#ff9e3d"/></linearGradient></defs><path d="M3.2 9.2h3.2M2.2 12h4.2M3.2 14.8h3.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".85"/><path d="M9 5.6v12.8l10.4-6.4z" fill="url(#pgold)" stroke="#1a2440" stroke-width="2" stroke-linejoin="round"/></svg><svg class="ic-dl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v10.2M7.4 9.6l4.6 4.6 4.6-4.6" fill="none" stroke="#fff1c4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 15.5v2.6a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2.6" fill="none" stroke="#fff1c4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="ic-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="10" rx="2.5" fill="#eef1f7" stroke="#1a2440" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="#1a2440" stroke-width="2.2"/><circle cx="12" cy="15.4" r="1.4" fill="#1a2440"/></svg><span id="playLbl">출발</span></button>
         <svg class="orbit front" viewBox="0 0 184 184" aria-hidden="true"><g transform="rotate(-16 92 92)"><path class="arc" d="M172,92 A80,24 0 0 1 12,92"/><g class="comet"><g><path d="M0,0 L-16,-2.4 L-16,2.4 Z" fill="rgba(255,214,150,.55)"/><circle r="5.2" fill="#fff4d8"/><circle r="3" fill="#ffc46b"/><animateMotion dur="4.2s" repeatCount="indefinite" rotate="auto" path="M172,92 A80,24 0 0 1 12,92 A80,24 0 0 1 172,92"/><animate attributeName="opacity" dur="4.2s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5" values="1;0"/></g></g></g></svg>
         <span class="burst" aria-hidden="true"></span>
       </div>
@@ -577,6 +602,8 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
           <ul class="dev-list" id="devList"></ul>
           <h4 class="dev-sec">기록 바꾸기</h4>
           <ul class="dev-list" id="devRecList"></ul>
+          <h4 class="dev-sec">플레이어</h4>
+          <div class="dev-players" id="devPlayers"><button type="button" class="dev-btn" id="devPlayersOpen">플레이어 목록 열기</button></div>
           <p class="dev-foot">잠금의 자동은 원래 규칙을 따르고, 바꾼 기록은 되돌리기로 실제 기록에 돌아가요. 개발자 모드를 끄면 모두 원래대로 보여요</p>
         </div></div>
       </section>
@@ -631,6 +658,7 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
       <section class="sset" aria-labelledby="hEtc">
         <h3 class="sset-h" id="hEtc"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="18.5" cy="12" r="2" fill="currentColor"/></svg>기타</h3>
         <div class="strow" id="pushRow" hidden><div class="stxt"><b>업데이트 알림</b><small id="pushTxt">새 스테이지와 업데이트 소식을 휴대폰 알림으로 받아요</small></div><button id="setPush" class="toggle" type="button" aria-pressed="false"><span class="knob" aria-hidden="true"></span>꺼짐</button></div>
+        <div class="strow" id="boardRow" hidden><div class="stxt"><b>순위표에 올리기</b><small>닉네임과 무한 모드 최고 점수, 모은 별을 순위표에 올려요. 기록은 서버에 저장돼요</small></div><button id="setBoard" class="toggle" type="button" aria-pressed="true"><span class="knob" aria-hidden="true"></span>켜짐</button></div>
         <button class="sbtn wide" id="setHow" type="button">플레이 방법 보기</button>
         <button class="sbtn wide danger" id="resetRec" type="button">기록 초기화</button>
       </section>
@@ -664,6 +692,17 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
     <div class="share-act"><button class="sbtn primary" id="shareGo" type="button">공유하기</button><a class="sbtn" id="shareSave" download="orbit-leap.png">이미지 저장</a><button class="sbtn" data-close type="button">닫기</button></div>
     <p class="sdesc" id="shareNote"></p>
   </div>
+</div>
+<div id="rankView" class="ach-view" hidden role="dialog" aria-modal="true" aria-labelledby="rankTitle">
+  <header class="ach-top">
+    <button class="w-arrow ach-back" id="rankClose" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h2 class="pane-title" id="rankTitle">순위표</h2>
+    <span></span>
+  </header>
+  <div class="rank-tabs" role="tablist"><button type="button" class="rank-tab" data-kind="endless" role="tab">무한 모드</button><button type="button" class="rank-tab" data-kind="stars" role="tab">모은 별</button></div>
+  <form class="rank-me" id="rankForm"><label for="rankName">내 닉네임</label><input id="rankName" maxlength="12" autocomplete="off" spellcheck="false"><button type="submit" id="rankSave">저장</button></form>
+  <p class="rank-msg" id="rankMsg"></p>
+  <ol class="rank-list" id="rankList"></ol>
 </div>
 <div id="achView" class="ach-view" hidden role="dialog" aria-modal="true" aria-labelledby="achTitle">
   <header class="ach-top">
@@ -1166,7 +1205,45 @@ const EN = {
 "스테이지 5는 도돌이표를 지나면 1절 처음으로 돌아가 같은 길을 좌우가 뒤집힌 채 다시 달려요. 마지막 후렴에서는 곡이 한 음 올라가며 화면이 뒤집혀요": "In Stage 5 the repeat sign sends you back to the start of the verse to run the same road again, mirrored. In the last chorus the song goes up a key and the screen turns over",
 "다운로드": "Download",
 "곡 다운로드": "Download the song",
-"곡을 받지 못했어요. 다시 눌러 주세요": "Could not get the song. Tap again"
+"곡을 받지 못했어요. 다시 눌러 주세요": "Could not get the song. Tap again",
+"순위표": "Leaderboard",
+"내 닉네임": "My name",
+"저장": "Save",
+"순위표에 올리기": "Show me on the leaderboard",
+"닉네임과 무한 모드 최고 점수, 모은 별을 순위표에 올려요. 기록은 서버에 저장돼요": "Puts your name, endless best and stars on the leaderboard. Records are saved on a server",
+"플레이어": "Players",
+"플레이어 목록 열기": "Open the player list",
+"불러오는 중…": "Loading…",
+"이 기기는 순위표 이용이 제한되었어요": "This device can no longer use the leaderboard",
+"닉네임을 정하면 순위표에 올라가요": "Choose a name to appear on the leaderboard",
+"설정에서 순위표에 올리기가 꺼져 있어요": "Showing you on the leaderboard is off in settings",
+"아직 아무도 없어요": "No one here yet",
+"순위표를 불러오지 못했어요. 인터넷 연결을 확인해 주세요": "Could not load the leaderboard. Check your connection",
+"플레이어 목록은 GitHub 사이트에서만 볼 수 있어요": "The player list is only on the GitHub site",
+"확인 중…": "Checking…",
+"서버에 연결하지 못했어요": "Could not reach the server",
+"다시 시도": "Try again",
+"관리자 Google 계정으로 로그인하면 플레이어를 보고 차단할 수 있어요": "Sign in with the admin Google account to see and block players",
+"이 계정({0})은 관리자로 등록되지 않았어요. Firebase 콘솔 Firestore에 admins 컬렉션을 만들고, 아래 UID를 문서 ID로 문서를 하나 추가하세요": "This account ({0}) is not an admin. In the Firebase console, Firestore, make an admins collection and add a document whose ID is the UID below",
+"UID 복사": "Copy UID",
+"다시 확인": "Check again",
+"로그아웃": "Sign out",
+"관리자 로그인 (Google)": "Admin sign-in (Google)",
+"로그인하지 못했어요": "Could not sign in",
+"관리자 · {0}": "Admin · {0}",
+"새로고침": "Refresh",
+"목록을 불러오지 못했어요": "Could not load the list",
+"이름이나 UID로 찾기 · {0}명": "Search by name or UID · {0} players",
+"{0}분 전": "{0} min ago",
+"{0}시간 전": "{0} h ago",
+"{0}일 전": "{0} d ago",
+"(이름 없음)": "(no name)",
+"차단됨": "blocked",
+"해제": "Unblock",
+"차단": "Block",
+"{0}을(를) 차단할까요? 순위표에서 빠지고 기록을 더 올릴 수 없어요": "Block {0}? They leave the leaderboard and can no longer send records",
+"{0} · 무한 모드와 모은 별": "{0} · endless and stars",
+"무한 모드와 모은 별 순위": "Endless and star rankings"
 };
 function T(s, ...v) {
   if (typeof s === 'string') return LANG === 'en' && EN[s] != null ? EN[s] : s;
@@ -1558,7 +1635,7 @@ function die(cause) {
   for (let i = 0; i < 20; i++) { const a = rand(0, TAU), s = rand(20, 90); addPart(P.x, P.y, Math.cos(a) * s, Math.sin(a) * s, rand(1, 2), 200, rand(1, 2)); }
   G.shake = reduceMotion ? 0 : 18;
   play('die');
-  if (!G.auto && G.score > best) { best = G.score; store.set('orbit.best', best); G.newBest = true; }
+  if (!G.auto && G.score > best) { best = G.score; store.set('orbit.best', best); G.newBest = true; onlineSync(); }
   if (!G.auto) G.duration = (performance.now() - G.startedAt) / 1000;
 }
 
@@ -2327,6 +2404,92 @@ function achDetail(a, b) {
   $('achDetail').classList.toggle('got', !!got); $('achDetail').hidden = false;
 }
 $('achClose').addEventListener('click', () => { $('achView').hidden = true; });
+/* ---- online: players and the leaderboard. Only the GitHub build has it (window.orbitOnline, from tools/online-client.js);
+   the claude.ai copy hides it all. Only real records go up: never the developer panel's changed values. ---- */
+let myName = store.get('orbit.name', ''), rankKind = 'endless', onlineBlocked = false, syncTimer = 0;
+const boardOn = () => store.get('orbit.board', true) !== false;
+function onlineData() {
+  const stages = {};
+  for (let n = 1; n < STATS.length; n++) { const st = STATS[n]; if (st) stages['s' + n] = { best: st.best | 0, grade: st.bestGrade || '', clears: st.clears | 0, tries: st.tries | 0, gems: st.gems.filter(Boolean).length }; }
+  const ua = navigator.userAgent;
+  return { name: myName, board: boardOn(), lang: LANG, platform: /iP(hone|ad|od)/.test(ua) ? 'ios' : /Android/.test(ua) ? 'android' : 'desktop',
+    dev: devMode, stars: realStars(), gems: totalGems(), endless: best, tries: totalTries(), stages };
+}
+function onlineSync(now) {
+  if (!window.orbitOnline) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(async () => { try { onlineBlocked = await window.orbitOnline.blocked(); if (!onlineBlocked) await window.orbitOnline.sync(onlineData()); } catch (e) {} }, now ? 0 : 3000);
+}
+function rankOpen() { $('rankView').hidden = false; $('rankName').value = myName; $('rankName').placeholder = T('혜성') + String(1000 + Math.floor(Math.random() * 9000)); rankRender(); }
+async function rankRender() {
+  for (const b of document.querySelectorAll('.rank-tab')) b.setAttribute('aria-selected', String(b.dataset.kind === rankKind));
+  const list = $('rankList'), msg = $('rankMsg'); list.textContent = ''; msg.textContent = T('불러오는 중…');
+  try {
+    const { me, rows } = await window.orbitOnline.board(rankKind);
+    msg.textContent = onlineBlocked ? T('이 기기는 순위표 이용이 제한되었어요') : !myName ? T('닉네임을 정하면 순위표에 올라가요') : !boardOn() ? T('설정에서 순위표에 올리기가 꺼져 있어요') : rows.length ? '' : T('아직 아무도 없어요');
+    rows.forEach((r, i) => {
+      const li = document.createElement('li'); if (r.uid === me) li.className = 'me';
+      const rk = document.createElement('span'); rk.className = 'rk'; rk.textContent = String(i + 1);
+      const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = r.name;
+      const vl = document.createElement('span'); vl.className = 'vl'; vl.textContent = rankKind === 'endless' ? T`${r.endless}점` : `★ ${r.stars}`;
+      li.append(rk, nm, vl); list.appendChild(li);
+    });
+  } catch (e) { msg.textContent = T('순위표를 불러오지 못했어요. 인터넷 연결을 확인해 주세요'); }
+}
+$('rankClose').addEventListener('click', () => { $('rankView').hidden = true; });
+for (const b of document.querySelectorAll('.rank-tab')) b.addEventListener('click', () => { rankKind = b.dataset.kind; rankRender(); });
+$('rankForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('rankName').value.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 12) || $('rankName').placeholder;
+  myName = v; store.set('orbit.name', v); $('rankName').value = v; $('rankName').blur();
+  onlineSync(true); setTimeout(rankRender, 1200);
+});
+function syncBoardRow() { const b = $('setBoard'), on = boardOn(); $('boardRow').hidden = !window.orbitOnline; b.setAttribute('aria-pressed', String(on)); b.lastChild.textContent = on ? T('켜짐') : T('꺼짐'); }
+$('setBoard').addEventListener('click', () => { store.set('orbit.board', !boardOn()); syncBoardRow(); onlineSync(true); });
+// the developer's player list: only for an admin account (Google sign-in, listed in the admins collection)
+async function devPlayers() {
+  const box = $('devPlayers'); box.textContent = '';
+  const p = t => { const e = document.createElement('p'); e.textContent = t; box.appendChild(e); return e; };
+  const btn = (t, fn, warn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'dev-btn' + (warn ? ' warn' : ''); b.textContent = t; b.addEventListener('click', fn); box.appendChild(b); return b; };
+  if (!window.orbitOnline) { p(T('플레이어 목록은 GitHub 사이트에서만 볼 수 있어요')); return; }
+  p(T('확인 중…'));
+  let me; try { me = await window.orbitOnline.admin(); } catch (e) { box.textContent = ''; p(T('서버에 연결하지 못했어요')); btn(T('다시 시도'), devPlayers); return; }
+  box.textContent = '';
+  if (!me.isAdmin) {
+    p(me.anon ? T('관리자 Google 계정으로 로그인하면 플레이어를 보고 차단할 수 있어요') : T`이 계정(${me.email})은 관리자로 등록되지 않았어요. Firebase 콘솔 Firestore에 admins 컬렉션을 만들고, 아래 UID를 문서 ID로 문서를 하나 추가하세요`);
+    if (!me.anon) { const c = p(me.uid); c.style.cssText = 'font-family:var(--f-num);color:#fff;user-select:all;word-break:break-all'; btn(T('UID 복사'), () => navigator.clipboard && navigator.clipboard.writeText(me.uid)); btn(T('다시 확인'), devPlayers); btn(T('로그아웃'), async () => { await window.orbitOnline.adminSignOut(); devPlayers(); }); }
+    else btn(T('관리자 로그인 (Google)'), async () => { try { await window.orbitOnline.adminSignIn(); } catch (e) { toast(T('로그인하지 못했어요')); } devPlayers(); });
+    return;
+  }
+  p(T`관리자 · ${me.email}`); btn(T('로그아웃'), async () => { await window.orbitOnline.adminSignOut(); devPlayers(); }); btn(T('새로고침'), devPlayers);
+  let players = []; try { players = await window.orbitOnline.players(); } catch (e) { p(T('목록을 불러오지 못했어요')); return; }
+  const q = document.createElement('input'); q.className = 'dev-search'; q.placeholder = T`이름이나 UID로 찾기 · ${players.length}명`; box.appendChild(q);
+  const ul = document.createElement('ul'); ul.className = 'dev-pl'; box.appendChild(ul);
+  const ago = ms => { if (!ms) return '-'; const m = Math.round((Date.now() - ms) / 60000); return m < 60 ? T`${m}분 전` : m < 1440 ? T`${Math.round(m / 60)}시간 전` : T`${Math.round(m / 1440)}일 전`; };
+  const draw = () => {
+    ul.textContent = ''; const f = q.value.trim().toLowerCase();
+    for (const pl of players) {
+      if (f && !(String(pl.name || '').toLowerCase().includes(f) || pl.uid.toLowerCase().includes(f))) continue;
+      const li = document.createElement('li');
+      const b = document.createElement('b'); b.textContent = pl.name || T('(이름 없음)');
+      if (pl.blocked) { const t = document.createElement('span'); t.className = 'blk'; t.textContent = ' · ' + T('차단됨'); b.appendChild(t); }
+      if (pl.dev) { const t = document.createElement('span'); t.className = 'dv'; t.textContent = ' · ' + T('개발자 모드'); b.appendChild(t); }
+      const act = document.createElement('button'); act.type = 'button'; act.className = 'dev-btn' + (pl.blocked ? '' : ' warn'); act.textContent = pl.blocked ? T('해제') : T('차단');
+      act.addEventListener('click', async () => {
+        if (!pl.blocked) { if (!confirm(T`${pl.name || pl.uid}을(를) 차단할까요? 순위표에서 빠지고 기록을 더 올릴 수 없어요`)) return; await window.orbitOnline.block(pl.uid, ''); pl.blocked = { at: Date.now() }; }
+        else { await window.orbitOnline.unblock(pl.uid); pl.blocked = null; }
+        draw();
+      });
+      const sm = document.createElement('small'); sm.textContent = `${ago(pl.lastSeen)} · ★${pl.stars | 0} · ∞${pl.endless | 0} · ${pl.platform || '?'} · ${pl.uid.slice(0, 8)}`;
+      li.append(b, act, sm); ul.appendChild(li);
+    }
+  };
+  q.addEventListener('input', draw); draw();
+}
+$('devPlayersOpen').addEventListener('click', devPlayers);
+// the online module loads after the game: when it arrives, show what it offers and send the records once
+function onlineReady() { syncBoardRow(); if (mode === 'title') refreshMenu(); onlineSync(true); }
+if (window.orbitOnline) setTimeout(onlineReady, 0); else window.addEventListener('orbit-online', onlineReady);
 $('achDClose').addEventListener('click', () => { $('achDetail').hidden = true; });
 /* ---- landing effects: each comet has a matching one, earned through achievements (comets tab → 착지 효과) ---- */
 const LANDS = [
@@ -3115,7 +3278,7 @@ const STATS = STAGE_DEFS.map((d, n) => n ? loadStats(n) : null);
 const GEM_WIN = 0.035;   // a crystal needs a tap this close to the beat
 const totalGems = () => STATS.reduce((a, st) => a + (st ? st.gems.filter(Boolean).length : 0), 0);
 let stats1 = STATS[1];   // the stats of the stage being played
-const saveStats1 = () => store.set('orbit.stage' + STAGE_N, stats1);
+const saveStats1 = () => { store.set('orbit.stage' + STAGE_N, stats1); onlineSync(); };
 /* Developer bot: plays for you (stages: every tap on the beat; endless: the planning pilot). Its runs are
    recorded exactly like a person's; the clear card only notes that the bot played. */
 let botOn = false;
@@ -6033,6 +6196,13 @@ function refreshMenu() {
     tx.append(tb, ts); const go = document.createElement('span'); go.className = 'ach-go'; go.textContent = '›'; go.setAttribute('aria-hidden', 'true');
     bt.append(tx, go); bt.addEventListener('click', achOpen); list.appendChild(bt);
   }
+  if (window.orbitOnline) {   // the leaderboard, under the achievements
+    const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'ach-open';
+    bt.innerHTML = '<svg class="ach-mini" viewBox="0 0 54 40" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><rect x="6" y="20" width="12" height="16" rx="2"/><rect x="21" y="10" width="12" height="26" rx="2"/><rect x="36" y="16" width="12" height="20" rx="2"/><path d="M27 2.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#fff" stroke="none"/></svg>';
+    const tx = document.createElement('span'); const tb = document.createElement('b'); tb.textContent = T('순위표'); const ts = document.createElement('small'); ts.textContent = myName ? T`${myName} · 무한 모드와 모은 별` : T('무한 모드와 모은 별 순위');
+    tx.append(tb, ts); const go = document.createElement('span'); go.className = 'ach-go'; go.textContent = '›'; go.setAttribute('aria-hidden', 'true');
+    bt.append(tx, go); bt.addEventListener('click', rankOpen); list.appendChild(bt);
+  }
   {
     const sl = $('skinList'); sl.textContent = '';
     $('skinSub').textContent = T`${SKINS.filter(skinOpen).length} / ${SKINS.length} 열림 · 별 ${totalStars()} · 결정 ${totalGems()}`;
@@ -6176,7 +6346,7 @@ let launching = false;
 function syncPackBtn() {
   const w = WORLDS[menuSel], b = $('playBtn'), need = w && w.kind === 'stage' && w.open && needsPack(w.n) && !packReady(w.n), st = need ? packState(w.n) : null;
   b.classList.toggle('dl', !!need); b.classList.toggle('loading', !!(st && st.state === 'loading'));
-  $('dlRing').setAttribute('stroke-dashoffset', String(87.96 * (1 - (st ? st.p : 0))));   // the ring round the arrow fills as the song is made
+  b.style.setProperty('--p', st ? st.p : 0);
   if (need) { $('playLbl').textContent = st.state === 'loading' ? `${Math.round(st.p * 100)}%` : T('다운로드'); b.setAttribute('aria-label', T('곡 다운로드')); }
   else b.removeAttribute('aria-label');
 }
@@ -6854,6 +7024,84 @@ window.orbitPush = {
   },
   async setLang(lang) { const s = saved(); if (!s.token || s.lang === lang) return; try { const { fs, db } = await load(); await fs.setDoc(fs.doc(db, 'pushTokens', s.token), { lang }, { merge: true }); localStorage.setItem('orbit.push', JSON.stringify({ ...s, lang })); } catch (e) {} },
 };
+</script>
+
+<script type="module">
+// Players, the leaderboard and the developer's player list, for the GitHub Pages build (inserted by build.js when
+// firebase-config.json is filled in; the claude.ai copy has none of this and hides the leaderboard).
+// Every device signs in anonymously and keeps two documents: players/{uid} (private: the player and admins) and
+// board/{uid} (public: name, stars, endless best). Admins are the accounts listed in the admins collection (made by
+// hand in the Firebase console) and sign in with Google. Blocking writes blocks/{uid}; the rules then refuse that
+// player's writes, and the block removes their board entry.
+// Exposes window.orbitOnline.
+const CFG = {"apiKey":"AIzaSyBfeInC5UH-ohx_z5sbuW-OEEjgenqBzgU","authDomain":"orbit-leap-2005b.firebaseapp.com","projectId":"orbit-leap-2005b","messagingSenderId":"207678969925","appId":"1:207678969925:web:639c0baffa0496d44f6b2c"};
+const V = '10.12.2', base = `https://www.gstatic.com/firebasejs/${V}`;
+let fb = null, userP = null;
+async function load() {
+  if (fb) return fb;
+  const [{ initializeApp }, auth, fs] = await Promise.all([import(`${base}/firebase-app.js`), import(`${base}/firebase-auth.js`), import(`${base}/firebase-firestore.js`)]);
+  const app = initializeApp(CFG, 'online');
+  fb = { auth, fs, a: auth.getAuth(app), db: fs.getFirestore(app) };
+  return fb;
+}
+// the signed-in user: the anonymous one, or the developer's Google account on the developer's device
+function user() {
+  if (userP) return userP;
+  userP = (async () => {
+    const { auth, a } = await load();
+    await auth.setPersistence(a, auth.browserLocalPersistence).catch(() => {});
+    const u = await new Promise(ok => { const off = auth.onAuthStateChanged(a, x => { off(); ok(x); }); });
+    if (u) return u;
+    return (await auth.signInAnonymously(a)).user;
+  })();
+  userP.catch(() => { userP = null; });
+  return userP;
+}
+const clean = s => String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 12);
+window.orbitOnline = {
+  async uid() { return (await user()).uid; },
+  async blocked() { const u = await user(), { fs, db } = fb; try { return (await fs.getDoc(fs.doc(db, 'blocks', u.uid))).exists(); } catch (e) { return false; } },
+  // the player's records: the private document always, the public board entry only with a name and when allowed
+  async sync(d) {
+    const u = await user(), { fs, db } = fb;
+    const name = clean(d.name);
+    await fs.setDoc(fs.doc(db, 'players', u.uid), {
+      name, lang: d.lang, platform: d.platform, dev: !!d.dev, stars: d.stars | 0, gems: d.gems | 0, endless: d.endless | 0,
+      tries: d.tries | 0, stages: d.stages || {}, lastSeen: fs.serverTimestamp(),
+      ...(localStorage.getItem('orbit.joined') === u.uid ? {} : { created: fs.serverTimestamp() }),   // when this player first appeared
+    }, { merge: true });
+    localStorage.setItem('orbit.joined', u.uid);
+    if (name && d.board) await fs.setDoc(fs.doc(db, 'board', u.uid), { name, stars: d.stars | 0, endless: d.endless | 0, updated: fs.serverTimestamp() });
+    else await fs.deleteDoc(fs.doc(db, 'board', u.uid)).catch(() => {});
+  },
+  async board(kind) {   // kind: 'endless' | 'stars'
+    const u = await user(), { fs, db } = fb;
+    const q = fs.query(fs.collection(db, 'board'), fs.orderBy(kind, 'desc'), fs.limit(100));
+    return { me: u.uid, rows: (await fs.getDocs(q)).docs.map(x => ({ uid: x.id, ...x.data() })) };
+  },
+  // developer
+  async adminSignIn() {
+    const { auth, a } = await load();
+    const p = new auth.GoogleAuthProvider();
+    try { await auth.signInWithPopup(a, p); } catch (e) { if (/popup/.test(e.code || '')) { await auth.signInWithRedirect(a, p); return null; } throw e; }
+    userP = null; return this.admin();
+  },
+  async adminSignOut() { const { auth, a } = await load(); await auth.signOut(a); userP = null; await user(); },
+  async admin() {   // { uid, email, isAdmin }
+    const u = await user(), { fs, db } = fb;
+    let isAdmin = false; try { isAdmin = !u.isAnonymous && (await fs.getDoc(fs.doc(db, 'admins', u.uid))).exists(); } catch (e) {}
+    return { uid: u.uid, email: u.email || '', anon: u.isAnonymous, isAdmin };
+  },
+  async players() {
+    const { fs, db } = fb; await user();
+    const [ps, bs] = await Promise.all([fs.getDocs(fs.query(fs.collection(db, 'players'), fs.orderBy('lastSeen', 'desc'), fs.limit(300))), fs.getDocs(fs.collection(db, 'blocks'))]);
+    const blocked = new Map(bs.docs.map(x => [x.id, x.data()]));
+    return ps.docs.map(x => { const d = x.data(); return { uid: x.id, ...d, lastSeen: d.lastSeen && d.lastSeen.toMillis ? d.lastSeen.toMillis() : 0, blocked: blocked.get(x.id) || null }; });
+  },
+  async block(uid, reason) { const { fs, db } = fb; await fs.setDoc(fs.doc(db, 'blocks', uid), { reason: String(reason || '').slice(0, 80), at: fs.serverTimestamp() }); await fs.deleteDoc(fs.doc(db, 'board', uid)).catch(() => {}); },
+  async unblock(uid) { const { fs, db } = fb; await fs.deleteDoc(fs.doc(db, 'blocks', uid)); },
+};
+window.dispatchEvent(new Event('orbit-online'));
 </script>
 
 <script>if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>

@@ -1,0 +1,75 @@
+// Players, the leaderboard and the developer's player list, for the GitHub Pages build (inserted by build.js when
+// firebase-config.json is filled in; the claude.ai copy has none of this and hides the leaderboard).
+// Every device signs in anonymously and keeps two documents: players/{uid} (private: the player and admins) and
+// board/{uid} (public: name, stars, endless best). Admins are the accounts listed in the admins collection (made by
+// hand in the Firebase console) and sign in with Google. Blocking writes blocks/{uid}; the rules then refuse that
+// player's writes, and the block removes their board entry.
+// Exposes window.orbitOnline.
+const CFG = __FIREBASE_CONFIG__;
+const V = '10.12.2', base = `https://www.gstatic.com/firebasejs/${V}`;
+let fb = null, userP = null;
+async function load() {
+  if (fb) return fb;
+  const [{ initializeApp }, auth, fs] = await Promise.all([import(`${base}/firebase-app.js`), import(`${base}/firebase-auth.js`), import(`${base}/firebase-firestore.js`)]);
+  const app = initializeApp(CFG, 'online');
+  fb = { auth, fs, a: auth.getAuth(app), db: fs.getFirestore(app) };
+  return fb;
+}
+// the signed-in user: the anonymous one, or the developer's Google account on the developer's device
+function user() {
+  if (userP) return userP;
+  userP = (async () => {
+    const { auth, a } = await load();
+    await auth.setPersistence(a, auth.browserLocalPersistence).catch(() => {});
+    const u = await new Promise(ok => { const off = auth.onAuthStateChanged(a, x => { off(); ok(x); }); });
+    if (u) return u;
+    return (await auth.signInAnonymously(a)).user;
+  })();
+  userP.catch(() => { userP = null; });
+  return userP;
+}
+const clean = s => String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 12);
+window.orbitOnline = {
+  async uid() { return (await user()).uid; },
+  async blocked() { const u = await user(), { fs, db } = fb; try { return (await fs.getDoc(fs.doc(db, 'blocks', u.uid))).exists(); } catch (e) { return false; } },
+  // the player's records: the private document always, the public board entry only with a name and when allowed
+  async sync(d) {
+    const u = await user(), { fs, db } = fb;
+    const name = clean(d.name);
+    await fs.setDoc(fs.doc(db, 'players', u.uid), {
+      name, lang: d.lang, platform: d.platform, dev: !!d.dev, stars: d.stars | 0, gems: d.gems | 0, endless: d.endless | 0,
+      tries: d.tries | 0, stages: d.stages || {}, lastSeen: fs.serverTimestamp(),
+      ...(localStorage.getItem('orbit.joined') === u.uid ? {} : { created: fs.serverTimestamp() }),   // when this player first appeared
+    }, { merge: true });
+    localStorage.setItem('orbit.joined', u.uid);
+    if (name && d.board) await fs.setDoc(fs.doc(db, 'board', u.uid), { name, stars: d.stars | 0, endless: d.endless | 0, updated: fs.serverTimestamp() });
+    else await fs.deleteDoc(fs.doc(db, 'board', u.uid)).catch(() => {});
+  },
+  async board(kind) {   // kind: 'endless' | 'stars'
+    const u = await user(), { fs, db } = fb;
+    const q = fs.query(fs.collection(db, 'board'), fs.orderBy(kind, 'desc'), fs.limit(100));
+    return { me: u.uid, rows: (await fs.getDocs(q)).docs.map(x => ({ uid: x.id, ...x.data() })) };
+  },
+  // developer
+  async adminSignIn() {
+    const { auth, a } = await load();
+    const p = new auth.GoogleAuthProvider();
+    try { await auth.signInWithPopup(a, p); } catch (e) { if (/popup/.test(e.code || '')) { await auth.signInWithRedirect(a, p); return null; } throw e; }
+    userP = null; return this.admin();
+  },
+  async adminSignOut() { const { auth, a } = await load(); await auth.signOut(a); userP = null; await user(); },
+  async admin() {   // { uid, email, isAdmin }
+    const u = await user(), { fs, db } = fb;
+    let isAdmin = false; try { isAdmin = !u.isAnonymous && (await fs.getDoc(fs.doc(db, 'admins', u.uid))).exists(); } catch (e) {}
+    return { uid: u.uid, email: u.email || '', anon: u.isAnonymous, isAdmin };
+  },
+  async players() {
+    const { fs, db } = fb; await user();
+    const [ps, bs] = await Promise.all([fs.getDocs(fs.query(fs.collection(db, 'players'), fs.orderBy('lastSeen', 'desc'), fs.limit(300))), fs.getDocs(fs.collection(db, 'blocks'))]);
+    const blocked = new Map(bs.docs.map(x => [x.id, x.data()]));
+    return ps.docs.map(x => { const d = x.data(); return { uid: x.id, ...d, lastSeen: d.lastSeen && d.lastSeen.toMillis ? d.lastSeen.toMillis() : 0, blocked: blocked.get(x.id) || null }; });
+  },
+  async block(uid, reason) { const { fs, db } = fb; await fs.setDoc(fs.doc(db, 'blocks', uid), { reason: String(reason || '').slice(0, 80), at: fs.serverTimestamp() }); await fs.deleteDoc(fs.doc(db, 'board', uid)).catch(() => {}); },
+  async unblock(uid) { const { fs, db } = fb; await fs.deleteDoc(fs.doc(db, 'blocks', uid)); },
+};
+window.dispatchEvent(new Event('orbit-online'));

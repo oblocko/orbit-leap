@@ -1,12 +1,47 @@
 rules_version = '2';
-// Paste into Firebase console → Firestore → Rules. Devices may add or remove their own token; nobody can read the list.
+// Paste into Firebase console → Firestore → Rules, then Publish.
+// pushTokens: devices add or remove their own token; nobody can read the list.
+// players/{uid}: each player's own records (private: the player and admins).
+// board/{uid}: the public leaderboard entry (name, stars, endless best). Anyone may read it.
+// blocks/{uid}: written by admins; a blocked player can no longer write records or appear on the board.
+// admins/{uid}: made by hand in the console (a document whose ID is the developer's Google account UID).
 service cloud.firestore {
   match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && exists(/databases/$(db)/documents/admins/$(request.auth.uid)); }
+    function own(uid) { return signedIn() && request.auth.uid == uid; }
+    function notBlocked() { return !exists(/databases/$(db)/documents/blocks/$(request.auth.uid)); }
+    function okName(n) { return n is string && n.size() <= 12; }
+
     match /pushTokens/{token} {
       allow create, update: if request.resource.data.keys().hasOnly(['lang', 'ios', 'created'])
                             && request.resource.data.lang in ['ko', 'en'];
       allow delete: if true;
       allow read: if false;
+    }
+    match /players/{uid} {
+      allow read: if own(uid) || isAdmin();
+      allow create, update: if own(uid) && notBlocked()
+        && request.resource.data.keys().hasOnly(['name', 'lang', 'platform', 'dev', 'stars', 'gems', 'endless', 'tries', 'stages', 'lastSeen', 'created'])
+        && okName(request.resource.data.name);
+      allow delete: if isAdmin();
+    }
+    match /board/{uid} {
+      allow read: if true;
+      allow create, update: if own(uid) && notBlocked()
+        && request.resource.data.keys().hasOnly(['name', 'stars', 'endless', 'updated'])
+        && okName(request.resource.data.name) && request.resource.data.name.size() > 0
+        && request.resource.data.stars is int && request.resource.data.stars >= 0 && request.resource.data.stars <= 300
+        && request.resource.data.endless is int && request.resource.data.endless >= 0 && request.resource.data.endless <= 1000000;
+      allow delete: if own(uid) || isAdmin();
+    }
+    match /blocks/{uid} {
+      allow get: if own(uid) || isAdmin();
+      allow list, write: if isAdmin();
+    }
+    match /admins/{uid} {
+      allow get: if own(uid);
+      allow list, write: if false;
     }
   }
 }

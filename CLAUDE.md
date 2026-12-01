@@ -87,6 +87,13 @@ node render-song.js 3 out.wav       # 스테이지 곡을 오프라인으로 뽑
 - **알림 보내기:** `updates/latest.json`의 `id`와 한국어·영어 문구를 바꿔 main에 올리면 `.github/workflows/notify.yml`이 `tools/notify.js`로 모든 기기에 보냅니다. GitHub 저장소 Secrets의 `FIREBASE_SERVICE_ACCOUNT`(서비스 계정 JSON)가 필요하고, 없으면 조용히 건너뜁니다.
 - 문구는 유치하지 않게, 무엇이 새로 생겼는지와 열어 볼 이유를 짧게.
 
+## 플레이어와 순위표 (Firebase, GitHub 빌드만)
+
+- `tools/online-client.js`를 `build.js`가 넣습니다(`window.orbitOnline`). 기기마다 익명 로그인, `players/{uid}`(비공개: 본인·관리자)와 `board/{uid}`(공개: 닉네임·별·무한 최고)를 씁니다. 개발자 패널로 바꾼 값이 아니라 실제 기록만 올립니다(`onlineData`, `onlineSync`).
+- 기록 탭 "순위표"(`rankOpen`): 무한 모드·모은 별, 닉네임(`orbit.name`). 설정 → 기타 → 순위표에 올리기(`orbit.board`).
+- 개발자 패널 → 플레이어(`devPlayers`): Google로 로그인한 관리자만 목록·검색·차단·해제. 관리자는 Firestore `admins/{UID}` 문서로 정합니다(콘솔에서 직접). 차단은 `blocks/{uid}`를 만들고 그 사람의 순위표 항목을 지우며, 규칙이 이후 기록 쓰기를 막습니다.
+- 규칙은 `firestore.rules`(콘솔에 붙여넣기). 콘솔 준비: Authentication에서 익명·Google 켜기, 승인된 도메인에 `oblocko.github.io` 추가.
+
 ## 코드 구조 메모
 
 - 점프 방식(기믹이 아닌 것): `long`(화면을 가로지르는 긴 비행), `short`(가까운 행성으로 짧게 톡), `side`(옆으로 꺾어 나감), `big`/`small`(궤도 크기), `flip`(방향 반대). 스윙은 착지 후 1박은 보통 속도라 그 행성에 머무는 시간이 3박쯤은 돼야 두 배 속도가 보입니다.

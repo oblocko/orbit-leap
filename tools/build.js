@@ -18,6 +18,8 @@ if (/base64/.test(s.slice(0, 4000))) throw new Error('build: inline icon left in
 let fbc = null;
 try { const c = JSON.parse(fs.readFileSync(path.join(root, 'firebase-config.json'), 'utf8')); if (c.apiKey && c.projectId && c.messagingSenderId && c.appId && c.vapidKey) { delete c._note; fbc = c; } } catch (e) {}
 if (fbc) s += '\n<script type="module">\n' + fs.readFileSync(path.join(__dirname, 'push-client.js'), 'utf8').replace('__FIREBASE_CONFIG__', JSON.stringify(fbc)) + '</script>\n';
+// Players and the leaderboard (players/board/blocks in Firestore), with the same project
+if (fbc) { const { vapidKey, ...web } = fbc; s += '\n<script type="module">\n' + fs.readFileSync(path.join(__dirname, 'online-client.js'), 'utf8').replace('__FIREBASE_CONFIG__', JSON.stringify(web)) + '</script>\n'; }
 // Offline play: the built page registers a service worker (the claude.ai artifact does not)
 s += '\n<script>if (\'serviceWorker\' in navigator && location.protocol !== \'file:\') addEventListener(\'load\', () => navigator.serviceWorker.register(\'sw.js\').catch(() => {}));</script>\n';
 fs.writeFileSync(path.join(root, 'index.html'), s);
