@@ -60,7 +60,7 @@ window.orbitOnline = {
   async adminSignOut() { const { auth, a } = await load(); await auth.signOut(a); userP = null; await user(); },
   async admin() {   // { uid, email, isAdmin }
     const u = await user(), { fs, db } = fb;
-    let isAdmin = false; try { isAdmin = !u.isAnonymous && (await fs.getDoc(fs.doc(db, 'admins', u.uid))).exists(); } catch (e) {}
+    let isAdmin = false; try { isAdmin = (await fs.getDoc(fs.doc(db, 'admins', u.uid))).exists(); } catch (e) {}   // this device's own account (anonymous or Google) listed in admins
     return { uid: u.uid, email: u.email || '', anon: u.isAnonymous, isAdmin };
   },
   async players() {
