@@ -225,6 +225,21 @@ function vRewind5(bus, t, dur) {   // the repeat sign: a tape spun back
 }
 function vImpact5(bus, t, v) { vDrop(bus, t, 110, 32, 1.1, v); vNoise(bus, t, 0.9, 'lowpass', 500, v * 0.3, 0.7); }
 
+function vChip5(bus, t, m, dur, v) { vTone(bus, t, m, dur, 'square', v, 5000, 0.002); }   // a chiptune pulse for sparkle arpeggios
+function vBrass5(bus, t, m, dur, v, send) {   // a brass section note: two saws that bloom open after a soft attack
+  const f = AC.createBiquadFilter(), g = AC.createGain(), d = Math.max(0.15, dur);
+  f.type = 'lowpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(380, t); f.frequency.exponentialRampToValueAtTime(2800, t + 0.07); f.frequency.exponentialRampToValueAtTime(1300, t + d);
+  for (const det of [-0.1, 0.1]) { const o = AC.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m + det); o.connect(f); o.start(t); o.stop(t + d + 0.08); }
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.035); g.gain.setValueAtTime(v * 0.8, t + d * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.06);
+  f.connect(g); g.connect(bus); if (send) g.connect(send);
+}
+function vPizz5(bus, t, m, v, send) { vTone(bus, t, m, 0.2, 'triangle', v, 2400, 0.002, send); vTone(bus, t, m + 12, 0.08, 'sine', v * 0.3, null, 0.002); }
+function vChoir5(bus, t, ch, dur, v, vowel, send) { ch.forEach((m, j) => vVox(bus, t, m + 12, dur, v, j % 2 ? 'o' : vowel, send)); }
+// the countermelody of the second chorus and the last one: a real second line, high above the tune
+const CM5 = [[0, 'D6', 2], [2, 'B5', 2], [4, 'C#6', 2], [6, 'E6', 2], [8, 'C#6', 2], [10, 'A5', 2], [12, 'B5', 3], [15, 'C#6', 1],
+  [16, 'D6', 2], [18, 'B5', 2], [20, 'C#6', 2], [22, 'E6', 2], [24, 'F#6', 4], [28, 'C#6', 4]];
+const CMSTEP5 = new Map(CM5.map(([o, n, d]) => [Math.round(o * 4), { m: NOTE5(n), dur: d }]));
+
 function voice5(t, m, dur, v, b) {
   const bus = mus.voice || mus.bus, d = Math.min(1.2, dur);
   vLead5(bus, t, m, d, v === 'leadSoft' ? 0.045 : 0.06, v === 'leadEcho' ? mus.send : null);
@@ -246,7 +261,7 @@ function playStep5(bus, i, t) {
   if (d.open) vNoise(bus, t, 0.2, 'highpass', 7200, d.open);
   if (d.ride) vNoise(bus, t, 0.4, 'bandpass', 6200, d.ride, 4);
   if (d.tom) vTom5(bus, t, d.tom, 0.45);
-  if (d.crash) vNoise(bus, t, 2.2, 'highpass', 4300, d.crash, 0.5);
+  if (d.crash) vCrash(bus, t, d.crash);
   // transitions: risers and reverse cymbals into each chorus, the tape rewind at the repeat sign, impacts on arrival
   if (i === 8 * 4 || i === 48 * 4 || i === 128 * 4) vRiser(bus, t, (i === 8 * 4 ? 8 : 16) * beat - 0.05);
   if (i === 208 * 4) vRiser(bus, t, 7.5 * beat);
@@ -281,7 +296,6 @@ function playStep5(bus, i, t) {
     if (pos === 0) { ch.forEach(m => vStr5(bus, t, m + 12, beat * 4.1, 0.011, null)); ch.forEach(m => vPiano5(bus, t, m + 12, beat * 2, 0.022, null)); }
     if (pos % 4 === 2) ch.forEach(m => vStab5(bus, t, m + 12, k === 'final' ? 0.015 : 0.011));
     if (k === 'final' && pos === 0) ch.forEach(m => vStr5(bus, t, m + 24, beat * 4.1, 0.008, send));   // the last chorus opens up an octave
-    if (full && pos % 8 === 0) vGlock5(bus, t, ch[pos ? 1 : 2] + 24, 0.03, send);   // the second-time countermelody
     if (full && lbar % 4 === 3 && pos === 14) vVox(bus, t, ch[2] + 12, 0.16, 0.08, 'e', send);   // "hey!"
   }
   if (k === 'bridge') {
@@ -305,6 +319,38 @@ function playStep5(bus, i, t) {
   if (k === 'bridge' && lb >= 16 && pos === 8) vPluck5(bus, t, root + 12, beat * 1.5, 0.06);
   if (k === 'pivot' && pos % 2 === 0 && lb < 7.5) vOct5(bus, t, root + (pos % 4 === 2 ? 12 : 0), 0.075);
   if (k === 'outro' && lb === 8) vTone(bus, t, root, beat * 8, 'sine', 0.15, null, 0.01);
+  if (b >= 144) lateColours5(bus, i, t, s, lb, ch, root, beat, send);
+}
+// From the second chorus on the band keeps adding colours: a countermelody on glockenspiel (and brass in the last
+// chorus), a chiptune arpeggio, pumping strings, brass answers and a wordless choir. The bridge is left bare.
+function lateColours5(bus, i, t, s, lb, ch, root, beat, send) {
+  const k = s.k, pos = i % 16, lbar = Math.floor(lb / 4), fin = k === 'final';
+  const arp = [ch[0], ch[1], ch[2], ch[0] + 12, ch[2], ch[1], ch[0] + 12, ch[2] + 12];
+  if (k === 'chorus' || k === 'final' || k === 'end2') {
+    const cm = CMSTEP5.get(Math.round((k === 'end2' ? lb + 24 : lb) * 4));
+    if (cm) { vGlock5(bus, t, cm.m + s.tr, 0.03, send); if (fin) vBrass5(bus, t, cm.m + s.tr - 12, cm.dur * beat, 0.022, null); }
+  }
+  if (k === 'chorus' || k === 'final') {
+    if (fin || pos % 2 === 0) vChip5(bus, t, arp[(fin ? i : i >> 1) % 8] + 24, 0.07, fin ? 0.009 : 0.008);
+    if (pos % 4 === 0) ch.forEach(m => vStr5(bus, t + 0.05, m, beat * 0.9, 0.008, null));   // strings that breathe with the kick
+    if (lbar % 2 === 1 && (pos === 12 || pos === 14)) ch.forEach(m => vBrass5(bus, t, m + 12, 0.18, 0.016, null));
+    if (fin && pos === 0 && lbar % 2 === 0) vChoir5(bus, t, ch, beat * 7.8, 0.022, 'a', send);
+    if (fin && lb >= 14 && lb < 16 && pos % 2 === 0) vNoise(bus, t, 0.05, 'bandpass', 1300, 0.08 + (lb - 14) * 0.05, 2);
+  }
+  if (k === 'end2') {
+    if (lb < 4 && pos % 4 === 0) ch.forEach(m => vBrass5(bus, t, m + 12 + (pos >> 2 === 3 ? 2 : 0), beat * 0.8, 0.018, null));
+    if (lb >= 4 && pos === 0) vChoir5(bus, t, ch, beat * 4, 0.025, 'a', send);
+  }
+  // the bridge stays as it was: the quiet breath before the last climb
+  if (k === 'pivot') {
+    if (pos === 0) vChoir5(bus, t, ch, beat * 4, 0.02 + lbar * 0.012, 'a', send);
+    if ((pos === 6 || pos === 12) && lb < 7.5) ch.forEach(m => vBrass5(bus, t, m + 12, 0.2, 0.018, null));
+    if (lb < 7.5) vChip5(bus, t, arp[i % 8] + 12 + Math.floor(lb) * 2, 0.06, 0.006 + lb * 0.0012);
+  }
+  if (k === 'outro') {
+    if (lb < 8) { vChip5(bus, t, arp[i % 8] + 24, 0.07, 0.008); if (pos === 0) vChoir5(bus, t, ch, beat * 4, 0.022, 'a', send); }
+    if (lb === 8) { ch.forEach(m => vBrass5(bus, t, m + 12, beat * 2.5, 0.026, send)); vChoir5(bus, t, ch, beat * 7, 0.025, 'a', send); }
+  }
 }
 
 const SONG5 = {
