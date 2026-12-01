@@ -22,17 +22,21 @@ node render-song.js 3 out.wav       # 스테이지 곡을 오프라인으로 뽑
 ```
 
 스테이지나 판정을 바꾸면 `test-bot.js`의 클리어율을 바꾸기 전과 비교합니다.
-기준(2026-11, 30회): 스테이지 1은 ±80ms 30/30, ±100ms 약 17/30. 스테이지 2는 ±60ms 26/30, ±80ms 약 17/30. 스테이지 3은 ±40ms 29/30, ±60ms 약 16/30, ±80ms 약 3/30. 스테이지 4는 ±60ms 29/30, ±80ms 약 10/30(박자가 쉬운 대신 워프 읽기가 어려움).
+기준(2026-11, 30회): 스테이지 1은 ±80ms 30/30, ±100ms 약 17/30. 스테이지 2는 ±60ms 26/30, ±80ms 약 17/30. 스테이지 3은 ±40ms 29/30, ±60ms 약 16/30, ±80ms 약 3/30. 스테이지 4는 ±60ms 29/30, ±80ms 약 10/30(박자가 쉬운 대신 워프 읽기가 어려움). 스테이지 5는 ±60ms 30/30, ±80ms 약 15/30(어려움은 반전·회전된 화면 읽기). 한 스테이지만: `STAGES=5 node test-bot.js 30`.
 
 ## 새 스테이지 추가
 
-만들기 전에 곡부터 들어 보려면 초안을 `drafts/stageN/songN.js`(`STAGEN`, `SONGN` 정의)로 두고 `node render-song.js N out.wav ../drafts/stageN/songN.js`로 뽑습니다. 스테이지 4는 이렇게 곡을 먼저 만든 뒤 옮겼습니다.
+만들기 전에 곡부터 들어 보려면 초안을 `drafts/stageN/songN.js`(`STAGEN`, `SONGN` 정의)로 두고 `node render-song.js N out.wav ../drafts/stageN/songN.js`로 뽑습니다. 스테이지 4, 5는 이렇게 곡을 먼저 만든 뒤 옮겼습니다. 곡은 실제 노래처럼 구간(인트로·절·후렴·브리지)을 나누고, 멜로디를 탭 음만이 아니라 전부 작곡합니다(스테이지 5의 `PH5`/`MEL5`).
 
 1. `SBUILD` 안에 `STAGE3`처럼 정의를 추가합니다: `name`, `bpm`, `endBeat`, `early`/`late`, `chart`(탭 박자), `styles`(lap/big/small/flip/long/rev/swing), `world`(메뉴 섬: `art`, `hue`, `sky`).
 2. `DEFS` 배열에 넣고, `PLANNED`에 같은 스테이지가 있으면 뺍니다.
 3. `SONGS` 배열의 같은 번호 자리에 곡을 추가합니다: `step`(16분음표마다 소리), `drum`(화면 효과와 공유), `melody`, `voice`, `chordAt`, `key`, `bd`(배경 구간), `sections`/`sky`/`planet`(색).
 4. 메뉴, 기록, 별, 잠금(앞 스테이지 완주 시 열림), 개발자 패널, 기록 초기화는 자동으로 따라옵니다.
 5. `test-bot.js`의 스테이지 목록에 번호를 추가해 클리어율을 확인합니다.
+
+## 곡 다운로드 (스테이지 4부터)
+
+스테이지 4부터는 곡의 밴드 부분을 실시간으로 합성하지 않습니다. 처음 열면 시작 버튼이 "다운로드" 버튼이 되고, 누르면 그 곡을 기기에서 한 번 만들어(`packMake`, OfflineAudioContext, 32kHz 모노) IndexedDB(`orbit-songs`)에 저장합니다. 진행률은 버튼 둘레의 고리로 보이고, 끝나면 다시 "출발" 버튼이 됩니다. 게임 중에는 저장된 소리를 재생하고(`musicStart`의 `mus.packed`), 플레이어의 탭 음·처음 하는 사람 박자 소리·피버 층만 실시간으로 냅니다. 연습 모드(느린 템포)는 실시간 합성입니다. **곡을 고치면 `SONGS[n].ver`를 올립니다.** 그래야 예전에 받은 곡을 다시 만듭니다.
 
 ## 처음 하는 사람
 
@@ -51,7 +55,7 @@ node render-song.js 3 out.wav       # 스테이지 곡을 오프라인으로 뽑
 - **빠른 재도전:** 실패 후 0.6초에 자동 재시작(탭하면 0.12초 뒤 바로). 두 번째 시도부터는 첫 탭 4박 전부터 곡이 시작합니다.
 - **피버:** 완벽 12연속(`FEVER_AT`)이면 화면 가장자리가 금빛으로 박동하고 곡에 반짝이는 8분음표 층이 더해집니다. 완벽이 아니면 끝납니다.
 - **결정:** 스테이지마다 3개(`gems`: 탭 박자). 그 탭을 ±35ms(`GEM_WIN`) 안에 누르면 얻고, 연습·봇이 아닌 완주 때 저장됩니다(`stats.gems`).
-- **혜성:** `SKINS` 10가지. 별·결정·완주·무한 모드 점수로 열리고, 아래 탭의 "혜성"에서 고릅니다(`orbit.skin`). 새로 열리면 완주·실패 화면에 한 번 알립니다(`orbit.skinsSeen`). 설정은 왼쪽 위 톱니바퀴로 들어갑니다.
+- **혜성:** `SKINS` 11가지. 별·결정·완주·무한 모드 점수로 열리고, 아래 탭의 "혜성"에서 고릅니다(`orbit.skin`). 새로 열리면 완주·실패 화면에 한 번 알립니다(`orbit.skinsSeen`). 설정은 왼쪽 위 톱니바퀴로 들어갑니다.
 - **결과 공유:** 완주 화면의 "결과 공유"가 1080×1350 카드를 그려 공유하거나 저장합니다(`shareCard`).
 
 ## 언어 (한국어 / English)
@@ -60,7 +64,7 @@ node render-song.js 3 out.wav       # 스테이지 곡을 오프라인으로 뽑
 - 영어는 스크립트 맨 위의 `EN` 사전(한국어 → 영어, 템플릿은 `{0}`, `{1}` 자리)에 있습니다. **새 글자를 넣으면 `EN`에도 꼭 추가합니다.** 빠지면 그 글자만 한국어로 남습니다.
 - HTML에 적힌 글자와 `aria-label`·`title`·`alt`는 시작할 때 `applyLang()`이 사전으로 바꿉니다.
 - 설정 맨 위 Language(한국어 / English)에서 고르면 저장하고 페이지를 다시 불러옵니다(`SET.lang`). 처음에는 브라우저 언어를 따릅니다.
-- 스테이지 이름: 첫 공전(First Orbit), 스타리버셜(StarReversal), 그래비슬링(GraviSling), 프리즘워프(PrismWarp). 정의의 `en`에도 적어 둡니다.
+- 스테이지 이름: 첫 공전(First Orbit), 스타리버셜(StarReversal), 그래비슬링(GraviSling), 프리즘워프(PrismWarp), 하이어키(HigherKey). 정의의 `en`에도 적어 둡니다.
 
 ## 개발자 모드 기록
 
@@ -70,8 +74,8 @@ node render-song.js 3 out.wav       # 스테이지 곡을 오프라인으로 뽑
 
 ## 업적과 착지 효과
 
-- 업적 27개(`ACH`), 7갈래(`ACH_BRANCH`). 기록 탭 맨 위 "업적" 버튼이 마인드맵(`achOpen`, SVG)을 엽니다. 달성은 `achCheck()`가 확인해 `orbit.ach`에 날짜와 함께 저장하고, 게임 중에는 위쪽 알림(`achToast`), 완주 화면에는 배지로 알립니다. 누적 값(완벽, 피버, 역회전·스윙·워프 완벽 등)은 `ACHS.c`.
-- 착지 효과 9가지(`LANDS`)는 혜성과 짝을 이루고 업적으로 열립니다(`ach`). 혜성 탭 아래에서 고릅니다(`orbit.land`). 그리기는 `drawFx`.
+- 업적 28개(`ACH`), 7갈래(`ACH_BRANCH`). 기록 탭 맨 위 "업적" 버튼이 마인드맵(`achOpen`, SVG)을 엽니다. 달성은 `achCheck()`가 확인해 `orbit.ach`에 날짜와 함께 저장하고, 게임 중에는 위쪽 알림(`achToast`), 완주 화면에는 배지로 알립니다. 누적 값(완벽, 피버, 역회전·스윙·워프 완벽 등)은 `ACHS.c`.
+- 착지 효과 10가지(`LANDS`, 기본 별가루 제외)는 혜성과 짝을 이루고 업적으로 열립니다(`ach`). 혜성 탭 아래에서 고릅니다(`orbit.land`). 그리기는 `drawFx`.
 - 오로라 혜성은 실제 오로라처럼 가운데 초록, 위 가장자리 빨강, 아래 가장자리 보라·파랑입니다.
 
 ## 푸시 알림 (Firebase)
@@ -83,9 +87,9 @@ node render-song.js 3 out.wav       # 스테이지 곡을 오프라인으로 뽑
 
 ## 코드 구조 메모
 
-- 스테이지 배치는 `SBUILD`(`STAGE1`~`STAGE3` 정의 + `buildStage`)가 차트와 스타일 태그로 만듭니다. 기믹: `rev`(역회전, 스테이지 2), `swing`(블랙홀: 1박 뒤 두 배 속도, 스테이지 3), `warp`(워프 게이트, 스테이지 4: 비행 절반에 입구, `warpThrough`로 출구에 같은 어긋남 그대로 옮김. 판정 창 `win`은 `warpBack`으로 계산).
+- 스테이지 배치는 `SBUILD`(`STAGE1`~`STAGE3` 정의 + `buildStage`)가 차트와 스타일 태그로 만듭니다. 기믹: `rev`(역회전, 스테이지 2), `swing`(블랙홀: 1박 뒤 두 배 속도, 스테이지 3), `warp`(워프 게이트, 스테이지 4: 비행 절반에 입구, `warpThrough`로 출구에 같은 어긋남 그대로 옮김. 판정 창 `win`은 `warpBack`으로 계산). 도돌이표(스테이지 5, 정의의 `repeat: {from, to, until}`): `to` 앞 탭의 비행 절반에 도돌이 게이트가 있고, `to`~`until` 탭의 행성은 `from`부터의 행성을 그대로 복사(`copyOf`, 원본은 `hideAt`, 복사본은 `showAt`). 화면 반전·회전은 정의의 `view`와 `stageView()`, 월드 글자는 `uprightText()`로 바로 세워 그림.
 - 화면 그리기가 목표 프레임보다 느리면 그 판 동안 해상도를 자동으로 낮춥니다(`DYN`, `adaptResolution`).
 - 곡은 스테이지마다 `SONGS[n]`(`step`, `drum`, `melody`, `voice`, 배경 구간 `bd`, 색 `sky`/`planet`)로 묶여 있고, `useStage(n)`이 전환합니다.
 - 설정은 `SET`(localStorage `orbit.settings`), 그래픽 단계는 `GFX`, 소리 버스는 `musicBus`/`voiceBus`/`sfxBus`.
-- 기록은 `orbit.stage1`~`orbit.stage4`, 무한 모드는 `orbit.best`, `orbit.plays`.
+- 기록은 `orbit.stage1`~`orbit.stage5`, 무한 모드는 `orbit.best`, `orbit.plays`.
 - 게임 안 글자는 모두 한국어입니다.

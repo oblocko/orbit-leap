@@ -66,6 +66,14 @@ The fourth stage (172 BPM), unlocked by finishing Stage 3. A drum & bass song wi
 - **Warp drop:** the drops mix in off-beat taps 1.5 beats apart on the kick, and every gate rings out in the song as you pass it.
 - **Ending:** after the last spectrum, the rainbow closes on a D major chord.
 
+## Stage 5 · HigherKey (하이어키)
+
+The fifth stage (152 BPM), unlocked by finishing Stage 4. An upbeat synth-pop song with an intro, verses, pre-chorus, choruses and a bridge, and the song's real score flowing through the sky. Taps are mostly two beats apart.
+
+- **Repeat sign:** at the end of the first ending you pass a repeat sign (:‖) and go back to the start of the verse. The second time is the same tune and the same road, but **the screen is mirrored** and only the next planet is previewed. Picture the road you learned, in a mirror.
+- **2nd ending:** at the same spot, this time you do not go through the repeat sign; you fly on up into the bridge.
+- **Key change:** in the last chorus the song goes up a key and at that moment **the screen turns upside down**, so the road runs downward.
+
 ### Practice mode
 
 Turn it on in the stage select screen. It works on every stage.
