@@ -407,6 +407,11 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
 .cgems i.had{background:rgba(174,240,255,.35)}
 .cgems i.pop{animation:gemPop .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes gemPop{0%{transform:scale(.2)}100%{transform:none}}
+.pgem{position:absolute;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;transform:rotate(45deg);border:1.4px solid #aef0ff;border-radius:1px;background:rgba(174,240,255,.18);box-shadow:0 0 6px rgba(174,240,255,.7)}
+.pgem.had{background:transparent;opacity:.75}
+.pgem.got{background:#eafcff;border-color:#fff;box-shadow:0 0 8px #aef0ff,0 0 14px rgba(174,240,255,.8)}
+.pgem.miss{border-color:rgba(238,240,255,.35);background:transparent;box-shadow:none}
+#pGems{display:none}
 .pgems{font-family:var(--f-num);font-size:13px;letter-spacing:.15em;color:#aef0ff;text-shadow:0 0 8px rgba(174,240,255,.6)}
 .pcombo.fever{color:#ffd27a;text-shadow:0 0 10px rgba(255,200,110,.8)}
 .pmeta{display:flex;gap:14px;align-items:baseline;font-family:var(--f-num);font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
@@ -4332,9 +4337,14 @@ function updateStageHud() {
   $('pTry').textContent = T`시도 ${STG.attempts}${STG.practice ? T` · 연습 ${Math.round(PRACTICE.rate * 100)}% 속도` : ''}`;
   const c = G.stage.combo, cs = G.stage.fever ? T`피버 · 콤보 ${c}` : c >= 3 ? T`콤보 ${c}` : '';
   $('pCombo').classList.toggle('fever', !!G.stage.fever);
-  { const run = G.stage.gemsRun || [], miss = G.stage.gemMiss || {}, had = stats1.gems || [];
-    const gs = [0, 1, 2].map(i => run[i] ? '◆' : miss[i] ? '×' : had[i] ? '◇' : '◇').join('');
-    if ($('pGems').textContent !== gs) $('pGems').textContent = gs; }
+  { // crystals sit on the bar where they are in the song: lit when taken this run, an outline if already yours, faded once missed
+    const run = G.stage.gemsRun || [], miss = G.stage.gemMiss || {}, had = stats1.gems || [], bar = $('pFill').parentNode, gems = SB.def.gems || [];
+    const key = STAGE_N + ':' + gems.join(',');
+    if (bar.dataset.gems !== key) {
+      bar.dataset.gems = key; bar.querySelectorAll('.pgem').forEach(e => e.remove());
+      gems.forEach(b => { const e = document.createElement('span'); e.className = 'pgem'; e.style.left = `${clamp(b * SBEAT / SB.total, 0, 1) * 100}%`; bar.insertBefore(e, $('pPct')); });
+    }
+    bar.querySelectorAll('.pgem').forEach((e, i) => { const c = 'pgem' + (run[i] ? ' got' : miss[i] ? ' miss' : had[i] ? ' had' : ''); if (e.className !== c) e.className = c; }); }
   if ($('pCombo').textContent !== cs) $('pCombo').textContent = cs;
 }
 function updateStage(dt) {
