@@ -155,6 +155,13 @@ function vGuitar6(bus, t, m, dur, v) {   // an overdriven power chord note: two 
   f.connect(g); g.connect(bus);
 }
 
+function vChip6(bus, t, m, dur, v, send) {   // an 8-bit pulse (12.5% duty) with a quick pitch blip, like an old console
+  const o = AC.createOscillator(), g = AC.createGain(), n = 32, re = new Float32Array(n), im = new Float32Array(n);
+  for (let k = 1; k < n; k++) im[k] = (2 / (k * Math.PI)) * Math.sin(k * Math.PI * 0.125);
+  o.setPeriodicWave(AC.createPeriodicWave(re, im)); o.frequency.setValueAtTime(mtof(m + 12), t); o.frequency.setValueAtTime(mtof(m), t + 0.012);
+  g.gain.setValueAtTime(v, t); g.gain.setValueAtTime(v * 0.7, t + dur * 0.5); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(bus); if (send) g.connect(send); o.start(t); o.stop(t + dur + 0.02);
+}
 function voice6(t, m, dur, v, b) {
   const bus = mus.voice || mus.bus, d = Math.min(1.4, dur);
   if (v === 'box6') { vBox6(bus, t, m, 0.1, mus.send); vBox6(bus, t, m - 12, 0.03, null); }
@@ -224,7 +231,12 @@ function playStep6(bus, i, t) {
     if (f === 0) vGuitar6(bus, t, root + 24, beat * 0.9, 0.006);                                  // a second guitar, an octave up
     if (f === 0 && beatN === 0) vTone(bus, t, root - 12, beat * 3.8, 'sine', 0.07, null, 0.02);  // sub
     if (f === 6) ch.forEach(m => vStr5(bus, t, m + 12, beat * 0.4, 0.0055, null));             // strings breathing on the off-beats
-    if (f % 6 === 0) vPiano5(bus, t, [ch[0], ch[1], ch[2], ch[1]][(sb / 6) % 4] + 24, beat * 0.5, 0.008, send);   // piano eighths, high
+    // rock piano: pounding eighth-note chords, the beat accented, a run up the chord into every other bar
+    if (f % 6 === 0) ch.forEach(m => vPiano5(bus, t, m + 12, beat * 0.42, f === 0 ? 0.016 : 0.011, null));
+    if (f % 6 === 0) vPiano5(bus, t, root + 12, beat * 0.42, f === 0 ? 0.02 : 0.012, null);
+    if (bar % 2 === 1 && beatN === 3 && f % 3 === 0) vPiano5(bus, t, [ch[0], ch[1], ch[2], ch[0] + 12][f / 3] + 24, beat * 0.3, 0.016, send);
+    // retro: an 8-bit arpeggio in sixteenths over the chord, with a little echo
+    if (f % 3 === 0) vChip6(bus, t, [ch[0], ch[1], ch[2], ch[0] + 12, ch[2], ch[1], ch[0] + 12, ch[1] + 12][(sb / 3) % 8] + 24, beat * 0.22, fin ? 0.013 : 0.011, send);
     if (f % 3 === 0) vNoise(bus, t, 0.05, 'bandpass', 8200, f % 6 === 0 ? 0.012 : 0.008, 2);     // tambourine
     if (f === 6 && (beatN === 1 || beatN === 3)) vNoise(bus, t, 0.18, 'highpass', 7200, 0.03);   // open hat
     if (bar % 2 === 1 && beatN === 3 && (f === 0 || f === 6)) ch.forEach(m => vBrass5(bus, t, m + 12, 0.18, 0.014, null));   // brass answers
@@ -258,7 +270,6 @@ function playStep6(bus, i, t) {
     const cm = CMSTEP6.get(sb);
     if (cm) { vGlock5(bus, t, cm.m, 0.03, send); if (fin) vBrass5(bus, t, cm.m - 12, cm.dur * beat, 0.02, null); }
     if (fin && f === 0 && beatN === 0 && bar % 2 === 0) vChoir5(bus, t, ch, beat * 7.8, 0.02, 'a', send);
-    if (fin && f % 3 === 0) vChip5(bus, t, [ch[0], ch[1], ch[2], ch[0] + 12][(sb / 3) % 4] + 24, 0.06, 0.007);
   }
   if (k === 'verse2' && f === 0 && beatN === 0 && bar % 2 === 0) vGlock5(bus, t, ch[2] + 24, 0.02, send);
 }
@@ -267,7 +278,7 @@ const SKY_HUE6 = [[0, 40], [24, 30], [60, 15], [84, 0], [116, 30], [140, 15], [1
 const PLANET_HUE6 = [[0, 35], [24, 25], [84, 5], [116, 25], [164, 0], [196, 270], [228, 10], [260, 40]];
 const SECTIONS6 = SEG6.map(s => ({ at: s.at, name: { intro: T('오르골'), verse: T('1절 · 왈츠'), verse2: T('2절 · 왈츠'), pre: T('헤미올라'), chorus: T('후렴 · 4박'), chorus2: T('후렴 · 4박'), bridge: T('삼중성'), final: T('마지막 후렴'), outro: T('오르골') }[s.k], hue: 30, ph: 25 }));
 const SONG6 = {
-  ver: 2, key: 5, sub: SUB6, drum: i => drumAt6(i), step: (bus, i, t) => playStep6(bus, i, t), melody: () => melody6(),
+  ver: 3, key: 5, sub: SUB6, drum: i => drumAt6(i), step: (bus, i, t) => playStep6(bus, i, t), melody: () => melody6(),
   chordAt: bar => chordAtBeat6(bar * 4).ch,
   voice: b => { const k = seg6(b).k; return k === 'intro' || k === 'outro' ? 'box6' : k === 'verse' || k === 'verse2' || k === 'pre' ? 'violin6' : k === 'final' || k === 'chorus2' ? 'big6' : 'rock6'; },
   voiceFn: voice6,
