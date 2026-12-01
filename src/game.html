@@ -1122,6 +1122,8 @@ const EN = {
 "프리즘 혜성": "Prism Comet",
 "워프": "Warp",
 "스테이지 4의 빛의 고리로 들어가면 같은 색의 출구 고리로 나와요. 출구의 화살표가 다음 행성을 가리켜요": "In Stage 4, fly into a ring of light and you come out of the exit ring of the same colour. The exit's arrow points to the next planet",
+"초신성 혜성": "Supernova Comet",
+"모든 스테이지 S": "S on every stage"
 };
 function T(s, ...v) {
   if (typeof s === 'string') return LANG === 'en' && EN[s] != null ? EN[s] : s;
@@ -1932,11 +1934,11 @@ const SKINS = [
   { id: 'prism', name: T('프리즘 혜성'), prism: true, head: '#ffffff', glow: [190, 250, 255], need: { clear: 4 } },
   { id: 'aurora', name: T('오로라 혜성'), aurora: true, head: '#eafff2', glow: [120, 255, 170], need: { gems: 6 } },
   { id: 'infinite', name: T('무한 혜성'), trail: [180, 320], head: '#f4fbff', glow: [160, 200, 255], need: { endless: 100 } },
-  { id: 'nova', name: T('초신성'), nova: true, long: true, head: '#ffffff', glow: [255, 236, 200], need: { stars: 9 } },
   { id: 'star', name: T('별빛 혜성'), rainbow: true, star: true, head: '#ffffff', glow: [255, 255, 255], long: true, need: { gems: 9 } },
+  { id: 'nova', name: T('초신성 혜성'), nova: true, long: true, head: '#ffffff', glow: [255, 236, 200], need: { stars: 'all' } },
 ];
 const skinOpen = sk => { const n = sk.need; if (!n) return true;
-  if (n.stars) return totalStars() >= n.stars; if (n.gems) return totalGems() >= n.gems;
+  if (n.stars) return totalStars() >= (n.stars === 'all' ? STAGE_COUNT * 3 : n.stars); if (n.gems) return totalGems() >= n.gems;
   if (n.clear) return !!(STATS[n.clear] && STATS[n.clear].clears > 0); if (n.endless) return bestShown() >= n.endless; return false; };
 // skins that opened since last checked (each is announced once)
 function newSkins() {
@@ -1944,7 +1946,7 @@ function newSkins() {
   if (fresh.length) store.set('orbit.skinsSeen', [...seen, ...fresh.map(x => x.id)]);
   return fresh;
 }
-const skinNeed = sk => { const n = sk.need; return !n ? T('처음부터') : n.stars ? T`별 ${n.stars}개` : n.gems ? T`결정 ${n.gems}개` : n.clear ? T`스테이지 ${n.clear} 완주` : T`무한 모드 ${n.endless}점`; };
+const skinNeed = sk => { const n = sk.need; return !n ? T('처음부터') : n.stars === 'all' ? T('모든 스테이지 S') : n.stars ? T`별 ${n.stars}개` : n.gems ? T`결정 ${n.gems}개` : n.clear ? T`스테이지 ${n.clear} 완주` : T`무한 모드 ${n.endless}점`; };
 let skinId = store.get('orbit.skin', 'gold');
 const skin = () => { const k = SKINS.find(x => x.id === skinId); return k && skinOpen(k) ? k : SKINS[0]; };
 const trailMax = () => skin().long ? 96 : 56;
@@ -2175,11 +2177,11 @@ const LANDS = [
   { id: 'petals', name: T('장미 꽃잎'), col: '#ff9fb5', ach: 'rankS' },
   { id: 'shards', name: T('결정 파편'), col: '#aef0ff', ach: 'gemStage' },
   { id: 'implode', name: T('블랙홀 흡입'), col: '#b48cff', ach: 'clear3' },
+  { id: 'spectrum', name: T('분광'), col: '#b4f4ff', ach: 'clear4' },
   { id: 'curtain', name: T('오로라 커튼'), col: '#6dff9e', ach: 'fever40' },
   { id: 'infinity', name: T('무한 고리'), col: '#8fb4ff', ach: 'end100' },
-  { id: 'nova', name: T('초신성'), col: '#fff1c4', ach: 'rankAllS' },
   { id: 'stars', name: T('별빛'), col: '#ffffff', ach: 'clearAll' },
-  { id: 'spectrum', name: T('분광'), col: '#b4f4ff', ach: 'clear4' },
+  { id: 'nova', name: T('초신성'), col: '#fff1c4', ach: 'rankAllS' },
 ];
 let landId = store.get('orbit.land', 'dust');
 const landOpen = L => !L.ach || !!ACHS.got[L.ach];
