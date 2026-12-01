@@ -2186,8 +2186,10 @@ function drawComet(c, tr, x, y, sk, alive, t) {
       seg(`rgba(255,255,255,${Math.pow(k, 2) * 0.95})`, 0.4 + k * 1.4);
     }
     if (n > 8) for (let m = 0; m < 7; m++) {   // the meteors breaking off
-      const ph = (t * 1.3 + m / 7) % 1, idx = Math.floor((0.35 + 0.55 * ((m * 0.618) % 1)) * (n - 2)), bx = tr[idx * 2], by = tr[idx * 2 + 1];
-      const ang = 2.35 + Math.sin(m * 2.3) * 0.12, d = ph * 46, len = 10 + 8 * Math.sin(m * 1.7 + 1), al = Math.sin(ph * Math.PI) * 0.9;
+      const ph = (t * 1.3 + m / 7) % 1, idx = Math.max(3, Math.floor((0.35 + 0.55 * ((m * 0.618) % 1)) * (n - 2))), bx = tr[idx * 2], by = tr[idx * 2 + 1];
+      // they always fall back along the tail: away from the head, fanning a little to either side
+      const ang = Math.atan2(tr[(idx - 3) * 2 + 1] - by, tr[(idx - 3) * 2] - bx) + Math.sin(m * 2.3) * 0.3;
+      const d = ph * 46, len = 10 + 8 * Math.sin(m * 1.7 + 1), al = Math.sin(ph * Math.PI) * 0.9;
       const hx = bx + Math.cos(ang) * d, hy = by + Math.sin(ang) * d, tx = hx - Math.cos(ang) * len, ty = hy - Math.sin(ang) * len;
       const g = c.createLinearGradient(tx, ty, hx, hy); g.addColorStop(0, 'rgba(160,200,255,0)'); g.addColorStop(1, `rgba(235,245,255,${al})`);
       c.strokeStyle = g; c.lineWidth = 1.3; c.beginPath(); c.moveTo(tx, ty); c.lineTo(hx, hy); c.stroke();
@@ -2801,17 +2803,25 @@ function drawFx(c, f, age) {
     // long glowing trails, a bright fireball through the middle that flares, and sparks where they burn out
     const ang = 0.78 + r(1, 0.3);   // the direction of the shower (down and to the right, varying a little)
     const ca = Math.cos(ang), sa = Math.sin(ang), px = -sa, py = ca;
-    glow(x, y, 26 * s * (1 - u * 0.5), '200,225,255', 0.35 * fade);
-    for (let i = 0; i < 9; i++) {
+    glow(x, y, 30 * s * (1 - u * 0.5), '200,225,255', 0.4 * fade);
+    for (let i = 0; i < 6; i++) { const tw = Math.sin(age * 8 + i * 1.9); if (tw < 0.3) continue; const an = r(i + 40, TAU), d = (20 + r(i + 41, 40)) * s; glint(x + Math.cos(an) * d, y + Math.sin(an) * d, 3.5 * s * tw, 0.7 * tw * fade); }   // the sky twinkling
+    const tints = ['255,255,255', '255,226,170', '200,255,225', '255,200,230', '200,225,255'];
+    for (let i = 0; i < 13; i++) {
       const t0 = r(i + 3, 0.55), dur = 0.32 + r(i + 5, 0.15), v = (u - t0) / dur; if (v <= 0 || v >= 1.25) continue;
-      const big = i === 0, off = big ? 0 : (r(i + 7, 2) - 1) * 46 * s, len = (big ? 60 : 26 + r(i + 9, 24)) * s;
+      const big = i === 0, off = big ? 0 : (r(i + 7, 2) - 1) * 50 * s, len = (big ? 66 : 26 + r(i + 9, 26)) * s, tint = tints[i % tints.length];
       const along = (-50 + v * 100) * s * (big ? 1 : 0.85), hx = x + ca * along + px * off, hy = y + sa * along + py * off;
       const al = (v < 1 ? Math.sin(Math.min(1, v) * Math.PI * 0.5 + 0.3) : 1.25 - v) * fade;
       const tx = hx - ca * len, ty = hy - sa * len, g = c.createLinearGradient(tx, ty, hx, hy);
-      g.addColorStop(0, 'rgba(140,190,255,0)'); g.addColorStop(0.7, `rgba(200,225,255,${0.5 * al})`); g.addColorStop(1, `rgba(255,255,255,${al})`);
-      c.strokeStyle = g; c.lineWidth = (big ? 3 : 1.6) * s; c.beginPath(); c.moveTo(tx, ty); c.lineTo(hx, hy); c.stroke();
-      glow(hx, hy, (big ? 10 : 5) * s, big ? '255,236,200' : '220,235,255', al);
-      if (big && v > 0.45 && v < 0.75) { const fl = Math.sin((v - 0.45) / 0.3 * Math.PI); glow(hx, hy, 26 * s * fl, '255,245,225', 0.8 * fl * fade); glint(hx, hy, 14 * s * fl, fl * fade); }
+      g.addColorStop(0, 'rgba(140,190,255,0)'); g.addColorStop(0.7, `rgba(${tint},${0.5 * al})`); g.addColorStop(1, `rgba(255,255,255,${al})`);
+      c.strokeStyle = g; c.lineWidth = (big ? 3.4 : 1.7) * s; c.beginPath(); c.moveTo(tx, ty); c.lineTo(hx, hy); c.stroke();
+      c.strokeStyle = `rgba(${tint},${0.18 * al})`; c.lineWidth = (big ? 9 : 5) * s; c.beginPath(); c.moveTo(tx + ca * len * 0.4, ty + sa * len * 0.4); c.lineTo(hx, hy); c.stroke();   // a soft glow round the trail
+      glow(hx, hy, (big ? 12 : 6) * s, big ? '255,236,200' : tint, al);
+      if (big && v > 0.45 && v < 0.8) {   // the fireball flares and bursts into sparks
+        const fl = Math.sin((v - 0.45) / 0.35 * Math.PI);
+        glow(hx, hy, 32 * s * fl, '255,245,225', 0.85 * fl * fade); glint(hx, hy, 18 * s * fl, fl * fade);
+        c.strokeStyle = `rgba(255,236,200,${0.7 * fl * fade})`; c.lineWidth = 1.6 * fl + 0.3; c.beginPath(); c.arc(hx, hy, (6 + (v - 0.45) * 90) * s, 0, TAU); c.stroke();
+        for (let q = 0; q < 10; q++) { const an = q / 10 * TAU + 0.3, d = (v - 0.45) * 70 * s; c.fillStyle = `rgba(${tints[q % tints.length]},${fl * fade})`; c.beginPath(); c.arc(hx + Math.cos(an) * d, hy + Math.sin(an) * d, 1.2 * s, 0, TAU); c.fill(); }
+      }
       if (v >= 1 && v < 1.25) for (let q = 0; q < 4; q++) { const an = r(i * 4 + q, TAU), d = (v - 1) * 40 * s; c.fillStyle = `rgba(255,236,200,${(1.25 - v) * 3 * fade})`; c.beginPath(); c.arc(hx + Math.cos(an) * d, hy + Math.sin(an) * d, 0.9 * s, 0, TAU); c.fill(); }
     }
   } else if (f.k === 'galaxy') {
