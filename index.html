@@ -245,9 +245,10 @@ html,body{height:100%;margin:0;background:var(--void);color:var(--ink);overflow:
 .ach-back{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.85);color:#fff;box-shadow:0 0 12px rgba(255,255,255,.35)}
 .ach-count{justify-self:end;font-family:var(--f-num);font-weight:700;font-size:14px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.85);box-shadow:0 0 10px rgba(255,255,255,.3);white-space:nowrap}
 .ach-tip{margin:4px 0 0;text-align:center;font-size:12px;opacity:.85;text-shadow:0 1px 3px rgba(10,20,40,.5)}
-.ach-scroll{flex:1;min-height:0;overflow:auto;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.ach-scroll{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.ach-scroll.drag{cursor:grabbing}
 .ach-scroll::-webkit-scrollbar{display:none}
-#achMap{display:block;width:max(100%,880px);height:auto;margin:0 auto}
+#achMap{position:absolute;left:0;top:0;display:block;width:max(100%,880px);height:auto;will-change:transform}
 #achMap text{text-anchor:middle;font-family:var(--f-body);paint-order:stroke;stroke-linejoin:round}
 .ach-label{font-size:21px;font-weight:600;fill:rgba(255,255,255,.72);stroke:rgba(40,80,120,.25);stroke-width:4px}
 .ach-label.got{fill:#fff;font-weight:700;stroke:rgba(40,80,120,.3)}
@@ -2166,8 +2167,83 @@ function achOpen() {
   $('achCount').textContent = `${achDone()} / ${ACH.length}`;
   $('achDetail').hidden = true;
   $('achView').hidden = false;
-  const sc = $('achScroll'); requestAnimationFrame(() => { sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) / 2; sc.scrollTop = (sc.scrollHeight - sc.clientHeight) / 2; });
+  requestAnimationFrame(() => achPan.center());
 }
+/* The achievement map moves under a finger or the mouse: drag it anywhere, let go and it glides on and slows down.
+   Past an edge it gives way less and less (it can never be pulled more than about a third of the screen), and
+   on release it springs back with a soft bounce. */
+const achPan = (() => {
+  const box = $('achScroll'), map = $('achMap'), pos = { x: 0, y: 0 }, vel = { x: 0, y: 0 };
+  let drag = null, raf = 0, last = 0, moved = 0;
+  const lim = () => {   // the allowed range of the map's top-left corner, per axis; a small map stays centred
+    const cw = box.clientWidth, ch = box.clientHeight, w = map.clientWidth, h = map.clientHeight;
+    const ax = w <= cw ? [(cw - w) / 2, (cw - w) / 2] : [cw - w, 0], ay = h <= ch ? [(ch - h) / 2, (ch - h) / 2] : [ch - h, 0];
+    return { x: ax, y: ay, dx: cw * 0.3, dy: ch * 0.3 };
+  };
+  // rubber band: overshoot o past an edge shows as d * (1 - 1 / (o * 0.55 / d + 1)), which never reaches d
+  const band = (v, [a, b], d) => v < a ? a - d * (1 - 1 / ((a - v) * 0.55 / d + 1)) : v > b ? b + d * (1 - 1 / ((v - b) * 0.55 / d + 1)) : v;
+  const unband = (v, [a, b], d) => { const f = o => d / 0.55 * (1 / (1 - Math.min(o / d, 0.999)) - 1); return v < a ? a - f(a - v) : v > b ? b + f(v - b) : v; };
+  const paint = () => { map.style.transform = `translate3d(${pos.x}px,${pos.y}px,0)`; };
+  function step(now) {
+    const dt = Math.min(0.033, (now - (last || now)) / 1000) || 0.016; last = now;
+    const L = lim(); let busy = false;
+    for (const k of ['x', 'y']) {
+      const [a, b] = L[k], over = pos[k] < a ? pos[k] - a : pos[k] > b ? pos[k] - b : 0;
+      if (over) { vel[k] += (-170 * over - 26 * vel[k]) * dt; }   // a spring pulls it back in, a little under-damped: a soft bounce
+      else vel[k] *= Math.exp(-dt * 3.2);                           // gliding friction
+      pos[k] += vel[k] * dt;
+      if (Math.abs(vel[k]) > 4 || Math.abs(over) > 0.5) busy = true;
+      else if (over) { pos[k] = over < 0 ? a : b; vel[k] = 0; }
+    }
+    paint();
+    raf = busy && !drag ? requestAnimationFrame(step) : 0;
+  }
+  const run = () => { if (!raf) { last = 0; raf = requestAnimationFrame(step); } };
+  box.addEventListener('pointerdown', e => {
+    if (e.button > 0) return;
+    cancelAnimationFrame(raf); raf = 0;
+    const L = lim();
+    drag = { id: e.pointerId, px: e.clientX, py: e.clientY, rx: unband(pos.x, L.x, L.dx), ry: unband(pos.y, L.y, L.dy), t: performance.now() };
+    vel.x = vel.y = 0; moved = 0;
+  });
+  box.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const L = lim(), now = performance.now(), dtm = Math.max(1, now - drag.t) / 1000;
+    const nx = band(drag.rx + e.clientX - drag.px, L.x, L.dx), ny = band(drag.ry + e.clientY - drag.py, L.y, L.dy);
+    moved = Math.max(moved, Math.hypot(e.clientX - drag.px, e.clientY - drag.py));
+    if (moved > 6 && !box.classList.contains('drag')) { box.classList.add('drag'); try { box.setPointerCapture(e.pointerId); } catch (err) {} }
+    vel.x = 0.75 * (nx - pos.x) / dtm + 0.25 * vel.x; vel.y = 0.75 * (ny - pos.y) / dtm + 0.25 * vel.y;
+    pos.x = nx; pos.y = ny; drag.t = now; paint();
+  });
+  const up = e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (performance.now() - drag.t > 90) vel.x = vel.y = 0;   // held still before letting go: no fling
+    vel.x = clamp(vel.x, -4000, 4000); vel.y = clamp(vel.y, -4000, 4000);
+    drag = null; box.classList.remove('drag'); run();
+  };
+  box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+  // a drag is not a tap: swallow the click that ends it, so a planet is not opened by accident
+  box.addEventListener('click', e => { if (moved > 6) { e.stopPropagation(); e.preventDefault(); moved = 0; } }, true);
+  box.addEventListener('wheel', e => {   // mouse wheel and trackpad move it too, and bounce at the edges
+    e.preventDefault();
+    const L = lim(), k = e.deltaMode === 1 ? 16 : 1;
+    pos.x = band(unband(pos.x, L.x, L.dx) - (e.shiftKey ? e.deltaY : e.deltaX) * k, L.x, L.dx);
+    pos.y = band(unband(pos.y, L.y, L.dy) - (e.shiftKey ? 0 : e.deltaY) * k, L.y, L.dy);
+    vel.x = vel.y = 0; paint(); run();
+  }, { passive: false });
+  // keyboard focus on a planet out of view brings it into view
+  box.addEventListener('focusin', e => {
+    const n = e.target.closest && e.target.closest('.ach-node'); if (!n) return;
+    const r = n.getBoundingClientRect(), br = box.getBoundingClientRect(), L = lim();
+    const cx = r.left + r.width / 2 - br.left, cy = r.top + r.height / 2 - br.top;
+    if (cx < 40 || cx > br.width - 40 || cy < 40 || cy > br.height - 40) {
+      pos.x = clamp(pos.x + br.width / 2 - cx, L.x[0], L.x[1]); pos.y = clamp(pos.y + br.height / 2 - cy, L.y[0], L.y[1]); paint();
+    }
+    box.scrollLeft = box.scrollTop = 0;
+  });
+  window.addEventListener('resize', () => { if (!$('achView').hidden) run(); });
+  return { center() { const L = lim(); pos.x = (L.x[0] + L.x[1]) / 2; pos.y = (L.y[0] + L.y[1]) / 2; vel.x = vel.y = 0; paint(); } };
+})();
 function achDetail(a, b) {
   const [h, n] = a.p(), got = ACHS.got[a.id];
   $('achDName').textContent = a.name; $('achDDesc').textContent = a.desc; $('achDetail').style.setProperty('--ac', b.col);
