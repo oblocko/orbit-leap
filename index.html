@@ -3007,11 +3007,14 @@ function drawAim() {
     ctx.strokeStyle = `rgba(127,227,255,${0.55 + 0.25 * Math.sin(G.time * 18)})`; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(hit.x, hit.y, hit.R, 0, TAU); ctx.stroke();
   }
-  const step = guide ? 4 : 6;   // pts holds x, y pairs: the step must stay even or x and y swap places
-  for (let i = 4; i < pts.length; i += step) {
-    const k = guide ? 1 - 0.6 * i / pts.length : 1 - i / pts.length;
-    ctx.fillStyle = lock ? `rgba(127,227,255,${0.35 + k * 0.6})` : `rgba(255,220,170,${k * 0.6})`;
-    ctx.beginPath(); ctx.arc(pts[i], pts[i + 1], lock ? 2.3 : 1.8, 0, TAU); ctx.fill();
+  // always a readable line: at least six dots however short the look ahead (later zones, a planet just ahead),
+  // starting right at the comet, and never fading below a third
+  // (pts holds x, y pairs: the step must stay even or x and y swap places)
+  const n = pts.length / 2, step = 2 * Math.max(1, Math.min(guide ? 2 : 3, Math.floor(n / 6)));
+  for (let i = 2; i < pts.length; i += step) {
+    const k = 1 - 0.65 * i / pts.length;
+    ctx.fillStyle = lock ? `rgba(127,227,255,${0.35 + k * 0.6})` : `rgba(255,224,178,${0.3 + k * 0.5})`;
+    ctx.beginPath(); ctx.arc(pts[i], pts[i + 1], lock ? 2.3 : 2, 0, TAU); ctx.fill();
   }
 }
 
