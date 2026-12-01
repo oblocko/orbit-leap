@@ -332,6 +332,16 @@ html,body{height:100%;margin:0;background:var(--void);color:var(--ink);overflow:
 .dev-card:not(.open) .dev-inner{visibility:hidden;transition:visibility 0s .28s}
 .dev-sec{margin:14px 2px 7px;font-size:11.5px;font-weight:700;letter-spacing:.04em;color:#7a8398}
 .dev-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.08);border-radius:10px;overflow:hidden;background:rgba(255,255,255,.02)}
+.skin.dev-mod{outline:2px dashed #ffd27a;outline-offset:-4px}
+.dev-fold-sec{appearance:none;display:flex;width:100%;justify-content:space-between;align-items:center;background:none;border:0;cursor:pointer;text-align:left}
+.dev-fold-sec span{transition:transform .2s;font-size:16px}
+.dev-fold-sec[aria-expanded="true"] span{transform:rotate(90deg)}
+.dev-skins-h{margin:10px 0 6px;color:#c3cad8;font-size:12px}
+.dev-skin-grid{gap:6px;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;box-sizing:border-box}
+.dev-skin-grid .skin{min-width:0}
+.dev-skin-grid .skin canvas{width:100%;height:auto}
+.dev-skin-grid .skin{padding-bottom:6px}
+.dev-skin-grid .skin b{font-size:12px}.dev-skin-grid .skin small{font-size:11px}
 .dev-players{padding:4px 11px 10px;font-size:12px;color:#c3cad8}
 .dev-btn{appearance:none;font:inherit;font-size:12px;color:#e6ebf5;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 10px;cursor:pointer}
 .dev-btn + .dev-btn{margin-left:6px}
@@ -602,6 +612,8 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
           <ul class="dev-list" id="devList"></ul>
           <h4 class="dev-sec">기록 바꾸기</h4>
           <ul class="dev-list" id="devRecList"></ul>
+          <button type="button" class="dev-sec dev-fold-sec" id="devSkinsFold" aria-expanded="false" aria-controls="devSkins">혜성 · 착지 효과 잠금<span aria-hidden="true">›</span></button>
+          <div class="dev-players" id="devSkins" hidden></div>
           <h4 class="dev-sec">플레이어</h4>
           <div class="dev-players" id="devPlayers"><button type="button" class="dev-btn" id="devPlayersOpen">플레이어 목록 열기</button></div>
           <p class="dev-foot">잠금의 자동은 원래 규칙을 따르고, 바꾼 기록은 되돌리기로 실제 기록에 돌아가요. 개발자 모드를 끄면 모두 원래대로 보여요</p>
@@ -1264,7 +1276,15 @@ const EN = {
 "완벽 1000": "Perfect 1000",
 "완벽 판정 1000번 모으기": "Collect 1000 perfects",
 "유성우 혜성": "Meteor Shower Comet",
-"별똥별": "Shooting Stars"
+"별똥별": "Shooting Stars",
+"개발자 · 칸을 누르면 열림과 잠김이 바뀌어요": "Developer · tap a card to open or lock it",
+"원래대로": "Reset",
+"완료": "Done",
+"바꿈": "changed",
+"혜성 · 착지 효과": "Comets · landings",
+"잠금 바꾸기": "Change locks",
+"혜성 · 착지 효과 잠금": "Comet and landing locks",
+"모두 원래대로": "Reset all"
 };
 function T(s, ...v) {
   if (typeof s === 'string') return LANG === 'en' && EN[s] != null ? EN[s] : s;
@@ -2106,14 +2126,18 @@ const SKINS = [
   { id: 'galaxy', name: T('은하수 혜성'), galaxy: true, long: true, head: '#ffffff', glow: [200, 190, 255], need: { ach: 'all' } },
 ];
 const achAll = () => ACH.every(a => ACHS.got[a.id]);
-const skinOpen = sk => { const n = sk.need; if (!n) return true;
+// developer overrides: a comet or landing effect forced open or locked (only while developer mode is on)
+const devSkinOv = store.get('orbit.devSkins', {}) || {}, devLandOv = store.get('orbit.devLands', {}) || {};
+const devOn = () => { try { return devMode; } catch (e) { return false; } };   // devMode is declared further down
+const skinOpen = sk => { const o = devOn() && devSkinOv[sk.id]; return o ? o === 'open' : skinOpenReal(sk); };
+const skinOpenReal = sk => { const n = sk.need; if (!n) return true;
   if (n.ach === 'all') return achAll();
   if (n.ach) return !!ACHS.got[n.ach];
   if (n.stars) return totalStars() >= (n.stars === 'all' ? STAGE_COUNT * 3 : n.stars); if (n.gems) return totalGems() >= n.gems;
   if (n.clear) return !!(STATS[n.clear] && STATS[n.clear].clears > 0); if (n.endless) return bestShown() >= n.endless; return false; };
 // skins that opened since last checked (each is announced once)
 function newSkins() {
-  const seen = new Set(store.get('orbit.skinsSeen', ['gold'])), fresh = SKINS.filter(sk => skinOpen(sk) && !seen.has(sk.id));
+  const seen = new Set(store.get('orbit.skinsSeen', ['gold'])), fresh = SKINS.filter(sk => skinOpenReal(sk) && !seen.has(sk.id));
   if (fresh.length) store.set('orbit.skinsSeen', [...seen, ...fresh.map(x => x.id)]);
   return fresh;
 }
@@ -2331,8 +2355,8 @@ const ACH = [
   { id: 'end300', b: 'endless', name: T('항해자'), desc: T('무한 모드 300점'), p: () => [Math.min(300, best), 300] },
   { id: 'endZone', b: 'endless', name: T('끝없는 궤도에서'), desc: T('무한 모드에서 끝없는 궤도 구역에 닿기'), p: () => [Math.min(1, achC('endZone')), 1] },
   { id: 'skinSwap', b: 'comets', name: T('새 꼬리'), desc: T('혜성 바꾸기'), p: () => [Math.min(1, achC('skinSwap')), 1] },
-  { id: 'skin5', b: 'comets', name: T('혜성 다섯'), desc: T('혜성 5가지 열기'), p: () => [Math.min(5, SKINS.filter(skinOpen).length), 5] },
-  { id: 'skinAll', b: 'comets', name: T('혜성 박물관'), desc: T('혜성 모두 열기'), p: () => { const ks = SKINS.filter(sk => !(sk.need && sk.need.ach === 'all')); return [ks.filter(skinOpen).length, ks.length]; } },   // the every-achievement comet does not count, or it could never be reached
+  { id: 'skin5', b: 'comets', name: T('혜성 다섯'), desc: T('혜성 5가지 열기'), p: () => [Math.min(5, SKINS.filter(skinOpenReal).length), 5] },
+  { id: 'skinAll', b: 'comets', name: T('혜성 박물관'), desc: T('혜성 모두 열기'), p: () => { const ks = SKINS.filter(sk => !(sk.need && sk.need.ach === 'all')); return [ks.filter(skinOpenReal).length, ks.length]; } },   // the every-achievement comet does not count, or it could never be reached
   { id: 'rev10', b: 'grit', name: T('되감기 달인'), desc: T('역회전 행성에서 완벽 10번'), p: () => [achC('rev'), 10] },
   { id: 'swing10', b: 'grit', name: T('중력 조련사'), desc: T('블랙홀 스윙에서 완벽 10번'), p: () => [achC('swing'), 10] },
   { id: 'warp10', b: 'grit', name: T('워프 항법사'), desc: T('워프 게이트를 지나 완벽 10번'), p: () => [achC('warp'), 10] },
@@ -2607,6 +2631,35 @@ async function devPlayers() {
   q.addEventListener('input', draw); draw();
 }
 $('devPlayersOpen').addEventListener('click', devPlayers);
+$('devSkinsFold').addEventListener('click', () => { const open = $('devSkins').hidden; $('devSkins').hidden = !open; $('devSkinsFold').setAttribute('aria-expanded', String(open)); if (open) renderDevSkins(); });
+// the developer's comet and landing locks: the same cards as the comets page; a tap opens or locks one
+function renderDevSkins() {
+  const box = $('devSkins'); box.textContent = '';
+  const flip = (ov, id, nowOpen, real, key) => {
+    if (id === SKINS[0].id || id === LANDS[0].id) return;   // the starting comet and landing always stay open
+    const want = nowOpen ? 'locked' : 'open'; if ((want === 'open') === real) delete ov[id]; else ov[id] = want;
+    store.set(key, ov); renderDevSkins(); refreshMenu();
+  };
+  const grid = (title, items, isOpen, isReal, ov, key, draw) => {
+    const h = document.createElement('p'); h.className = 'dev-skins-h'; h.textContent = title; box.appendChild(h);
+    const g = document.createElement('div'); g.className = 'skin-grid dev-skin-grid'; box.appendChild(g);
+    for (const it of items) {
+      const open = isOpen(it), b = document.createElement('button'); b.type = 'button';
+      b.className = 'skin' + (open ? '' : ' locked') + (ov[it.id] ? ' dev-mod' : '');
+      const cv = document.createElement('canvas'); cv.width = 168; cv.height = 112; cv.setAttribute('aria-hidden', 'true');
+      const nm = document.createElement('b'); nm.textContent = it.name;
+      const st = document.createElement('small'); st.textContent = (open ? T('열림') : T('잠김')) + (ov[it.id] ? ' · ' + T('바꿈') : '');
+      b.append(cv, nm, st); g.appendChild(b);
+      const c2 = cv.getContext('2d'); c2.scale(2, 2); if (!open) c2.globalAlpha = 0.35; draw(c2, it);
+      b.addEventListener('click', () => flip(ov, it.id, open, isReal(it), key));
+    }
+  };
+  grid(T('혜성'), SKINS, skinOpen, skinOpenReal, devSkinOv, 'orbit.devSkins', (c2, sk) => { const pts = []; for (let i = 0; i < 28; i++) { const u = i / 27; pts.push(10 + u * 60, 42 - Math.sin(u * 2.4) * 26); } drawComet(c2, pts, pts[pts.length - 2], pts[pts.length - 1], sk, true, 1.3); });
+  grid(T('착지 효과'), LANDS, landOpen, landOpenReal, devLandOv, 'orbit.devLands', (c2, L) => { c2.save(); c2.globalCompositeOperation = 'source-over'; if (L.id === 'dust') { c2.fillStyle = L.col; for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; c2.beginPath(); c2.arc(42 + Math.cos(a) * 16, 30 + Math.sin(a) * 16, 1.6, 0, TAU); c2.fill(); } } else drawFx(c2, { k: L.id, x: 42, y: L.id === 'curtain' ? 46 : 30, s: 0.55, life: 1, seed: 7 }, 0.45); c2.restore(); });
+  const rs = document.createElement('button'); rs.type = 'button'; rs.className = 'dev-btn'; rs.textContent = T('모두 원래대로');
+  rs.addEventListener('click', () => { for (const k in devSkinOv) delete devSkinOv[k]; for (const k in devLandOv) delete devLandOv[k]; store.set('orbit.devSkins', devSkinOv); store.set('orbit.devLands', devLandOv); renderDevSkins(); refreshMenu(); });
+  box.appendChild(rs);
+}
 // the online module loads after the game: when it arrives, show what it offers and send the records once
 function onlineReady() { syncBoardRow(); if (mode === 'title') refreshMenu(); onlineSync(true); }
 if (window.orbitOnline) setTimeout(onlineReady, 0); else window.addEventListener('orbit-online', onlineReady);
@@ -2628,7 +2681,8 @@ const LANDS = [
   { id: 'galaxy', name: T('은하 탄생'), col: '#c8beff', ach: 'all' },   // the reward for every achievement
 ];
 let landId = store.get('orbit.land', 'dust');
-const landOpen = L => !L.ach || (L.ach === 'all' ? achAll() : !!ACHS.got[L.ach]);
+const landOpenReal = L => !L.ach || (L.ach === 'all' ? achAll() : !!ACHS.got[L.ach]);
+const landOpen = L => { const o = devOn() && devLandOv[L.id]; return o ? o === 'open' : landOpenReal(L); };
 const land = () => { const L = LANDS.find(x => x.id === landId); return L && landOpen(L) ? L : LANDS[0]; };
 // play the chosen landing at (x, y); strong for a perfect, smaller otherwise
 function landFx(x, y, perfect, hue) {
