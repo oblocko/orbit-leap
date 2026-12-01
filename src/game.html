@@ -6174,9 +6174,12 @@ function setSky(c) { setChrome(c[0]); const t = $('title'); t.style.setProperty(
 function setTab(name) {
   if (name === 'settings' && menuTab !== 'settings') devFold(false);
   if (name === 'settings' && menuTab !== 'settings') devSeq.settingsAt = devSeq.exits >= 5 && performance.now() - devSeq.lastExit <= 3000 ? performance.now() : 0;
+  const changed = menuTab !== name;
   menuTab = name; $('title').dataset.tab = name;
   if (name === 'settings') requestAnimationFrame(() => { gfxPreview(); syncPush(); });
   for (const [id, n] of [['paneHome', 'home'], ['paneStages', 'stages'], ['paneRecords', 'records'], ['paneSkins', 'skins'], ['paneSettings', 'settings']]) $(id).hidden = n !== name;
+  // coming back to a tab starts it at the top, wherever it was scrolled to before
+  if (changed) { const pane = { home: 'paneHome', stages: 'paneStages', records: 'paneRecords', skins: 'paneSkins', settings: 'paneSettings' }[name]; if (pane) { const el = $(pane); el.scrollTop = 0; for (const x of el.querySelectorAll('*')) if (x.scrollTop) x.scrollTop = 0; } }
   for (const b of document.querySelectorAll('.tab')) { if (b.dataset.tab === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
   setSky(name === 'stages' ? WORLDS[menuSel].sky : HOME_SKY);
   refreshMenu();
