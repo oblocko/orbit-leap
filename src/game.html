@@ -2146,7 +2146,7 @@ function drawComet(c, tr, x, y, sk, alive, t) {
     const pts = [];
     for (let i = 0; i < n; i++) {
       const x0 = tr[Math.max(0, i - 1) * 2], y0 = tr[Math.max(0, i - 1) * 2 + 1], x1 = tr[Math.min(n - 1, i + 1) * 2], y1 = tr[Math.min(n - 1, i + 1) * 2 + 1];
-      let nx = -(y1 - y0), ny = x1 - x0; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl; if (ny > 0) { nx = -nx; ny = -ny; }
+      let nx = -(y1 - y0), ny = x1 - x0; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;   // always the same side of the trail: the colours never swap as it turns
       const k = i / Math.max(1, n - 1);
       pts.push({ x: tr[i * 2] + nx * Math.sin(t * 4 + i * 0.35) * 1.4 * k, y: tr[i * 2 + 1] + ny * Math.sin(t * 4 + i * 0.35) * 1.4 * k, nx, ny, k, w: 1 + k * 7.5 });
     }
@@ -2156,10 +2156,10 @@ function drawComet(c, tr, x, y, sk, alive, t) {
       c.lineTo(q.x + q.nx * o1 * q.w, q.y + q.ny * o1 * q.w); c.lineTo(p.x + p.nx * o1 * p.w, p.y + p.ny * o1 * p.w); c.closePath(); c.fill(); };
     for (let i = 1; i < n; i++) {
       const k = pts[i].k, sh = 0.75 + 0.25 * Math.sin(t * 3 + i * 0.5);
-      quad(i - 1, i, -1.15, -0.45, `hsla(${236 + Math.sin(i * 0.3 + t) * 16},95%,62%,${k * 0.42 * sh})`);   // lower edge: violet-blue
-      quad(i - 1, i, -0.5, 0.55, `hsla(${132 + Math.sin(i * 0.2 + t * 1.5) * 8},100%,58%,${k * 0.62 * sh})`); // body: green
-      quad(i - 1, i, -0.15, 0.2, `hsla(140,100%,82%,${k * 0.5})`);                                              // a bright core line
-      quad(i - 1, i, 0.5, 1.05, `hsla(${352 + Math.sin(i * 0.25) * 6},95%,64%,${k * 0.34 * sh})`);            // upper edge: red
+      quad(i - 1, i, -1.1, -0.45, `hsla(${236 + Math.sin(i * 0.3 + t) * 16},95%,62%,${k * 0.42 * sh})`);   // lower edge: violet-blue
+      quad(i - 1, i, -0.5, 0.5, `hsla(${132 + Math.sin(i * 0.2 + t * 1.5) * 8},100%,58%,${k * 0.62 * sh})`); // body: green
+      quad(i - 1, i, -0.15, 0.15, `hsla(140,100%,82%,${k * 0.5})`);                                              // a bright core line
+      quad(i - 1, i, 0.45, 1.1, `hsla(${352 + Math.sin(i * 0.25) * 6},95%,64%,${k * 0.34 * sh})`);            // upper edge: red
       if (i % 3 === 0) {   // curtain rays standing up from the ribbon
         const p = pts[i], h = (10 + 9 * Math.sin(i * 1.7 + t * 2)) * k, g = c.createLinearGradient(p.x, p.y, p.x + p.nx * h * 2.4, p.y + p.ny * h * 2.4);
         g.addColorStop(0, `rgba(90,255,150,${0.35 * k})`); g.addColorStop(0.65, `rgba(120,255,170,${0.12 * k})`); g.addColorStop(1, 'rgba(255,80,120,0)');
@@ -2648,7 +2648,7 @@ function renderDevSkins() {
     }
   };
   grid(T('혜성'), SKINS, skinOpen, skinOpenReal, devSkinOv, 'orbit.devSkins', (c2, sk) => { const pts = []; for (let i = 0; i < 28; i++) { const u = i / 27; pts.push(10 + u * 60, 42 - Math.sin(u * 2.4) * 26); } drawComet(c2, pts, pts[pts.length - 2], pts[pts.length - 1], sk, true, 1.3); });
-  grid(T('착지 효과'), LANDS, landOpen, landOpenReal, devLandOv, 'orbit.devLands', (c2, L) => { c2.save(); c2.globalCompositeOperation = 'source-over'; if (L.id === 'dust') { c2.fillStyle = L.col; for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; c2.beginPath(); c2.arc(42 + Math.cos(a) * 16, 30 + Math.sin(a) * 16, 1.6, 0, TAU); c2.fill(); } } else drawFx(c2, { k: L.id, x: 42, y: L.id === 'curtain' ? 46 : 30, s: 0.55, life: 1, seed: 7 }, 0.45); c2.restore(); });
+  grid(T('착지 효과'), LANDS, landOpen, landOpenReal, devLandOv, 'orbit.devLands', (c2, L) => { c2.save(); c2.globalCompositeOperation = 'source-over'; if (L.id === 'dust') { c2.fillStyle = L.col; for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; c2.beginPath(); c2.arc(42 + Math.cos(a) * 16, 30 + Math.sin(a) * 16, 1.6, 0, TAU); c2.fill(); } } else drawFx(c2, { k: L.id, x: 42, y: 30, s: 0.55, life: 1, seed: 7 }, 0.45); c2.restore(); });
   const rs = document.createElement('button'); rs.type = 'button'; rs.className = 'dev-btn'; rs.textContent = T('모두 원래대로');
   rs.addEventListener('click', () => { for (const k in devSkinOv) delete devSkinOv[k]; for (const k in devLandOv) delete devLandOv[k]; store.set('orbit.devSkins', devSkinOv); store.set('orbit.devLands', devLandOv); renderDevSkins(); refreshMenu(); });
   box.appendChild(rs);
@@ -2733,19 +2733,34 @@ function drawFx(c, f, age) {
     c.strokeStyle = `rgba(235,215,255,${fade})`; c.lineWidth = 2; c.beginPath(); c.arc(x, y, hr + 2, 0, TAU); c.stroke();
     c.globalCompositeOperation = 'source-over'; c.fillStyle = `rgba(4,1,12,${0.9 * fade})`; c.beginPath(); c.arc(x, y, Math.max(0, hr), 0, TAU); c.fill();
   } else if (f.k === 'curtain') {
-    // an aurora curtain unfurling above the landing: violet-blue at the foot, green through the body, red at the top
-    const W = 70 * s, H = 64 * s * (0.35 + 0.65 * ease), foot = y - 2 - u * 10;
-    for (let j = 0; j < 3; j++) {
-      const off = (j - 1) * 6 * s, al = (j === 1 ? 0.9 : 0.5) * fade;
-      for (let q = 0; q < 26; q++) {
-        const fx = x - W / 2 + (q / 25) * W + Math.sin(age * 3 + q * 0.5 + j * 2) * 4 * s + off;
-        const hh = H * (0.6 + 0.4 * Math.sin(q * 0.7 + j * 1.3 + age * 2.5)) * (1 - Math.abs(q / 25 - 0.5) * 0.9), top = foot - hh;
-        const g = c.createLinearGradient(0, foot, 0, top);
-        g.addColorStop(0, `rgba(90,70,255,${0.55 * al})`); g.addColorStop(0.18, `rgba(60,220,160,${0.85 * al})`); g.addColorStop(0.6, `rgba(70,255,140,${0.45 * al})`); g.addColorStop(0.85, `rgba(255,80,120,${0.3 * al})`); g.addColorStop(1, 'rgba(255,80,120,0)');
-        c.strokeStyle = g; c.lineWidth = 3.2 * s; c.beginPath(); c.moveTo(fx, foot); c.lineTo(fx + Math.sin(q + age) * 2, top); c.stroke();
-      }
+    // an aurora curtain, as the real ones look: a folded hem that waves, a sharp bright lime-green lower edge with a
+    // violet fringe under it, rays rising from it that fade through green into red at the top, and pulses of
+    // brightness running along the curtain; centred on the landing point
+    const W = 78 * s, H = 58 * s * (0.3 + 0.7 * ease), foot = y + H * 0.32, N = 34, sway = age * 2.2;
+    const hem = q => foot + Math.sin(q * 0.42 + sway) * 4.5 * s + Math.sin(q * 0.17 - sway * 0.6) * 3 * s;   // the folds of the hem
+    const edge = q => Math.pow(Math.sin(Math.PI * q / (N - 1)), 0.6);   // thinner at the two ends
+    // a wide soft glow behind everything
+    const bg = c.createRadialGradient(x, foot - H * 0.35, 0, x, foot - H * 0.35, W * 0.7);
+    bg.addColorStop(0, `rgba(70,255,150,${0.22 * fade})`); bg.addColorStop(1, 'rgba(70,255,150,0)');
+    c.fillStyle = bg; c.beginPath(); c.arc(x, foot - H * 0.35, W * 0.7, 0, TAU); c.fill();
+    for (let q = 0; q < N; q++) {
+      const fx = x - W / 2 + (q / (N - 1)) * W, hy = hem(q), e = edge(q);
+      const pulse = 0.55 + 0.45 * Math.pow(0.5 + 0.5 * Math.sin(q * 0.55 - age * 7), 2);   // brightness running along it
+      const hh = H * e * (0.7 + 0.3 * Math.sin(q * 1.3 + age * 3)), top = hy - hh, al = fade * pulse * e;
+      const g = c.createLinearGradient(0, hy + 3 * s, 0, top);
+      g.addColorStop(0, `rgba(150,90,255,${0.55 * al})`);    // violet fringe below the hem
+      g.addColorStop(0.1, `rgba(200,255,190,${0.95 * al})`);  // the bright lower edge
+      g.addColorStop(0.3, `rgba(60,255,140,${0.7 * al})`);
+      g.addColorStop(0.7, `rgba(40,210,140,${0.3 * al})`);
+      g.addColorStop(0.9, `rgba(255,70,110,${0.22 * al})`);   // red at the top
+      g.addColorStop(1, 'rgba(255,70,110,0)');
+      c.strokeStyle = g; c.lineWidth = 2.6 * s; c.beginPath(); c.moveTo(fx, hy + 3 * s); c.lineTo(fx + Math.sin(q + age) * 1.5 * s, top); c.stroke();
     }
-    glow(x, foot, 30 * s, '80,255,160', 0.35 * fade);
+    // the hem itself, a thin bright line
+    c.strokeStyle = `rgba(215,255,205,${0.75 * fade})`; c.lineWidth = 1.3 * s; c.beginPath();
+    for (let q = 0; q < N; q++) { const fx = x - W / 2 + (q / (N - 1)) * W, hy = hem(q); q ? c.lineTo(fx, hy) : c.moveTo(fx, hy); }
+    c.stroke();
+    for (let i = 0; i < 5; i++) { const tw = Math.sin(age * 6 + i * 2.1); if (tw > 0.4) glint(x + (r(i + 60, 2) - 1) * W * 0.6, foot - H - r(i + 61, 14) * s, 3 * s * tw, 0.7 * tw * fade); }   // a few stars above
   } else if (f.k === 'infinity') {
     // a comet runs once round an infinity sign and leaves it glowing
     const R = 30 * s, head = Math.min(1, u * 1.5), lem = tt => { const d = 1 + Math.sin(tt) ** 2; return [x + R * 1.5 * Math.cos(tt) / d, y + R * 1.5 * Math.sin(tt) * Math.cos(tt) / d]; };
@@ -2929,9 +2944,9 @@ function drawLandPreviews(dt) {
     c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 84, 56); c.globalAlpha = lock ? 0.35 : 1;
     if (age < 1.15) {
       if (L.id === 'dust') { for (let i = 0; i < 14; i++) { const an = i / 14 * TAU, d = Math.min(1, age / 0.6) * 26; c.fillStyle = `rgba(255,${190 + i * 4},120,${1 - age / 1.15})`; c.beginPath(); c.arc(42 + Math.cos(an) * d, 32 + Math.sin(an) * d, 2, 0, TAU); c.fill(); } }
-      else drawFx(c, { k: L.id, x: 42, y: L.id === 'curtain' ? 46 : 32, s: 0.62, life: L.id === 'galaxy' ? 1.6 : L.id === 'meteor' ? 1.3 : L.id === 'curtain' || L.id === 'infinity' || L.id === 'nova' ? 1.1 : 0.8, seed: 7 }, age);
+      else drawFx(c, { k: L.id, x: 42, y: 32, s: 0.62, life: L.id === 'galaxy' ? 1.6 : L.id === 'meteor' ? 1.3 : L.id === 'curtain' || L.id === 'infinity' || L.id === 'nova' ? 1.1 : 0.8, seed: 7 }, age);
     }
-    c.globalAlpha = 1; c.fillStyle = lock ? 'rgba(255,255,255,0.4)' : '#fff'; c.beginPath(); c.arc(42, L.id === 'curtain' ? 46 : 32, 3, 0, TAU); c.fill();
+    c.globalAlpha = 1; c.fillStyle = lock ? 'rgba(255,255,255,0.4)' : '#fff'; c.beginPath(); c.arc(42, 32, 3, 0, TAU); c.fill();
   }
 }
 function drawPlayer() {
