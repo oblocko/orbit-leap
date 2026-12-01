@@ -1238,7 +1238,11 @@ const EN = {
 "이 기기를 관리자로 등록하면 플레이어를 보고 차단할 수 있어요. Firebase 콘솔 Firestore에 admins 컬렉션을 만들고, 아래 UID를 문서 ID로 문서를 하나 추가하세요": "Register this device as an admin to see and block players. In the Firebase console, Firestore, make an admins collection and add a document whose ID is the UID below",
 "Google로 로그인": "Sign in with Google",
 "브라우저 데이터를 지우면 이 기기의 UID가 바뀌어요. 그때는 새 UID로 다시 등록하세요": "Clearing browser data changes this device's UID. Register the new one then",
-"관리자 · 이 기기": "Admin · this device"
+"관리자 · 이 기기": "Admin · this device",
+"닉네임이 {0}(으)로 바뀌었어요": "Your name was changed to {0}",
+"이름 바꾸기": "Rename",
+"{0}의 새 닉네임 (12자까지)": "New name for {0} (up to 12 characters)",
+"이름을 바꾸지 못했어요": "Could not change the name"
 };
 function T(s, ...v) {
   if (typeof s === 'string') return LANG === 'en' && EN[s] != null ? EN[s] : s;
@@ -2413,7 +2417,13 @@ function onlineData() {
 function onlineSync(now) {
   if (!window.orbitOnline) return;
   clearTimeout(syncTimer);
-  syncTimer = setTimeout(async () => { try { onlineBlocked = await window.orbitOnline.blocked(); if (!onlineBlocked) await window.orbitOnline.sync(onlineData()); } catch (e) {} }, now ? 0 : 3000);
+  syncTimer = setTimeout(async () => {
+    try {
+      onlineBlocked = await window.orbitOnline.blocked(); if (onlineBlocked) return;
+      const r = await window.orbitOnline.sync(onlineData());
+      if (r && r.renamed) { myName = r.renamed; store.set('orbit.name', myName); toast(T`닉네임이 ${myName}(으)로 바뀌었어요`); if (mode === 'title') refreshMenu(); if (!$('rankView').hidden) { $('rankName').value = myName; rankRender(); } }
+    } catch (e) {}
+  }, now ? 0 : 3000);
 }
 function rankOpen() { $('rankView').hidden = false; $('rankName').value = myName; $('rankName').placeholder = T('혜성') + String(1000 + Math.floor(Math.random() * 9000)); rankRender(); }
 async function rankRender() {
@@ -2479,8 +2489,15 @@ async function devPlayers() {
         else { await window.orbitOnline.unblock(pl.uid); pl.blocked = null; }
         draw();
       });
+      const rn = document.createElement('button'); rn.type = 'button'; rn.className = 'dev-btn'; rn.textContent = T('이름 바꾸기');
+      rn.addEventListener('click', async () => {
+        const v = prompt(T`${pl.name || pl.uid}의 새 닉네임 (12자까지)`, T('혜성') + String(1000 + Math.floor(Math.random() * 9000)));
+        if (!v || !v.trim()) return;
+        try { pl.name = await window.orbitOnline.rename(pl.uid, v); draw(); } catch (e) { toast(T('이름을 바꾸지 못했어요')); }
+      });
+      const acts = document.createElement('span'); acts.append(rn, act);
       const sm = document.createElement('small'); sm.textContent = `${ago(pl.lastSeen)} · ★${pl.stars | 0} · ∞${pl.endless | 0} · ${pl.platform || '?'} · ${pl.uid.slice(0, 8)}`;
-      li.append(b, act, sm); ul.appendChild(li);
+      li.append(b, acts, sm); ul.appendChild(li);
     }
   };
   q.addEventListener('input', draw); draw();

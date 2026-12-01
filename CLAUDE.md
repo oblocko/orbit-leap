@@ -91,7 +91,7 @@ node render-song.js 3 out.wav       # 스테이지 곡을 오프라인으로 뽑
 
 - `tools/online-client.js`를 `build.js`가 넣습니다(`window.orbitOnline`). 기기마다 익명 로그인, `players/{uid}`(비공개: 본인·관리자)와 `board/{uid}`(공개: 닉네임·별·무한 최고)를 씁니다. 개발자 패널로 바꾼 값이 아니라 실제 기록만 올립니다(`onlineData`, `onlineSync`).
 - 기록 탭 "순위표"(`rankOpen`): 무한 모드·모은 별, 닉네임(`orbit.name`). 설정 → 기타 → 순위표에 올리기(`orbit.board`).
-- 개발자 패널 → 플레이어(`devPlayers`): 관리자만 목록·검색·차단·해제. 관리자는 Firestore `admins/{UID}` 문서로 정합니다(콘솔에서 직접). 그 기기의 익명 계정 UID를 넣으면 되고, Google 로그인은 선택(쓰려면 승인된 도메인에 `oblocko.github.io` 추가). 차단은 `blocks/{uid}`를 만들고 그 사람의 순위표 항목을 지우며, 규칙이 이후 기록 쓰기를 막습니다.
+- 개발자 패널 → 플레이어(`devPlayers`): 관리자만 목록·검색·차단·해제. 관리자는 Firestore `admins/{UID}` 문서로 정합니다(콘솔에서 직접). 그 기기의 익명 계정 UID를 넣으면 되고, Google 로그인은 선택(쓰려면 승인된 도메인에 `oblocko.github.io` 추가). 이름 바꾸기는 `players.forced`와 순위표 이름을 바꾸고, 그 기기가 다음 동기화 때 한 번 받아 갑니다(`orbit.nameAck`). 차단은 `blocks/{uid}`를 만들고 그 사람의 순위표 항목을 지우며, 규칙이 이후 기록 쓰기를 막습니다.
 - 규칙은 `firestore.rules`(콘솔에 붙여넣기). 콘솔 준비: Authentication에서 익명 켜기.
 
 ## 코드 구조 메모

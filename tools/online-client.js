@@ -35,6 +35,13 @@ window.orbitOnline = {
   // the player's records: the private document always, the public board entry only with a name and when allowed
   async sync(d) {
     const u = await user(), { fs, db } = fb;
+    // a name the admin gave this player (for an unsuitable one) is taken once; after that the player may change it again
+    let renamed = null;
+    try {
+      const cur = await fs.getDoc(fs.doc(db, 'players', u.uid)), f = cur.exists() && cur.data().forced;
+      const at = f && f.at && f.at.toMillis ? String(f.at.toMillis()) : null;
+      if (f && at && localStorage.getItem('orbit.nameAck') !== at) { renamed = clean(f.name); localStorage.setItem('orbit.nameAck', at); d.name = renamed; }
+    } catch (e) {}
     const name = clean(d.name);
     await fs.setDoc(fs.doc(db, 'players', u.uid), {
       name, lang: d.lang, platform: d.platform, dev: !!d.dev, stars: d.stars | 0, gems: d.gems | 0, endless: d.endless | 0,
@@ -44,6 +51,7 @@ window.orbitOnline = {
     localStorage.setItem('orbit.joined', u.uid);
     if (name && d.board) await fs.setDoc(fs.doc(db, 'board', u.uid), { name, stars: d.stars | 0, endless: d.endless | 0, updated: fs.serverTimestamp() });
     else await fs.deleteDoc(fs.doc(db, 'board', u.uid)).catch(() => {});
+    return { renamed };
   },
   async board(kind) {   // kind: 'endless' | 'stars'
     const u = await user(), { fs, db } = fb;
@@ -70,6 +78,12 @@ window.orbitOnline = {
     return ps.docs.map(x => { const d = x.data(); return { uid: x.id, ...d, lastSeen: d.lastSeen && d.lastSeen.toMillis ? d.lastSeen.toMillis() : 0, blocked: blocked.get(x.id) || null }; });
   },
   async block(uid, reason) { const { fs, db } = fb; await fs.setDoc(fs.doc(db, 'blocks', uid), { reason: String(reason || '').slice(0, 80), at: fs.serverTimestamp() }); await fs.deleteDoc(fs.doc(db, 'board', uid)).catch(() => {}); },
+  async rename(uid, name) {   // the admin replaces an unsuitable name; the player's device takes it on its next sync
+    const { fs, db } = fb, n = clean(name); if (!n) return;
+    await fs.updateDoc(fs.doc(db, 'players', uid), { name: n, forced: { name: n, at: fs.serverTimestamp() } });
+    await fs.updateDoc(fs.doc(db, 'board', uid), { name: n }).catch(() => {});
+    return n;
+  },
   async unblock(uid) { const { fs, db } = fb; await fs.deleteDoc(fs.doc(db, 'blocks', uid)); },
 };
 window.dispatchEvent(new Event('orbit-online'));

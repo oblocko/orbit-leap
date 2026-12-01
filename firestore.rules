@@ -22,8 +22,10 @@ service cloud.firestore {
     match /players/{uid} {
       allow read: if own(uid) || isAdmin();
       allow create, update: if own(uid) && notBlocked()
-        && request.resource.data.keys().hasOnly(['name', 'lang', 'platform', 'dev', 'stars', 'gems', 'endless', 'tries', 'stages', 'lastSeen', 'created'])
+        && request.resource.data.keys().hasOnly(['name', 'lang', 'platform', 'dev', 'stars', 'gems', 'endless', 'tries', 'stages', 'lastSeen', 'created', 'forced'])
         && okName(request.resource.data.name);
+      // an admin may replace an unsuitable name (and nothing else)
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'forced']) && okName(request.resource.data.name);
       allow delete: if isAdmin();
     }
     match /board/{uid} {
@@ -33,6 +35,7 @@ service cloud.firestore {
         && okName(request.resource.data.name) && request.resource.data.name.size() > 0
         && request.resource.data.stars is int && request.resource.data.stars >= 0 && request.resource.data.stars <= 300
         && request.resource.data.endless is int && request.resource.data.endless >= 0 && request.resource.data.endless <= 1000000;
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name']) && okName(request.resource.data.name);
       allow delete: if own(uid) || isAdmin();
     }
     match /blocks/{uid} {
