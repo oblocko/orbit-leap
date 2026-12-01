@@ -28,7 +28,8 @@ function user() {
   userP.catch(() => { userP = null; });
   return userP;
 }
-const clean = s => String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 12);
+// names are counted in visible characters, so fancy letters (two UTF-16 units each, like 𝓸𝓻𝓫𝓲𝓽) are not cut in half
+const clean = s => Array.from(String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim()).slice(0, 12).join('');
 window.orbitOnline = {
   async uid() { return (await user()).uid; },
   async blocked() { const u = await user(), { fs, db } = fb; try { return (await fs.getDoc(fs.doc(db, 'blocks', u.uid))).exists(); } catch (e) { return false; } },

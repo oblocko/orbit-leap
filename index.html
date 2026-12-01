@@ -700,7 +700,7 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
     <span></span>
   </header>
   <div class="rank-tabs" role="tablist"><button type="button" class="rank-tab" data-kind="endless" role="tab">무한 모드</button><button type="button" class="rank-tab" data-kind="stars" role="tab">모은 별</button></div>
-  <form class="rank-me" id="rankForm"><label for="rankName">내 닉네임</label><input id="rankName" maxlength="12" autocomplete="off" spellcheck="false"><button type="submit" id="rankSave">저장</button></form>
+  <form class="rank-me" id="rankForm"><label for="rankName">내 닉네임</label><input id="rankName" autocomplete="off" spellcheck="false"><button type="submit" id="rankSave">저장</button></form>
   <p class="rank-msg" id="rankMsg"></p>
   <ol class="rank-list" id="rankList"></ol>
 </div>
@@ -2451,10 +2451,11 @@ async function rankRender() {
   } catch (e) { msg.textContent = T('순위표를 불러오지 못했어요. 인터넷 연결을 확인해 주세요'); }
 }
 $('rankClose').addEventListener('click', () => { $('rankView').hidden = true; });
+$('rankName').addEventListener('input', e => { const ch = Array.from(e.target.value); if (ch.length > 12) e.target.value = ch.slice(0, 12).join(''); });   // 12 characters as you see them
 for (const b of document.querySelectorAll('.rank-tab')) b.addEventListener('click', () => { rankKind = b.dataset.kind; rankRender(); });
 $('rankForm').addEventListener('submit', e => {
   e.preventDefault();
-  const v = $('rankName').value.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 12) || $('rankName').placeholder;
+  const v = Array.from($('rankName').value.replace(/[\u0000-\u001f<>]/g, '').trim()).slice(0, 12).join('') || $('rankName').placeholder;   // 12 visible characters
   myName = v; store.set('orbit.name', v); $('rankName').value = v; $('rankName').blur();
   onlineSync(true); setTimeout(rankRender, 1200);
 });
@@ -7083,7 +7084,8 @@ function user() {
   userP.catch(() => { userP = null; });
   return userP;
 }
-const clean = s => String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 12);
+// names are counted in visible characters, so fancy letters (two UTF-16 units each, like 𝓸𝓻𝓫𝓲𝓽) are not cut in half
+const clean = s => Array.from(String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim()).slice(0, 12).join('');
 window.orbitOnline = {
   async uid() { return (await user()).uid; },
   async blocked() { const u = await user(), { fs, db } = fb; try { return (await fs.getDoc(fs.doc(db, 'blocks', u.uid))).exists(); } catch (e) { return false; } },

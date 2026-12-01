@@ -11,7 +11,7 @@ service cloud.firestore {
     function isAdmin() { return signedIn() && exists(/databases/$(db)/documents/admins/$(request.auth.uid)); }
     function own(uid) { return signedIn() && request.auth.uid == uid; }
     function notBlocked() { return !exists(/databases/$(db)/documents/blocks/$(request.auth.uid)); }
-    function okName(n) { return n is string && n.size() <= 12; }
+    function okName(n) { return n is string && n.size() <= 48; }   // the game keeps names to 12 visible characters; fancy letters take more room
 
     match /pushTokens/{token} {
       allow create, update: if request.resource.data.keys().hasOnly(['lang', 'ios', 'created'])
