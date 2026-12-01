@@ -2849,7 +2849,7 @@ function buildStage(def) {
       // which the forward swing has to win back, so the net sweep is shorter.
       // a swing turns at w for SWPRE beats and at 2w after: the same sweep as w over (time on planet + time after the swing)
       const Tw = (ch[k + 1] - ch[k] - cur.f - (rev ? 2 * REVPRE : 0) + (swing ? ch[k + 1] - ch[k] - cur.f - SWPRE : 0)) * beat;
-      if (Tw <= 0.2) continue;
+      if (Tw <= (def.minTw || 0.2)) continue;
       const wide = has('long', bNext), sideways = has('side', bNext);   // the flight leaving this planet crosses the screen / goes sideways
       const side = cx < FW / 2 ? 1 : -1;
       const pref = wide ? -Math.PI / 2 + side * 0.95 : sideways ? -Math.PI / 2 + side * 1.15 : -Math.PI / 2 + clamp((FW / 2 - cx) / 190, -1, 1) * 0.7;
@@ -3004,7 +3004,8 @@ const PH5 = {
       [16, 'B4', 2], [18, 'E5', 2], [20, 'C#5', 2], [22, 'F#5', 2], [24, 'G5', 2], [26, 'F#5', 2], [28, 'E5', 2], [30, 'A5', 2]] },
   pivot: { chords: ['C', 'D'], taps: [0, 4, 6],    // bVI - bVII of the new key
     mel: [[0, 'E5', 1], [1, 'G5', 1], [2, 'C6', 1.5], [3.5, 'B5', 0.5], [4, 'A5', 1], [5, 'F#5', 0.5], [5.5, 'A5', 0.5], [6, 'A5', 1], [7, 'B5', 0.5]] },
-  final: { chords: ['G', 'A', 'F#m', 'Bm', 'G', 'A', 'D', 'D'], taps: [0, 2, 4, 5.5, 8, 12, 14, 16, 18, 20, 21.5, 24, 26, 28],
+  // the last chorus is the one place with hard rhythm: pushed notes and one-beat runs that follow the hook exactly
+  final: { chords: ['G', 'A', 'F#m', 'Bm', 'G', 'A', 'D', 'D'], taps: [0, 2, 4, 5.5, 7, 8, 12, 14, 16, 18, 20, 21.5, 23, 24, 26, 27, 28, 31],
     mel: null },   // the chorus, plus a resolved ending (below)
   outro: { chords: ['G', 'A', 'D', 'D'], taps: [0, 4, 8],
     mel: [[0, 'A5', 2], [2, 'F#5', 2], [4, 'G5', 2], [6, 'E5', 2], [8, 'D5', 4]] },
@@ -3020,11 +3021,12 @@ const seg5 = b => { let s = SEG5[0]; for (const x of SEG5) if (b >= x.at) s = x;
 const STAGE5 = {
   name: T('하이어키'), en: 'HigherKey', bpm: 152, endBeat: 264,
   world: { art: 'higher', hue: 330, sky: ['#ffd9e8', '#d79ac8', '#4a2a6e'] },
-  early: 0.21, late: 0.24,
+  early: 0.2, late: 0.23,
   chart: SEG5.flatMap(s => s.ph.taps.map(o => s.at + o)),
   styles: {},
   gems: [],
-  repeat: { from: 16, to: 96, until: 176 },   // taps 96-175 run the road of 16-95 again (the repeat sign)
+  repeat: { from: 16, to: 96, until: 176 },
+  minTw: 0.18,   // lets the last chorus's one-beat runs (half a beat on each planet at 152 BPM) be placed   // taps 96-175 run the road of 16-95 again (the repeat sign)
   view: { mirror: [null, 175.5], turn: 215 },   // mirrored for the second pass, turned over for the last chorus
 };
 // How each leap moves, written per tap so the song's parts feel different: the verse weaves left and right, the
@@ -4091,7 +4093,7 @@ const SONGS = [null, {
   bd: { aurora: [16, 64], dust: [64, 96], streak: [96, 112], drop: [112, 176], dawn: [240, 280] }, spin: 1, dropHue: 190, prism: true,
   sections: SECTIONS4, sky: SKY_HUE4, planet: PLANET_HUE4, hint: HINT_STAGE,
 }, {
-  ver: 3, key: 2, drum: i => drumAt5(i), step: (bus, i, t) => playStep5(bus, i, t), melody: () => melody5(), chordAt: bar => chordAt5(bar),
+  ver: 4, key: 2, drum: i => drumAt5(i), step: (bus, i, t) => playStep5(bus, i, t), melody: () => melody5(), chordAt: bar => chordAt5(bar),
   voice: b => { const s = seg5(b); return s.k === 'intro' ? 'leadSoft' : s.k === 'bridge' ? 'leadEcho5' : (s.pass === 2 && (s.k === 'chorus' || s.k === 'end2')) || s.k === 'final' || s.k === 'outro' ? 'leadBig' : 'lead5'; },
   bd: { aurora: [16, 48], dust: [176, 208], streak: [48, 64], drop: [64, 96], dawn: [248, 290] }, spin: 1, dropHue: 330, higher: true,
   sections: SECTIONS5, sky: SKY_HUE5, planet: PLANET_HUE5, hint: HINT_STAGE,
