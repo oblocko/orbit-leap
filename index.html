@@ -1260,7 +1260,8 @@ const EN = {
 "로그인하지 못했어요 ({0}). 위의 UID를 등록하는 방법을 쓰면 돼요": "Could not sign in ({0}). Register the UID above instead",
 "모든 업적 달성": "All achievements",
 "이 앱에서는 저장할 수 없어요. 브라우저나 컴퓨터에서 열어 저장해 주세요": "This app cannot save files. Open it in a browser or on a computer to save",
-"이미지를 저장하지 못했어요": "Could not save the image"
+"이미지를 저장하지 못했어요": "Could not save the image",
+"빅뱅": "Big Bang"
 };
 function T(s, ...v) {
   if (typeof s === 'string') return LANG === 'en' && EN[s] != null ? EN[s] : s;
@@ -2213,18 +2214,24 @@ function drawComet(c, tr, x, y, sk, alive, t) {
   }
   c.restore();
   if (!alive) return;
-  if (sk.galaxy) {   // a tiny spiral galaxy for a head: two arms of stars turning round a bright core, inside a faint halo
+  if (sk.galaxy) {   // a tiny spiral galaxy for a head, seen face-on: two logarithmic arms of stars round a golden core
     c.save(); c.globalCompositeOperation = 'lighter';
-    const hg = c.createRadialGradient(x, y, 0, x, y, 16); hg.addColorStop(0, 'rgba(220,210,255,0.55)'); hg.addColorStop(1, 'rgba(160,140,255,0)');
-    c.fillStyle = hg; c.beginPath(); c.arc(x, y, 16, 0, TAU); c.fill();
-    for (let arm = 0; arm < 2; arm++) for (let j = 0; j < 12; j++) {
-      const rr = 2.2 + j * 0.95, a = t * 3.2 + arm * Math.PI + j * 0.5, px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr * 0.72;
-      c.fillStyle = j < 4 ? `rgba(255,230,180,${0.95 - j * 0.08})` : `hsla(${215 + j * 8},100%,${80 - j * 2}%,${0.9 - j * 0.06})`;
-      c.beginPath(); c.arc(px, py, Math.max(0.5, 1.6 - j * 0.09), 0, TAU); c.fill();
+    const rot = t * 2.6, hg = c.createRadialGradient(x, y, 0, x, y, 17);
+    hg.addColorStop(0, 'rgba(255,236,200,0.6)'); hg.addColorStop(0.35, 'rgba(190,180,255,0.28)'); hg.addColorStop(1, 'rgba(150,140,255,0)');
+    c.fillStyle = hg; c.beginPath(); c.arc(x, y, 17, 0, TAU); c.fill();
+    for (let arm = 0; arm < 2; arm++) {
+      c.strokeStyle = 'rgba(200,195,255,0.35)'; c.lineWidth = 2.2; c.beginPath();
+      for (let j = 0; j <= 18; j++) { const rr = 1.5 * Math.exp(0.125 * j), a = rot + arm * Math.PI + j * 0.38; j ? c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) : c.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+      c.stroke();
+      for (let j = 0; j < 18; j++) {
+        const rr = 1.5 * Math.exp(0.125 * j), a = rot + arm * Math.PI + j * 0.38 + (j % 2 ? 0.12 : -0.08);
+        c.fillStyle = j < 4 ? 'rgba(255,232,190,0.95)' : j % 6 === 4 ? 'rgba(255,170,215,0.9)' : `hsla(${220 + j * 4},100%,${86 - j}%,${0.95 - j * 0.035})`;
+        c.beginPath(); c.arc(x + Math.cos(a) * rr, y + Math.sin(a) * rr, Math.max(0.5, 1.5 - j * 0.05), 0, TAU); c.fill();
+      }
     }
-    c.strokeStyle = `rgba(210,200,255,${0.35 + 0.15 * Math.sin(t * 2)})`; c.lineWidth = 1; c.beginPath(); c.ellipse(x, y, 14, 10, 0, 0, TAU); c.stroke();
     c.restore();
-    c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x, y, 3.4, 0, TAU); c.fill();
+    const core = c.createRadialGradient(x, y, 0, x, y, 4.5); core.addColorStop(0, '#ffffff'); core.addColorStop(0.6, '#fff2d6'); core.addColorStop(1, 'rgba(255,220,170,0)');
+    c.fillStyle = core; c.beginPath(); c.arc(x, y, 4.5, 0, TAU); c.fill();
   } else if (sk.nova) {   // a blinding core with diffraction spikes and a shock ring that keeps leaving it
     c.save(); c.globalCompositeOperation = 'lighter';
     const ph = (t * 1.1) % 1, sp = 16 + 4 * Math.sin(t * 5);
@@ -2576,7 +2583,7 @@ const LANDS = [
   { id: 'infinity', name: T('무한 고리'), col: '#8fb4ff', ach: 'end100' },
   { id: 'stars', name: T('별빛'), col: '#ffffff', ach: 'clearAll' },
   { id: 'nova', name: T('초신성'), col: '#fff1c4', ach: 'rankAllS' },
-  { id: 'galaxy', name: T('은하 탄생'), col: '#c8beff', ach: 'all' },   // the reward for every achievement
+  { id: 'galaxy', name: T('빅뱅'), col: '#ffe2b0', ach: 'all' },   // the reward for every achievement
 ];
 let landId = store.get('orbit.land', 'dust');
 const landOpen = L => !L.ach || (L.ach === 'all' ? achAll() : !!ACHS.got[L.ach]);
@@ -2585,7 +2592,7 @@ const land = () => { const L = LANDS.find(x => x.id === landId); return L && lan
 function landFx(x, y, perfect, hue) {
   const L = land();
   if (L.id === 'dust') { burst(x, y, perfect ? 22 : 12, perfect ? 40 : hue); return; }
-  (G.fx || (G.fx = [])).push({ k: L.id, x, y, t0: G.time, life: L.id === 'galaxy' ? 1.3 : L.id === 'curtain' || L.id === 'infinity' || L.id === 'nova' ? 1.1 : 0.8, s: perfect ? 1 : 0.6, seed: Math.random() * 1000 });
+  (G.fx || (G.fx = [])).push({ k: L.id, x, y, t0: G.time, life: L.id === 'galaxy' ? 1.5 : L.id === 'curtain' || L.id === 'infinity' || L.id === 'nova' ? 1.1 : 0.8, s: perfect ? 1 : 0.6, seed: Math.random() * 1000 });
   if (G.fx.length > 24) G.fx.shift();
 }
 function drawFx(c, f, age) {
@@ -2694,29 +2701,45 @@ function drawFx(c, f, age) {
         c.moveTo(x + Math.cos(an) * d, y + Math.sin(an) * d); c.lineTo(x + Math.cos(an) * (d - l), y + Math.sin(an) * (d - l)); c.stroke(); }
     }
   } else if (f.k === 'galaxy') {
-    // a galaxy is born: stars swirl in from all round, the core ignites, two spiral arms wind out and keep turning
-    // inside a tilted halo, and a small constellation is drawn between the brightest stars
-    const rot = f.seed + age * 2.4, swirl = (1 - ease) * 3.2, grow = 0.35 + 0.65 * ease, sq = 0.62;
-    const P = (arm, j) => { const rr = (3 + j * 1.7) * s * grow + (1 - ease) * 40 * s, a = rot + arm * Math.PI + j * 0.24 - swirl; return [x + Math.cos(a) * rr, y + Math.sin(a) * rr * sq]; };
-    glow(x, y, (12 + 36 * ease) * s, '190,175,255', 0.55 * fade);
-    for (let arm = 0; arm < 2; arm++) {   // the arm itself, a soft band of light
-      for (const [w, al, colr] of [[7 * s, 0.18, '170,160,255'], [2.6 * s, 0.45, '230,220,255']]) {
-        c.strokeStyle = `rgba(${colr},${al * fade})`; c.lineWidth = w; c.beginPath();
-        for (let j = 0; j <= 30; j++) { const [px, py] = P(arm, j); j ? c.lineTo(px, py) : c.moveTo(px, py); } c.stroke();
+    // the Big Bang, flat on the screen: light falls into a single point, it bursts in a blinding flash, a hot shell
+    // races out cooling from white through gold and orange to red, matter streaks away in every direction, a
+    // mottled afterglow ring (warm and cool patches) spreads behind it, and the matter settles into tiny galaxies and stars
+    const pre = 0.12, bang = clamp((u - pre) / (1 - pre), 0, 1), be = 1 - Math.pow(1 - bang, 3), bf = 1 - bang;
+    if (u < pre) {   // the singularity: everything falls in
+      const k = u / pre;
+      for (let i = 0; i < 18; i++) { const an = r(i, TAU), d = (1 - k) * (40 + r(i + 1, 30)) * s; c.fillStyle = `rgba(230,225,255,${0.3 + 0.7 * k})`; c.beginPath(); c.arc(x + Math.cos(an) * d, y + Math.sin(an) * d, 1.4 * s, 0, TAU); c.fill(); }
+      glow(x, y, (3 + 5 * k) * s, '255,255,255', 0.6 + 0.4 * k);
+    } else {
+      // the flash
+      const fl = Math.pow(Math.max(0, 1 - bang * 3.2), 2);
+      if (fl > 0) { glow(x, y, (30 + 60 * bang) * s, '255,255,255', 0.95 * fl); glow(x, y, 120 * s * fl, '255,240,220', 0.35 * fl); }
+      // the hot shell, cooling as it grows
+      const R = (6 + be * 88) * s, heat = bang, col = heat < 0.25 ? '255,250,240' : heat < 0.5 ? '255,214,140' : heat < 0.75 ? '255,150,80' : '230,80,70';
+      ring(R, (10 * bf + 1.5), col, 0.35 * bf); ring(R, 2.2 * bf + 0.6, '255,245,225', 0.9 * bf);
+      // the afterglow: a mottled ring of warm and cool patches just behind the shell
+      for (let i = 0; i < 28; i++) {
+        const a0 = i / 28 * TAU + f.seed, rr = R * (0.78 + 0.06 * Math.sin(i * 2.7 + f.seed)), warm = Math.sin(i * 1.9 + f.seed * 3) > 0;
+        c.strokeStyle = warm ? `rgba(255,170,110,${0.35 * bf * fade})` : `rgba(120,170,255,${0.35 * bf * fade})`; c.lineWidth = 3.2 * s * bf + 0.6;
+        c.beginPath(); c.arc(x, y, rr, a0, a0 + TAU / 28 * 0.8); c.stroke();
       }
-      for (let j = 0; j < 30; j++) {   // and its stars
-        const [px, py] = P(arm, j + (j % 2) * 0.5), z = Math.max(0.6, (2.4 - j * 0.06) * s) * (0.75 + 0.25 * Math.sin(age * 9 + j));
-        c.fillStyle = j < 6 ? `rgba(255,228,170,${fade})` : j % 5 === 0 ? `rgba(160,230,255,${fade})` : `hsla(${215 + j * 3},100%,${84 - j}%,${fade * (1 - j / 40)})`;
-        c.beginPath(); c.arc(px, py, z, 0, TAU); c.fill();
+      // matter streaking out in every direction
+      for (let i = 0; i < 40; i++) {
+        const an = r(i + 7, TAU), sp = 0.55 + r(i + 11, 0.6), d = be * (20 + 80 * sp) * s, l = (4 + 22 * bf * sp) * s;
+        const hue = 40 - bang * 40 + (i % 3) * 8;
+        c.strokeStyle = `hsla(${hue},100%,${88 - bang * 25}%,${bf * fade})`; c.lineWidth = (1.6 - bang) * s + 0.4;
+        c.beginPath(); c.moveTo(x + Math.cos(an) * d, y + Math.sin(an) * d); c.lineTo(x + Math.cos(an) * Math.max(0, d - l), y + Math.sin(an) * Math.max(0, d - l)); c.stroke();
       }
-    }
-    glow(x, y, (6 + 7 * Math.sin(Math.min(1, u * 3) * Math.PI)) * s, '255,248,225', fade);   // the core igniting
-    ring((30 + ease * 26) * s, 1.3, '210,200,255', 0.4 * fade, sq);
-    if (u > 0.3) {   // a small constellation beside it
-      const pts = [0, 1, 2, 3].map(i => { const a = -0.9 + i * 0.5 + r(i + 20, 0.3), d = (40 + r(i + 30, 10)) * s; return [x + Math.cos(a) * d, y + Math.sin(a) * d * 0.7]; });
-      const cf = clamp((u - 0.3) / 0.2, 0, 1) * fade;
-      c.strokeStyle = `rgba(230,236,255,${0.4 * cf})`; c.lineWidth = 0.8; c.beginPath(); pts.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.stroke();
-      for (const q of pts) { glow(q[0], q[1], 4 * s, '255,255,255', 0.8 * cf); glint(q[0], q[1], 3 * s, 0.8 * cf); }
+      // the new universe: tiny galaxies and stars condensing where the matter slowed
+      const cond = clamp((bang - 0.35) / 0.4, 0, 1);
+      if (cond > 0) for (let i = 0; i < 7; i++) {
+        const an = r(i + 60, TAU), d = (26 + r(i + 70, 50)) * s, gx = x + Math.cos(an) * d, gy = y + Math.sin(an) * d, z = (2.4 + r(i + 80, 2.2)) * s, al = cond * fade;
+        if (i % 3 === 0) {   // a tiny spiral galaxy
+          const gr = age * 3 + i;
+          for (let arm = 0; arm < 2; arm++) for (let j = 0; j < 6; j++) { const rr = z * 0.5 * Math.exp(0.25 * j), a2 = gr + arm * Math.PI + j * 0.6; c.fillStyle = `rgba(210,205,255,${al * (1 - j / 8)})`; c.beginPath(); c.arc(gx + Math.cos(a2) * rr, gy + Math.sin(a2) * rr, 0.7 * s, 0, TAU); c.fill(); }
+          glow(gx, gy, z * 1.6, '255,236,200', 0.8 * al);
+        } else { glow(gx, gy, z * 1.3, i % 2 ? '200,220,255' : '255,225,190', 0.7 * al); glint(gx, gy, z * 1.2, 0.85 * al); }
+      }
+      glow(x, y, (5 + 4 * bf) * s, '255,248,230', fade * (0.4 + 0.6 * bf));   // what is left at the centre
     }
   } else if (f.k === 'chord') {
     // a chord rings out: a short staff opens from the middle, the three notes of the chord land one after another
@@ -2788,7 +2811,7 @@ function drawLandPreviews(dt) {
     c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 84, 56); c.globalAlpha = lock ? 0.35 : 1;
     if (age < 1.15) {
       if (L.id === 'dust') { for (let i = 0; i < 14; i++) { const an = i / 14 * TAU, d = Math.min(1, age / 0.6) * 26; c.fillStyle = `rgba(255,${190 + i * 4},120,${1 - age / 1.15})`; c.beginPath(); c.arc(42 + Math.cos(an) * d, 32 + Math.sin(an) * d, 2, 0, TAU); c.fill(); } }
-      else drawFx(c, { k: L.id, x: 42, y: L.id === 'curtain' ? 46 : 32, s: 0.62, life: L.id === 'galaxy' ? 1.3 : L.id === 'curtain' || L.id === 'infinity' || L.id === 'nova' ? 1.1 : 0.8, seed: 7 }, age);
+      else drawFx(c, { k: L.id, x: 42, y: L.id === 'curtain' ? 46 : 32, s: 0.62, life: L.id === 'galaxy' ? 1.5 : L.id === 'curtain' || L.id === 'infinity' || L.id === 'nova' ? 1.1 : 0.8, seed: 7 }, age);
     }
     c.globalAlpha = 1; c.fillStyle = lock ? 'rgba(255,255,255,0.4)' : '#fff'; c.beginPath(); c.arc(42, L.id === 'curtain' ? 46 : 32, 3, 0, TAU); c.fill();
   }
