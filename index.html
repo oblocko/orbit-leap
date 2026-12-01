@@ -771,7 +771,7 @@ const EN = {
 "떠도는 쌍성": "Drifting Binaries",
 "소행성 띠": "Asteroid Belt",
 "붕괴하는 세계": "Crumbling Worlds",
-"사건의 지평선": "Event Horizon",
+"검은 소용돌이": "Black Maelstrom",
 "심연": "The Abyss",
 "오로라 성운": "Aurora Nebula",
 "유리 행성대": "Glass Planets",
@@ -1290,9 +1290,15 @@ function play(name, ...a) { if (G && !G.auto) sfx[name](...a); }
 
 function setMuted(m) {
   muted = m; store.set('orbit.muted', m);
-  applyVolumes();
-  $('icoOn').hidden = m; $('icoOff').hidden = !m;
-  $('mute').setAttribute('aria-label', m ? T('소리 켜기') : T('소리 끄기'));
+  applyVolumes(); syncMuteIcon();
+}
+// the speaker shows silence when sound is off, by the button or by turning the master volume down to 0.
+// (the icons are SVG, which has no .hidden property: toggle the attribute itself)
+function syncMuteIcon() {
+  const off = muted || SET.vol.master <= 0;
+  $('icoOn').toggleAttribute('hidden', off); $('icoOff').toggleAttribute('hidden', !off);
+  $('mute').classList.toggle('off', off);
+  $('mute').setAttribute('aria-label', muted ? T('소리 켜기') : T('소리 끄기'));
 }
 setMuted(muted);
 
@@ -1303,7 +1309,7 @@ const ZONES_BASE = [
   { at: 8,   name: T('떠도는 쌍성'),   hue: 205 },
   { at: 18,  name: T('소행성 띠'),     hue: 24 },
   { at: 30,  name: T('붕괴하는 세계'), hue: 352 },
-  { at: 44,  name: T('사건의 지평선'), hue: 276 },
+  { at: 44,  name: T('검은 소용돌이'), hue: 276 },
   { at: 62,  name: T('심연'),          hue: 186 },
   { at: 85,  name: T('오로라 성운'),   hue: 150 },
   { at: 110, name: T('유리 행성대'),   hue: 198 },
@@ -4227,7 +4233,7 @@ function volPreview(k) {
 }
 for (const [id, k] of [['volMaster', 'master'], ['volMusic', 'music'], ['volVoice', 'voice'], ['volSfx', 'sfx']]) {
   const r = $(id); r.value = SET.vol[k]; $(id + 'V').textContent = SET.vol[k]; rangeFill(r);
-  r.addEventListener('input', () => { SET.vol[k] = +r.value; $(id + 'V').textContent = r.value; rangeFill(r); applyVolumes(); volPreview(k); });
+  r.addEventListener('input', () => { SET.vol[k] = +r.value; $(id + 'V').textContent = r.value; rangeFill(r); applyVolumes(); syncMuteIcon(); volPreview(k); });
   r.addEventListener('change', () => { saveSet(); volPrevAt = 0; volPreview(k); });
 }
 // graphics: a still picture redrawn at the chosen level while the bar moves
