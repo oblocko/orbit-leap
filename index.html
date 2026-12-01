@@ -2289,7 +2289,8 @@ function achOpen() {
     el('path', { d: `M${C} ${C} Q${C + Math.cos(ang + 0.25) * 90} ${C + Math.sin(ang + 0.25) * 90} ${hx} ${hy}`, fill: 'none', stroke: 'rgba(255,255,255,0.85)', 'stroke-width': 3, 'stroke-linecap': 'round', filter: 'url(#achGlow)' });
     const items = ACH.filter(a => a.b === b.id);
     items.forEach((a, i) => {
-      const spread = (i - (items.length - 1) / 2) * 0.21, rr = i % 2 ? 525 : 405, lx = C + Math.cos(ang + spread) * rr, ly = C + Math.sin(ang + spread) * rr;
+      // branches with many achievements pack them closer and over three rings, so they never reach into the next branch or each other
+      const step = Math.min(0.21, 0.8 * TAU / n / items.length), spread = (i - (items.length - 1) / 2) * step, rr = items.length > 5 ? [405, 545, 475][i % 3] : i % 2 ? 525 : 405, lx = C + Math.cos(ang + spread) * rr, ly = C + Math.sin(ang + spread) * rr;
       el('path', { d: `M${hx} ${hy} Q${(hx + lx) / 2 + Math.cos(ang + Math.PI / 2) * spread * 60} ${(hy + ly) / 2 + Math.sin(ang + Math.PI / 2) * spread * 60} ${lx} ${ly}`, fill: 'none', stroke: `rgba(255,255,255,${ACHS.got[a.id] ? 0.8 : 0.45})`, 'stroke-width': 2, 'stroke-dasharray': '2 8', 'stroke-linecap': 'round' });
       const got = !!ACHS.got[a.id], g = el('g', { class: 'ach-node' + (got ? ' got' : ''), tabindex: 0, role: 'button', 'aria-label': `${a.name}: ${a.desc}` });
       el('circle', { cx: lx, cy: ly, r: 40, fill: 'transparent' }, g);   // a larger tap area
