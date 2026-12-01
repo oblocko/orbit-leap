@@ -63,7 +63,9 @@ window.orbitOnline = {
   async adminSignIn() {
     const { auth, a } = await load();
     const p = new auth.GoogleAuthProvider();
-    try { await auth.signInWithPopup(a, p); } catch (e) { if (/popup/.test(e.code || '')) { await auth.signInWithRedirect(a, p); return null; } throw e; }
+    // a popup only: phones often block it, and the redirect way fails on phones too when the site and Firebase have
+    // different addresses (the browser keeps their storage apart), so the game falls back to registering this device
+    await auth.signInWithPopup(a, p);
     userP = null; return this.admin();
   },
   async adminSignOut() { const { auth, a } = await load(); await auth.signOut(a); userP = null; await user(); },

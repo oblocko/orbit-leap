@@ -1251,7 +1251,16 @@ const EN = {
 "닉네임이 {0}(으)로 바뀌었어요": "Your name was changed to {0}",
 "이름 바꾸기": "Rename",
 "{0}의 새 닉네임 (12자까지)": "New name for {0} (up to 12 characters)",
-"이름을 바꾸지 못했어요": "Could not change the name"
+"이름을 바꾸지 못했어요": "Could not change the name",
+"은하수 혜성": "Milky Way Comet",
+"은하 탄생": "Birth of a Galaxy",
+"모든 업적": "Every achievement",
+"Google 로그인 창이 막혔어요. 휴대폰에서는 자주 그래요. 위의 UID를 등록하는 방법을 쓰면 돼요": "The Google sign-in window was blocked, which is common on phones. Register the UID above instead",
+"승인된 도메인에 oblocko.github.io가 없어서 로그인할 수 없어요": "Sign-in needs oblocko.github.io in the authorised domains",
+"로그인하지 못했어요 ({0}). 위의 UID를 등록하는 방법을 쓰면 돼요": "Could not sign in ({0}). Register the UID above instead",
+"모든 업적 달성": "All achievements",
+"이 앱에서는 저장할 수 없어요. 브라우저나 컴퓨터에서 열어 저장해 주세요": "This app cannot save files. Open it in a browser or on a computer to save",
+"이미지를 저장하지 못했어요": "Could not save the image"
 };
 function T(s, ...v) {
   if (typeof s === 'string') return LANG === 'en' && EN[s] != null ? EN[s] : s;
@@ -2089,8 +2098,11 @@ const SKINS = [
   { id: 'infinite', name: T('무한 혜성'), trail: [180, 320], head: '#f4fbff', glow: [160, 200, 255], need: { endless: 100 } },
   { id: 'star', name: T('별빛 혜성'), rainbow: true, star: true, head: '#ffffff', glow: [255, 255, 255], long: true, need: { gems: 9 } },
   { id: 'nova', name: T('초신성 혜성'), nova: true, long: true, head: '#ffffff', glow: [255, 236, 200], need: { stars: 'all' } },
+  { id: 'galaxy', name: T('은하수 혜성'), galaxy: true, long: true, head: '#ffffff', glow: [200, 190, 255], need: { ach: 'all' } },
 ];
+const achAll = () => ACH.every(a => ACHS.got[a.id]);
 const skinOpen = sk => { const n = sk.need; if (!n) return true;
+  if (n.ach === 'all') return achAll();
   if (n.stars) return totalStars() >= (n.stars === 'all' ? STAGE_COUNT * 3 : n.stars); if (n.gems) return totalGems() >= n.gems;
   if (n.clear) return !!(STATS[n.clear] && STATS[n.clear].clears > 0); if (n.endless) return bestShown() >= n.endless; return false; };
 // skins that opened since last checked (each is announced once)
@@ -2099,7 +2111,7 @@ function newSkins() {
   if (fresh.length) store.set('orbit.skinsSeen', [...seen, ...fresh.map(x => x.id)]);
   return fresh;
 }
-const skinNeed = sk => { const n = sk.need; return !n ? T('처음부터') : n.stars === 'all' ? T('모든 스테이지 S') : n.stars ? T`별 ${n.stars}개` : n.gems ? T`결정 ${n.gems}개` : n.clear ? T`스테이지 ${n.clear} 완주` : T`무한 모드 ${n.endless}점`; };
+const skinNeed = sk => { const n = sk.need; return !n ? T('처음부터') : n.ach === 'all' ? T('모든 업적') : n.stars === 'all' ? T('모든 스테이지 S') : n.stars ? T`별 ${n.stars}개` : n.gems ? T`결정 ${n.gems}개` : n.clear ? T`스테이지 ${n.clear} 완주` : T`무한 모드 ${n.endless}점`; };
 let skinId = store.get('orbit.skin', 'gold');
 const skin = () => { const k = SKINS.find(x => x.id === skinId); return k && skinOpen(k) ? k : SKINS[0]; };
 const trailMax = () => skin().long ? 96 : 56;
@@ -2131,6 +2143,22 @@ function drawComet(c, tr, x, y, sk, alive, t) {
         const p = pts[i], h = (10 + 9 * Math.sin(i * 1.7 + t * 2)) * k, g = c.createLinearGradient(p.x, p.y, p.x + p.nx * h * 2.4, p.y + p.ny * h * 2.4);
         g.addColorStop(0, `rgba(90,255,150,${0.35 * k})`); g.addColorStop(0.65, `rgba(120,255,170,${0.12 * k})`); g.addColorStop(1, 'rgba(255,80,120,0)');
         c.strokeStyle = g; c.lineWidth = 1.6; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x + p.nx * h * 2.4, p.y + p.ny * h * 2.4); c.stroke();
+      }
+    }
+  } else if (sk.galaxy) {
+    // a river of night sky: a wide nebula glow whose colour drifts, a brighter band, a golden thread, and stars strewn along it
+    for (let i = 1; i < n; i++) {
+      const k = i / n, x0 = tr[i * 2 - 2], y0 = tr[i * 2 - 1], x1 = tr[i * 2], y1 = tr[i * 2 + 1], hue = 245 + 55 * Math.sin(t * 0.7 + i * 0.09);
+      const seg = (col, w) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); };
+      seg(`hsla(${hue},90%,58%,${k * 0.16})`, 5 + k * 18);
+      seg(`hsla(${hue + 35},100%,74%,${k * 0.32})`, 1.5 + k * 6);
+      seg(`rgba(255,228,170,${k * 0.85})`, 0.5 + k * 1.5);
+      if (i % 3 === 0) {
+        const dl = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / dl, ny = (x1 - x0) / dl, off = Math.sin(i * 12.9898) * (3 + k * 9), tw = 0.5 + 0.5 * Math.sin(t * 7 + i * 1.7);
+        const sx = x1 + nx * off, sy = y1 + ny * off, z = (0.6 + k * 1.6) * (0.6 + 0.4 * tw);
+        c.fillStyle = i % 9 === 0 ? `rgba(255,226,160,${k * tw})` : i % 9 === 3 ? `rgba(160,230,255,${k * tw})` : `rgba(255,255,255,${k * tw})`;
+        c.beginPath(); c.arc(sx, sy, z, 0, TAU); c.fill();
+        if (i % 9 === 0 && k > 0.4) { c.strokeStyle = `rgba(255,255,255,${k * tw * 0.7})`; c.lineWidth = 0.8; c.beginPath(); c.moveTo(sx - z * 3, sy); c.lineTo(sx + z * 3, sy); c.moveTo(sx, sy - z * 3); c.lineTo(sx, sy + z * 3); c.stroke(); }
       }
     }
   } else if (sk.nova) {
@@ -2185,7 +2213,19 @@ function drawComet(c, tr, x, y, sk, alive, t) {
   }
   c.restore();
   if (!alive) return;
-  if (sk.nova) {   // a blinding core with diffraction spikes and a shock ring that keeps leaving it
+  if (sk.galaxy) {   // a tiny spiral galaxy for a head: two arms of stars turning round a bright core, inside a faint halo
+    c.save(); c.globalCompositeOperation = 'lighter';
+    const hg = c.createRadialGradient(x, y, 0, x, y, 16); hg.addColorStop(0, 'rgba(220,210,255,0.55)'); hg.addColorStop(1, 'rgba(160,140,255,0)');
+    c.fillStyle = hg; c.beginPath(); c.arc(x, y, 16, 0, TAU); c.fill();
+    for (let arm = 0; arm < 2; arm++) for (let j = 0; j < 12; j++) {
+      const rr = 2.2 + j * 0.95, a = t * 3.2 + arm * Math.PI + j * 0.5, px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr * 0.72;
+      c.fillStyle = j < 4 ? `rgba(255,230,180,${0.95 - j * 0.08})` : `hsla(${215 + j * 8},100%,${80 - j * 2}%,${0.9 - j * 0.06})`;
+      c.beginPath(); c.arc(px, py, Math.max(0.5, 1.6 - j * 0.09), 0, TAU); c.fill();
+    }
+    c.strokeStyle = `rgba(210,200,255,${0.35 + 0.15 * Math.sin(t * 2)})`; c.lineWidth = 1; c.beginPath(); c.ellipse(x, y, 14, 10, 0, 0, TAU); c.stroke();
+    c.restore();
+    c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x, y, 3.4, 0, TAU); c.fill();
+  } else if (sk.nova) {   // a blinding core with diffraction spikes and a shock ring that keeps leaving it
     c.save(); c.globalCompositeOperation = 'lighter';
     const ph = (t * 1.1) % 1, sp = 16 + 4 * Math.sin(t * 5);
     c.strokeStyle = `rgba(255,220,170,${0.7 * (1 - ph)})`; c.lineWidth = 2 * (1 - ph) + 0.4;
@@ -2244,7 +2284,7 @@ const ACH = [
   { id: 'endZone', b: 'endless', name: T('끝없는 궤도에서'), desc: T('무한 모드에서 끝없는 궤도 구역에 닿기'), p: () => [Math.min(1, achC('endZone')), 1] },
   { id: 'skinSwap', b: 'comets', name: T('새 꼬리'), desc: T('혜성 바꾸기'), p: () => [Math.min(1, achC('skinSwap')), 1] },
   { id: 'skin5', b: 'comets', name: T('혜성 다섯'), desc: T('혜성 5가지 열기'), p: () => [Math.min(5, SKINS.filter(skinOpen).length), 5] },
-  { id: 'skinAll', b: 'comets', name: T('혜성 박물관'), desc: T('혜성 모두 열기'), p: () => [SKINS.filter(skinOpen).length, SKINS.length] },
+  { id: 'skinAll', b: 'comets', name: T('혜성 박물관'), desc: T('혜성 모두 열기'), p: () => { const ks = SKINS.filter(sk => !(sk.need && sk.need.ach === 'all')); return [ks.filter(skinOpen).length, ks.length]; } },   // the every-achievement comet does not count, or it could never be reached
   { id: 'rev10', b: 'grit', name: T('되감기 달인'), desc: T('역회전 행성에서 완벽 10번'), p: () => [achC('rev'), 10] },
   { id: 'swing10', b: 'grit', name: T('중력 조련사'), desc: T('블랙홀 스윙에서 완벽 10번'), p: () => [achC('swing'), 10] },
   { id: 'warp10', b: 'grit', name: T('워프 항법사'), desc: T('워프 게이트를 지나 완벽 10번'), p: () => [achC('warp'), 10] },
@@ -2478,7 +2518,10 @@ async function devPlayers() {
     p(T('이 기기를 관리자로 등록하면 플레이어를 보고 차단할 수 있어요. Firebase 콘솔 Firestore에 admins 컬렉션을 만들고, 아래 UID를 문서 ID로 문서를 하나 추가하세요'));
     const c = p(me.uid); c.style.cssText = 'font-family:var(--f-num);color:#fff;user-select:all;word-break:break-all';
     btn(T('UID 복사'), () => navigator.clipboard && navigator.clipboard.writeText(me.uid)); btn(T('다시 확인'), devPlayers);
-    if (me.anon) btn(T('Google로 로그인'), async () => { try { await window.orbitOnline.adminSignIn(); } catch (e) { toast(T('로그인하지 못했어요')); } devPlayers(); });
+    if (me.anon) btn(T('Google로 로그인'), async () => {
+      try { await window.orbitOnline.adminSignIn(); devPlayers(); }
+      catch (e) { const why = String(e && e.code || ''); p(/popup|cancel/.test(why) ? T('Google 로그인 창이 막혔어요. 휴대폰에서는 자주 그래요. 위의 UID를 등록하는 방법을 쓰면 돼요') : /unauthorized-domain/.test(why) ? T('승인된 도메인에 oblocko.github.io가 없어서 로그인할 수 없어요') : T`로그인하지 못했어요 (${why || '?'}). 위의 UID를 등록하는 방법을 쓰면 돼요`).style.color = '#ffb4c2'; }
+    });
     else btn(T('로그아웃'), async () => { await window.orbitOnline.adminSignOut(); devPlayers(); });
     p(T('브라우저 데이터를 지우면 이 기기의 UID가 바뀌어요. 그때는 새 UID로 다시 등록하세요')).style.opacity = '.7';
     return;
@@ -2533,15 +2576,16 @@ const LANDS = [
   { id: 'infinity', name: T('무한 고리'), col: '#8fb4ff', ach: 'end100' },
   { id: 'stars', name: T('별빛'), col: '#ffffff', ach: 'clearAll' },
   { id: 'nova', name: T('초신성'), col: '#fff1c4', ach: 'rankAllS' },
+  { id: 'galaxy', name: T('은하 탄생'), col: '#c8beff', ach: 'all' },   // the reward for every achievement
 ];
 let landId = store.get('orbit.land', 'dust');
-const landOpen = L => !L.ach || !!ACHS.got[L.ach];
+const landOpen = L => !L.ach || (L.ach === 'all' ? achAll() : !!ACHS.got[L.ach]);
 const land = () => { const L = LANDS.find(x => x.id === landId); return L && landOpen(L) ? L : LANDS[0]; };
 // play the chosen landing at (x, y); strong for a perfect, smaller otherwise
 function landFx(x, y, perfect, hue) {
   const L = land();
   if (L.id === 'dust') { burst(x, y, perfect ? 22 : 12, perfect ? 40 : hue); return; }
-  (G.fx || (G.fx = [])).push({ k: L.id, x, y, t0: G.time, life: L.id === 'curtain' || L.id === 'infinity' || L.id === 'nova' ? 1.1 : 0.8, s: perfect ? 1 : 0.6, seed: Math.random() * 1000 });
+  (G.fx || (G.fx = [])).push({ k: L.id, x, y, t0: G.time, life: L.id === 'galaxy' ? 1.3 : L.id === 'curtain' || L.id === 'infinity' || L.id === 'nova' ? 1.1 : 0.8, s: perfect ? 1 : 0.6, seed: Math.random() * 1000 });
   if (G.fx.length > 24) G.fx.shift();
 }
 function drawFx(c, f, age) {
@@ -2649,19 +2693,70 @@ function drawFx(c, f, age) {
         c.strokeStyle = `rgba(255,${200 + (i % 3) * 20},${140 + (i % 2) * 80},${pf})`; c.lineWidth = 1.6; c.beginPath();
         c.moveTo(x + Math.cos(an) * d, y + Math.sin(an) * d); c.lineTo(x + Math.cos(an) * (d - l), y + Math.sin(an) * (d - l)); c.stroke(); }
     }
-  } else if (f.k === 'chord') {
-    // a chord lands: three note heads stack up on a short staff that opens out, ring once and float away
-    const lw = (16 + ease * 30) * s;
-    for (let j = -2; j <= 2; j++) { c.strokeStyle = `rgba(255,214,170,${0.55 * fade})`; c.lineWidth = 1; c.beginPath(); c.moveTo(x - lw, y + j * 5 * s); c.lineTo(x + lw, y + j * 5 * s); c.stroke(); }
-    glow(x, y, 26 * s, '255,210,150', 0.45 * fade);
-    for (let j = 0; j < 3; j++) {
-      const v = clamp(u * 2.4 - j * 0.25, 0, 1); if (v <= 0) continue;
-      const ny = y + (5 - j * 5) * s - u * 14 * s, nx = x + (j === 1 ? 3 : 0) * s, pop = 1 + 0.4 * Math.sin(Math.min(1, v * 2) * Math.PI);
-      c.fillStyle = `hsla(${30 + j * 300 % 360},100%,${78 + j * 4}%,${fade})`;
-      c.save(); c.translate(nx, ny); c.rotate(-0.35); c.beginPath(); c.ellipse(0, 0, 4.6 * s * pop, 3.3 * s * pop, 0, 0, TAU); c.fill(); c.restore();
+  } else if (f.k === 'galaxy') {
+    // a galaxy is born: stars swirl in from all round, the core ignites, two spiral arms wind out and keep turning
+    // inside a tilted halo, and a small constellation is drawn between the brightest stars
+    const rot = f.seed + age * 2.4, swirl = (1 - ease) * 3.2, grow = 0.35 + 0.65 * ease, sq = 0.62;
+    const P = (arm, j) => { const rr = (3 + j * 1.7) * s * grow + (1 - ease) * 40 * s, a = rot + arm * Math.PI + j * 0.24 - swirl; return [x + Math.cos(a) * rr, y + Math.sin(a) * rr * sq]; };
+    glow(x, y, (12 + 36 * ease) * s, '190,175,255', 0.55 * fade);
+    for (let arm = 0; arm < 2; arm++) {   // the arm itself, a soft band of light
+      for (const [w, al, colr] of [[7 * s, 0.18, '170,160,255'], [2.6 * s, 0.45, '230,220,255']]) {
+        c.strokeStyle = `rgba(${colr},${al * fade})`; c.lineWidth = w; c.beginPath();
+        for (let j = 0; j <= 30; j++) { const [px, py] = P(arm, j); j ? c.lineTo(px, py) : c.moveTo(px, py); } c.stroke();
+      }
+      for (let j = 0; j < 30; j++) {   // and its stars
+        const [px, py] = P(arm, j + (j % 2) * 0.5), z = Math.max(0.6, (2.4 - j * 0.06) * s) * (0.75 + 0.25 * Math.sin(age * 9 + j));
+        c.fillStyle = j < 6 ? `rgba(255,228,170,${fade})` : j % 5 === 0 ? `rgba(160,230,255,${fade})` : `hsla(${215 + j * 3},100%,${84 - j}%,${fade * (1 - j / 40)})`;
+        c.beginPath(); c.arc(px, py, z, 0, TAU); c.fill();
+      }
     }
-    c.strokeStyle = `rgba(255,236,200,${fade})`; c.lineWidth = 1.4; c.beginPath(); c.moveTo(x + 7 * s, y + 5 * s - u * 14 * s); c.lineTo(x + 7 * s, y - 22 * s - u * 14 * s); c.stroke();
-    for (let i = 0; i < 6; i++) { const an = r(i, TAU), d = ease * (24 + r(i + 1, 14)) * s; glint(x + Math.cos(an) * d, y + Math.sin(an) * d, 3 * s * fade, 0.8 * fade); }
+    glow(x, y, (6 + 7 * Math.sin(Math.min(1, u * 3) * Math.PI)) * s, '255,248,225', fade);   // the core igniting
+    ring((30 + ease * 26) * s, 1.3, '210,200,255', 0.4 * fade, sq);
+    if (u > 0.3) {   // a small constellation beside it
+      const pts = [0, 1, 2, 3].map(i => { const a = -0.9 + i * 0.5 + r(i + 20, 0.3), d = (40 + r(i + 30, 10)) * s; return [x + Math.cos(a) * d, y + Math.sin(a) * d * 0.7]; });
+      const cf = clamp((u - 0.3) / 0.2, 0, 1) * fade;
+      c.strokeStyle = `rgba(230,236,255,${0.4 * cf})`; c.lineWidth = 0.8; c.beginPath(); pts.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.stroke();
+      for (const q of pts) { glow(q[0], q[1], 4 * s, '255,255,255', 0.8 * cf); glint(q[0], q[1], 3 * s, 0.8 * cf); }
+    }
+  } else if (f.k === 'chord') {
+    // a chord rings out: a short staff opens from the middle, the three notes of the chord land one after another
+    // (bottom to top), each leaving a ripple; sound waves spread to both sides and little eighth notes float up
+    const sp = 5 * s, lw = (6 + ease * 34) * s, notes = [[-1, 0], [0, 0.09], [1, 0.18]];
+    for (let j = -2; j <= 2; j++) {
+      const lg = c.createLinearGradient(x - lw, 0, x + lw, 0);
+      lg.addColorStop(0, 'rgba(255,220,170,0)'); lg.addColorStop(0.5, `rgba(255,230,190,${0.7 * fade})`); lg.addColorStop(1, 'rgba(255,220,170,0)');
+      c.strokeStyle = lg; c.lineWidth = 1; c.beginPath(); c.moveTo(x - lw, y + j * sp); c.lineTo(x + lw, y + j * sp); c.stroke();
+    }
+    glow(x, y, 30 * s, '255,214,150', 0.4 * fade);
+    const col = [[255, 190, 120], [255, 150, 200], [170, 210, 255]];
+    notes.forEach(([st, t0], j) => {
+      const v = clamp((u - t0) / 0.18, 0, 1); if (v <= 0) return;
+      const ny = y - st * sp * 2 + sp, pop = 1 + 0.5 * Math.sin(Math.min(1, v) * Math.PI), [cr, cg, cb] = col[j];
+      const rv = clamp((u - t0) / 0.5, 0, 1);   // the ripple each note leaves
+      if (rv < 1) ring((5 + rv * 26) * s, 1.6 * (1 - rv), `${cr},${cg},${cb}`, (1 - rv) * fade, 1);
+      c.save(); c.translate(x, ny); c.scale(1, 1); c.rotate(-0.35);
+      c.fillStyle = `rgba(${cr},${cg},${cb},${fade})`; c.beginPath(); c.ellipse(0, 0, 4.4 * s * pop, 3.1 * s * pop, 0, 0, TAU); c.fill();
+      c.fillStyle = `rgba(255,255,255,${0.7 * fade})`; c.beginPath(); c.ellipse(-1.2 * s, -0.9 * s, 1.4 * s, 0.8 * s, 0, 0, TAU); c.fill();
+      c.restore();
+    });
+    if (u > 0.2) {   // the shared stem
+      const top = y - sp * 2 - 22 * s;
+      c.strokeStyle = `rgba(255,240,215,${fade})`; c.lineWidth = 1.5 * s; c.beginPath(); c.moveTo(x + 4.2 * s, y + sp * 2); c.lineTo(x + 4.2 * s, top); c.stroke();
+    }
+    for (let k = 0; k < 3; k++) {   // sound waves to both sides
+      const v = clamp(u * 1.4 - k * 0.15, 0, 1); if (v <= 0 || v >= 1) continue;
+      const rr = (18 + v * 46) * s;
+      c.strokeStyle = `rgba(255,226,180,${(1 - v) * 0.7 * fade})`; c.lineWidth = 1.6 * (1 - v) + 0.4;
+      for (const side of [0, Math.PI]) { c.beginPath(); c.arc(x, y, rr, side - 0.45, side + 0.45); c.stroke(); }
+    }
+    for (let i = 0; i < 4; i++) {   // eighth notes floating away
+      const v = clamp(u * 1.3 - 0.15 - i * 0.08, 0, 1); if (v <= 0) continue;
+      const side = i % 2 ? 1 : -1, nx = x + side * (14 + i * 7 + Math.sin(age * 5 + i) * 4) * s, ny = y - (8 + v * 46) * s, a = (1 - v) * fade, z = 2.6 * s;
+      c.fillStyle = `rgba(255,236,200,${a})`; c.strokeStyle = `rgba(255,236,200,${a})`; c.lineWidth = 1.1 * s;
+      c.save(); c.translate(nx, ny); c.rotate(-0.35); c.beginPath(); c.ellipse(0, 0, z, z * 0.7, 0, 0, TAU); c.fill(); c.restore();
+      c.beginPath(); c.moveTo(nx + z * 0.9, ny); c.lineTo(nx + z * 0.9, ny - z * 3.6); c.quadraticCurveTo(nx + z * 2.6, ny - z * 2.8, nx + z * 2.2, ny - z * 1.6); c.stroke();
+    }
+    for (let i = 0; i < 5; i++) { const an = r(i, TAU), d = ease * (26 + r(i + 1, 16)) * s; glint(x + Math.cos(an) * d, y + Math.sin(an) * d, 3 * s * fade, 0.7 * fade); }
   } else if (f.k === 'spectrum') {
     // a white flash goes into a small turning prism and comes out as six coloured rays, then the colours drift apart
     glow(x, y, 30 * s * (1 - u * 0.4), '255,255,255', 0.55 * fade);
@@ -2693,7 +2788,7 @@ function drawLandPreviews(dt) {
     c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 84, 56); c.globalAlpha = lock ? 0.35 : 1;
     if (age < 1.15) {
       if (L.id === 'dust') { for (let i = 0; i < 14; i++) { const an = i / 14 * TAU, d = Math.min(1, age / 0.6) * 26; c.fillStyle = `rgba(255,${190 + i * 4},120,${1 - age / 1.15})`; c.beginPath(); c.arc(42 + Math.cos(an) * d, 32 + Math.sin(an) * d, 2, 0, TAU); c.fill(); } }
-      else drawFx(c, { k: L.id, x: 42, y: L.id === 'curtain' ? 46 : 32, s: 0.62, life: L.id === 'curtain' || L.id === 'infinity' || L.id === 'nova' ? 1.1 : 0.8, seed: 7 }, age);
+      else drawFx(c, { k: L.id, x: 42, y: L.id === 'curtain' ? 46 : 32, s: 0.62, life: L.id === 'galaxy' ? 1.3 : L.id === 'curtain' || L.id === 'infinity' || L.id === 'nova' ? 1.1 : 0.8, seed: 7 }, age);
     }
     c.globalAlpha = 1; c.fillStyle = lock ? 'rgba(255,255,255,0.4)' : '#fff'; c.beginPath(); c.arc(42, L.id === 'curtain' ? 46 : 32, 3, 0, TAU); c.fill();
   }
@@ -4679,6 +4774,34 @@ function stageCapture(tgt, d, t) {
   const cb = SB.def.chart[s.k];
   if (STG.practice && PRACTICE_CPS.includes(cb) && STG.cpBeat !== cb) { STG.cpBeat = cb; addText(tgt.x, tgt.y - tgt.R - 16, T('체크포인트'), '#7fe3ff', 15); }
   if (tgt.goal) stageCleared();
+  if (s.pauseWanted) { s.pauseWanted = false; if (!tgt.goal) setTimeout(() => { if (mode === 'stage') pauseGame(); }, 0); }   // the pause asked for during the leap
+}
+// will the leap in the air miss? Fly the rest of it ahead of time with the same steps as the game (guiding pull and
+// warp gates included) and see whether it reaches the next planet.
+function flightDoomed() {
+  const s = G.stage, tgt = G.planets[s.k + 1];
+  if (s.voidShot) return true;
+  if (!tgt) return false;
+  let px = s.px, py = s.py, vx = s.vx, vy = s.vy, t = s.ft;
+  const end = s.tr + s.f * SBEAT + 0.4, wp = s.warp ? { W: s.warp.W, done: s.warp.done, missed: s.warp.missed } : null;
+  const g = learning() ? LEARN.guide : STG.practice ? PRACTICE.guide : STAGE_GUIDE;
+  while (t < end) {
+    const h = 1 / 120; t += h;
+    const aim = wp && !wp.done ? { x: wp.W.ax, y: wp.W.ay } : tgt;
+    const want = Math.atan2(aim.y - py, aim.x - px), have = Math.atan2(vy, vx), nh = have + clamp(SBUILD.angDiff(want, have), -g * h, g * h);
+    vx = Math.cos(nh) * s.speedNow; vy = Math.sin(nh) * s.speedNow; px += vx * h; py += vy * h;
+    if (wp && !wp.done) {
+      const W = wp.W, rx = px - W.ax, ry = py - W.ay, ca = Math.cos(W.ha), sa = Math.sin(W.ha);
+      if (rx * ca + ry * sa >= 0) {
+        wp.done = true;
+        if (Math.abs(rx * sa - ry * ca) <= SBUILD.WARP_GATE * 1.25) { const np = SBUILD.warpThrough(W, px, py), dv = SBUILD.warpThrough({ ax: 0, ay: 0, bx: 0, by: 0, ha: W.ha, hb: W.hb }, vx, vy); px = np.x; py = np.y; vx = dv.x; vy = dv.y; }
+        else wp.missed = true;
+      }
+    }
+    if (Math.hypot(px - tgt.x, py - tgt.y) <= tgt.R && (!wp || (wp.done && !wp.missed))) return false;
+    if (px < -50 || px > FW + 50) return true;
+  }
+  return true;
 }
 function stageDie(cause) {
   const s = G.stage, P = G.player;
@@ -4925,10 +5048,15 @@ function showStageClear() {
 /* ---- pause: a card over the frozen game; resuming counts 3 · 2 · 1 on the beat and starts again from the
    planet you were on, with the score so far kept ---- */
 let pausedFrom = null, cdTimers = [];
-function pauseGame() {
+// A pause in the middle of a leap must not undo the tap that launched it (that would let a wrong tap be taken back).
+// Asked for with the button or Esc, the pause waits for the leap to land or fail (under a second). When the app is
+// hidden mid-leap it pauses at once, and the leap is judged on resume: a leap that was going to miss fails then.
+function pauseGame(now) {
   if (mode === 'stage') {
     const s = G.stage, P = G.player;
     if (!s || s.cleared || P.state === 'dead' || P.state === 'home') return;
+    if (P.state === 'fly' && !now) { s.pauseWanted = true; return; }
+    s.pausedFly = P.state === 'fly' ? { doomed: flightDoomed() } : null;
     s.frozenT = songTime(); musicStop(false);
   } else if (mode !== 'play' || G.player.state === 'dead') return;
   else endlessMusicStop(false);
@@ -4947,6 +5075,9 @@ function resumeGame() {
   $('pause').hidden = true;
   if (pausedFrom === 'stage') {
     const s = G.stage, k = s.k;   // in flight or orbiting planet k: that planet's tap is played again
+    if (s.pausedFly && s.pausedFly.doomed) {   // the leap in the air was going to miss: it misses
+      s.pausedFly = null; mode = 'stage'; pausedFrom = null; G.player.state = 'fly'; stageDie(s.voidShot ? 'early' : 'miss'); return;
+    }
     const keep = { judge: s.judge.slice(), combo: s.combo, prog: s.prog, pst: s.pst || 0, fever: !!s.fever, gemsRun: (s.gemsRun || [false, false, false]).slice() };
     mode = 'stage';
     stageRestart(false, { resumeK: k, keep, countdown: true });
@@ -6029,6 +6160,20 @@ $('shareGo').addEventListener('click', async () => {
   try { if (navigator.canShare(data)) await navigator.share(data); else $('shareNote').textContent = T('이 기기에서는 이미지 공유가 안 돼요. 이미지를 저장해서 올려 주세요'); }
   catch (e) { if (e && e.name !== 'AbortError') $('shareNote').textContent = T('공유하지 못했어요. 이미지를 저장해서 올려 주세요'); }
 });
+// inside the claude.ai viewer a plain download link does nothing: there the save goes through the viewer's downloads
+let dlApi = undefined;
+if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { dlApi = d; }).catch(() => { dlApi = null; });
+$('shareSave').addEventListener('click', async e => {
+  if (!dlApi || !lastResult) return;   // elsewhere the link saves the picture itself
+  e.preventDefault();
+  try {
+    const blob = shareBlob || await new Promise(ok => shareCard(lastResult).toBlob(ok, 'image/png'));
+    await dlApi.save({ filename: `orbit-leap-stage${lastResult.n}-${lastResult.grade}.png`, data: blob });
+  } catch (err) {
+    const code = err && err.code;
+    if (code !== 'declined') $('shareNote').textContent = code === 'host_unavailable' ? T('이 앱에서는 저장할 수 없어요. 브라우저나 컴퓨터에서 열어 저장해 주세요') : T('이미지를 저장하지 못했어요');
+  }
+});
 $('shareSheet').addEventListener('click', e => { if (e.target === $('shareSheet') || e.target.closest('[data-close]')) $('shareSheet').hidden = true; });
 // the next stage, straight from the clear card
 const nextWorld = () => { const w = WORLDS[STAGE_N]; return w && w.kind === 'stage' && w.open && STAGE_DEFS[w.n] ? w : null; };
@@ -6040,7 +6185,7 @@ $('clearNext').addEventListener('click', () => {
 $('overMenu').addEventListener('click', () => { if (mode === 'over') toMenu(); });
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) return;
-  if (mode === 'stage' || mode === 'play') pauseGame();
+  if (mode === 'stage' || mode === 'play') pauseGame(true);
   else if (cdTimers.length && G) {   // left during the countdown: back to the pause card
     stopCountdown(); if (G.stage) { musicStop(false); pausedFrom = 'stage'; } else pausedFrom = 'play';
     mode = 'paused'; $('pause').hidden = false;
@@ -6264,7 +6409,7 @@ function refreshMenu() {
       const b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'skin' + (open ? '' : ' locked') + (on ? ' on' : ''); b2.disabled = !open; b2.setAttribute('aria-pressed', String(on));
       const c3 = document.createElement('canvas'); c3.width = 168; c3.height = 112; c3.setAttribute('aria-hidden', 'true'); c3.dataset.land = L.id;
       const nm2 = document.createElement('b'); nm2.textContent = L.name;
-      const nd2 = document.createElement('small'); nd2.textContent = on ? T('사용 중') : open ? T('고르기') : T`업적 · ${ach ? ach.name : ''}`;
+      const nd2 = document.createElement('small'); nd2.textContent = on ? T('사용 중') : open ? T('고르기') : (L.ach === 'all' ? T('모든 업적 달성') : T`업적 · ${ach ? ach.name : ''}`);
       b2.append(c3, nm2, nd2); lg.appendChild(b2);
       b2.dataset.land = L.id;
       b2.addEventListener('click', () => {   // only the selection changes; the previews keep playing where they are
@@ -7129,7 +7274,9 @@ window.orbitOnline = {
   async adminSignIn() {
     const { auth, a } = await load();
     const p = new auth.GoogleAuthProvider();
-    try { await auth.signInWithPopup(a, p); } catch (e) { if (/popup/.test(e.code || '')) { await auth.signInWithRedirect(a, p); return null; } throw e; }
+    // a popup only: phones often block it, and the redirect way fails on phones too when the site and Firebase have
+    // different addresses (the browser keeps their storage apart), so the game falls back to registering this device
+    await auth.signInWithPopup(a, p);
     userP = null; return this.admin();
   },
   async adminSignOut() { const { auth, a } = await load(); await auth.signOut(a); userP = null; await user(); },
