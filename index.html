@@ -1246,12 +1246,12 @@ function noise(dur, o = {}) {
   if (!AC) return;
   const { vol = 0.2, freq = 1200, q = 0.8, type = 'bandpass', slide = 1 } = o;
   if (!noiseBuf) {
-    noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
+    noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
     const d = noiseBuf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
   const t = AC.currentTime;
-  const s = AC.createBufferSource(); s.buffer = noiseBuf;
+  const s = AC.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
   const fl = AC.createBiquadFilter(); fl.type = type; fl.Q.value = q;
   fl.frequency.setValueAtTime(freq, t);
   if (slide !== 1) fl.frequency.exponentialRampToValueAtTime(freq * slide, t + dur);
@@ -2866,7 +2866,7 @@ let mus = null;
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 function getNoise() {
   if (!noiseBuf) {
-    noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
+    noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
     const d = noiseBuf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
@@ -2886,10 +2886,23 @@ function vTone(bus, t, m, dur, type, vol, cutoff, attack = 0.006, send = null) {
   o.start(t); o.stop(t + dur + 0.05);
 }
 function vNoise(bus, t, dur, type, freq, vol, q = 0.7) {
-  const s = AC.createBufferSource(); s.buffer = getNoise();
+  // looped, so a long sound rings out its whole tail instead of stopping when the noise runs out
+  const s = AC.createBufferSource(); s.buffer = getNoise(); s.loop = true;
   const f = AC.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
   const g = AC.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   s.connect(f); f.connect(g); g.connect(bus); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
+}
+// a crash cymbal: a bright hit that settles into a long, slowly fading shimmer (about three seconds)
+function vCrash(bus, t, vol) {
+  const s = AC.createBufferSource(); s.buffer = getNoise(); s.loop = true;
+  const hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 4200; hp.Q.value = 0.5;
+  const g = AC.createGain();
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(vol * 0.5, t + 0.12); g.gain.setTargetAtTime(0.0001, t + 0.12, 0.85);
+  s.connect(hp); hp.connect(g); g.connect(bus); s.start(t, Math.random() * 1.5); s.stop(t + 3.6);
+  const s2 = AC.createBufferSource(); s2.buffer = getNoise(); s2.loop = true;   // the shimmer on top
+  const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 8500; bp.Q.value = 1.4;
+  const g2 = AC.createGain(); g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(vol * 0.35, t + 0.05); g2.gain.setTargetAtTime(0.0001, t + 0.1, 1.1);
+  s2.connect(bp); bp.connect(g2); g2.connect(bus); s2.start(t, Math.random() * 1.5); s2.stop(t + 4);
 }
 function vKick(bus, t, vol = 0.85) {
   const o = AC.createOscillator(), g = AC.createGain();
@@ -2994,7 +3007,7 @@ function playStep1(bus, i, t) {
   if (d.rim) vNoise(bus, t, 0.05, 'bandpass', 2600, 0.12, 2);
   if (d.hat) vNoise(bus, t, 0.035, 'highpass', 7800, d.hat);
   if (d.snare) vNoise(bus, t, 0.08, 'bandpass', 1700 + (b - 74) * 120, d.snare, 1.2);
-  if (d.crash) vNoise(bus, t, 1.8, 'highpass', 4500, d.crash, 0.5);
+  if (d.crash) vCrash(bus, t, d.crash);
   if (i === 80 * 4) vRiser(bus, t, 7.5 * SBEAT);
   // pad
   if (pos === 0 && sec !== 6 && !(sec === 4 && b >= 84)) ch.forEach(m => vTone(bus, t, m, SBEAT * 4, 'triangle', sec === 3 ? 0.045 : 0.028, sec === 3 ? 1000 : 1400, 0.25, sec === 3 ? mus.send : null));
@@ -3103,7 +3116,7 @@ function playStep2(bus, i, t) {
   if (d.rim) vNoise(bus, t, 0.05, 'bandpass', 2600, 0.12, 2);
   if (d.hat) vNoise(bus, t, 0.035, 'highpass', 7800, d.hat);
   if (d.snare) vNoise(bus, t, 0.08, 'bandpass', 1700 + (b - 78) * 120, d.snare, 1.2);
-  if (d.crash) vNoise(bus, t, 1.8, 'highpass', 4500, d.crash, 0.5);
+  if (d.crash) vCrash(bus, t, d.crash);
   if (i === 80 * 4) vRiser(bus, t, 7.5 * SBEAT);
   // the reversal: a backward swell breathes in over the beat before, then a soft thump and a turned-around chime
   if (REVSTEPS.has(i + 4)) { vNoiseSwell(bus, t, SBEAT / mus.rate, 0.11, 700, 5200); vSwell(bus, t, ch[2] + 12, SBEAT / mus.rate, 'triangle', 0.05, 2600, send); }
@@ -3225,7 +3238,7 @@ function playStep3(bus, i, t) {
   if (d.clap) vNoise(bus, t, 0.16, 'bandpass', 1600, d.clap, 1.1);
   if (d.hat) vNoise(bus, t, 0.035, 'highpass', 8200, d.hat);
   if (d.snare) { vNoise(bus, t, 0.08, 'bandpass', 1800 + (b % 56) * 30, d.snare, 1.2); if ((sec === 3 || sec === 6) && b % 8 >= 6.5) vNoise(bus, t + STEP / r / 2, 0.06, 'bandpass', 2400, d.snare * 0.8, 1.2); }
-  if (d.crash) vNoise(bus, t, 2, 'highpass', 4500, d.crash, 0.5);
+  if (d.crash) vCrash(bus, t, d.crash);
   if (i === 56 * 4) vRiser(bus, t, 7.5 * SBEAT / r);
   if (i === 112 * 4) vRiser(bus, t, 7.5 * SBEAT / r);
   // swings: a whoosh climbs through the beat before, the swing lands as a sub drop with a bright chord
@@ -3447,7 +3460,7 @@ function playStep4(bus, i, t) {
   if (d.hat) vNoise(bus, t, 0.028, 'highpass', 9000, d.hat);
   if (d.open) vNoise(bus, t, 0.2, 'highpass', 7500, d.open);
   if (d.ride) vNoise(bus, t, 0.35, 'bandpass', 5600, d.ride, 3);
-  if (d.crash) vNoise(bus, t, 2.2, 'highpass', 4200, d.crash, 0.5);
+  if (d.crash) vCrash(bus, t, d.crash);
   if (i === 96 * 4 || i === 192 * 4) vRiser(bus, t, 15.5 * beat);
   // warp gates: a prism shimmer climbs through the beat before, then the zap, a glass chord, and a sub thump
   if (WARPSTEPS.has(i + 4)) { vNoiseSwell(bus, t, beat, 0.1, 500, 9000); [0, 1, 2, 3].forEach(k => vFM(bus, t + k * st, ch[k % ch.length] + 24 + (k >> 2) * 12, 0.25, 0.022, 3.5, 1.2, send)); }
@@ -3570,7 +3583,7 @@ function emPlay(i, t) {
   const bar = Math.floor(i / 16), pos = i % 16, name = EM.bars[bar % 4], ch = EM_CH[name], root = EM_RT[name], bus = em.bus, send = em.send;
   if (pos === 0) {   // the level is read once per bar, so layers come in on the downbeat
     const zone = G && !G.stage && !G.menu ? (G.zone || 0) : em.zone || 0;
-    if (zone > (em.zone || 0) && bar > 0) vNoise(bus, t, 1.6, 'highpass', 4500, 0.16, 0.5);
+    if (zone > (em.zone || 0) && bar > 0) vCrash(bus, t, 0.16);
     em.zone = zone; em.lvl = Math.min(5, zone);
   }
   const L = em.lvl, dark = L >= 5 && (em.zone || 0) % 2 === 1;
@@ -3793,7 +3806,7 @@ function stageCapture(tgt, d, t) {
     s.fever = true; s.flash = 1; achAdd('fever');
     for (let i = 0; i < 3; i++) s.rings.push({ x: P.x, y: P.y, r: 10, grow: 220 + i * 90, life: 0.6, max: 0.6, col: '255,214,120', w: 4 - i });
     addText(P.x, P.y - 46, T('피버'), '#ffd27a', 24); buzz([15, 40, 15]);
-    if (AC && mus && !mus.noAudio) { vNoise(mus.bus, AC.currentTime + 0.01, 1.4, 'highpass', 5000, 0.14, 0.5); [0, 4, 7, 12].forEach((d, i) => vTone(mus.bus, AC.currentTime + 0.02 + i * 0.05, 81 + d + SONG.key, 0.5, 'triangle', 0.06, null, 0.004)); }
+    if (AC && mus && !mus.noAudio) { vCrash(mus.bus, AC.currentTime + 0.01, 0.14); [0, 4, 7, 12].forEach((d, i) => vTone(mus.bus, AC.currentTime + 0.02 + i * 0.05, 81 + d + SONG.key, 0.5, 'triangle', 0.06, null, 0.004)); }
   } else if (s.fever && q > 0) { s.fever = false; addText(P.x, P.y - 46, T('피버 끝'), '#c9c9d9', 15); }
   const rc = ['255,196,107', '127,227,255', '238,240,255'][q];
   s.rings.push({ x: tgt.x, y: tgt.y, r: tgt.R, grow: 60, life: 0.45, max: 0.45, col: rc, w: q === 0 ? 4 : 2.5 });
@@ -3857,7 +3870,7 @@ function stageOutro(dt) {
       burst(goal.x, goal.y, 60, 48);
       s.rings.push({ x: goal.x, y: goal.y, r: goal.R * 0.4, grow: 280, life: 0.9, max: 0.9, col: '255,214,120', w: 5 });
       s.flash = 1; G.shake = reduceMotion ? 0 : 7; buzz([20, 40, 20, 40, 80]);
-      if (AC && mus && !mus.noAudio) { vKick(mus.bus, AC.currentTime + 0.01, 0.9); vNoise(mus.bus, AC.currentTime + 0.01, 2.2, 'highpass', 4500, 0.16, 0.5); }
+      if (AC && mus && !mus.noAudio) { vKick(mus.bus, AC.currentTime + 0.01, 0.9); vCrash(mus.bus, AC.currentTime + 0.01, 0.16); }
     }
   } else c.ignite = Math.min(1, c.ignite + dt / 1.2);
   const n = G.planets.length;
