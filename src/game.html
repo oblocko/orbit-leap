@@ -1251,7 +1251,11 @@ const EN = {
 "로그인하지 못했어요 ({0}). 위의 UID를 등록하는 방법을 쓰면 돼요": "Could not sign in ({0}). Register the UID above instead",
 "모든 업적 달성": "All achievements",
 "이 앱에서는 저장할 수 없어요. 브라우저나 컴퓨터에서 열어 저장해 주세요": "This app cannot save files. Open it in a browser or on a computer to save",
-"이미지를 저장하지 못했어요": "Could not save the image"
+"이미지를 저장하지 못했어요": "Could not save the image",
+"완벽 1000": "Perfect 1000",
+"완벽 판정 1000번 모으기": "Collect 1000 perfects",
+"유성우 혜성": "Meteor Shower Comet",
+"별똥별": "Shooting Stars"
 };
 function T(s, ...v) {
   if (typeof s === 'string') return LANG === 'en' && EN[s] != null ? EN[s] : s;
@@ -2089,11 +2093,13 @@ const SKINS = [
   { id: 'infinite', name: T('무한 혜성'), trail: [180, 320], head: '#f4fbff', glow: [160, 200, 255], need: { endless: 100 } },
   { id: 'star', name: T('별빛 혜성'), rainbow: true, star: true, head: '#ffffff', glow: [255, 255, 255], long: true, need: { gems: 9 } },
   { id: 'nova', name: T('초신성 혜성'), nova: true, long: true, head: '#ffffff', glow: [255, 236, 200], need: { stars: 'all' } },
+  { id: 'meteor', name: T('유성우 혜성'), meteor: true, long: true, head: '#ffffff', glow: [190, 225, 255], need: { ach: 'perfect1000' } },
   { id: 'galaxy', name: T('은하수 혜성'), galaxy: true, long: true, head: '#ffffff', glow: [200, 190, 255], need: { ach: 'all' } },
 ];
 const achAll = () => ACH.every(a => ACHS.got[a.id]);
 const skinOpen = sk => { const n = sk.need; if (!n) return true;
   if (n.ach === 'all') return achAll();
+  if (n.ach) return !!ACHS.got[n.ach];
   if (n.stars) return totalStars() >= (n.stars === 'all' ? STAGE_COUNT * 3 : n.stars); if (n.gems) return totalGems() >= n.gems;
   if (n.clear) return !!(STATS[n.clear] && STATS[n.clear].clears > 0); if (n.endless) return bestShown() >= n.endless; return false; };
 // skins that opened since last checked (each is announced once)
@@ -2102,7 +2108,7 @@ function newSkins() {
   if (fresh.length) store.set('orbit.skinsSeen', [...seen, ...fresh.map(x => x.id)]);
   return fresh;
 }
-const skinNeed = sk => { const n = sk.need; return !n ? T('처음부터') : n.ach === 'all' ? T('모든 업적') : n.stars === 'all' ? T('모든 스테이지 S') : n.stars ? T`별 ${n.stars}개` : n.gems ? T`결정 ${n.gems}개` : n.clear ? T`스테이지 ${n.clear} 완주` : T`무한 모드 ${n.endless}점`; };
+const skinNeed = sk => { const n = sk.need; return !n ? T('처음부터') : n.ach === 'all' ? T('모든 업적') : n.ach ? T`업적 · ${(ACH.find(a => a.id === n.ach) || {}).name || ''}` : n.stars === 'all' ? T('모든 스테이지 S') : n.stars ? T`별 ${n.stars}개` : n.gems ? T`결정 ${n.gems}개` : n.clear ? T`스테이지 ${n.clear} 완주` : T`무한 모드 ${n.endless}점`; };
 let skinId = store.get('orbit.skin', 'gold');
 const skin = () => { const k = SKINS.find(x => x.id === skinId); return k && skinOpen(k) ? k : SKINS[0]; };
 const trailMax = () => skin().long ? 96 : 56;
@@ -2135,6 +2141,24 @@ function drawComet(c, tr, x, y, sk, alive, t) {
         g.addColorStop(0, `rgba(90,255,150,${0.35 * k})`); g.addColorStop(0.65, `rgba(120,255,170,${0.12 * k})`); g.addColorStop(1, 'rgba(255,80,120,0)');
         c.strokeStyle = g; c.lineWidth = 1.6; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x + p.nx * h * 2.4, p.y + p.ny * h * 2.4); c.stroke();
       }
+    }
+  } else if (sk.meteor) {
+    // a meteor shower: a white-hot streak that cools to ice blue, with smaller meteors breaking off it and flying
+    // away on parallel paths (as if from one radiant), each burning out in a spark
+    for (let i = 1; i < n; i++) {
+      const k = i / n, x0 = tr[i * 2 - 2], y0 = tr[i * 2 - 1], x1 = tr[i * 2], y1 = tr[i * 2 + 1];
+      const seg = (col, w) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); };
+      seg(`rgba(120,170,255,${k * 0.18})`, 3 + k * 10);
+      seg(`rgba(200,230,255,${k * 0.5})`, 1 + k * 3.5);
+      seg(`rgba(255,255,255,${Math.pow(k, 2) * 0.95})`, 0.4 + k * 1.4);
+    }
+    if (n > 8) for (let m = 0; m < 7; m++) {   // the meteors breaking off
+      const ph = (t * 1.3 + m / 7) % 1, idx = Math.floor((0.35 + 0.55 * ((m * 0.618) % 1)) * (n - 2)), bx = tr[idx * 2], by = tr[idx * 2 + 1];
+      const ang = 2.35 + Math.sin(m * 2.3) * 0.12, d = ph * 46, len = 10 + 8 * Math.sin(m * 1.7 + 1), al = Math.sin(ph * Math.PI) * 0.9;
+      const hx = bx + Math.cos(ang) * d, hy = by + Math.sin(ang) * d, tx = hx - Math.cos(ang) * len, ty = hy - Math.sin(ang) * len;
+      const g = c.createLinearGradient(tx, ty, hx, hy); g.addColorStop(0, 'rgba(160,200,255,0)'); g.addColorStop(1, `rgba(235,245,255,${al})`);
+      c.strokeStyle = g; c.lineWidth = 1.3; c.beginPath(); c.moveTo(tx, ty); c.lineTo(hx, hy); c.stroke();
+      c.fillStyle = m % 3 === 0 ? `rgba(255,226,170,${al})` : `rgba(255,255,255,${al})`; c.beginPath(); c.arc(hx, hy, 1.1, 0, TAU); c.fill();
     }
   } else if (sk.galaxy) {
     // a river of night sky: a wide nebula glow whose colour drifts, a brighter band, a golden thread, and stars strewn along it
@@ -2204,7 +2228,15 @@ function drawComet(c, tr, x, y, sk, alive, t) {
   }
   c.restore();
   if (!alive) return;
-  if (sk.galaxy) {   // the head is a small spiral galaxy, face-on and as real as it can be at this size: a warm bulge, a faint
+  if (sk.meteor) {   // a white-hot head with an icy glow and a faint four-point glint
+    c.save(); c.globalCompositeOperation = 'lighter';
+    const hg = c.createRadialGradient(x, y, 0, x, y, 14); hg.addColorStop(0, 'rgba(235,245,255,0.8)'); hg.addColorStop(0.4, 'rgba(150,200,255,0.3)'); hg.addColorStop(1, 'rgba(120,170,255,0)');
+    c.fillStyle = hg; c.beginPath(); c.arc(x, y, 14, 0, TAU); c.fill();
+    const sp = 9 + 2 * Math.sin(t * 6); c.strokeStyle = 'rgba(255,255,255,0.75)'; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(x - sp, y); c.lineTo(x + sp, y); c.moveTo(x, y - sp); c.lineTo(x, y + sp); c.stroke();
+    c.restore();
+    c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x, y, 4.2, 0, TAU); c.fill();
+  } else if (sk.galaxy) {   // the head is a small spiral galaxy, face-on and as real as it can be at this size: a warm bulge, a faint
     // blue disk, two logarithmic arms of young blue stars with dark dust lanes on their inner edges, pink star-forming
     // knots, scattered stars, all turning slowly
     const rot = t * 1.3, arm = (k, j, w) => { const th = j * 0.11, rr = 1.7 * Math.exp(0.27 * th * 2.2); return [x + Math.cos(rot + k * Math.PI + th * 2.2 + w) * rr, y + Math.sin(rot + k * Math.PI + th * 2.2 + w) * rr]; };
@@ -2252,7 +2284,7 @@ function drawComet(c, tr, x, y, sk, alive, t) {
     if (sk.ring) { c.strokeStyle = `rgba(${sk.glow.join(',')},0.95)`; c.lineWidth = 1.6; c.beginPath(); c.arc(x, y, 6, 0, TAU); c.stroke(); }
   }
 }
-/* ---- achievements: 28 goals on seven branches, drawn as a mind map of planets (records tab → 업적) ---- */
+/* ---- achievements: 29 goals on seven branches, drawn as a mind map of planets (records tab → 업적) ---- */
 const ACH_BRANCH = [
   { id: 'journey', name: T('여정'), col: '#7fd6c8' }, { id: 'precise', name: T('정확'), col: '#ffd27a' },
   { id: 'fever', name: T('피버'), col: '#ff9fb5' }, { id: 'gems', name: T('결정'), col: '#9fdcff' },
@@ -2278,6 +2310,7 @@ const ACH = [
   { id: 'rankAllS', b: 'precise', name: T('완벽한 항해'), desc: T('모든 스테이지에서 S 등급 받기'), p: () => [STATS.filter((st, n) => n && st.bestGrade === 'S').length, STAGE_COUNT] },
   { id: 'noMiss', b: 'precise', name: T('흠 없는 궤도'), desc: T('한 스테이지를 전부 완벽으로 완주하기'), p: () => [achC('allPerfect') ? 1 : 0, 1] },
   { id: 'perfect500', b: 'precise', name: T('완벽 500'), desc: T('완벽 판정 500번 모으기'), p: () => [achC('perfect'), 500] },
+  { id: 'perfect1000', b: 'precise', name: T('완벽 1000'), desc: T('완벽 판정 1000번 모으기'), p: () => [achC('perfect'), 1000] },
   { id: 'fever1', b: 'fever', name: T('불붙은 꼬리'), desc: T('처음으로 피버 켜기'), p: () => [Math.min(1, achC('fever')), 1] },
   { id: 'fever40', b: 'fever', name: T('식지 않는 열기'), desc: T('완벽 40번 연속'), p: () => [Math.min(40, achC('pstMax')), 40] },
   { id: 'fever10', b: 'fever', name: T('피버 단골'), desc: T('피버 10번 켜기'), p: () => [achC('fever'), 10] },
@@ -2582,6 +2615,7 @@ const LANDS = [
   { id: 'infinity', name: T('무한 고리'), col: '#8fb4ff', ach: 'end100' },
   { id: 'stars', name: T('별빛'), col: '#ffffff', ach: 'clearAll' },
   { id: 'nova', name: T('초신성'), col: '#fff1c4', ach: 'rankAllS' },
+  { id: 'meteor', name: T('별똥별'), col: '#cfe6ff', ach: 'perfect1000' },
   { id: 'galaxy', name: T('은하 탄생'), col: '#c8beff', ach: 'all' },   // the reward for every achievement
 ];
 let landId = store.get('orbit.land', 'dust');
@@ -2591,7 +2625,7 @@ const land = () => { const L = LANDS.find(x => x.id === landId); return L && lan
 function landFx(x, y, perfect, hue) {
   const L = land();
   if (L.id === 'dust') { burst(x, y, perfect ? 22 : 12, perfect ? 40 : hue); return; }
-  (G.fx || (G.fx = [])).push({ k: L.id, x, y, t0: G.time, life: L.id === 'galaxy' ? 1.6 : L.id === 'curtain' || L.id === 'infinity' || L.id === 'nova' ? 1.1 : 0.8, s: perfect ? 1 : 0.6, seed: Math.random() * 1000 });
+  (G.fx || (G.fx = [])).push({ k: L.id, x, y, t0: G.time, life: L.id === 'galaxy' ? 1.6 : L.id === 'meteor' ? 1.3 : L.id === 'curtain' || L.id === 'infinity' || L.id === 'nova' ? 1.1 : 0.8, s: perfect ? 1 : 0.6, seed: Math.random() * 1000 });
   if (G.fx.length > 24) G.fx.shift();
 }
 function drawFx(c, f, age) {
@@ -2698,6 +2732,24 @@ function drawFx(c, f, age) {
       for (let i = 0; i < 18; i++) { const an = r(i, TAU), d = pe * (50 + r(i + 2, 50)) * s, l = 14 * s * pf;   // sparks
         c.strokeStyle = `rgba(255,${200 + (i % 3) * 20},${140 + (i % 2) * 80},${pf})`; c.lineWidth = 1.6; c.beginPath();
         c.moveTo(x + Math.cos(an) * d, y + Math.sin(an) * d); c.lineTo(x + Math.cos(an) * (d - l), y + Math.sin(an) * (d - l)); c.stroke(); }
+    }
+  } else if (f.k === 'meteor') {
+    // a meteor shower over the landing: shooting stars appear one after another on parallel paths from one radiant,
+    // long glowing trails, a bright fireball through the middle that flares, and sparks where they burn out
+    const ang = 0.78 + r(1, 0.3);   // the direction of the shower (down and to the right, varying a little)
+    const ca = Math.cos(ang), sa = Math.sin(ang), px = -sa, py = ca;
+    glow(x, y, 26 * s * (1 - u * 0.5), '200,225,255', 0.35 * fade);
+    for (let i = 0; i < 9; i++) {
+      const t0 = r(i + 3, 0.55), dur = 0.32 + r(i + 5, 0.15), v = (u - t0) / dur; if (v <= 0 || v >= 1.25) continue;
+      const big = i === 0, off = big ? 0 : (r(i + 7, 2) - 1) * 46 * s, len = (big ? 60 : 26 + r(i + 9, 24)) * s;
+      const along = (-50 + v * 100) * s * (big ? 1 : 0.85), hx = x + ca * along + px * off, hy = y + sa * along + py * off;
+      const al = (v < 1 ? Math.sin(Math.min(1, v) * Math.PI * 0.5 + 0.3) : 1.25 - v) * fade;
+      const tx = hx - ca * len, ty = hy - sa * len, g = c.createLinearGradient(tx, ty, hx, hy);
+      g.addColorStop(0, 'rgba(140,190,255,0)'); g.addColorStop(0.7, `rgba(200,225,255,${0.5 * al})`); g.addColorStop(1, `rgba(255,255,255,${al})`);
+      c.strokeStyle = g; c.lineWidth = (big ? 3 : 1.6) * s; c.beginPath(); c.moveTo(tx, ty); c.lineTo(hx, hy); c.stroke();
+      glow(hx, hy, (big ? 10 : 5) * s, big ? '255,236,200' : '220,235,255', al);
+      if (big && v > 0.45 && v < 0.75) { const fl = Math.sin((v - 0.45) / 0.3 * Math.PI); glow(hx, hy, 26 * s * fl, '255,245,225', 0.8 * fl * fade); glint(hx, hy, 14 * s * fl, fl * fade); }
+      if (v >= 1 && v < 1.25) for (let q = 0; q < 4; q++) { const an = r(i * 4 + q, TAU), d = (v - 1) * 40 * s; c.fillStyle = `rgba(255,236,200,${(1.25 - v) * 3 * fade})`; c.beginPath(); c.arc(hx + Math.cos(an) * d, hy + Math.sin(an) * d, 0.9 * s, 0, TAU); c.fill(); }
     }
   } else if (f.k === 'galaxy') {
     // a galaxy is born with a bang, flat on the screen: light falls into a point, bursts in a flash with a hot shell
@@ -2813,7 +2865,7 @@ function drawLandPreviews(dt) {
     c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 84, 56); c.globalAlpha = lock ? 0.35 : 1;
     if (age < 1.15) {
       if (L.id === 'dust') { for (let i = 0; i < 14; i++) { const an = i / 14 * TAU, d = Math.min(1, age / 0.6) * 26; c.fillStyle = `rgba(255,${190 + i * 4},120,${1 - age / 1.15})`; c.beginPath(); c.arc(42 + Math.cos(an) * d, 32 + Math.sin(an) * d, 2, 0, TAU); c.fill(); } }
-      else drawFx(c, { k: L.id, x: 42, y: L.id === 'curtain' ? 46 : 32, s: 0.62, life: L.id === 'galaxy' ? 1.6 : L.id === 'curtain' || L.id === 'infinity' || L.id === 'nova' ? 1.1 : 0.8, seed: 7 }, age);
+      else drawFx(c, { k: L.id, x: 42, y: L.id === 'curtain' ? 46 : 32, s: 0.62, life: L.id === 'galaxy' ? 1.6 : L.id === 'meteor' ? 1.3 : L.id === 'curtain' || L.id === 'infinity' || L.id === 'nova' ? 1.1 : 0.8, seed: 7 }, age);
     }
     c.globalAlpha = 1; c.fillStyle = lock ? 'rgba(255,255,255,0.4)' : '#fff'; c.beginPath(); c.arc(42, L.id === 'curtain' ? 46 : 32, 3, 0, TAU); c.fill();
   }
