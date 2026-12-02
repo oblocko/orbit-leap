@@ -3372,12 +3372,13 @@ function buildStage(def) {
       const Tw = (ch[k + 1] - ch[k] - cur.f - (rev ? 2 * REVPRE : 0) + (swing ? ch[k + 1] - ch[k] - cur.f - SWPRE : 0)) * beat;
       if (Tw <= (def.minTw || 0.2)) continue;
       const wide = has('long', bNext), sideways = has('side', bNext);   // the flight leaving this planet crosses the screen / goes sideways
-      const side = cx < FW / 2 ? 1 : -1;
-      const pref = wide ? -Math.PI / 2 + side * 0.95 : sideways ? -Math.PI / 2 + side * 1.15 : -Math.PI / 2 + clamp((FW / 2 - cx) / 190, -1, 1) * 0.7;
+      const sweep = has('sweep', bNext), up = has('up', bNext);          // keeps turning the way it came (flights in a row draw an arc) / goes straight up
+      const side = cx < FW / 2 ? 1 : -1, lat = Math.cos(S.h) < 0 ? -1 : 1;
+      const pref = wide ? -Math.PI / 2 + side * 0.95 : sideways ? -Math.PI / 2 + side * 1.15 : sweep ? -Math.PI / 2 + lat * 1.05 : up ? -Math.PI / 2 : -Math.PI / 2 + clamp((FW / 2 - cx) / 190, -1, 1) * 0.7;
       const wMin = lap ? 1.0 : rev ? 2.3 : swing ? (def.swingMin || 1.4) : 1.4, wMax = swing ? 3.4 : Tw < 0.4 ? 6.5 : 4.6, mMin = lap ? 1 : 0;   // quick taps may whip round faster
       for (const off of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9]) {
         const h = pref + off;
-        if (Math.abs(angDiff(h, -Math.PI / 2)) > (wide || sideways ? 1.35 : 1.2)) continue;
+        if (Math.abs(angDiff(h, -Math.PI / 2)) > (wide || sideways || sweep ? 1.35 : 1.2)) continue;
         let base = (dir * (h - thIn) - Math.PI / 2) % TAU; if (base < 0) base += TAU;
         let w = null;
         for (let m = mMin; m < 4; m++) { const ww = (base + TAU * m) / Tw; if (lap && ww * Tw < TAU + 0.4) continue; if (ww >= wMin && ww <= wMax) { w = ww; break; } }
@@ -3645,15 +3646,15 @@ const STAGE6 = {
 // sideways on the third bar, the hemiola zigzags, the chorus pushes out sideways and flips on the backbeat, the bridge
 // floats across the screen. Every triplet is a triple star: three small planets close together (trios).
 const ST6 = {
-  intro: { long: [21] },
-  verse: { big: [0, 12, 24], flip: [3, 9, 15, 21, 27, 33], side: [6, 18, 30], short: [23, 32] },
-  verse2: { big: [0, 12], flip: [3, 9, 15, 21], side: [6, 18], short: [5, 17] },
-  pre: { big: [0], side: [3, 9], flip: [6, 14, 18, 22], small: [16, 20], long: [22] },
-  chorus: { big: [0, 16], side: [4, 20], flip: [2, 6, 10, 14, 18, 22], long: [28] },
-  chorus2: { big: [0, 16], side: [4, 20], flip: [2, 6, 14, 18, 22], long: [30] },
-  bridge: { big: [0, 4, 8], side: [4], long: [0, 8] },
-  final: { big: [0, 16], side: [4, 20], flip: [2, 10, 14, 18], long: [12] },
-  outro: { big: [0], side: [3] },
+  intro: { up: [12, 15, 18], long: [21] },                                                                  // the music box: straight up
+  verse: { long: [0, 12, 24], big: [0, 12, 24], sweep: [3, 6, 15, 18, 27, 30], side: [9, 21, 33], flip: [6, 18, 30], short: [23, 32] },   // across, then a waltzing arc
+  verse2: { long: [0, 12], big: [0, 12], sweep: [3, 6, 15], side: [9, 18], flip: [6, 18], short: [5, 17] },
+  pre: { up: [0, 3], side: [6, 9], short: [12, 14, 16, 18, 20], small: [14, 16, 18, 20], flip: [14, 16, 18, 20], long: [22] },    // the hemiola: a tight staircase
+  chorus: { long: [0, 8, 16], big: [0, 16], sweep: [2, 4, 18, 20], side: [6, 12, 22], up: [10, 14], flip: [4, 10, 20] },
+  chorus2: { long: [0, 16], big: [0, 16], sweep: [2, 4, 18, 20], side: [6, 22], up: [14], flip: [2, 14, 18, 22] },
+  bridge: { long: [0, 4, 8], big: [0, 4, 8], up: [12] },                                                     // floating across the screen
+  final: { long: [0, 16], big: [0, 16], sweep: [2, 18], side: [4, 12, 20], up: [10], flip: [2, 10, 14, 18] },
+  outro: { up: [0, 3], side: [6] },
 };
 // the triplets: [first beat, spacing] of each run of three, from the phrase start
 const TRIO6 = { chorus: [[24, T3]], chorus2: [[8, T3], [24, T3]], bridge: [[16, T3], [20, T3], [24, T3], [28, T3]], final: [[6, Q3], [22, Q3], [24, T3], [30, Q3]] };
@@ -4907,7 +4908,7 @@ function playStep6(bus, i, t) {
 }
 
 const SKY_HUE6 = [[0, 40], [24, 30], [60, 15], [84, 0], [116, 30], [140, 15], [164, -5], [196, -60], [212, -40], [228, 5], [260, 40], [END6, 45]];
-const PLANET_HUE6 = [[0, 35], [24, 25], [84, 5], [116, 25], [164, 0], [196, 270], [228, 10], [260, 40]];
+const PLANET_HUE6 = [[0, 35], [24, 25], [84, 5], [116, 25], [164, 0], [196, -90], [228, 10], [260, 40]];   // the bridge goes violet the short way, through magenta
 const H6 = { intro: [40, 35], verse: [30, 25], verse2: [28, 22], pre: [15, 10], chorus: [2, 6], chorus2: [-2, 4], bridge: [270, 262], final: [8, 14], outro: [40, 38] };
 const SECTIONS6 = SEG6.map(s => ({ at: s.at, name: { intro: T('오르골'), verse: T('1절 · 왈츠'), verse2: T('2절 · 왈츠'), pre: T('헤미올라'), chorus: T('후렴 · 4박'), chorus2: T('후렴 · 4박'), bridge: T('삼중성'), final: T('마지막 후렴'), outro: T('오르골') }[s.k], hue: H6[s.k][0], ph: H6[s.k][1] }));
 const SONG6 = {
