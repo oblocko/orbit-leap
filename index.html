@@ -5629,9 +5629,17 @@ function drumAtU(i) {
   return o;
 }
 
+function vZing(bus, t, send) {   // a crack running through glass: a bright glide and a metallic shimmer
+  const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(2400, t); o.frequency.exponentialRampToValueAtTime(7200, t + 0.12);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+  o.connect(g); g.connect(bus); if (send) g.connect(send); o.start(t); o.stop(t + 0.47);
+  for (const [f0, f1, v] of [[5100, 5300, 0.03], [6600, 6900, 0.022], [8300, 8700, 0.016]]) { const q = AC.createOscillator(), h = AC.createGain(); q.frequency.setValueAtTime(f0, t); q.frequency.linearRampToValueAtTime(f1, t + 0.3); h.gain.setValueAtTime(0.0001, t); h.gain.exponentialRampToValueAtTime(v, t + 0.004); h.gain.exponentialRampToValueAtTime(0.0001, t + 0.35); q.connect(h); h.connect(bus); q.start(t); q.stop(t + 0.37); }   // metallic partials
+  vNoise(bus, t, 0.35, 'highpass', 6500, 0.07, 1.5); vNoise(bus, t, 0.08, 'bandpass', 3200, 0.1, 6);
+}
 function playStepU(bus, i, t) {
   const { b, s, k, lb, bar, bl, ib, f, beatN } = posU(i); if (b >= SB.def.endBeat) return;
   for (const [a] of RESTSU) if (Math.abs(b - (a - 1)) < 1e-6) vNoiseSwell(bus, t, SBEAT / mus.rate, 0.14, 600, 9000);   // a rest is coming
+  if (Math.abs(b - (SEGU[7].at - 1.5)) < 1e-6) vZing(bus, t, mus.send);   // the moon cracks: a glassy zing (it bursts on the final's first beat)
   if (RESTSU.some(([a, z]) => b >= a && b < z)) return;   // the rests: silence, only the player's notes
   const { ch, root } = chordAtU(b), d = drumAtU(i), send = mus.send, beat = SBEAT / mus.rate, at = x => Math.abs(b - x) < 1e-6;
   const drop = k === 'drop1' || k === 'drop2' || k === 'final', fin = k === 'final';
@@ -5693,7 +5701,7 @@ const SKY_HUEU = [[0, 340], [32, 350], [64, 0], [128, 260], [176, 300], [192, 32
 const PLANET_HUEU = [[0, 345], [64, 365], [128, 265], [192, 320], [284, 285], [317, 380]];
 const SECTIONSU = SEGU.map(s => ({ at: s.at, name: s.k, hue: 0, ph: 0 }));
 const SONGU = {
-  ver: 1, key: 6, drum: i => drumAtU(i), step: (bus, i, t) => playStepU(bus, i, t), melody: () => melodyU(),
+  ver: 2, key: 6, drum: i => drumAtU(i), step: (bus, i, t) => playStepU(bus, i, t), melody: () => melodyU(),
   chordAt: bar => chordAtU(bar * 4).ch,
   voice: b => { const k = segU(b).k; return k === 'final' || k === 'outro' ? 'epicBig' : k === 'break' || k === 'intro' ? 'pianoU' : 'epicU'; },
   bd: { aurora: [0, 32], dust: [128, 176], streak: [32, 64], drop: [64, 128], dawn: [ENDU - 16, ENDU + 20] }, spin: 1, dropHue: 0, ultimate: true, kit: { giant: false, galaxy: false, aurora: false, dust: false, streak: false, shafts: false },
@@ -7392,10 +7400,27 @@ function coronaTex(R) {
   }
   return (CORONA[key] = c);
 }
+// The moon's shards: cracks run from a break point a little off centre to the rim (jagged, unevenly spaced), and each
+// piece between two cracks is a shard; made once, in units of the moon's radius.
+const SHARD_P = [0.18, -0.12];
+const SHARDS = (() => {
+  let sd = 5; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const angs = []; let a = rnd() * TAU; for (let i = 0; i < 9; i++) { angs.push(a); a += (0.45 + rnd() * 0.5) * TAU / 9 * 1.9; } angs.sort((p, q) => p - q);
+  const crackOf = a => { const pts = [SHARD_P.slice()]; for (let k = 1; k <= 5; k++) { const u = k / 5, j = k < 5 ? (rnd() - 0.5) * 0.18 : 0;
+    const ex = Math.cos(a), ey = Math.sin(a), x = SHARD_P[0] + (ex * 1.02 - SHARD_P[0]) * u - ey * j, y = SHARD_P[1] + (ey * 1.02 - SHARD_P[1]) * u + ex * j; pts.push([x, y]); } return pts; };
+  const cracks = angs.map(crackOf);
+  return angs.map((a0, i) => {
+    const a1 = i < angs.length - 1 ? angs[i + 1] : angs[0] + TAU, c0 = cracks[i], c1 = cracks[(i + 1) % angs.length], rim = [];
+    for (let k = 1; k < 8; k++) { const t = a0 + (a1 - a0) * k / 8; rim.push([Math.cos(t), Math.sin(t)]); }
+    const poly = [...c0, ...rim, ...c1.slice().reverse()], cx = poly.reduce((s, p) => s + p[0], 0) / poly.length, cy = poly.reduce((s, p) => s + p[1], 0) / poly.length, dl = Math.hypot(cx, cy) || 1;
+    return { poly, crack: c0, c: [cx, cy], dir: [cx / dl, cy / dl], speed: 3 + rnd() * 3, spin: (rnd() - 0.5) * 5 };
+  });
+})();
 function drawUltimateBackdrop(b, beatEase, fr) {
   const s = G.stage, kick = s.kick, tm = G.time, lite = gfx().bd < 2, u = Math.min(VW, VH), sg = segU(b), k = sg.k;
-  // the final: the moon slides slowly off the sun (about nine seconds), so the light comes back as a growing crescent
-  const fin = easeIO((b - SEGU[7].at + 0.5) / 28), cx = VW / 2, cy = VH * 0.25, R = u * 0.15;
+  // the final: half a second before it, white cracks run across the moon (with a glassy zing); on the first beat of the
+  // final it bursts into shards and the sun is there
+  const F = SEGU[7].at, crack = clamp((b - (F - 1.5)) / 1.5, 0, 1), fin = easeIO((b - F) / 2.5), cx = VW / 2, cy = VH * 0.25, R = u * 0.15;
   const drop = k === 'drop1' || k === 'drop2' || k === 'final', hue = 355 + fin * 42;
   const hsl = (h, sat, l, a) => `hsla(${h},${sat}%,${l}%,${a})`;
   ctx.save();
@@ -7436,14 +7461,37 @@ function drawUltimateBackdrop(b, beatEase, fr) {
     const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R); g.addColorStop(0, 'rgba(255,252,238,1)'); g.addColorStop(1, 'rgba(255,212,130,1)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill();
   }
-  const ma = -0.35, off = fin * R * 2.15, mx = cx + Math.cos(ma) * off, my = cy + Math.sin(ma) * off;
-  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R * 1.002, 0, TAU); ctx.clip();
-  ctx.fillStyle = '#040105'; ctx.beginPath(); ctx.arc(mx, my, R * 0.995, 0, TAU); ctx.fill(); ctx.restore();
+  if (b < F) {   // the moon, whole; trembling and cracked in the last half second
+    const tr = crack > 0 ? (1 - crack * 0.3) * 1.5 : 0, jx = crack > 0 ? Math.sin(tm * 90) * tr : 0, jy = crack > 0 ? Math.cos(tm * 77) * tr : 0;
+    ctx.fillStyle = '#040105'; ctx.beginPath(); ctx.arc(cx + jx, cy + jy, R * 0.995, 0, TAU); ctx.fill();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = hsl(5, 100, 60, 0.85 * tot); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();   // the chromosphere
+    if (crack > 0) {
+      const zing = Math.max(0, 1 - crack * 4), al = 0.75 + 0.25 * zing + 0.1 * Math.sin(tm * 40);
+      ctx.save(); ctx.translate(cx + jx, cy + jy); ctx.lineJoin = 'round';
+      for (const sh of SHARDS) {   // each crack: a jagged line from the break point to the rim
+        ctx.strokeStyle = `rgba(255,255,255,${0.35 * al})`; ctx.lineWidth = 5; ctx.beginPath(); sh.crack.forEach(([x, y], k) => k ? ctx.lineTo(x * R, y * R) : ctx.moveTo(x * R, y * R)); ctx.stroke();
+        ctx.strokeStyle = `rgba(255,255,255,${al})`; ctx.lineWidth = 1.6; ctx.stroke();
+      }
+      const g = ctx.createRadialGradient(SHARD_P[0] * R, SHARD_P[1] * R, 0, SHARD_P[0] * R, SHARD_P[1] * R, R * 0.5);
+      g.addColorStop(0, `rgba(255,255,255,${0.6 * zing + 0.25})`); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(SHARD_P[0] * R, SHARD_P[1] * R, R * 0.5, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
+  } else if (b < F + 4) {   // the burst: the shards fly apart, turning, their edges lit, and fade
+    const v = (b - F) / 4, e = 1 - Math.pow(1 - v, 2.2);
+    ctx.globalCompositeOperation = 'lighter';
+    { const fl = Math.max(0, 1 - v * 3); if (fl > 0) { const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 4); g.addColorStop(0, `rgba(255,250,235,${0.9 * fl})`); g.addColorStop(1, 'rgba(255,220,170,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 4, 0, TAU); ctx.fill(); }
+      ctx.strokeStyle = `rgba(255,230,180,${0.8 * (1 - v)})`; ctx.lineWidth = 3 * (1 - v) + 0.5; ctx.beginPath(); ctx.arc(cx, cy, R * (1 + e * 4), 0, TAU); ctx.stroke(); }
+    for (const sh of SHARDS) {
+      const d = e * R * sh.speed, ox = cx + sh.dir[0] * d, oy = cy + sh.dir[1] * d + e * e * R * 0.8, rot = e * sh.spin, sc = 1 - v * 0.55, al = 1 - v;
+      ctx.save(); ctx.translate(ox + sh.c[0] * R, oy + sh.c[1] * R); ctx.rotate(rot); ctx.scale(sc, sc);
+      ctx.beginPath(); sh.poly.forEach(([x, y], k) => { const px = (x - sh.c[0]) * R, py = (y - sh.c[1]) * R; k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }); ctx.closePath();
+      ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = `rgba(6,2,8,${al})`; ctx.fill();
+      ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(255,220,160,${al})`; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.restore();
+    }
+  }
   ctx.globalCompositeOperation = 'lighter';
-  ctx.strokeStyle = hsl(5, 100, 60, 0.85 * tot); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();   // the chromosphere
-  { const dr = clamp(1 - Math.abs(fin - 0.04) / 0.05, 0, 1);   // the diamond ring: the first point of sunlight, on the side the moon leaves
-    if (dr > 0) { const da = ma + Math.PI, dx = cx + Math.cos(da) * R, dy = cy + Math.sin(da) * R, dg = ctx.createRadialGradient(dx, dy, 0, dx, dy, R * 0.9 * dr + 1);
-      dg.addColorStop(0, `rgba(255,255,250,${dr})`); dg.addColorStop(0.25, `rgba(255,240,210,${0.6 * dr})`); dg.addColorStop(1, 'rgba(255,220,180,0)'); ctx.fillStyle = dg; ctx.beginPath(); ctx.arc(dx, dy, R * 0.9 * dr + 1, 0, TAU); ctx.fill(); } }
   if (fin > 0) for (const [f2, r2, a2] of [[0.6, 0.18, 0.25], [1.1, 0.1, 0.2], [1.6, 0.28, 0.12]]) {   // lens flare toward the middle
     const fx = cx + (VW / 2 - cx) * f2, fy = cy + (VH * 0.6 - cy) * f2, g = ctx.createRadialGradient(fx, fy, 0, fx, fy, R * r2 * 3);
     g.addColorStop(0, `rgba(255,220,150,${a2 * fin})`); g.addColorStop(1, 'rgba(255,200,120,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(fx, fy, R * r2 * 3, 0, TAU); ctx.fill();
