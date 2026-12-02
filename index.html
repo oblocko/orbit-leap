@@ -2773,7 +2773,7 @@ async function rankRender() {
     // one device signed in again (a new anonymous account) leaves its old entry behind: show identical entries once,
     // keeping the player's own if it is one of them
     const seen = new Map();
-    for (const r of rows) { const key = `${r.name}|${r.endless}|${r.stars}`, was = seen.get(key); if (!was || r.uid === me) seen.set(key, r); }
+    for (const r of rows) { const key = `${r.name}|${r.endless}|${r.stars}`, was = seen.get(key); if (!was || r.uid === me || (r.dev && was.uid !== me)) seen.set(key, r); }
     const shown = rows.filter(r => seen.get(`${r.name}|${r.endless}|${r.stars}`) === r);
     shown.forEach((r, i) => {
       const li = document.createElement('li'); if (r.uid === me) li.className = 'me';
