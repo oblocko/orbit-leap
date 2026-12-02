@@ -92,6 +92,14 @@ The seventh stage (128 BPM), unlocked by finishing Stage 6. A minimal techno son
 - **Two bars of silence:** the build-up ends in two bars of complete quiet before the drop.
 - **Every part leaps differently:** the pulse climbs a right-angled staircase, the groove winds in a tightening spiral, the breakdown floats far between big planets, every rest throws you far and straight up into the dark, and the drop stutters between tiny planets.
 
+## Stage 8 · Swing (스윙)
+
+The eighth stage (160 BPM), unlocked by finishing Stage 7. A big-band swing tune.
+
+- **Swing feel:** the eighth notes go long-short, so the off-beat lands a little late.
+- **Call and response:** in the trades the trumpet plays a rhythm first while the planets of your answer light up in that rhythm. Then you play it back.
+- **Every part leaps differently:** the head limps in a two-step (a big sideways step, a quick hop onto a small planet), changing shape each time it returns; the bridge swings wide between big planets; the shout chorus crosses the screen in an X.
+
 ### Practice mode
 
 Turn it on in the stage select screen. It works on every stage.

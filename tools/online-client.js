@@ -43,6 +43,7 @@ window.orbitOnline = {
       const at = f && f.at && f.at.toMillis ? String(f.at.toMillis()) : null;
       if (f && at && localStorage.getItem('orbit.nameAck') !== at) { renamed = clean(f.name); localStorage.setItem('orbit.nameAck', at); d.name = renamed; }
     } catch (e) {}
+    if (!u.isAnonymous) return { renamed };   // the developer's Google account: the device is already listed under its anonymous account
     // no nickname yet: a default one from the account, so every player shows on the board unless they turn it off
     const name = clean(d.name) || (d.lang === 'en' ? 'Traveler ' : '여행자 ') + u.uid.slice(-4).toUpperCase();
     await fs.setDoc(fs.doc(db, 'players', u.uid), {
@@ -51,7 +52,6 @@ window.orbitOnline = {
       ...(localStorage.getItem('orbit.joined') === u.uid ? {} : { created: fs.serverTimestamp() }),   // when this player first appeared
     }, { merge: true });
     localStorage.setItem('orbit.joined', u.uid);
-    if (!u.isAnonymous) return { renamed };   // the developer's Google account: never a second board entry for the same device
     if (name && d.board) await fs.setDoc(fs.doc(db, 'board', u.uid), { name, stars: d.stars | 0, endless: d.endless | 0, updated: fs.serverTimestamp() });
     else await fs.deleteDoc(fs.doc(db, 'board', u.uid)).catch(() => {});
     return { renamed };
@@ -83,6 +83,7 @@ window.orbitOnline = {
     const blocked = new Map(bs.docs.map(x => [x.id, x.data()]));
     return ps.docs.map(x => { const d = x.data(); return { uid: x.id, ...d, lastSeen: d.lastSeen && d.lastSeen.toMillis ? d.lastSeen.toMillis() : 0, blocked: blocked.get(x.id) || null }; });
   },
+  async remove(uid) { const { fs, db } = fb; await fs.deleteDoc(fs.doc(db, 'board', uid)).catch(() => {}); await fs.deleteDoc(fs.doc(db, 'players', uid)); },   // an old account of the same device
   async block(uid, reason) { const { fs, db } = fb; await fs.setDoc(fs.doc(db, 'blocks', uid), { reason: String(reason || '').slice(0, 80), at: fs.serverTimestamp() }); await fs.deleteDoc(fs.doc(db, 'board', uid)).catch(() => {}); },
   async rename(uid, name) {   // the admin replaces an unsuitable name; the player's device takes it on its next sync
     const { fs, db } = fb, n = clean(name); if (!n) return;
