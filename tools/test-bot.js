@@ -7,7 +7,7 @@ const N = +process.argv[2] || 20;
   const b = await chromium.launch(), ctx = await newContext(b, { viewport: { width: 400, height: 820 } });
   const pg = await ctx.newPage(), errs = []; pg.on('pageerror', e => errs.push(e.message));
   await pg.goto('file://' + makeTestPage()); await pg.waitForTimeout(600);
-  const ST = (process.env.STAGES || '1,2,3,4,5,6').split(',').map(Number);   // STAGES=5 node test-bot.js 30: one stage only
+  const ST = (process.env.STAGES || '1,2,3,4,5,6,7').split(',').map(Number);   // STAGES=5 node test-bot.js 30: one stage only
   const r = await pg.evaluate(([N, ST]) => {
     const S = __S, out = {};
     const g = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };

@@ -84,6 +84,14 @@ The sixth stage (140 BPM), unlocked by finishing Stage 5. A music-box waltz that
 - **Triple stars:** where you leap three times across four beats (triplets), three small planets in gold, rose and sky blue are tied in a triangle. In the bridge three stars in the sky turn once every four beats and show the triplet pulse.
 - **Last chorus:** three quick triplet runs, three leaps in two beats. The hardest part of the stage.
 
+## Stage 7 · Silent (사일런트)
+
+The seventh stage (128 BPM), unlocked by finishing Stage 6. A minimal techno song.
+
+- **Rests:** in a rest the band stops dead and only your own taps sound. The preview of the next planets, the timing ring and the beat dots go dark too, so you count the beat inside. A reverse swell warns you a beat before.
+- **Two bars of silence:** the build-up ends in two bars of complete quiet before the drop.
+- **Every part leaps differently:** the pulse climbs a right-angled staircase, the groove winds in a tightening spiral, the breakdown floats far between big planets, every rest throws you far and straight up into the dark, and the drop stutters between tiny planets.
+
 ### Practice mode
 
 Turn it on in the stage select screen. It works on every stage.

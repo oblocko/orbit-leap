@@ -1210,6 +1210,20 @@ const EN = {
 "브리지": "Bridge",
 "전조": "Key Change",
 "한 키 위로": "One Key Up",
+"사일런트": "Silent",
+"침묵 혜성": "Silent Comet",
+"정적": "Stillness",
+"고요 속의 박자": "The Beat in the Quiet",
+"사일런트를 완주하기": "Clear Silent",
+"침묵을 세는 혜성": "Comet That Counts the Silence",
+"쉼표 속에서 완벽 10번": "10 perfects inside rests",
+"펄스": "Pulse",
+"그루브": "Groove",
+"브레이크다운": "Breakdown",
+"침묵": "Silence",
+"마지막 드롭": "Final Drop",
+"빌드업": "Build-up",
+"드롭": "Drop",
 "트리플릿": "Triplet",
 "트리오 혜성": "Trio Comet",
 "삼중주": "Trio",
@@ -2135,6 +2149,7 @@ const SKINS = [
   { id: 'prism', name: T('프리즘 혜성'), prism: true, head: '#ffffff', glow: [190, 250, 255], need: { clear: 4 } },
   { id: 'melody', name: T('선율 혜성'), melody: true, head: '#fff4e0', glow: [255, 206, 140], need: { clear: 5 } },
   { id: 'trio', name: T('트리오 혜성'), trio: true, head: '#fffaf0', glow: [255, 226, 180], need: { clear: 6 } },
+  { id: 'silent', name: T('침묵 혜성'), silent: true, head: '#f4f7ff', glow: [200, 214, 255], need: { clear: 7 } },
   { id: 'aurora', name: T('오로라 혜성'), aurora: true, head: '#eafff2', glow: [120, 255, 170], need: { gems: 6 } },
   { id: 'infinite', name: T('무한 혜성'), trail: [180, 320], head: '#f4fbff', glow: [160, 200, 255], need: { endless: 100 } },
   { id: 'star', name: T('별빛 혜성'), rainbow: true, star: true, head: '#ffffff', glow: [255, 255, 255], long: true, need: { gems: 9 } },
@@ -2259,6 +2274,15 @@ function drawComet(c, tr, x, y, sk, alive, t) {
         c.fillStyle = `rgba(255,226,170,${k})`; c.save(); c.translate(hx, hy); c.rotate(Math.atan2(ny, nx) + 1.2); c.beginPath(); c.ellipse(0, 0, 2.6 + k * 1.4, 1.8 + k, 0, 0, TAU); c.fill(); c.restore();
       }
     }
+  } else if (sk.silent) {
+    // silver dashes in the rhythm of the stage: sound, sound, sound, rest, over a faint dark core
+    for (let i = 1; i < n; i++) { const k = i / n; c.strokeStyle = `rgba(150,165,215,${k * 0.18})`; c.lineWidth = 0.5 + k * 6; c.beginPath(); c.moveTo(tr[i * 2 - 2], tr[i * 2 - 1]); c.lineTo(tr[i * 2], tr[i * 2 + 1]); c.stroke(); }
+    const off = Math.floor(t * 6);
+    for (let i = 1; i < n; i++) {
+      if (((i + off) >> 2) % 4 === 3) continue;   // every fourth group is a rest
+      const k = i / n; c.strokeStyle = `rgba(235,240,255,${k * 0.85})`; c.lineWidth = 0.6 + k * 2.6;
+      c.beginPath(); c.moveTo(tr[i * 2 - 2], tr[i * 2 - 1]); c.lineTo(tr[i * 2], tr[i * 2 + 1]); c.stroke();
+    }
   } else if (sk.trio) {
     // three thin strands, gold, rose and sky blue, braided round each other behind the comet like a triple star's paths
     const C3 = ['255,214,120', '255,150,180', '150,220,255'];
@@ -2294,6 +2318,9 @@ function drawComet(c, tr, x, y, sk, alive, t) {
   }
   c.restore();
   if (!alive) return;
+  if (sk.silent) {   // a hollow ring for a head: the shape of a rest held open
+    c.save(); c.strokeStyle = 'rgba(245,248,255,0.95)'; c.lineWidth = 1.6; c.beginPath(); c.arc(x, y, 6 + Math.sin(t * 3) * 0.6, 0, TAU); c.stroke(); c.restore();
+  }
   if (sk.trio) {   // three little stars waltzing round the head
     c.save(); c.globalCompositeOperation = 'lighter';
     ['255,214,120', '255,150,180', '150,220,255'].forEach((col, j) => {
@@ -2382,6 +2409,7 @@ const ACH = [
   { id: 'clear4', b: 'journey', name: T('무지개 너머'), desc: T('프리즘워프를 완주하기'), p: () => [STATS[4].clears ? 1 : 0, 1] },
   { id: 'clear5', b: 'journey', name: T('한 키 위로'), desc: T('하이어키를 완주하기'), p: () => [STATS[5].clears ? 1 : 0, 1] },
   { id: 'clear6', b: 'journey', name: T('셋의 왈츠'), desc: T('트리플릿을 완주하기'), p: () => [STATS[6].clears ? 1 : 0, 1] },
+  { id: 'clear7', b: 'journey', name: T('고요 속의 박자'), desc: T('사일런트를 완주하기'), p: () => [STATS[7].clears ? 1 : 0, 1] },
   { id: 'clearAll', b: 'journey', name: T('모든 궤도'), desc: T('모든 스테이지를 완주하기'), p: () => [STATS.filter((st, n) => n && st.clears).length, STAGE_COUNT] },
   { id: 'rankS', b: 'precise', name: T('첫 S'), desc: T('아무 스테이지에서 S 등급 받기'), p: () => [anyStage(st => st.bestGrade === 'S') ? 1 : 0, 1] },
   { id: 'rankAllS', b: 'precise', name: T('완벽한 항해'), desc: T('모든 스테이지에서 S 등급 받기'), p: () => [STATS.filter((st, n) => n && st.bestGrade === 'S').length, STAGE_COUNT] },
@@ -2405,6 +2433,7 @@ const ACH = [
   { id: 'swing10', b: 'grit', name: T('중력 조련사'), desc: T('블랙홀 스윙에서 완벽 10번'), p: () => [achC('swing'), 10] },
   { id: 'warp10', b: 'grit', name: T('워프 항법사'), desc: T('워프 게이트를 지나 완벽 10번'), p: () => [achC('warp'), 10] },
   { id: 'trio10', b: 'grit', name: T('삼중성 지휘자'), desc: T('삼중성에서 완벽 10번'), p: () => [achC('trio'), 10] },
+  { id: 'rest10', b: 'grit', name: T('침묵을 세는 혜성'), desc: T('쉼표 속에서 완벽 10번'), p: () => [achC('rest'), 10] },
   { id: 'tries50', b: 'grit', name: T('포기하지 않는 혜성'), desc: T('스테이지에 50번 도전하기'), p: () => [Math.min(50, totalTries()), 50] },
   { id: 'practice', b: 'grit', name: T('연습의 별'), desc: T('연습 모드로 완주하기'), p: () => [anyStage(st => st.bestPractice >= 100) ? 1 : 0, 1] },
 ];
@@ -2725,6 +2754,7 @@ const LANDS = [
   { id: 'spectrum', name: T('분광'), col: '#b4f4ff', ach: 'clear4' },
   { id: 'chord', name: T('화음'), col: '#ffcf8a', ach: 'clear5' },
   { id: 'trio', name: T('삼중주'), col: '#ffd9a0', ach: 'clear6' },
+  { id: 'hush', name: T('정적'), col: '#dfe6ff', ach: 'clear7' },
   { id: 'curtain', name: T('오로라 커튼'), col: '#6dff9e', ach: 'fever40' },
   { id: 'infinity', name: T('무한 고리'), col: '#8fb4ff', ach: 'end100' },
   { id: 'stars', name: T('별빛'), col: '#ffffff', ach: 'clearAll' },
@@ -2740,7 +2770,7 @@ const land = () => { const L = LANDS.find(x => x.id === landId); return L && lan
 function landFx(x, y, perfect, hue) {
   const L = land();
   if (L.id === 'dust') { burst(x, y, perfect ? 22 : 12, perfect ? 40 : hue); return; }
-  (G.fx || (G.fx = [])).push({ k: L.id, x, y, t0: G.time, life: L.id === 'galaxy' ? 1.6 : L.id === 'meteor' ? 1.3 : L.id === 'curtain' || L.id === 'infinity' || L.id === 'nova' || L.id === 'trio' ? 1.1 : 0.8, s: perfect ? 1 : 0.6, seed: Math.random() * 1000 });
+  (G.fx || (G.fx = [])).push({ k: L.id, x, y, t0: G.time, life: L.id === 'galaxy' ? 1.6 : L.id === 'meteor' ? 1.3 : L.id === 'curtain' || L.id === 'infinity' || L.id === 'nova' || L.id === 'trio' || L.id === 'hush' ? 1.1 : 0.8, s: perfect ? 1 : 0.6, seed: Math.random() * 1000 });
   if (G.fx.length > 24) G.fx.shift();
 }
 function drawFx(c, f, age) {
@@ -2933,6 +2963,18 @@ function drawFx(c, f, age) {
       }
       glow(x, y, (6 + 3 * Math.sin(age * 4)) * s, '255,246,222', ga);   // the core
     }
+  } else if (f.k === 'hush') {
+    // stillness: a ring of sound spreads, stops dead in the air and hangs there, then breaks into dots that fade
+    const go = Math.min(1, u / 0.28), hold = u < 0.62, br = clamp((u - 0.62) / 0.38, 0, 1), R = (8 + Math.pow(go, 0.6) * 36) * s;
+    glow(x, y, 22 * s, '210,222,255', 0.4 * (1 - go * 0.6) * fade);
+    if (hold || br < 0.05) {
+      ring(R, hold && go < 1 ? 2.4 : 1.6, '235,240,255', (go < 1 ? 0.9 : 0.75) * fade, 1);
+      if (go >= 1) ring(R, 5, '200,214,255', 0.12 * fade, 1);   // the held note's faint halo
+    } else {
+      for (let q = 0; q < 28; q++) { const an = q / 28 * TAU, dr = R + br * (6 + r(q, 10)) * s, dy = br * br * 14 * s;
+        c.fillStyle = `rgba(235,240,255,${(1 - br) * fade})`; c.beginPath(); c.arc(x + Math.cos(an) * dr, y + Math.sin(an) * dr + dy, 1.4 * s * (1 - br * 0.5), 0, TAU); c.fill(); }
+    }
+    c.fillStyle = `rgba(245,248,255,${fade})`; c.fillRect(x - 5 * s, y - 1.5 * s, 10 * s, 3 * s);   // a little whole rest at the middle
   } else if (f.k === 'trio') {
     // three stars waltz round the landing point and flash in turn, one-two-three, each sending out a ring of its colour,
     // tied by a triangle that opens out as they spin away
@@ -3018,7 +3060,7 @@ function drawLandPreviews(dt) {
     c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 84, 56); c.globalAlpha = lock ? 0.35 : 1;
     if (age < 1.15) {
       if (L.id === 'dust') { for (let i = 0; i < 14; i++) { const an = i / 14 * TAU, d = Math.min(1, age / 0.6) * 26; c.fillStyle = `rgba(255,${190 + i * 4},120,${1 - age / 1.15})`; c.beginPath(); c.arc(42 + Math.cos(an) * d, 32 + Math.sin(an) * d, 2, 0, TAU); c.fill(); } }
-      else drawFx(c, { k: L.id, x: 42, y: 32, s: 0.62, life: L.id === 'galaxy' ? 1.6 : L.id === 'meteor' ? 1.3 : L.id === 'curtain' || L.id === 'infinity' || L.id === 'nova' || L.id === 'trio' ? 1.1 : 0.8, seed: 7 }, age);
+      else drawFx(c, { k: L.id, x: 42, y: 32, s: 0.62, life: L.id === 'galaxy' ? 1.6 : L.id === 'meteor' ? 1.3 : L.id === 'curtain' || L.id === 'infinity' || L.id === 'nova' || L.id === 'trio' || L.id === 'hush' ? 1.1 : 0.8, seed: 7 }, age);
     }
     c.globalAlpha = 1; c.fillStyle = lock ? 'rgba(255,255,255,0.4)' : '#fff'; c.beginPath(); c.arc(42, 32, 3, 0, TAU); c.fill();
   }
@@ -3318,7 +3360,7 @@ function buildStage(def) {
   const mk = (x, y, rho, dir) => ({ x, y, bx: x, rho, dir, R: rho + RING, r: Math.max(14, rho - 26), omega: 2 });
   const hop = k => {
     const gap = k < n - 1 ? ch[k + 1] - ch[k] : 4, f = flightBeats(gap, k < n - 1 && (has('lap', ch[k + 1]) || has('rev', ch[k + 1]) || has('swing', ch[k + 1])));
-    const fly = has('long', ch[k]) ? 210 : has('short', ch[k]) ? 74 : 112;   // long: across the screen, short: a quick hop to a close planet
+    const fly = has('far', ch[k]) ? 300 : has('long', ch[k]) ? 210 : has('short', ch[k]) ? 74 : 112;   // far: a very long leap, long: across the screen, short: a quick hop to a close planet
     return { f, v: fly / (f * beat), fly };
   };
   // a repeat sign (stage 5): the planets of taps [to, until) are the planets of [from, ...) again, reached through a
@@ -3345,7 +3387,7 @@ function buildStage(def) {
         warp: { ax, ay, bx, by, ha: heading, hb, repeat: true } });
       return out;
     }
-    const rhos = last ? [68] : has('swing', bNext) ? [44, 48, 52] : has('big', bNext) ? [92, 86] : has('small', bNext) ? [40, 44] : [52, 60, 68, 76];
+    const rhos = last ? [68] : has('swing', bNext) ? [44, 48, 52] : has('big', bNext) ? [92, 86] : has('small', bNext) ? [40, 44] : has('tiny', bNext) ? [32, 36] : [52, 60, 68, 76];
     const dirs = last ? [1] : has('flip', bNext) ? [-cur.dir] : [1, -1];
     const lap = !last && has('lap', bNext), rev = !last && has('rev', bNext), swing = !last && has('swing', bNext);
     const nextHop = last ? null : hop(k + 1);
@@ -3435,6 +3477,7 @@ function buildStage(def) {
     }
     a.win = [lo, hi];
   }
+  if (def.rests) ch.forEach((b, k) => { if (def.rests.some(([a, z]) => b >= a && b < z)) ps[k].rest = true; });   // taps inside a rest (stage 7)
   (def.trios || []).forEach((g, gi) => g.forEach((b, i) => { const k = ch.indexOf(b); if (k >= 0) ps[k].trio = { g: gi, i }; }));   // triple stars (stage 6)
   let repeatT = null;
   if (RP) {
@@ -3680,10 +3723,90 @@ for (const sg of SEG6) {
 // the gems: the last note of the first chorus's triplet, the middle of the bridge's last triple star, the last chorus's second quick run
 STAGE6.gems = [STAGE6.trios[0][2], STAGE6.trios[6][1], STAGE6.trios[8][2]];
 
+/* Stage 7: Silent (사일런트), G minor, 128 BPM. Minimal techno with rests: in a rest the band stops dead, only
+   the player's own notes sound, and the guides go dark, so the beat has to be counted inside. A reverse swell
+   warns a beat before; a crash brings the band back. The build ends in two whole bars of silence. */
+const NOTE7 = s => { const m = s.match(/^([A-G])(#|b)?(\d)$/); return 12 * (+m[3] + 1) + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0); };
+const CH7 = { Gm: [55, 58, 62], Eb: [55, 58, 63], Cm: [55, 60, 63], D: [54, 57, 62], Bb: [53, 58, 62], F: [53, 57, 60] };
+const RT7 = { Gm: 43, Eb: 39, Cm: 36, D: 38, Bb: 34, F: 41 };
+// phrases (4/4): chords one per bar, melody [beat, note, length], taps, and rests [start, length], from the phrase start
+const PH7 = {
+  intro: { chords: ['Gm', 'Gm', 'Gm', 'Gm'], taps: [8, 12], rests: [],
+    mel: [[8, 'D5', 2], [10, 'Bb4', 2], [12, 'G5', 2], [14, 'F5', 2]] },
+  pulse: { chords: ['Gm', 'Gm', 'Eb', 'Eb', 'Cm', 'Cm', 'D', 'D'], taps: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30], rests: [[28, 4]],
+    mel: [[0, 'G4', 1.5], [1.5, 'Bb4', 0.5], [2, 'D5', 2], [4, 'C5', 1.5], [5.5, 'Bb4', 0.5], [6, 'A4', 2],
+      [8, 'G4', 1.5], [9.5, 'Bb4', 0.5], [10, 'Eb5', 2], [12, 'D5', 1.5], [13.5, 'C5', 0.5], [14, 'Bb4', 2],
+      [16, 'C5', 1.5], [17.5, 'Eb5', 0.5], [18, 'G5', 2], [20, 'F5', 1.5], [21.5, 'Eb5', 0.5], [22, 'D5', 2],
+      [24, 'F#4', 1.5], [25.5, 'A4', 0.5], [26, 'D5', 2], [28, 'C5', 2], [30, 'A4', 2]] },
+  groove: { chords: ['Gm', 'Eb', 'Cm', 'D', 'Gm', 'Eb', 'Cm', 'D'], taps: [0, 2, 4, 5.5, 8, 10, 12, 14, 16, 18, 20, 21.5, 24, 26, 28, 30], rests: [[12, 2], [28, 4]],
+    mel: [[0, 'D5', 1], [1, 'Bb4', 1], [2, 'G4', 1.5], [3.5, 'Bb4', 0.5], [4, 'Eb5', 1.5], [5.5, 'D5', 1.5], [7, 'Bb4', 1],
+      [8, 'C5', 1], [9, 'Eb5', 1], [10, 'G5', 2], [12, 'F#5', 2], [14, 'D5', 2],
+      [16, 'D5', 1], [17, 'Bb4', 1], [18, 'G4', 1.5], [19.5, 'Bb4', 0.5], [20, 'Eb5', 1.5], [21.5, 'G5', 1.5], [23, 'F5', 1],
+      [24, 'Eb5', 1], [25, 'D5', 1], [26, 'C5', 2], [28, 'A4', 2], [30, 'D5', 2]] },
+  breakdown: { chords: ['Eb', 'Bb', 'Cm', 'Gm', 'Eb', 'Bb', 'Cm', 'D'], taps: [0, 4, 8, 12, 16, 20, 24, 28], rests: [],
+    mel: [[0, 'G5', 3], [3, 'F5', 1], [4, 'D5', 4], [8, 'Eb5', 3], [11, 'D5', 1], [12, 'Bb4', 4],
+      [16, 'G5', 2], [18, 'Bb5', 2], [20, 'F5', 4], [24, 'G5', 2], [26, 'Eb5', 2], [28, 'F#5', 3], [31, 'A5', 1]] },
+  build: { chords: ['Cm', 'Cm', 'D', 'D'], taps: [0, 2, 4, 6, 8, 10, 12, 13, 14, 15], rests: [],
+    mel: [[0, 'G4', 2], [2, 'A4', 2], [4, 'Bb4', 2], [6, 'C5', 2], [8, 'D5', 2], [10, 'Eb5', 2], [12, 'D5', 1], [13, 'F#5', 1], [14, 'A5', 1], [15, 'D6', 1]] },
+  // two bars of nothing: only the player's notes
+  silence: { chords: ['D', 'D'], taps: [0, 2, 4, 6], rests: [[0, 8]],
+    mel: [[0, 'G5', 2], [2, 'F#5', 2], [4, 'D5', 2], [6, 'A4', 2]] },
+  // the drop: the only hard rhythm (pushed notes, one-beat runs), and short stutter rests
+  drop: { chords: ['Gm', 'Eb', 'Cm', 'D', 'Gm', 'Eb', 'Cm', 'D'], taps: [0, 2, 4, 5.5, 7, 8, 10, 12, 14, 16, 18, 20, 21.5, 23, 24, 26, 28, 29, 30, 31], rests: [[14, 2], [28, 4]],
+    mel: null },
+  final: { chords: ['Gm', 'Eb', 'Bb', 'F', 'Gm', 'Eb', 'Cm', 'D'], taps: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30], rests: [[12, 4], [28, 4]],
+    mel: [[0, 'G5', 1.5], [1.5, 'F5', 0.5], [2, 'D5', 2], [4, 'Eb5', 1.5], [5.5, 'F5', 0.5], [6, 'G5', 2],
+      [8, 'F5', 1.5], [9.5, 'D5', 0.5], [10, 'Bb4', 2], [12, 'C5', 2], [14, 'A4', 2],
+      [16, 'Bb4', 1.5], [17.5, 'D5', 0.5], [18, 'G5', 2], [20, 'G5', 1.5], [21.5, 'Bb5', 0.5], [22, 'A5', 2],
+      [24, 'G5', 1.5], [25.5, 'Eb5', 0.5], [26, 'C5', 2], [28, 'D5', 2], [30, 'F#5', 2]] },
+  outro: { chords: ['Gm', 'Gm', 'Eb', 'Eb', 'Gm', 'Gm'], taps: [0, 4, 8, 16], rests: [[12, 4]],
+    mel: [[0, 'G5', 4], [4, 'D5', 4], [8, 'Eb5', 4], [12, 'D5', 4], [16, 'G4', 8]] },
+};
+PH7.drop.mel = PH7.groove.mel.filter(([o]) => o < 28).concat([[28, 'A4', 1], [29, 'C5', 1], [30, 'D5', 1], [31, 'F#5', 1]]);
+const SEG7 = (() => {
+  const order = ['intro', 'pulse', 'groove', 'breakdown', 'build', 'silence', 'drop', 'final', 'outro'];
+  let at = 0; return order.map(k => { const ph = PH7[k], len = ph.chords.length * 4, s = { k, at, len, ph }; at += len; return s; });
+})();
+const END7 = SEG7[SEG7.length - 1].at + SEG7[SEG7.length - 1].len;
+const seg7 = b => { let s = SEG7[0]; for (const x of SEG7) if (b >= x.at) s = x; return s; };
+const RESTS7 = SEG7.flatMap(s => s.ph.rests.map(([o, l]) => [s.at + o, s.at + o + l]));
+const restAt7 = b => RESTS7.some(([a, z]) => b >= a && b < z);
+const chordAt7 = b => { const s = seg7(b), name = s.ph.chords[Math.min(s.ph.chords.length - 1, Math.floor((b - s.at) / 4))]; return { ch: CH7[name], root: RT7[name] }; };
+
+const STAGE7 = {
+  name: T('사일런트'), en: 'Silent', bpm: 128, endBeat: END7,
+  world: { art: 'silent', hue: 215, sky: ['#d6e0ee', '#7e8fb4', '#161b33'] },
+  early: 0.2, late: 0.23,
+  chart: SEG7.flatMap(s => s.ph.taps.map(o => s.at + o)),
+  rests: RESTS7,    // the band stops and the guides go: the beat is counted inside
+  styles: {}, gems: [],
+};
+// How each leap moves (taps of each phrase). This stage has its own shapes: the pulse climbs a right-angled
+// staircase (straight up, then sideways, spinning the same way like a machine), the groove winds in a spiral that
+// tightens (long, normal, short), the breakdown floats far between big planets, the build shrinks to tiny planets,
+// every rest throws the comet far and straight up into the dark, and the drop stutters between tiny planets.
+const ST7 = {
+  intro: { up: [8], far: [12] },
+  pulse: { up: [0, 4, 8, 12, 16, 20, 24, 28], side: [2, 6, 10, 14, 18, 22], far: [26, 28], big: [28, 30] },
+  groove: { long: [0, 16], sweep: [2, 4, 18, 20], short: [5.5, 21.5], tiny: [8, 24], flip: [8, 24], far: [10, 26], up: [12, 28], big: [12, 28, 30] },
+  breakdown: { big: [0, 4, 8, 12, 16, 20, 24, 28], far: [0, 8, 16, 24], side: [4, 20], sweep: [12, 28] },
+  build: { up: [0, 2, 8, 10], side: [4, 6], small: [8, 10, 12], short: [12, 13, 14], tiny: [13, 14, 15], flip: [13, 15] },
+  silence: { far: [0, 2, 4], up: [0, 2, 4, 6], big: [0, 2, 4, 6] },
+  drop: { side: [0, 8, 16, 24], short: [4, 5.5, 20, 21.5, 28, 29, 30], tiny: [5.5, 7, 21.5, 23, 29, 30, 31], flip: [5.5, 21.5, 29, 31], far: [12], up: [14] },
+  final: { up: [0, 12, 16, 28], side: [2, 18], sweep: [4, 6, 20, 22], long: [8, 24], far: [10, 26], big: [12, 14, 28, 30] },
+  outro: { big: [0, 16], far: [8], up: [4] },
+};
+for (const sg of SEG7) for (const [k, offs] of Object.entries(ST7[sg.k] || {})) for (const o of offs) {
+  if (!sg.ph.taps.includes(o)) throw new Error('no tap ' + sg.k + ' ' + o);
+  (STAGE7.styles[k] = STAGE7.styles[k] || []).push(sg.at + o);
+}
+// the gems: the last note of the first rest, the last of the long silence, the end of the drop's silent run
+STAGE7.gems = [SEG7[1].at + 30, SEG7[5].at + 6, SEG7[6].at + 31];
+
 // stages still in the making: shown locked in the menu
 const PLANNED = [];
-return { buildStage, DEFS: [null, STAGE1, STAGE2, STAGE3, STAGE4, STAGE5, STAGE6], PLANNED, STAGE1, STAGE2, STAGE3, STAGE4, STAGE5, STAGE6, NOTE5, CH5, RT5, PH5, SEG5, seg5,
-  SUB6, NOTE6, CH6, RT6, PH6, SEG6, END6, seg6, chordAtBeat6, angDiff, flightBeats, warpThrough, warpBack, WARP_GATE };
+return { buildStage, DEFS: [null, STAGE1, STAGE2, STAGE3, STAGE4, STAGE5, STAGE6, STAGE7], PLANNED, STAGE1, STAGE2, STAGE3, STAGE4, STAGE5, STAGE6, NOTE5, CH5, RT5, PH5, SEG5, seg5,
+  SUB6, NOTE6, CH6, RT6, PH6, SEG6, END6, seg6, chordAtBeat6, STAGE7, NOTE7, CH7, RT7, PH7, SEG7, END7, seg7, RESTS7, restAt7, chordAt7, angDiff, flightBeats, warpThrough, warpBack, WARP_GATE };
 })();
 
 /* ================= STAGE MODE: a designed level synced to music ================= */
@@ -3876,6 +3999,7 @@ function voiceNote(t, m, dur, v, b) {
   const bus = mus.voice || mus.bus;
   if (v === 'fm' || v === 'fmEcho' || v === 'fmLead') voice4(t, m, dur, v, b);
   else if (v === 'box6' || v === 'violin6' || v === 'rock6' || v === 'big6') voice6(t, m, dur, v, b);
+  else if (v === 'bell7' || v === 'big7') voice7(t, m, dur, v, b);
   else if (v === 'leadSoft' || v === 'leadEcho5' || v === 'lead5' || v === 'leadBig') voice5(t, m, dur, v === 'leadEcho5' ? 'leadEcho' : v, b);
   else if (v === 'tri' || v === 'triQuiet') {
     const quiet = v === 'triQuiet';
@@ -4928,6 +5052,164 @@ const SONG6 = {
   sections: SECTIONS6, sky: SKY_HUE6, planet: PLANET_HUE6, hint: HINT_STAGE,
 };
 
+/* ---- Stage 7 song: "사일런트" (Silent), G minor, 128 BPM ---- */
+const { NOTE7, CH7, RT7, PH7, SEG7, END7, seg7, RESTS7, restAt7, chordAt7 } = SBUILD;
+const MEL7 = (() => { const M = new Map(); for (const s of SEG7) for (const [o, n, d] of s.ph.mel) M.set(Math.round((s.at + o) * 4), { m: NOTE7(n), dur: d }); return M; })();
+function melody7() {
+  const M = new Map(), ch = SB.def.chart;
+  ch.forEach((b, j) => { const step = Math.round(b * 4), n = MEL7.get(step), gap = j < ch.length - 1 ? ch[j + 1] - b : 4; M.set(step, { m: n ? n.m : 67, dur: (n ? n.dur : Math.min(gap, 2)) * SBEAT }); });
+  return M;
+}
+function drumAt7(i) {
+  const o = { kick: 0, clap: 0, hat: 0, rim: 0, crash: 0, snare: 0, core: 0, open: 0, ride: 0 };
+  const b = i / 4, s = seg7(b), lb = b - s.at, k = s.k, pos = i % 16;
+  if (restAt7(b)) return o;
+  const back = RESTS7.some(([, z]) => z === b);   // the first step after a rest
+  if (k === 'intro') {
+    if (b >= 4 && pos % 4 === 2) o.hat = 0.02 + b * 0.0015;
+    if (b >= 8 && pos % 4 === 0) o.kick = 0.6;
+  } else if (k === 'pulse' || k === 'groove' || k === 'drop' || k === 'final') {
+    const big = k === 'drop' || k === 'final';
+    if (pos % 4 === 0) { o.kick = big ? 1 : 0.85; o.core = big ? 1 : 0; }
+    if (pos % 4 === 2) o.open = big ? 0.06 : 0.045;
+    if (k !== 'pulse' && (pos === 4 || pos === 12)) o.clap = big ? 0.32 : 0.26;
+    if (k !== 'pulse' || lb >= 16) o.hat = pos % 2 ? 0.022 : 0.012;
+    if ((k === 'groove' || big) && (pos === 3 || pos === 11 || pos === 14)) o.rim = 0.12;
+    if (big && pos % 4 === 0) o.ride = 0.02;
+    if (lb === 0 || back) o.crash = big ? 0.24 : 0.16;
+  } else if (k === 'breakdown') {
+    if (lb >= 16 && pos % 8 === 0) o.kick = 0.45;
+    if (pos % 4 === 2 && lb >= 8) o.hat = 0.012;
+    if (lb === 0) o.crash = 0.14;
+  } else if (k === 'build') {
+    if (pos % 4 === 0) o.kick = 0.8;
+    const dens = lb < 8 ? 4 : lb < 12 ? 2 : 1; if (i % dens === 0) o.snare = 0.05 + lb * 0.012;
+    if (pos % 4 === 2) o.open = 0.04;
+  } else if (k === 'outro') {
+    if (lb < 12 && pos % 4 === 0) o.kick = 0.75 - lb * 0.03;
+    if (lb < 12 && pos % 4 === 2) o.open = 0.035;
+    if (lb < 12 && pos % 2 === 1) o.hat = 0.012;
+    if (back) o.crash = 0.18;
+  }
+  return o;
+}
+
+/* instruments: a deep techno kick, a rolling bass, a dub chord stab with echo, an acid line, pads and the stage-5
+   piano and glockenspiel; the player plays a glassy FM bell that rings out into the rests */
+function vKick7(bus, t, v) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+  o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.47);
+  vNoise(bus, t, 0.008, 'highpass', 3000, v * 0.1, 0.7);
+}
+function vRim7(bus, t, v) { vTone(bus, t, 83, 0.04, 'square', v * 0.2, 2500, 0.001); vNoise(bus, t, 0.02, 'bandpass', 1800, v, 4); }
+function vBass7(bus, t, m, dur, v) {   // a short rolling bass note: saw through a low filter that blips open
+  const o = AC.createOscillator(), f = AC.createBiquadFilter(), g = AC.createGain();
+  o.type = 'sawtooth'; o.frequency.value = mtof(m);
+  f.type = 'lowpass'; f.Q.value = 3; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(180, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(f); f.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + 0.02);
+  vTone(bus, t, m - 12, dur, 'sine', v * 0.9, null, 0.005);
+}
+function vDub7(bus, t, ch, v, send) {   // a dub techno chord stab: filtered saws, sent into the echo
+  const f = AC.createBiquadFilter(), g = AC.createGain(); f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 1.4;
+  ch.forEach(m => { for (const det of [-0.1, 0.1]) { const o = AC.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m + 12 + det); o.connect(f); o.start(t); o.stop(t + 0.25); } });
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+  f.connect(g); g.connect(bus); if (send) g.connect(send);
+}
+function vAcid7(bus, t, m, dur, v, cut, acc) {   // a 303-style line: saw through a resonant filter that snaps shut
+  const o = AC.createOscillator(), f = AC.createBiquadFilter(), g = AC.createGain();
+  o.type = 'sawtooth'; o.frequency.value = mtof(m);
+  f.type = 'lowpass'; f.Q.value = 14; f.frequency.setValueAtTime(cut * (acc ? 2.2 : 1), t); f.frequency.exponentialRampToValueAtTime(Math.max(120, cut * 0.25), t + dur * 0.9);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v * (acc ? 1.4 : 1), t + 0.004); g.gain.setValueAtTime(v, t + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(f); f.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + 0.02);
+}
+function vPad7(bus, t, ch, dur, v, send) { ch.forEach(m => vStr5(bus, t, m + 12, dur, v, send)); }
+
+function voice7(t, m, dur, v, b) {
+  const bus = mus.voice || mus.bus, d = Math.min(1.4, dur), rest = restAt7(b);
+  vFM(bus, t, m, Math.max(0.5, d), rest ? 0.11 : 0.085, 3.5, 1.4, mus.send);   // a glass bell, into the echo
+  vTone(bus, t, m, d * 0.8, 'sine', rest ? 0.07 : 0.05, null, 0.003);
+  if (v === 'big7') vTone(bus, t, m + 12, d * 0.4, 'sine', 0.025, null, 0.003);
+}
+
+function playStep7(bus, i, t) {
+  const b = i / 4, end = SB.def.endBeat;
+  if (b >= end) return;
+  const s = seg7(b), k = s.k, lb = b - s.at, pos = i % 16, bar = Math.floor(lb / 4);
+  const { ch, root } = chordAt7(b), send = mus.send, r = mus.rate, beat = SBEAT / r;
+  // a rest is coming: a reverse swell that stops dead on the rest
+  for (const [a] of RESTS7) if (b === a - 1) vNoiseSwell(bus, t, beat, a === 128 ? 0.14 : 0.1, 600, 9000);
+  if (b === 112) vRiser(bus, t, 16 * beat - 0.05);
+  if (restAt7(b)) return;   // the band is silent; only the player's notes sound
+  const d = drumAt7(i), big = k === 'drop' || k === 'final';
+  if (d.kick) vKick7(bus, t, d.kick);
+  if (d.core) vCore(bus, t, 0.5);
+  if (d.clap) vSnare5(bus, t, d.clap, k === 'breakdown' ? send : null);
+  if (d.snare) vNoise(bus, t, 0.06, 'bandpass', 2000 + lb * 40, d.snare, 1.1);
+  if (d.hat) vNoise(bus, t, 0.025, 'highpass', 9500, d.hat);
+  if (d.open) vNoise(bus, t, 0.16, 'highpass', 7500, d.open);
+  if (d.rim) vRim7(bus, t, d.rim);
+  if (d.ride) vNoise(bus, t, 0.35, 'bandpass', 6400, d.ride, 4);
+  if (d.crash) vCrash(bus, t, d.crash);
+  if (RESTS7.some(([, z]) => z === b) && big) vImpact5(bus, t, 0.35);
+  if (b === 136) vImpact5(bus, t, 0.6);
+  // the tune between the taps
+  const mel = MEL7.get(i);
+  if (mel && !TAPS.has(i)) {
+    const dd = mel.dur * beat;
+    if (k === 'breakdown') vPiano5(bus, t, mel.m, dd, 0.05, send);
+    else if (k === 'intro' || k === 'outro') vGlock5(bus, t, mel.m, 0.04, send);
+    else vFM(bus, t, mel.m, Math.max(0.3, dd), 0.05, 3.5, 1.2, send);
+  }
+  // bass: offbeat in the pulse, rolling sixteenths in the groove and the drop
+  if (k === 'intro' && b >= 8 && pos % 4 === 2) vBass7(bus, t, root, beat * 0.4, 0.07);
+  if (k === 'pulse' && pos % 4 === 2) vBass7(bus, t, root, beat * 0.45, 0.085);
+  if ((k === 'groove' || big) && pos % 4 !== 0) vBass7(bus, t, root + (pos % 4 === 3 ? 12 : 0), beat * 0.22, big ? 0.085 : 0.075);
+  if (k === 'build' && pos % 2 === 0) vBass7(bus, t, root + (lb >= 8 && pos % 4 === 2 ? 12 : 0), beat * 0.2, 0.07);
+  if (k === 'outro' && lb < 12 && pos % 4 === 2) vBass7(bus, t, root, beat * 0.4, 0.07 - lb * 0.004);
+  // dub stabs with echo
+  if ((k === 'pulse' && lb >= 8) || k === 'groove' || big) { if (pos === 6 || pos === 14 || (big && pos === 10)) vDub7(bus, t, ch, big ? 0.03 : 0.024, send); }
+  // the acid line: the groove's second half and the drops, opening up bar by bar
+  if ((k === 'groove' && lb >= 16) || big) {
+    const pat = [0, 0, 12, 0, 3, 0, 12, 7, 0, 0, 10, 0, 3, 12, 0, 7], cut = 500 + (bar % 4) * 350 + (big ? 600 : 0);
+    if (pos % 4 !== 0 || pos === 8) vAcid7(bus, t, root + 12 + pat[pos], beat * 0.24, big ? 0.03 : 0.025, cut, pos === 6 || pos === 14);
+  }
+  // a little more colour: a plucked FM counterline on the off-beat eighths, a shaker, vocal chops in the drops,
+  // a pad under the second half of the pulse, strings that swell through the build
+  if ((k === 'groove' || big) && pos % 4 === 2) vFM(bus, t, [ch[2], ch[0] + 12, ch[1] + 12, ch[2] + 12][(i >> 2) % 4] + 12, 0.25, big ? 0.022 : 0.018, 2, 1.6, send);
+  if ((k === 'groove' || big) && pos % 2 === 1) vNoise(bus, t, 0.04, 'bandpass', 7800, 0.012, 2.5);
+  if (big && pos === 10 && bar % 2 === 1) vVox(bus, t, ch[1] + 12, 0.18, 0.06, 'a', send);
+  if (k === 'pulse' && lb >= 16 && pos === 0) vPad7(bus, t, ch, beat * 4.1, 0.008, send);
+  if (k === 'build' && pos === 0) ch.forEach(m => vStr5(bus, t, m + 24, beat * 4.1, 0.006 + lb * 0.0008, null));
+  // pads and piano
+  if (k === 'intro' && pos === 0) vPad7(bus, t, ch, beat * 4.1, 0.007 + b * 0.0005, send);
+  if (k === 'breakdown') {
+    if (pos === 0) vPad7(bus, t, ch, beat * 4.1, 0.014, send);
+    if (pos % 4 === 0) vPiano5(bus, t, [ch[0], ch[1], ch[2], ch[1]][(i >> 2) % 4] + 12, beat * 0.9, 0.018, send);
+    if (lb >= 16 && pos % 2 === 0) vGlock5(bus, t, [ch[0], ch[1], ch[2], ch[0] + 12][(i >> 1) % 4] + 24, 0.012, send);
+  }
+  if (k === 'build' && pos === 0) vPad7(bus, t, ch, beat * 4.1, 0.01 + lb * 0.001, send);
+  if (big && pos === 0 && bar % 2 === 0) vPad7(bus, t, ch, beat * 8, 0.008, send);
+  if (k === 'final' && pos === 0) vChoir5(bus, t, ch, beat * 3.9, 0.016, 'a', send);
+  if (big && pos % 2 === 0) vChip5(bus, t, [ch[0], ch[1], ch[2], ch[0] + 12][(i >> 1) % 4] + 24, 0.05, 0.006);
+  if (k === 'outro' && pos === 0 && lb < 12) vPad7(bus, t, ch, beat * 4.1, 0.012, send);
+  if (k === 'outro' && b === s.at + 16) { vPad7(bus, t, ch, beat * 8, 0.016, send); vTone(bus, t, root, beat * 8, 'sine', 0.13, null, 0.01); }
+}
+
+const SKY_HUE7 = [[0, 210], [16, 200], [48, 190], [80, 240], [112, 260], [128, 270], [136, 180], [168, 170], [200, 210], [END7, 215]];
+const PLANET_HUE7 = [[0, 205], [16, 195], [80, 235], [136, 175], [200, 205]];
+const H7 = { intro: [210, 205], pulse: [200, 195], groove: [190, 185], breakdown: [240, 235], build: [260, 250], silence: [270, 260], drop: [180, 175], final: [170, 168], outro: [210, 205] };
+const SECTIONS7 = SEG7.map(s => ({ at: s.at, name: { intro: T('도입'), pulse: T('펄스'), groove: T('그루브'), breakdown: T('브레이크다운'), build: T('빌드업'), silence: T('침묵'), drop: T('드롭'), final: T('마지막 드롭'), outro: T('아웃트로') }[s.k], hue: H7[s.k][0], ph: H7[s.k][1] }));
+const SONG7 = {
+  ver: 1, key: 7, drum: i => drumAt7(i), step: (bus, i, t) => playStep7(bus, i, t), melody: () => melody7(),
+  chordAt: bar => chordAt7(bar * 4).ch,
+  voice: b => { const k = seg7(b).k; return k === 'drop' || k === 'final' ? 'big7' : 'bell7'; },
+  bd: { aurora: [16, 48], dust: [80, 112], streak: [112, 128], drop: [136, 200], dawn: [200, 240] }, spin: 1, dropHue: 190, silent: true,
+  sections: SECTIONS7, sky: SKY_HUE7, planet: PLANET_HUE7, hint: HINT_STAGE,
+};
+
 const SONGS = [null, {
   key: 0, drum: i => drumAt1(i), step: (bus, i, t) => playStep1(bus, i, t), melody: () => melody1(), chordAt: bar => CHORD[chordAt(bar)],
   voice: b => b < 58 ? 'tri' : b < 74 ? 'triQuiet' : b < 88 ? 'leadEcho' : 'lead',
@@ -4953,7 +5235,7 @@ const SONGS = [null, {
   voice: b => { const s = seg5(b); return s.k === 'intro' ? 'leadSoft' : s.k === 'bridge' ? 'leadEcho5' : (s.pass === 2 && (s.k === 'chorus' || s.k === 'end2')) || s.k === 'final' || s.k === 'outro' ? 'leadBig' : 'lead5'; },
   bd: { aurora: [16, 48], dust: [176, 208], streak: [48, 64], drop: [64, 96], dawn: [248, 290] }, spin: 1, dropHue: 330, higher: true,
   sections: SECTIONS5, sky: SKY_HUE5, planet: PLANET_HUE5, hint: HINT_STAGE,
-}, SONG6];
+}, SONG6, SONG7];
 let SONG = SONGS[1];
 function useStage(n) {
   STAGE_N = n; SB = built(n); SBEAT = SB.beat; SUB = SB.def.sub || 4; STEP = SBEAT / SUB; SONG = SONGS[n];
@@ -5304,7 +5586,7 @@ function stageCapture(tgt, d, t) {
   s.combo = q <= 1 ? s.combo + 1 : 0;
   if (q === 0) {   // achievement counters: perfects, and perfect leaps out of reversals and swings
     achAdd('perfect'); const left = G.planets[s.k - 1];
-    if (left && left.revT) achAdd('rev'); if (left && left.swT) achAdd('swing'); if (left && left.warp && !left.warp.repeat) achAdd('warp'); if (left && left.warp && left.warp.repeat) achAdd('repeat'); if (left && left.trio) achAdd('trio');
+    if (left && left.revT) achAdd('rev'); if (left && left.swT) achAdd('swing'); if (left && left.warp && !left.warp.repeat) achAdd('warp'); if (left && left.warp && left.warp.repeat) achAdd('repeat'); if (left && left.trio) achAdd('trio'); if (left && left.rest) achAdd('rest');
     if ((s.pst || 0) + 1 > achC('pstMax')) ACHS.c.pstMax = (s.pst || 0) + 1;
   }
   // fever: a long run of perfects lifts the whole stage until the first non-perfect
@@ -6116,6 +6398,7 @@ function drawStageBackdrop() {
   if (SONG.prism) drawPrismBackdrop(b, beatEase, fr);
   if (SONG.higher) drawHigherBackdrop(b, beatEase, fr);
   if (SONG.waltz) drawWaltzBackdrop(b, beatEase, fr);
+  if (SONG.silent) drawSilentBackdrop(b, beatEase, fr);
   w = secWeight(b, BDR.dawn[0], BDR.dawn[1]);
   if (w > 0) {   // dawn along the horizon at the landing
     const g = ctx.createLinearGradient(0, VH, 0, VH * 0.35);
@@ -6447,6 +6730,36 @@ function drawWaltzBackdrop(b, beatEase, fr) {
   }
   ctx.restore();
 }
+// Stage 7's own sky: thin sound rings leave the middle of the screen on every kick and an equaliser breathes along
+// the bottom; in a rest the sound stops dead (the last ring hangs, frozen), the screen dims and a whole rest hangs
+// from its line at the top. A beat before a rest the rings start to fade, so it can be felt coming.
+function drawSilentBackdrop(b, beatEase, fr) {
+  const s = G.stage, kick = s.kick, tm = G.time, lite = gfx().bd < 2, u = Math.min(VW, VH);
+  const R7 = SB.def.rests || [], cur = R7.find(([a, z]) => b >= a && b < z), next = R7.find(([a]) => a > b && a - b <= 1);
+  const inR = cur ? clamp(Math.min((b - cur[0]) / 0.25, (cur[1] - b) / 0.25), 0, 1) : 0, warn = next ? 1 - (next[0] - b) : 0;
+  ctx.save();
+  if (!cur) {   // rings on the beat
+    const n = lite ? 3 : 5;
+    for (let k = 0; k < n; k++) {
+      const ph = (fr + k) / n, rr = u * (0.08 + ph * 0.7);
+      ctx.strokeStyle = `rgba(220,230,255,${(0.1 + 0.18 * kick) * (1 - ph) * (1 - warn * 0.8)})`; ctx.lineWidth = 1 + 2 * (1 - ph);
+      ctx.beginPath(); ctx.arc(VW / 2, VH * 0.42, rr, 0, TAU); ctx.stroke();
+    }
+    const nb = 28, w = VW / nb;
+    for (let i = 0; i < nb; i++) {
+      const h = VH * (0.015 + 0.06 * kick * (0.5 + 0.5 * Math.sin(i * 2.1 + b * 3.1)) + 0.01 * Math.sin(i + tm * 2)) * (1 - warn * 0.7);
+      ctx.fillStyle = `rgba(210,222,255,${0.12 + 0.12 * kick})`; ctx.fillRect(i * w + 1.5, VH - h, w - 3, h);
+    }
+  } else {      // the rest: dim, one frozen ring, the whole rest
+    ctx.fillStyle = `rgba(6,8,20,${0.38 * inR})`; ctx.fillRect(0, 0, VW, VH);
+    ctx.strokeStyle = `rgba(220,230,255,${0.12 * inR})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(VW / 2, VH * 0.42, u * 0.3, 0, TAU); ctx.stroke();
+    const y = VH * 0.17, lw = u * 0.2, rw = u * 0.075, rh = u * 0.03;
+    ctx.fillStyle = `rgba(240,244,255,${0.55 * inR})`; ctx.fillRect(VW / 2 - lw / 2, y, lw, 1.5); ctx.fillRect(VW / 2 - rw / 2, y + 1.5, rw, rh);
+    // how long the rest is, as dots under it like a written score; they do not tick, the counting is yours
+    for (let k = 0; k < Math.round(cur[1] - cur[0]); k++) { ctx.fillStyle = `rgba(240,244,255,${0.3 * inR})`; ctx.beginPath(); ctx.arc(VW / 2 + (k - (cur[1] - cur[0] - 1) / 2) * u * 0.03, y + rh + u * 0.04, u * 0.006, 0, TAU); ctx.fill(); }
+  }
+  ctx.restore();
+}
 // The triple stars in the world: the three planets of every triplet are tied by a glowing triangle and a slowly
 // turning ring round them; the one being played lights up.
 function drawTrios() {
@@ -6531,8 +6844,10 @@ function drawPrismBackdrop(b, beatEase, fr) {
   }
 }
 const gemPos = q => { const a = q.thRel, d = q.rho + 26; return { x: q.x + Math.cos(a) * d, y: q.y + Math.sin(a) * d }; };
+// a rest (stage 7): the band is silent and the guides go dark
+const inRestB = b => !!SB.def.rests && SB.def.rests.some(([a, z]) => b >= a && b < z);
 function drawStageGuides() {
-  const s = G.stage, P = G.player, t = songTime(), ch = SB.def.chart;
+  const s = G.stage, P = G.player, t = songTime(), ch = SB.def.chart, quiet = inRestB(t / SBEAT);
   if (!s.cleared) drawWarpGates();
   if (STG && STG.practice) for (const cb of PRACTICE_CPS) {
     const p = G.planets[ch.indexOf(cb)]; if (!p) continue;
@@ -6634,7 +6949,7 @@ function drawStageGuides() {
   }
   // the next two planets, previewed faint and fainter: the stretch of orbit you will ride (pink where it runs
   // backward before a reversal), the count-in dots, the release arrow and the flight to the planet after
-  if (!s.cleared && SET.arrows) {
+  if (!s.cleared && SET.arrows && !quiet) {
     let shown = 0; const ahead = inSecondPass(t) ? 1 : 2;   // the second time round, only the next planet is shown
     for (let i = s.k + 1; i < G.planets.length && shown < ahead; i++) {
       const q = G.planets[i]; if (q.goal) break;
@@ -6690,13 +7005,13 @@ function drawStageGuides() {
     }
   }
   // fuse: the stretch of orbit still to travel before the release, burning down toward the gate
-  if (lead > 0 && lead < 4 && !(p.revT && t < p.revT) && !(p.swT && t < p.swT)) {
+  if (lead > 0 && lead < 4 && !quiet && !(p.revT && t < p.revT) && !(p.swT && t < p.swT)) {
     const a0 = P.a, a1 = designAngle(p, p.tRel);
     ctx.strokeStyle = `rgba(127,227,255,${0.18 + 0.5 * near})`; ctx.lineWidth = 3 + 3 * near; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.arc(p.x, p.y, p.rho, a0, a1, p.dir < 0); ctx.stroke(); ctx.lineCap = 'butt';
   }
   // count-in dots every half beat along the orbit
-  for (let j = 1; j <= 8; j++) {
+  for (let j = 1; j <= 8 && !quiet; j++) {
     const tj = p.tRel - j * half; if (tj <= t || (p.revT && tj < p.revT) || (p.swT && tj < p.swT)) break;
     const aj = designAngle(p, tj), on = j % 2 === 0;
     const jx = p.x + Math.cos(aj) * p.rho, jy = p.y + Math.sin(aj) * p.rho;
@@ -7258,6 +7573,8 @@ const PALETTE = {
     spots: [{ lat: -0.25, lon: 0.6, r: 0.3, spin: 0.4, col: 'rgba(255,220,160,0.35)' }, { lat: 0.3, lon: 2.9, r: 0.27, spin: 0.4, col: 'rgba(120,60,170,0.4)' }] },
   waltz: { light: '#fffaf0', base: '#f0a878', dark: '#4a2350', atmo: 'rgba(255,215,170,0.45)', rim: 'rgba(255,245,220,0.7)', ring: '255,226,170', comet: '255,226,170',
     spots: [{ lat: -0.2, lon: 0.5, r: 0.3, spin: 0.4, col: 'rgba(255,240,200,0.35)' }, { lat: 0.3, lon: 2.8, r: 0.27, spin: 0.4, col: 'rgba(200,90,130,0.38)' }] },
+  silent: { light: '#f4f7ff', base: '#6f80b0', dark: '#121630', atmo: 'rgba(190,205,240,0.4)', rim: 'rgba(240,245,255,0.7)', ring: '220,228,250', comet: '230,236,255',
+    spots: [{ lat: -0.2, lon: 0.6, r: 0.3, spin: 0.3, col: 'rgba(220,230,255,0.3)' }, { lat: 0.3, lon: 3, r: 0.27, spin: 0.3, col: 'rgba(30,36,80,0.45)' }] },
   prism: { light: '#f2fdff', base: '#5fc6dc', dark: '#16305a', atmo: 'rgba(170,240,255,0.45)', rim: 'rgba(255,235,250,0.7)', ring: '255,200,240', comet: '200,250,255',
     spots: [{ lat: -0.2, lon: 0.8, r: 0.3, spin: 0.4, col: 'rgba(255,190,235,0.35)' }, { lat: 0.28, lon: 3, r: 0.26, spin: 0.4, col: 'rgba(40,90,170,0.4)' }] },
   endless: { light: '#f0f3ff', base: '#6c82f0', dark: '#141a58', atmo: 'rgba(170,185,255,0.45)', rim: 'rgba(235,240,255,0.7)', ring: '180,210,255', comet: '255,210,150',
@@ -7362,6 +7679,7 @@ const ISLAND = {
   higher: { top: '#ffd3e6', left: '#e59bbf', right: '#b86f97', under: [320, 30, 30] },
   prism: { top: '#c3f1f6', left: '#7cc3d3', right: '#5294ab', under: [205, 28, 30] },
   waltz: { top: '#ffe6c8', left: '#e8b48c', right: '#bf8662', under: [22, 34, 32] },
+  silent: { top: '#c9d3ea', left: '#8592b8', right: '#5c6890', under: [228, 22, 26] },
   endless: { top: '#b8ccff', left: '#7d93df', right: '#5466b4', under: [228, 30, 30] },
 };
 // one floating island per world, each with its own shape and props
@@ -7424,6 +7742,20 @@ function drawWorld(x, cx, cy, size, W, t, dim) {
       x.fillStyle = `rgba(255,236,190,${1 - ph})`; x.beginPath(); x.ellipse(nx, ny, size * 0.022, size * 0.016, -0.35, 0, TAU); x.fill();
       x.strokeStyle = `rgba(255,236,190,${1 - ph})`; x.lineWidth = 1.4; x.beginPath(); x.moveTo(nx + size * 0.02, ny); x.lineTo(nx + size * 0.02, ny - size * 0.07); x.stroke();
     }
+  } else if (W.art === 'silent') {
+    // a square slab with a dark monolith; sound rings spread from it, then everything holds still for a while (a rest)
+    poly(x, [[cx - a, ty + d], [cx, ty + a * 0.5 + d], [cx, ty + a * 0.5 + d + size * 0.22]], `hsl(${C.under[0]},${C.under[1]}%,${C.under[2] + 8}%)`);
+    poly(x, [[cx + a, ty + d], [cx, ty + a * 0.5 + d], [cx, ty + a * 0.5 + d + size * 0.22]], `hsl(${C.under[0]},${C.under[1]}%,${C.under[2]}%)`);
+    isoBlock(x, cx, ty, a, d, C);
+    const cyc = t % 4, ph = Math.min(1, cyc / 2.4), still = cyc > 2.4;   // rings run for 2.4 s, then a rest
+    for (let i = 0; i < 3; i++) {
+      const u = (ph + i / 3) % 1; if (still && u > ph) continue;
+      x.strokeStyle = `rgba(235,240,255,${(still ? 0.25 : 0.55) * (1 - u)})`; x.lineWidth = 1.6;
+      x.beginPath(); x.ellipse(cx, ty + a * 0.02, a * (0.2 + u * 0.75), a * (0.1 + u * 0.37), 0, 0, TAU); x.stroke();
+    }
+    isoBlock(x, cx + a * 0.05, ty - size * 0.02, a * 0.13, size * 0.24, { top: '#3b4266', left: '#22273f', right: '#151a2e' });
+    x.fillStyle = 'rgba(240,244,255,0.9)'; x.fillRect(cx + a * 0.05 - size * 0.035, ty - size * 0.2, size * 0.07, size * 0.03);   // a whole rest, hanging from its line
+    x.fillRect(cx + a * 0.05 - size * 0.05, ty - size * 0.205, size * 0.1, size * 0.006);
   } else if (W.art === 'waltz') {
     // a round music box: a drum with a gold rim, a turning disc on top with three little stars waltzing round each
     // other (the triple star), a wind-up key on the side and notes drifting off
@@ -7544,7 +7876,7 @@ const M3 = (() => {
   const texCache = {};
   function planetTex(art) {
     if (texCache[art]) return texCache[art];
-    const P = { waltz: ['#ffdcb0', '#e8936c', '#5a2c5e', '#fff1c9', '#ff9fb8'], higher: ['#ffb3d4', '#d8629f', '#43205f', '#ffe1a6', '#a98af5'], prism: ['#8fe6f2', '#3d9cc4', '#1a3270', '#ffb2e6', '#fff1a8'], dawn: ['#6fa6f5', '#2f62cf', '#152a7a', '#62d4c8', '#ffcf8a'], twin: ['#d08ef0', '#8f43c4', '#3e1477', '#ff9fdc', '#a98af5'], endless: ['#8798f5', '#4a5ee0', '#1c2694', '#8fb0ff', '#ffc98f'] }[art];
+    const P = { silent: ['#a9b6d8', '#5d6c9c', '#141a3a', '#e8eeff', '#3c4880'], waltz: ['#ffdcb0', '#e8936c', '#5a2c5e', '#fff1c9', '#ff9fb8'], higher: ['#ffb3d4', '#d8629f', '#43205f', '#ffe1a6', '#a98af5'], prism: ['#8fe6f2', '#3d9cc4', '#1a3270', '#ffb2e6', '#fff1a8'], dawn: ['#6fa6f5', '#2f62cf', '#152a7a', '#62d4c8', '#ffcf8a'], twin: ['#d08ef0', '#8f43c4', '#3e1477', '#ff9fdc', '#a98af5'], endless: ['#8798f5', '#4a5ee0', '#1c2694', '#8fb0ff', '#ffc98f'] }[art];
     const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d');
     const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, P[0]); g.addColorStop(0.5, P[1]); g.addColorStop(1, P[2]);
     x.fillStyle = g; x.fillRect(0, 0, 512, 256);
@@ -7624,11 +7956,11 @@ const M3 = (() => {
     grp.add(body);
     const clouds = new T.Mesh(new T.SphereGeometry(R * 1.025, 48, 32), new T.MeshStandardMaterial({ map: cloudTex(), transparent: true, opacity: 0.45, depthWrite: false, roughness: 1 }));
     grp.add(clouds);
-    const atmo = new T.Mesh(new T.SphereGeometry(R * 1.16, 48, 32), fresnel({ dawn: 0x9fd6ff, twin: 0xf0b4ff, endless: 0xaab8ff, prism: 0xb4f4ff, higher: 0xffc2e0, waltz: 0xffd9b0 }[art]));
+    const atmo = new T.Mesh(new T.SphereGeometry(R * 1.16, 48, 32), fresnel({ dawn: 0x9fd6ff, twin: 0xf0b4ff, endless: 0xaab8ff, prism: 0xb4f4ff, higher: 0xffc2e0, waltz: 0xffd9b0, silent: 0xc8d4f4 }[art]));
     grp.add(atmo);
     const tilt = new T.Group(); tilt.rotation.set(-1.15, 0, -0.38); grp.add(tilt);
     if (art !== 'twin') {
-      const ringCol = { dawn: '255,222,160', endless: '180,210,255', higher: '255,214,150', waltz: '255,226,170' }[art];
+      const ringCol = { dawn: '255,222,160', endless: '180,210,255', higher: '255,214,150', waltz: '255,226,170', silent: '220,228,250' }[art];
       // the prism world wears a rainbow ring
       const stops = art === 'prism' ? [[0, 'rgba(255,120,150,0)'], [0.1, 'rgba(255,130,160,0.6)'], [0.28, 'rgba(255,210,120,0.7)'], [0.45, 'rgba(150,255,170,0.6)'], [0.62, 'rgba(120,220,255,0.75)'], [0.8, 'rgba(180,150,255,0.6)'], [1, 'rgba(180,150,255,0)']]
         : [[0, `rgba(${ringCol},0)`], [0.08, `rgba(${ringCol},0.55)`], [0.3, `rgba(${ringCol},0.8)`], [0.42, `rgba(${ringCol},0.15)`], [0.5, `rgba(${ringCol},0.6)`], [0.8, `rgba(${ringCol},0.35)`], [1, `rgba(${ringCol},0)`]];
@@ -7646,7 +7978,7 @@ const M3 = (() => {
       tilt.add(path);
       comets.push({ A, speed, phase, head, core, trail });
     };
-    addComet(R * 2.45, 0.9, 0, { dawn: 0xffc878, twin: 0xf0b4ff, endless: 0xffd296, prism: 0xc8faff, higher: 0xffd6a0, waltz: 0xffe0a8 }[art]);
+    addComet(R * 2.45, 0.9, 0, { dawn: 0xffc878, twin: 0xf0b4ff, endless: 0xffd296, prism: 0xc8faff, higher: 0xffd6a0, waltz: 0xffe0a8, silent: 0xe0e8ff }[art]);
     if (art === 'twin') addComet(R * 2.45, -0.9, 2, 0xa0dcff);
     if (art === 'endless') addComet(R * 1.9, 1.25, 3, 0xc8aaff);
     grp.userData = { body, clouds, comets };
@@ -7706,6 +8038,15 @@ const M3 = (() => {
       const base = new T.Mesh(new T.CylinderGeometry(0.98, 0.98, 0.22, 10), mat('#e7a3c6', L)); base.position.y = -0.2; top.add(base);
       const cone = underCone(0.98, 1.0, 10, '#7a3f6a', L); cone.position.y = -0.76; top.add(cone);
       for (let i = 0; i < 3; i++) { const nt = new T.Mesh(new T.SphereGeometry(0.07, 12, 8), new T.MeshBasicMaterial({ color: 0xffe3b0, transparent: true })); nt.scale.set(1.3, 0.9, 0.9); top.add(nt); lights.push({ note: nt, i }); }
+    } else if (W.art === 'silent') {
+      // a slate slab and a dark monolith with a whole rest on it; rings of sound spread out, then stop for a rest
+      const slab = new T.Mesh(new T.BoxGeometry(1.7, 0.3, 1.7), [mat('#7f8cb4', L), mat('#7f8cb4', L), mat('#c9d3ea', L), mat('#4c5780', L), mat('#8592b8', L), mat('#5c6890', L)]);
+      top.add(slab);
+      const cone = underCone(1.2, 1.1, 4, '#3a4266', L, Math.PI / 4); cone.position.y = -0.7; top.add(cone);
+      const mono = new T.Mesh(new T.BoxGeometry(0.34, 0.9, 0.14), mat('#262c48', L, { roughness: 0.25, metalness: 0.3 })); mono.position.set(0.1, 0.6, 0); top.add(mono);
+      const rest = new T.Mesh(new T.BoxGeometry(0.16, 0.05, 0.02), new T.MeshBasicMaterial({ color: 0xf0f4ff })); rest.position.set(0.1, 0.82, 0.08); top.add(rest);
+      const line = new T.Mesh(new T.BoxGeometry(0.26, 0.012, 0.02), new T.MeshBasicMaterial({ color: 0xf0f4ff })); line.position.set(0.1, 0.85, 0.08); top.add(line);
+      for (let i = 0; i < 3; i++) { const r = new T.Mesh(new T.TorusGeometry(1, 0.012, 6, 48), new T.MeshBasicMaterial({ color: 0xeef2ff, transparent: true })); r.rotation.x = Math.PI / 2; r.position.y = 0.17; top.add(r); lights.push({ wave: r, i }); }
     } else if (W.art === 'waltz') {
       // a music box: a drum with a gold rim, a turning disc with a triple star waltzing on it, a wind-up key, notes
       const drum = new T.Mesh(new T.CylinderGeometry(0.98, 0.98, 0.3, 48), mat('#f2c79e', L)); top.add(drum);
@@ -7763,6 +8104,7 @@ const M3 = (() => {
       else if (l.note) { const ph = (t * 0.45 + l.i / 3) % 1, a = 2.0 + l.i * 0.4; l.note.position.set(0.64 + Math.sin(ph * 6 + l.i) * 0.08, 0.62 + ph * 0.8, 0.05); l.note.material.opacity = 1 - ph; }
       else if (l.prism) l.prism.rotation.z = Math.sin(t * 0.6) * 0.15;
       else if (l.disc) l.disc.rotation.y = -t * 0.8;
+      else if (l.wave) { const cyc = t % 4, ph = Math.min(1, cyc / 2.4), still = cyc > 2.4, u = (ph + l.i / 3) % 1; const on = !(still && u > ph); l.wave.scale.setScalar(0.15 + u * 0.75); l.wave.material.opacity = on ? (still ? 0.25 : 0.6) * (1 - u) : 0; }
       else if (l.trio) { const a = t * 1.4 + l.i * TAU / 3; l.trio.position.set(Math.cos(a) * 0.34, 0.36 + Math.sin(t * 2.8 + l.i * 2.1) * 0.05, Math.sin(a) * 0.34); }
       else if (l.key) l.key.rotation.x = t * 1.2;
       else if (l.note6) { const ph = (t * 0.45 + l.i / 3) % 1; l.note6.position.set(-0.7 + Math.sin(ph * 6 + l.i) * 0.08, 0.3 + ph * 0.9, 0.2); l.note6.material.opacity = 1 - ph; }
