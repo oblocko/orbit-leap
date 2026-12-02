@@ -7328,6 +7328,28 @@ function drawSilentBackdrop(b, beatEase, fr) {
 // The Ultimate Challenge's sky: a total eclipse with a burning corona that beats with the kick, red light falling,
 // embers rising, lightning at each drop; in the rests the dark and the whole rest; in the final (a semitone up) the
 // eclipse passes and the corona becomes a golden sun.
+// The corona texture: hundreds of faint warm blobs scattered round a ring, denser and farther out along one tilted axis
+// (the streamers of a real eclipse), drawn once per size into an offscreen canvas.
+const CORONA = {};
+function coronaTex(R) {
+  const key = Math.round(R) + '@' + (DPR || 1); if (CORONA[key]) return CORONA[key];
+  const d = DPR || 1, S = Math.ceil(R * 7), c = document.createElement('canvas'); c.width = c.height = Math.ceil(S * d);
+  const x = c.getContext('2d'); x.scale(d, d); x.globalCompositeOperation = 'lighter';
+  let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const base = x.createRadialGradient(S / 2, S / 2, R * 0.95, S / 2, S / 2, R * 2.3);
+  base.addColorStop(0, 'rgba(255,236,200,0.7)'); base.addColorStop(0.2, 'rgba(255,190,130,0.3)'); base.addColorStop(1, 'rgba(255,140,80,0)');
+  x.fillStyle = base; x.beginPath(); x.arc(S / 2, S / 2, R * 2.3, 0, TAU); x.fill();
+  const axis = 0.35;
+  for (let i = 0; i < 260; i++) {
+    const wing = rnd() < 0.45, a = wing ? axis + (rnd() < 0.5 ? 0 : Math.PI) + (rnd() - 0.5) * 0.7 : rnd() * TAU;
+    const far = Math.pow(rnd(), 2) * (wing ? 2.3 : 0.9), dist = R * (1.0 + far), br = R * (0.12 + rnd() * 0.3) * (1 + far * 0.6);
+    const px = S / 2 + Math.cos(a) * dist, py = S / 2 + Math.sin(a) * dist, al = (0.035 + rnd() * 0.06) * (1 - far / 3.4);
+    x.save(); x.translate(px, py); x.rotate(a); x.scale(1 + far * 0.8, 1);   // stretched outward, so the far ones smear into streamers
+    const g = x.createRadialGradient(0, 0, 0, 0, 0, br); g.addColorStop(0, `rgba(255,${200 + (i % 4) * 12},${150 + (i % 5) * 15},${al})`); g.addColorStop(1, 'rgba(255,170,110,0)');
+    x.fillStyle = g; x.beginPath(); x.arc(0, 0, br, 0, TAU); x.fill(); x.restore();
+  }
+  return (CORONA[key] = c);
+}
 function drawUltimateBackdrop(b, beatEase, fr) {
   const s = G.stage, kick = s.kick, tm = G.time, lite = gfx().bd < 2, u = Math.min(VW, VH), sg = segU(b), k = sg.k;
   // the final: the moon slides slowly off the sun (about nine seconds), so the light comes back as a growing crescent
@@ -7351,19 +7373,15 @@ function drawUltimateBackdrop(b, beatEase, fr) {
   if (haze > 0) { const g = ctx.createLinearGradient(0, VH, 0, VH * 0.35); g.addColorStop(0, hsl(25 + fin * 20, 100, 60, 0.16 * haze * (1 + kick * 0.5))); g.addColorStop(1, hsl(25, 100, 60, 0)); ctx.fillStyle = g; ctx.fillRect(0, VH * 0.35, VW, VH * 0.65); }
   // the corona: a wide glow, curved streamers, prominences at the rim, the red chromosphere
   const pulse = 1 + 0.22 * kick + 0.04 * Math.sin(tm * 2), tot = 1 - Math.min(1, fin * 3);   // tot: how total the eclipse still is (the corona shows only then)
-  const cg = ctx.createRadialGradient(cx, cy, R * 0.9, cx, cy, R * 3.2 * pulse);
-  cg.addColorStop(0, hsl(18 + fin * 28, 100, 72 + fin * 15, (0.7 + 0.2 * kick) * (0.35 + 0.65 * tot))); cg.addColorStop(0.25, hsl(8 + fin * 32, 100, 55, 0.3)); cg.addColorStop(1, hsl(0, 100, 50, 0));
-  ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(cx, cy, R * 3.2 * pulse, 0, TAU); ctx.fill();
-  for (let i = 0; i < 6; i++) {   // a few soft wisps of corona, curling unevenly (never straight rays)
-    const a = i * 1.13 + 0.4 + Math.sin(tm * 0.12 + i) * 0.15, L = R * (1.6 + 0.5 * Math.sin(i * 3.1 + tm * 0.3)) * pulse, curl = 0.6 + 0.2 * Math.sin(tm * 0.25 + i);
-    const x0 = cx + Math.cos(a) * R, y0 = cy + Math.sin(a) * R, x1 = cx + Math.cos(a + curl) * L, y1 = cy + Math.sin(a + curl) * L;
-    const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, hsl(25 + fin * 25, 100, 75, (0.22 + 0.15 * kick) * tot)); g.addColorStop(1, hsl(15, 100, 60, 0));
-    ctx.strokeStyle = g; ctx.lineWidth = R * 0.22; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(cx + Math.cos(a + curl * 0.3) * L * 0.9, cy + Math.sin(a + curl * 0.3) * L * 0.9, x1, y1); ctx.stroke(); ctx.lineCap = 'butt';
-  }
-  for (let i = 0; i < 4; i++) {   // prominences: looping arcs of fire at the rim
-    const a = i * 1.7 + tm * 0.05, h = R * (0.18 + 0.1 * Math.sin(tm * 0.7 + i)), px = cx + Math.cos(a) * R, py = cy + Math.sin(a) * R;
-    ctx.strokeStyle = hsl(8 + fin * 30, 100, 62, 0.75 * tot); ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(px + Math.cos(a) * h * 0.5, py + Math.sin(a) * h * 0.5, h, a + Math.PI * 0.9, a + Math.PI * 2.1); ctx.stroke();
+  // the corona: a soft, cloud-like glow drawn once (many faint blobs, longer along one axis like a real eclipse's
+  // streamers) and turned slowly, breathing with the kick; only a few small prominences at the rim
+  { const tex = coronaTex(R), S2 = tex.width / (DPR || 1);
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(tm * 0.015); ctx.scale(pulse, pulse);
+    ctx.globalAlpha = 0.35 + 0.65 * tot; ctx.drawImage(tex, -S2 / 2, -S2 / 2, S2, S2); ctx.restore(); ctx.globalAlpha = 1; }
+  for (let i = 0; i < 3; i++) {
+    const a = i * 2.1 + 0.6 + tm * 0.04, h = R * (0.08 + 0.05 * Math.sin(tm * 0.7 + i * 2)), px = cx + Math.cos(a) * R, py = cy + Math.sin(a) * R;
+    ctx.strokeStyle = hsl(4, 100, 62, 0.55 * tot); ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(px + Math.cos(a) * h * 0.5, py + Math.sin(a) * h * 0.5, h, a + Math.PI * 0.9, a + Math.PI * 2.1); ctx.stroke(); ctx.lineCap = 'butt';
   }
   // shockwaves from the eclipse on the kicks of the drops
   if (drop) for (let q = 0; q < 3; q++) { const ph = (fr + q) / 3, rr = R * (1.2 + ph * 5); ctx.strokeStyle = hsl(20 + fin * 25, 100, 70, (0.2 + 0.25 * kick) * (1 - ph)); ctx.lineWidth = 3 * (1 - ph) + 0.5; ctx.beginPath(); ctx.arc(cx, cy, rr, 0, TAU); ctx.stroke(); }
