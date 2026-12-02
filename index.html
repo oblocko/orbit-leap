@@ -5800,7 +5800,7 @@ const SKY_HUE8 = [[0, 30], [32, 28], [160, 20], [224, 15], [256, 35], [END8, 30]
 const PLANET_HUE8 = [[0, 35], [32, 28], [96, -15], [128, 30], [160, 20], [224, 5], [256, 35]];   // brass, amber and wine, never green
 const SECTIONS8 = SEG8.map(s => ({ at: s.at, name: { intro: T('인트로'), a1: T('테마'), a2: T('테마'), b: T('브리지'), a3: T('테마'), trade: T('주고받기'), shout: T('샤우트 코러스'), a4: T('테마'), tag: T('엔딩') }[s.k], hue: 30, ph: 30 }));
 const SONG8 = {
-  ver: 1, key: 10, drum: i => drumAt8(i), step: (bus, i, t) => playStep8(gain8(bus), i, t), melody: () => melody8(),
+  ver: 3, key: 10, drum: i => drumAt8(i), step: (bus, i, t) => playStep8(gain8(bus), i, t), melody: () => melody8(),
   chordAt: bar => chordAt8(bar * 4).voicing,
   voice: b => { const k = seg8(b).k; return k === 'shout' || k === 'a4' || k === 'tag' ? 'mute8big' : 'mute8'; },
   bd: { aurora: [0, 32], dust: [96, 128], streak: [160, 224], drop: [224, 256], dawn: [END8 - 16, END8 + 20] }, spin: 1, dropHue: 30, jazz: true, kit: { giant: false, galaxy: false, aurora: false, streak: false, shafts: false },
@@ -6169,7 +6169,9 @@ function musicStop(restoreDrone) {
    still synthesises live. A song's `ver` changes when its music changes, so an old download is made again. */
 const PACK = { sr: 32000, from: 4, st: {} };   // st[n]: { state: 'none' | 'loading' | 'ready', p: 0..1, buf }
 const needsPack = n => n >= PACK.from && !!SONGS[n];
-const packKey = n => `s${n}v${SONGS[n].ver || 1}`;
+// saved songs are keyed by stage number and version; the Ultimate Challenge keeps its own key because its number moves
+// whenever a stage is added (it was stage 8 before Swing: Swing starts at version 3 so it never loads those old saves)
+const packKey = n => isU(n) ? `sUv${SONGS[n].ver || 1}` : `s${n}v${SONGS[n].ver || 1}`;
 const packDB = () => new Promise((ok, no) => { try { const r = indexedDB.open('orbit-songs', 1); r.onupgradeneeded = () => r.result.createObjectStore('songs'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } });
 async function packGet(key) { const db = await packDB(); return new Promise(ok => { const q = db.transaction('songs').objectStore('songs').get(key); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); }); }
 async function packPut(key, val) { const db = await packDB(); return new Promise(ok => { const tx = db.transaction('songs', 'readwrite'); tx.objectStore('songs').put(val, key); tx.oncomplete = () => ok(true); tx.onerror = () => ok(false); }); }
