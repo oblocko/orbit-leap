@@ -8128,16 +8128,19 @@ function drawStageGuides() {
       ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(-4, -5); ctx.lineTo(-1, 0); ctx.lineTo(-4, 5); ctx.closePath(); ctx.fill(); ctx.restore();
     }
   }
-  // fuse: the stretch of orbit still to travel before the release, burning down toward the gate
-  if (lead > 0 && lead < 4 && !quiet && !(p.revT && t < p.revT) && !(p.swT && t < p.swT)) {
+  // fuse: the stretch of orbit still to travel before the release, burning down toward the gate. Four beats, or the
+  // whole last turn on a planet that spins fast (a long wait of several turns, as at the start of Swing)
+  const turnLeft = Math.abs(designAngle(p, p.tRel) - P.a);
+  if (lead > 0 && (lead < 4 || turnLeft < TAU - 0.05) && !quiet && !(p.revT && t < p.revT) && !(p.swT && t < p.swT)) {
     const a0 = P.a, a1 = designAngle(p, p.tRel);
     ctx.strokeStyle = `rgba(127,227,255,${0.18 + 0.5 * near})`; ctx.lineWidth = 3 + 3 * near; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.arc(p.x, p.y, p.rho, a0, a1, p.dir < 0); ctx.stroke(); ctx.lineCap = 'butt';
   }
-  // count-in dots every half beat along the orbit
-  for (let j = 1; j <= 8 && !quiet; j++) {
+  // count-in dots every half beat along the orbit: four beats, or the whole last turn on a fast planet
+  for (let j = 1; j <= 24 && !quiet; j++) {
     const tj = p.tRel - j * half; if (tj <= t || (p.revT && tj < p.revT) || (p.swT && tj < p.swT)) break;
     const aj = designAngle(p, tj), on = j % 2 === 0;
+    if (j > 8 && Math.abs(designAngle(p, p.tRel) - aj) > TAU - 0.15) break;
     const jx = p.x + Math.cos(aj) * p.rho, jy = p.y + Math.sin(aj) * p.rho;
     ctx.fillStyle = on ? `rgba(238,240,255,${0.55 + 0.35 * s.bump})` : 'rgba(238,240,255,0.35)';
     ctx.beginPath(); ctx.arc(jx, jy, on ? 4.2 : 2.8, 0, TAU); ctx.fill();
