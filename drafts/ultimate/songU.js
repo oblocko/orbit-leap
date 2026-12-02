@@ -177,6 +177,7 @@ function drumAtU(i) {
   } else if (k === 'drop2') {
     if (lb < 28) {
       if (ib === 0 || ib === 24) { o.kick = 1; o.core = 1; } if (ib === 12) o.clap = 0.3; if (ib === 33) o.clap = 0.22; if (ib % 6 === 3) o.hat = 0.02; if (ib === 18) o.rim = 0.12;
+      if (ib === 36) o.blink = 1;   // the cut at the end of each 7/8 bar: the screen blinks with it
     } else if (lb < 60) {
       if (ib === 0 || ib === 18 || ib === 30) { o.kick = 1; o.core = 1; } if (ib === 12 || ib === 36) o.clap = 0.32; if (f % 3 === 0) o.hat = f % 6 ? 0.012 : 0.022; if (ib % 16 === 0) o.tom = 2 + (ib / 16) % 3;
     } else {   // half-time: kick on 1, snare on 3, ghost notes

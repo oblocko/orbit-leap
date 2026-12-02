@@ -3192,6 +3192,13 @@ function draw() {
     g.addColorStop(0, 'rgba(255,200,110,0)'); g.addColorStop(1, `rgba(255,190,90,${0.16 + 0.14 * k})`);
     ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
   }
+  // a cut in the song: the screen blinks out for a moment, a couple of glitch lines across it (off with the flash setting)
+  const bl = G.stage && SET.flash ? G.stage.blink || 0 : 0;
+  if (bl > 0.01) {
+    ctx.fillStyle = `rgba(2,2,8,${0.7 * bl * bl})`; ctx.fillRect(0, 0, VW, VH);
+    const sd = Math.floor(G.time * 30);
+    for (let k = 0; k < 3; k++) { const y = ((Math.sin(sd * 12.9 + k * 78.2) * 43758.5) % 1 + 1) % 1 * VH; ctx.fillStyle = `rgba(255,255,255,${0.35 * bl})`; ctx.fillRect(0, y, VW, 1 + k); }
+  }
 }
 
 /* ---------- UI ---------- */
@@ -5512,7 +5519,7 @@ function stageRestart(count, opt = {}) {
     hue: keyLerp(SKY_HUE, startBeat), lockOn: false, lockRel: 0, lockMiss: 0, lockPending: false,
     stage: { k, startBeat, tr: 0, rx: 0, ry: 0, vx: 0, vy: 0, delta: 0, snap: null, lastBeat: -1, deadT: 0, guard: 0.25, flash: 0,
       judge: [0, 0, 0], prog: startBeat * SBEAT / SB.total, cleared: false, clearT: 0, secObj: sectionAt(startBeat), hint: STG.attempts === 1 && !STG.practice, frozenT: 0,
-      rings: [], combo: 0, bump: 0, dotK: -1, dotN: 0, voidShot: false, perfectFlash: 0, kick: 0, clap: 0, lastStep: null, speedNow: 0, f: 1 }
+      rings: [], combo: 0, bump: 0, dotK: -1, dotN: 0, voidShot: false, perfectFlash: 0, kick: 0, clap: 0, blink: 0, lastStep: null, speedNow: 0, f: 1 }
   };
   G.player = { x: p.x, y: p.y, state: 'orbit', p, a: 0, r: p.rho, dir: p.dir, vx: 0, vy: 0, trail: [], flyT: 0, last: null, exited: true };
   G.camY = p.y - VH * 0.62;
@@ -6201,6 +6208,7 @@ function updateStage(dt) {
     const tgt = G.planets[s.k + 1]; if (tgt) tgt.pulse = Math.max(tgt.pulse, 0.45);
   }
   s.flash = Math.max(0, s.flash - dt * 4);
+  s.blink = Math.max(0, (s.blink || 0) - dt * 7);
   s.bump = Math.max(0, 1 - (b - Math.floor(b)) * 3);           // 1 on each beat, fading over a third of a beat
   s.perfectFlash = Math.max(0, s.perfectFlash - dt * 5);
   for (const r of s.rings) { r.life -= dt; r.r += r.grow * dt; }
@@ -6214,6 +6222,7 @@ function updateStage(dt) {
       if (d.kick) { s.kick = Math.min(1, d.kick); for (const q of G.planets) if (Math.abs(q.y - G.camY - VH / 2) < VH) q.pulse = Math.max(q.pulse, 0.22 * d.kick); }
       if (d.clap || d.rim) s.clap = 1;
       if (d.crash) s.flash = 1;
+      if (d.blink) s.blink = 1;   // a cut in the song: the screen blinks out (Ultimate Challenge)
     }
   }
   s.lastStep = si;
