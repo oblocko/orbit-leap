@@ -46,7 +46,7 @@ const PHU = {
   bridge: { bars: Array(8).fill(4), chords: ['Bm7', 'Gmaj7', 'Dmaj7', 'Aadd9', 'Bm7', 'Gmaj7', 'C#sus', 'C#'], taps: [0, 3, 4, 8, 11, 12, 16, 19, 20, 24, 26, 28, 29, 30, 31],
     mel: [[0, 'F#5', 3], [3, 'D5', 1], [4, 'B4', 4], [8, 'A5', 3], [11, 'F#5', 1], [12, 'E5', 4], [16, 'F#5', 3], [19, 'G5', 1], [20, 'B5', 4],
       [24, 'G#5', 2], [26, 'E#5', 2], [28, 'C#5', 1], [29, 'E#5', 1], [30, 'G#5', 1], [31, 'C#6', 1]] },
-  final: { bars: Array(24).fill(4), chords: [...HOOK_CH, ...HOOK_CH, ...HOOK_CH.slice(0, 6), 'C#sus', 'C#'], tr: 1, taps: null, mel: null },
+  final: { bars: Array(36).fill(4), chords: [...HOOK_CH, ...HOOK_CH, ...HOOK_CH, ...HOOK_CH.slice(0, 6), 'Bm7', 'C#sus', 'Dmaj7', 'E/G#', 'C#sus', 'C#'], tr: 1, taps: null, mel: null },
   outro: { bars: [4, 4, 4, 4], chords: ['F#m9', 'Dmaj7', 'C#sus', 'F#m'], tr: 1, taps: [0, 2.5, 4, 6.5, 8, 10, 11, 12],
     mel: [[0, 'C#5', 2.5], [2.5, 'F#5', 1.5], [4, 'A5', 2.5], [6.5, 'F#5', 1.5], [8, 'G#5', 2], [10, 'E#5', 1], [11, 'C#5', 1], [12, 'F#5', 4]] },
 };
@@ -61,11 +61,17 @@ const PHU = {
   [0, 1.5, 3, 4, 6, 7.5, 9, 10.5, 12, 14, 15, 16, 17.5, 19, 20, 22, 23, 24, 25.5, 27, 28, 29, 30, 31].forEach(o => t.push(hb + o));
   PHU.drop2.taps = t; PHU.drop2.mel = m;
 }
-{ // the final, a semitone up: the hook, then gabber with one-beat runs, then the climax with triplets and pushes
-  const m = [...HOOK, ...shift(HOOK, 32), ...shift(HOOK.filter(([o]) => o < 24), 64), [88, 'C#5', 1], [89, 'E5', 1], [90, 'G#5', 1], [91, 'B5', 1], [92, 'C#6', 4]];
+{ // the final, a semitone up: the hook, then gabber with one-beat runs, then a long climax (the hook with triplets
+  // and pushes, the hook again with one-beat fills, and a four-bar run to the top)
+  const fills = [[7, 'C#5', 1], [11, 'A4', 1], [23, 'G#5', 1], [27, 'C#5', 1]];
+  const m = [...HOOK, ...shift(HOOK, 32), ...shift(HOOK, 64), ...shift(HOOK, 96), ...shift(fills, 96),
+    [128, 'C#5', 1], [129, 'E5', 1], [130, 'G#5', 1], [131, 'B5', 1], [132, 'C#6', 2], [134, 'B5', 1], [135, 'G#5', 1],
+    [136, 'A5', 2], [138, 'G#5', 1], [139, 'E5', 1], [140, 'E#5', 1], [141, 'G#5', 1], [142, 'B5', 1], [143, 'C#6', 1]];
   const t = [...HOOK_TAPS,
     32, 33, 34, 35, 36, 37, 38, 39, 40, 41.5, 42.5, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57.5, 58.5, 60, 61, 62, 63,
-    64, triU(64, 1), triU(64, 2), 68, 69, 70, 72, triU(72, 1), triU(72, 2), 76, 77.5, 78.5, 80, triU(80, 1), triU(80, 2), 84, 85, 86, 87, 88, 89, 90, 91, 92];
+    64, triU(64, 1), triU(64, 2), 68, 69, 70, 72, triU(72, 1), triU(72, 2), 76, 77.5, 78.5, 80, triU(80, 1), triU(80, 2), 84, 85, 86, 88, 89.5, 90.5, 92, 94,
+    96, 97.5, 98.5, 100, 101, 102, 103, 104, 105.5, 106.5, 108, 110, 111, 112, 113.5, 114.5, 116, 117, 118, 119, 120, 121.5, 122.5, 124, 125, 126, 127,
+    128, 129, 130, 131, 132, 134, 135, 136, 138, 139, 140, 141, 142, 143];
   PHU.final.mel = m; PHU.final.taps = t;
 }
 const SEGU = (() => {
