@@ -75,6 +75,15 @@ The fifth stage (152 BPM), unlocked by finishing Stage 4. An upbeat synth-pop so
 - **Key change:** in the last chorus the song goes up a key and at that moment **the screen turns upside down**, so the road runs downward.
 - **Every part leaps differently:** the verse weaves left and right, the pre-chorus climbs through black hole swings, the chorus pushes up to small planets on its off-beat notes, the bridge slows into reversing planets and a long flight, and the last chorus has a warp gate.
 
+## Stage 6 · Triplet (트리플릿)
+
+The sixth stage (140 BPM), unlocked by finishing Stage 5. A music-box waltz that turns into rock in the chorus.
+
+- **Three and four:** the verses are a 3/4 waltz (oom-pah-pah), so you leap on the first beat of each bar. The choruses are 4/4 rock. The time signature and dots at the top show how many beats the bar has and which beat you are on, and they blink a bar before the meter changes.
+- **Hemiola:** the second half of the pre-chorus climbs in two-beat steps across the three-beat bars.
+- **Triple stars:** where you leap three times across four beats (triplets), three small planets in gold, rose and sky blue are tied in a triangle. In the bridge three stars in the sky turn once every four beats and show the triplet pulse.
+- **Last chorus:** three quick triplet runs, three leaps in two beats. The hardest part of the stage.
+
 ### Practice mode
 
 Turn it on in the stage select screen. It works on every stage.
