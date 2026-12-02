@@ -397,6 +397,7 @@ body:has(#title:not([hidden])) #mute{background:rgba(18,40,64,.22);border-color:
 .sbar.drag i{cursor:grabbing;background:linear-gradient(180deg,#ffe2a6,#ffc95e)}
 .sbar.in-sheet{z-index:13}
 .sheet-card{width:min(440px,100%);box-sizing:border-box;max-height:100%;overflow-y:auto;background:#0d1024;border:1px solid var(--line);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:16px;text-align:left;animation:cardUp .35s cubic-bezier(.2,.9,.3,1) both}
+.push-card{align-items:center;text-align:center}.push-card .push-bell{color:#ffd987;filter:drop-shadow(0 0 10px rgba(255,217,135,.5))}
 .sheet-card h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:24px;letter-spacing:.04em}
 #pause{justify-content:center;z-index:9;background:radial-gradient(ellipse at center,rgba(5,6,14,.7),rgba(5,6,14,.45) 70%)}
 .pause-card{text-align:center;display:flex;flex-direction:column;gap:12px}
@@ -699,6 +700,14 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
   </div>
 </div>
 <div id="fpsMeter" hidden aria-hidden="true">– FPS</div>
+<div class="sheet" id="pushSheet" hidden>
+  <div class="sheet-card push-card" role="dialog" aria-modal="true" aria-labelledby="pushTitle">
+    <svg class="push-bell" viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 7 2 7H4s2-2 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+    <h3 id="pushTitle">업데이트 알림을 켤까요?</h3>
+    <p class="sdesc" id="pushAskTxt">새 스테이지와 업데이트 소식을 휴대폰 알림으로 알려 드려요. 나중에 설정에서 언제든 바꿀 수 있어요.</p>
+    <div class="share-act"><button class="sbtn primary" id="pushYes" type="button">알림 켜기</button><button class="sbtn" id="pushNo" type="button">나중에</button></div>
+  </div>
+</div>
 <div class="sheet" id="shareSheet" hidden>
   <div class="sheet-card share-card" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
     <h2 id="shareTitle">결과 공유</h2>
@@ -1210,6 +1219,10 @@ const EN = {
 "브리지": "Bridge",
 "전조": "Key Change",
 "한 키 위로": "One Key Up",
+"업데이트 알림을 켤까요?": "Turn on update notifications?",
+"새 스테이지와 업데이트 소식을 휴대폰 알림으로 알려 드려요. 나중에 설정에서 언제든 바꿀 수 있어요.": "Get a notification when new stages and updates arrive. You can change this any time in Settings.",
+"알림 켜기": "Turn on",
+"나중에": "Later",
 "사일런트": "Silent",
 "침묵 혜성": "Silent Comet",
 "정적": "Stillness",
@@ -6167,6 +6180,24 @@ $('setPush').addEventListener('click', async () => {
   } catch (e) { $('pushTxt').textContent = T('알림을 켜지 못했어요. 잠시 뒤 다시 해 주세요'); }
   if (window.orbitPush.isOn() || !/막혀|못했/.test($('pushTxt').textContent)) syncPush(); else { const b = $('setPush'); b.setAttribute('aria-pressed', 'false'); b.lastChild.textContent = T('꺼짐'); }
 });
+// The first time the game opens (GitHub build with notifications), ask right away whether to turn them on. The
+// browser only shows its own permission prompt after a tap, so this card comes first; "알림 켜기" asks at once.
+function askPushOnce() {
+  const P = window.orbitPush;
+  if (!P || !P.supported || P.isOn() || store.get('orbit.pushAsked', false)) return;
+  if (typeof Notification !== 'undefined' && Notification.permission === 'denied') return;
+  store.set('orbit.pushAsked', true);
+  $('pushSheet').hidden = false;
+}
+$('pushYes').addEventListener('click', async () => {
+  const P = window.orbitPush; let r = 'error';
+  try { r = await P.enable(LANG); } catch (e) {}
+  if (r === 'on') { $('pushSheet').hidden = true; syncPush(); return; }
+  $('pushAskTxt').textContent = r === 'denied' ? T('알림이 막혀 있어요. 브라우저 설정에서 이 사이트의 알림을 허용해 주세요') : T('알림을 켜지 못했어요. 잠시 뒤 다시 해 주세요');
+  $('pushYes').hidden = true; $('pushNo').textContent = T('닫기');
+});
+$('pushNo').addEventListener('click', () => { $('pushSheet').hidden = true; });
+window.addEventListener('load', () => setTimeout(askPushOnce, 700));
 // Language: each choice is written in its own language; picking one saves and reloads the page in it
 for (const b of $('langSeg').children) {
   b.setAttribute('aria-checked', String(b.dataset.v === LANG));
