@@ -1,5 +1,5 @@
-/* ---- Stage 9 draft: gugak fusion (working title), A minor pentatonic (gyemyeonjo colour), 100 dotted-quarter beats a minute ----
-   A Korean percussion-and-strings band over a modern beat. The beat is a dotted quarter split in three (12/8), as in the
+/* ---- Stage 9 draft: gugak and samulnori (working title), A minor pentatonic (gyemyeonjo colour), 100 dotted-quarter beats a minute ----
+   A samulnori quartet (kkwaenggwari, jing, janggu, buk) with taepyeongso, haegeum, daegeum, gayageum, geomungo and ajaeng. The beat is a dotted quarter split in three (12/8), as in the
    gutgeori jangdan. Intro (daegeum alone over a drone and the jing), two verses in gutgeori (haegeum melody, gayageum
    ostinato, janggu), a build that speeds the janggu up, a chorus in jajinmori with a four-on-the-floor kick, kkwaenggwari
    and buk, a bridge in eotmori (10/8: 3+2+2+3, a limping metre of its own), the chorus again, a hwimori finale with
@@ -65,7 +65,10 @@ const STAGE9 = {
 };
 
 /* ---- the band ---- */
-const MELK = (() => { const M = new Map(); for (const s of SEGK) for (const [o, n, d] of s.ph.mel) M.set(Math.round((s.at + o) * SUBK), { m: NOTEK(n), dur: d }); return M; })();
+// gyemyeonjo ornaments: mi (E) trembles widely, do (C) breaks down toward ti when the tune falls after it
+const pcK = m => ((m % 12) + 12) % 12;
+const ornOf = (m, next) => pcK(m) === 4 ? 'shake' : pcK(m) === 0 && next != null && next < m ? 'fall' : null;
+const MELK = (() => { const M = new Map(); for (const s of SEGK) s.ph.mel.forEach(([o, n, d], j) => { const m = NOTEK(n), nx = s.ph.mel[j + 1]; M.set(Math.round((s.at + o) * SUBK), { m, dur: d, orn: ornOf(m, nx ? NOTEK(nx[1]) : null) }); }); return M; })();
 function melodyK() {
   const M = new Map(), ch = SB.def.chart;
   ch.forEach((b, j) => { const step = Math.round(b * SUBK), n = MELK.get(step), gap = j < ch.length - 1 ? ch[j + 1] - b : 4; M.set(step, { m: n ? n.m : 69, dur: (n ? n.dur : Math.min(gap, 1.5)) * SBEAT }); });
@@ -96,10 +99,14 @@ function vJing(bus, t, v, send) {   // the gong: a low, wavering hum that swells
   }
   vNoise(bus, t, 0.12, 'bandpass', 700, v * 0.25, 1);
 }
-function vKkwaeng(bus, t, v, open) {   // the small gong: bright, clangy, cut short when damped
-  const d = open ? 0.22 : 0.06;
-  for (const [f, a] of [[2310, 1], [3170, 0.7], [4090, 0.55], [5580, 0.35]]) { const o = oscK('square', f, t, t + d + 0.02), g = AC.createGain(), bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 6; envK(g, t, v * a * 0.5, 0.001, d); o.connect(bp); bp.connect(g); g.connect(bus); }
-  vNoise(bus, t, d * 0.6, 'highpass', 6000, v * 0.4, 0.7);
+function vKkwaeng(bus, t, v, open, lead) {   // the small gong: bright and clangy, damped by the fingers inside it for the
+  // short strokes; the lead player (sangsoe) is tuned a little above the second (busoe), who answers him
+  const d = open ? 0.28 : 0.05, sc = lead === false ? 0.86 : 1;
+  for (const [f, a] of [[1480, 0.3], [2310, 1], [3170, 0.75], [4090, 0.55], [5580, 0.35]]) {
+    const o = oscK('square', f * sc, t, t + d + 0.03), g = AC.createGain(), bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f * sc; bp.Q.value = 7;
+    envK(g, t, v * a * 0.5, 0.001, d * (f > 4000 ? 0.7 : 1)); o.connect(bp); bp.connect(g); g.connect(bus);
+  }
+  vNoise(bus, t, d * 0.5, 'highpass', 6000, v * 0.35, 0.7);
 }
 // gayageum: a plucked silk string; nonghyeon, the left hand's vibrato, wakes after the pluck; bend lifts the note into place
 function vGaya(bus, t, m, dur, v, send, bend) {
@@ -115,45 +122,49 @@ function vGaya(bus, t, m, dur, v, send, bend) {
   lp.connect(g); g.connect(bus); if (send) g.connect(send);
   vNoise(bus, t, 0.015, 'bandpass', 3200, v * 0.3, 2);   // the pluck
 }
-// a bowed or blown line: haegeum (two silk strings, nasal, wide vibrato), daegeum (a big bamboo flute with a buzzing
-// membrane and a breathy edge), piri (a double reed, loud and reedy). Each slides up into the note.
-function vLineK(bus, t, m, dur, v, kind, send) {
-  const d = Math.max(0.12, dur), f = mtof(m), g = AC.createGain(), bp = AC.createBiquadFilter(), pk = AC.createBiquadFilter();
-  const cfg = { hae: { types: ['sawtooth', 'sawtooth'], det: [-0.08, 0.08], bpF: 1200, bpQ: 1.1, pkF: 2600, pkG: 6, vib: 5.2, vd: 0.018, scoop: 1, att: 0.06 },
-    dae: { types: ['sine', 'triangle'], det: [0, 0.04], bpF: 1800, bpQ: 0.5, pkF: 3000, pkG: 3, vib: 4.6, vd: 0.022, scoop: 2, att: 0.09 },
-    piri: { types: ['square', 'sawtooth'], det: [-0.05, 0.05], bpF: 1500, bpQ: 0.9, pkF: 3100, pkG: 7, vib: 6, vd: 0.012, scoop: 1, att: 0.03 } }[kind];
+// the melodic voices, each sliding up into its note: haegeum (two silk strings, nasal), daegeum (a big bamboo flute
+// with a buzzing membrane and breath), piri (a small double reed), taepyeongso (the shawm of the farmers' band, loud and
+// bright), ajaeng (a low bowed zither, rough and dark). The gyemyeonjo ornaments: 'shake' (mi trembles widely),
+// 'fall' (do breaks down a half step toward ti near its end).
+const KINDK = {
+  hae: { types: ['sawtooth', 'sawtooth'], det: [-0.08, 0.08], bpF: 1200, bpQ: 1.1, pkF: 2600, pkG: 6, vib: 5.2, vd: 0.016, scoop: 1, att: 0.06 },
+  dae: { types: ['sine', 'triangle'], det: [0, 0.04], bpF: 1800, bpQ: 0.5, pkF: 3000, pkG: 3, vib: 4.6, vd: 0.02, scoop: 2, att: 0.09 },
+  piri: { types: ['square', 'sawtooth'], det: [-0.05, 0.05], bpF: 1500, bpQ: 0.9, pkF: 3100, pkG: 7, vib: 6, vd: 0.012, scoop: 1, att: 0.03 },
+  tae: { types: ['sawtooth', 'square'], det: [-0.07, 0.07], bpF: 2000, bpQ: 0.55, pkF: 3500, pkG: 10, vib: 6.4, vd: 0.016, scoop: 2, att: 0.02 },
+  ajaeng: { types: ['sawtooth', 'sawtooth'], det: [-0.14, 0.14], bpF: 650, bpQ: 0.8, pkF: 1300, pkG: 5, vib: 4.2, vd: 0.01, scoop: 0.6, att: 0.2 },
+};
+function vLineK(bus, t, m, dur, v, kind, send, orn) {
+  const d = Math.max(0.12, dur), f = mtof(m), g = AC.createGain(), bp = AC.createBiquadFilter(), pk = AC.createBiquadFilter(), cfg = KINDK[kind];
   bp.type = 'bandpass'; bp.frequency.value = cfg.bpF; bp.Q.value = cfg.bpQ; pk.type = 'peaking'; pk.frequency.value = cfg.pkF; pk.gain.value = cfg.pkG; pk.Q.value = 1.2;
-  const vib = oscK('sine', cfg.vib, t, t + d + 0.3), vg = AC.createGain(); vg.gain.setValueAtTime(0, t); vg.gain.setValueAtTime(0, t + Math.min(0.25, d * 0.4)); vg.gain.linearRampToValueAtTime(d > 0.45 ? f * cfg.vd : f * cfg.vd * 0.3, t + Math.min(d, 0.7)); vib.connect(vg);
-  cfg.types.forEach((type, j) => { const o = oscK(type, mtof(m + cfg.det[j] - cfg.scoop), t, t + d + 0.3); o.frequency.exponentialRampToValueAtTime(mtof(m + cfg.det[j]), t + 0.09); vg.connect(o.frequency);
-    const og = AC.createGain(); og.gain.value = j ? 0.6 : 1; o.connect(og); og.connect(bp); });
+  const shake = orn === 'shake', vib = oscK('sine', shake ? 4.3 : cfg.vib, t, t + d + 0.3), vg = AC.createGain(), depth = f * cfg.vd * (shake ? 2.6 : 1);
+  vg.gain.setValueAtTime(0, t); vg.gain.setValueAtTime(0, t + (shake ? 0.08 : Math.min(0.25, d * 0.4))); vg.gain.linearRampToValueAtTime(d > 0.45 || shake ? depth : depth * 0.3, t + Math.min(d, shake ? 0.3 : 0.7)); vib.connect(vg);
+  cfg.types.forEach((type, j) => {
+    const f1 = mtof(m + cfg.det[j]), o = oscK(type, mtof(m + cfg.det[j] - cfg.scoop), t, t + d + 0.3); o.frequency.exponentialRampToValueAtTime(f1, t + 0.09);
+    if (orn === 'fall' && d > 0.25) { o.frequency.setValueAtTime(f1, t + d * 0.55); o.frequency.exponentialRampToValueAtTime(f1 * 0.9439, t + d * 0.55 + 0.09); }
+    vg.connect(o.frequency); const og = AC.createGain(); og.gain.value = j ? 0.6 : 1; o.connect(og); og.connect(bp);
+  });
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + cfg.att); g.gain.setValueAtTime(v * 0.9, t + d * 0.8); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.14);
   bp.connect(pk); pk.connect(g); g.connect(bus); if (send) g.connect(send);
   if (kind === 'dae') { vNoise(bus, t, d, 'bandpass', f * 2, v * 0.12, 3); const bz = oscK('square', f, t, t + d + 0.1), bzh = AC.createBiquadFilter(), bzg = AC.createGain(); bzh.type = 'highpass'; bzh.frequency.value = 2500; envK(bzg, t, v * 0.05, 0.05, d + 0.1); bz.connect(bzh); bzh.connect(bzg); bzg.connect(bus); }
-  if (kind === 'hae') vNoise(bus, t, Math.min(d, 0.25), 'bandpass', 3400, v * 0.08, 1.2);   // the bow
+  if (kind === 'hae' || kind === 'ajaeng') vNoise(bus, t, Math.min(d, kind === 'ajaeng' ? d : 0.25), 'bandpass', kind === 'ajaeng' ? 1500 : 3400, v * (kind === 'ajaeng' ? 0.15 : 0.08), 1.2);   // the bow, rosin on the strings
 }
-function vKickK(bus, t, v) { const o = oscK('sine', 150, t, t + 0.4), g = AC.createGain(); o.frequency.exponentialRampToValueAtTime(44, t + 0.09); envK(g, t, v, 0.003, 0.36); o.connect(g); g.connect(bus); vNoise(bus, t, 0.012, 'highpass', 3000, v * 0.15, 0.7); }
-function vClapK(bus, t, v) { for (let j = 0; j < 3; j++) vNoise(bus, t + j * 0.011, j === 2 ? 0.14 : 0.02, 'bandpass', 1500, v, 1.4); }
-function vBassK(bus, t, m, dur, v, saw) {
-  const d = Math.max(0.1, dur), lp = AC.createBiquadFilter(), g = AC.createGain(); lp.type = 'lowpass'; lp.Q.value = 3;
-  lp.frequency.setValueAtTime(saw ? 1400 : 500, t); lp.frequency.exponentialRampToValueAtTime(saw ? 380 : 300, t + Math.min(d, 0.25));
-  const o = oscK(saw ? 'sawtooth' : 'triangle', mtof(m), t, t + d + 0.05), s = oscK('sine', mtof(m), t, t + d + 0.05), sg = AC.createGain(); sg.gain.value = 0.8;
-  o.connect(lp); s.connect(sg); sg.connect(g); lp.connect(g); envK(g, t, v, 0.006, d); g.connect(bus);
+function vGeomungo(bus, t, m, dur, v) {   // the geomungo: a low zither struck with a bamboo stick, a hard knock then a deep, buzzing tone
+  const d = Math.min(1.6, Math.max(0.25, dur)), f = mtof(m), lp = AC.createBiquadFilter(), g = AC.createGain();
+  lp.type = 'lowpass'; lp.frequency.setValueAtTime(2400, t); lp.frequency.exponentialRampToValueAtTime(420, t + 0.2); lp.Q.value = 2;
+  for (const [mul, type, a] of [[1, 'sawtooth', 0.7], [1, 'triangle', 1], [2, 'sine', 0.3]]) { const o = oscK(type, f * mul * 1.03, t, t + d), og = AC.createGain(); o.frequency.exponentialRampToValueAtTime(f * mul, t + 0.05); og.gain.value = a; o.connect(og); og.connect(lp); }
+  envK(g, t, v, 0.002, d); lp.connect(g); g.connect(bus);
+  vNoise(bus, t, 0.03, 'lowpass', 500, v * 0.7, 1); vNoise(bus, t, 0.015, 'bandpass', 1600, v * 0.4, 2);   // the stick on the board
 }
-function vPadK(bus, t, ms, dur, v, send) {   // a soft synth pad under the band
-  const d = dur, lp = AC.createBiquadFilter(), g = AC.createGain(); lp.type = 'lowpass'; lp.frequency.value = 1500; lp.Q.value = 0.5;
-  for (const m of ms) for (const det of [-0.1, 0.1]) { const o = oscK('sawtooth', mtof(m + det), t, t + d + 0.5); o.connect(lp); }
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + Math.min(0.4, d * 0.4)); g.gain.setValueAtTime(v, t + d * 0.85); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.4);
-  lp.connect(g); g.connect(bus); if (send) g.connect(send);
-}
+function vSubK(bus, t, v) { const o = oscK('sine', 70, t, t + 0.4), g = AC.createGain(); o.frequency.exponentialRampToValueAtTime(40, t + 0.15); envK(g, t, v, 0.004, 0.38); o.connect(g); g.connect(bus); }
 function voice9(t, m, dur, v, b) {   // the player's notes: the instrument that carries the tune there
-  const bus = mus.voice || mus.bus, d = Math.min(1.4, dur);
+  const bus = mus.voice || mus.bus, d = Math.min(1.4, dur), n = MELK.get(Math.round(b * SUBK)), orn = n ? n.orn : ornOf(m, null);
   if (v === 'gaya9') vGaya(bus, t, m, d, 0.16, mus.send, true);
-  else if (v === 'dae9') vLineK(bus, t, m, d, 0.09, 'dae', mus.send);
-  else if (v === 'piri9') { vLineK(bus, t, m, d, 0.07, 'piri', mus.send); vGaya(bus, t, m - 12, d, 0.07, null, false); }
-  else vLineK(bus, t, m, d, 0.085, 'hae', mus.send);
+  else if (v === 'dae9') vLineK(bus, t, m, d, 0.09, 'dae', mus.send, orn);
+  else if (v === 'tae9') { vLineK(bus, t, m, d, 0.06, 'tae', mus.send, orn); vLineK(bus, t, m - 12, d, 0.03, 'hae', null, orn); }
+  else vLineK(bus, t, m, d, 0.085, 'hae', mus.send, orn);
 }
 
-// the jangdan: where the janggu strikes, as eighths in the bar (12 a bar of four beats; eotmori 10)
+// the jangdan on the janggu, as eighths in the bar (12 a bar of four beats; eotmori 10)
 const GUTGEORI = { 0: 'deong', 2: 'deok', 3: 'kung', 5: 'deok', 6: 'kung', 7: 'roll', 9: 'kung', 11: 'deok' };
 const JAJIN = { 0: 'deong', 2: 'deok', 3: 'kung', 4: 'deok', 5: 'deok', 6: 'deong', 8: 'deok', 9: 'kung', 10: 'roll' };
 const EOTMORI = { 0: 'deong', 3: 'kung', 5: 'deok', 7: 'kung', 9: 'deok' };
@@ -162,96 +173,103 @@ function posK(i) {   // where step i falls: section, beat in it, eighth in the b
   if (s.k === 'eot') { const bar = Math.floor(sb / 40), inb = sb - bar * 40; return { b, s, k: s.k, lb, sb, bar, e: Math.floor(inb / 4), f: inb % 4, beatN: -1 }; }
   const bar = Math.floor(sb / 48), inb = sb - bar * 48; return { b, s, k: s.k, lb, sb, bar, e: Math.floor(inb / 4), f: inb % 4, beatN: Math.floor(inb / 12) };
 }
+// samulnori: kkwaenggwari (the lead, with a second answering him), janggu, buk and jing. What they play, per step.
 function drumAtK(i) {
   const o = { kick: 0, clap: 0, hat: 0, rim: 0, crash: 0, snare: 0 };
-  const { k, lb, e, f, bar, beatN, sb } = posK(i), len = segK(i / SUBK).len;
-  const cho = k === 'cho1' || k === 'cho2', hwi = k === 'hwi';
-  if (k === 'outro') { if (sb === 0) { o.jing = 1; o.crash = 0.25; o.kick = 0.6; o.buk = 0.4; } return o; }
-  if (k === 'intro') { if (sb === 0 || sb === 8 * SUBK) o.jing = 0.8; if (lb >= 15 && f === 0) o.deok = 0.04; if (lb >= 15 + E2 && f % 2 === 0) o.deok = 0.05; return o; }
-  if (hwi && lb >= 12) { if (sb === 12 * SUBK) { o.jing = 1; o.crash = 0.3; o.kick = 0.8; o.buk = 0.6; o.deong = 1; } return o; }
-  if (f === 0) {
-    const pat = k === 'eot' ? EOTMORI : (cho || hwi || (k === 'build' && lb >= 8)) ? JAJIN : GUTGEORI, hit = pat[e];
-    const vol = k === 'gut1' ? 0.7 : k === 'eot' ? 0.5 : 1;
-    if (hit === 'deong') { o.deong = vol; o.rim = 0.5; } else if (hit === 'deok') { o.deok = vol; o.rim = 0.3; } else if (hit === 'kung') o.kung = vol; else if (hit === 'roll') o.roll = vol;
+  const { k, lb, e, f, bar, sb } = posK(i), cho = k === 'cho1' || k === 'cho2', hwi = k === 'hwi';
+  const fin = () => { o.kick = o.buk || o.sub || 0; o.crash = o.jing > 0.7 ? 0.3 : 0; o.hat = o.kkw ? Math.min(0.08, o.kkw) : 0; o.rim = o.deong ? 0.5 : o.deok ? 0.3 : 0; o.clap = o.deong ? 0.4 : 0; return o; };
+  if (f !== 0) return o;
+  if (k === 'outro') { if (sb === 0) o.jing = 1; if (sb === 3 * SUBK) o.jing = 0.6; if (sb === 6 * SUBK) o.jing = 0.35; return fin(); }
+  if (k === 'intro') {
+    if (sb === 0) o.jing = 0.9; if (sb === 8 * SUBK) o.jing = 0.6;
+    // the lead gong calls the band in: gaeng - gaeng - gae-gaeng!
+    const call = { [14 * 3]: [0.07, 1], [14 * 3 + 2]: [0.04, 0], [15 * 3]: [0.08, 1], [15 * 3 + 1]: [0.05, 0], [15 * 3 + 2]: [0.11, 1] }[Math.round(lb * 3)];
+    if (call) { o.kkw = call[0]; o.kkwOpen = !!call[1]; }
+    if (Math.abs(lb - (15 + E2)) < 1e-6) { o.buk = 0.5; o.deong = 0.6; }
+    return fin();
   }
-  if (k === 'eot') { if (f === 0 && e === 0 && bar % 3 === 0) o.jing = 0.5; if (f === 0 && e === 0) o.kick = 0.25; return o; }
-  // the modern kit
-  const onBeat = f === 0 && e % 3 === 0;
-  if (k === 'gut1' && onBeat && (beatN === 0 || beatN === 2)) o.kick = 0.35;
-  if (k === 'gut2') { if (onBeat && (beatN === 0 || beatN === 2)) o.kick = 0.5; if (onBeat && (beatN === 1 || beatN === 3)) o.clap = 0.35; if (f === 0) o.hat = e % 3 === 0 ? 0.04 : 0.025; }
-  if (k === 'build') { if (onBeat) o.kick = 0.4 + lb / 16 * 0.4; if (lb >= 8 && f === 0) o.kkw = 0.02 + (lb - 8) / 8 * 0.06; if (lb >= 12 && f % 2 === 0) o.snare = 0.03 + (lb - 12) / 4 * 0.08; if (onBeat) o.buk = 0.25; }
+  if (hwi && lb >= 12) { if (sb === 12 * SUBK) { o.jing = 1; o.buk = 1; o.deong = 1; o.kkw = 0.13; o.kkwOpen = true; o.sub = 0.6; } return fin(); }
+  const pat = k === 'eot' ? EOTMORI : (cho || hwi || (k === 'build' && lb >= 8)) ? JAJIN : GUTGEORI, hit = pat[e];
+  const jv = k === 'gut1' ? 0.7 : k === 'eot' ? 0.5 : 1;
+  if (hit === 'deong') o.deong = jv; else if (hit === 'deok') o.deok = jv; else if (hit === 'kung') o.kung = jv; else if (hit === 'roll') o.roll = jv;
+  if (hwi) { if (!hit) o.deok = 0.5; }
+  if (k === 'eot') { if (e === 0 && bar % 3 === 0) o.jing = 0.5; if (e === 0) o.buk = 0.3; return fin(); }
+  if (k === 'gut1') { if (e === 0) { o.buk = 0.5; o.jing = bar === 0 ? 0.8 : 0.5; } if (e === 6) o.buk = 0.3; }
+  if (k === 'gut2') {
+    if (e === 0) { o.buk = 0.6; o.jing = 0.6; } if (e === 6) o.buk = 0.45; if (e === 3 || e === 9) o.buk = 0.25;
+    if (e === 0 || e === 6) { o.kkw = 0.06; o.kkwOpen = true; } else if (e === 2 || e === 3 || e === 5 || e === 8 || e === 9 || e === 11) o.kkw = 0.03;   // the gutgeori garak, softly
+    if (sb === 0) o.jing = 0.9;
+  }
+  if (k === 'build') {
+    // the lead and the second gong trade, then play together; the drums close in
+    const half = Math.floor((lb + 1e-6) / 2) % 2, rush = lb >= 12;
+    if (lb < 12) { o.kkw = (e % 3 === 0 ? 0.08 : 0.045) * (0.7 + lb / 24); o.kkwOpen = e % 3 === 0; o.kkwLead = half === 0; }
+    else { o.kkw = e % 3 === 0 ? 0.11 : 0.07; o.kkwOpen = e % 3 === 0; o.kkw2 = 0.05; }
+    if (e % 3 === 0) o.buk = 0.35 + lb / 16 * 0.4; if (rush && lb >= 14) o.buk = 0.5;
+    if (sb === 0 || sb === 8 * SUBK) o.jing = 0.8;
+  }
   if (cho || hwi) {
-    if (onBeat) o.kick = 0.85; if (hwi && f === 0 && e % 3 === 2) o.kick = 0.5;
-    if (onBeat && (beatN === 1 || beatN === 3)) o.clap = 0.45;
-    if (f === 0) { o.hat = e % 3 === 0 ? 0.05 : 0.03; o.kkw = hwi ? (e % 3 === 0 ? 0.11 : 0.07) : (e % 3 === 0 ? 0.08 : e % 3 === 2 ? 0.05 : 0); o.kkwOpen = e % 6 === 0; }
-    if (onBeat && (beatN === 0 || hwi)) o.buk = 0.55;
-    if (sb === 0) { o.crash = 0.35; o.jing = 0.9; } else if (f === 0 && e === 0 && bar === 4) o.jing = 0.6;
-    if (k === 'cho2' && lb >= 30 && f % 2 === 0) o.snare = 0.06 + (lb - 30) / 2 * 0.1;
+    // jajinmori: the lead gong on every eighth ("gaen-ji-gaeng"), the second gong answering on the third of each beat
+    o.kkw = hwi ? (e % 3 === 0 ? 0.13 : 0.08) : (e % 3 === 0 ? 0.1 : e % 3 === 1 ? 0.045 : 0.06); o.kkwOpen = e % 3 === 0;
+    if (e % 3 === 2 || hwi) o.kkw2 = hwi ? 0.055 : 0.05;
+    if (e % 3 === 0) o.buk = e === 0 ? 0.8 : 0.55; if (e === 11) o.buk = 0.4; if (hwi && e % 3 === 2) o.buk = 0.45;
+    if (e === 0 || e === 6) o.sub = e === 0 ? 0.5 : 0.35;
+    if (e === 0) o.jing = sb === 0 ? 1 : 0.7; if (hwi && e === 6) o.jing = 0.6;
   }
-  if (k === 'gut2' && sb === 0) o.crash = 0.15;
-  return o;
+  return fin();
 }
 
 function playStepK(bus, i, t) {
   const b = i / SUBK; if (b >= SB.def.endBeat) return;
-  const P = posK(i), { k, lb, e, f, sb, bar, beatN } = P, C = chordAtK(b), d = drumAtK(i), send = mus.send, beat = SBEAT / mus.rate;
+  const P = posK(i), { k, lb, e, f, sb, beatN } = P, C = chordAtK(b), d = drumAtK(i), send = mus.send, beat = SBEAT / mus.rate;
   const cho = k === 'cho1' || k === 'cho2', hwi = k === 'hwi', gut = k === 'gut1' || k === 'gut2';
-  // percussion
+  // samulnori
   if (d.deong) { vKung(bus, t, 0.22 * d.deong); vDeok(bus, t, 0.12 * d.deong); }
   if (d.deok) { vDeok(bus, t - 0.035, 0.04 * d.deok); vDeok(bus, t, 0.13 * d.deok); }   // gi-deok: a grace note then the crack
   if (d.kung) vKung(bus, t, 0.2 * d.kung);
   if (d.roll) for (let j = 0; j < 4; j++) vDeok(bus, t + j * beat / 6, (0.07 - j * 0.012) * d.roll);   // deo-reo-reo-reo
-  if (d.jing) vJing(bus, t, 0.09 * d.jing, send);
-  if (d.buk) vBuk(bus, t, 0.3 * d.buk);
-  if (d.kkw) vKkwaeng(bus, t, d.kkw, d.kkwOpen);
-  if (d.kick) vKickK(bus, t, 0.42 * d.kick);
-  if (d.clap) vClapK(bus, t, 0.12 * d.clap);
-  if (d.hat) vNoise(bus, t, 0.03, 'highpass', 8000, d.hat);
-  if (d.snare) vNoise(bus, t, 0.08, 'bandpass', 1800, d.snare, 1);
-  if (d.crash) vCrash(bus, t, d.crash);
+  if (d.jing) vJing(bus, t, 0.1 * d.jing, send);
+  if (d.buk) vBuk(bus, t, 0.34 * d.buk);
+  if (d.sub) vSubK(bus, t, 0.3 * d.sub);
+  if (d.kkw) vKkwaeng(bus, t, d.kkw, d.kkwOpen, d.kkwLead !== false);
+  if (d.kkw2) vKkwaeng(bus, t + 0.004, d.kkw2, false, false);
   const root = 33 + C.root, voic = C.voicing;
-  // intro: a drone fading in under the daegeum, gayageum harmonics on the long notes
-  if (k === 'intro') {
-    if (sb === 0) { vPadK(bus, t, [45, 52, 57], beat * 16, 0.02, send); vBassK(bus, t, 33, beat * 16, 0.05, false); }
-    if (f === 0 && e % 3 === 0 && lb >= 4 && lb < 14 && Math.floor(lb) % 2 === 0) vGaya(bus, t, [69, 76, 81, 76][Math.floor(lb / 2) % 4], beat, 0.05, send, false);
-  }
-  // gayageum ostinato: a rolling figure on the chord, one note an eighth (the verses, the build, the chorus under the band)
-  if ((gut || k === 'build' || cho) && f === 0) {
+  // the ajaeng's drone (root and fifth) under everything but the intro's first bars, a chord every two beats
+  if (f === 0 && e % 6 === 0 && k !== 'eot' && k !== 'outro' && !(k === 'intro' && lb < 8) && !(hwi && lb >= 12)) { vLineK(bus, t, 45 + C.root, beat * 2, cho || hwi ? 0.035 : 0.025, 'ajaeng', send); vLineK(bus, t, 52 + C.root, beat * 2, 0.018, 'ajaeng', null); }
+  if (k === 'intro' && sb === 0) { vLineK(bus, t, 45, beat * 8, 0.03, 'ajaeng', send); vLineK(bus, t, 52, beat * 8, 0.018, 'ajaeng', null); }
+  if (k === 'eot' && f === 0 && e === 0) vLineK(bus, t, 45 + C.root, beat * EOT, 0.025, 'ajaeng', send);
+  // intro: gayageum harmonics answering the daegeum
+  if (k === 'intro' && f === 0 && e % 3 === 0 && lb >= 4 && lb < 14 && Math.floor(lb) % 2 === 0) vGaya(bus, t, [69, 76, 81, 76][Math.floor(lb / 2) % 4], beat, 0.05, send, false);
+  // the gayageum's rolling figure under the verses and the build
+  if ((gut || k === 'build') && f === 0) {
     const fig = [0, 2, 1, 3, 2, 1][e % 6], m = voic[fig % voic.length] + (e % 6 === 3 ? 12 : 0);
-    vGaya(bus, t, m, beat * 0.5, gut ? 0.045 : 0.035, e % 3 === 0 ? send : null, false);
+    vGaya(bus, t, m, beat * 0.5, 0.04, e % 3 === 0 ? send : null, false);
   }
-  // bass
-  if (gut && f === 0 && e === 0 && (beatN === 0 || beatN === 2)) vBassK(bus, t, root, beat * 1.8, k === 'gut1' ? 0.09 : 0.12, false);
-  if (k === 'gut2' && f === 0 && e % 3 === 2) vBassK(bus, t, root, beat * 0.3, 0.07, false);
-  if ((k === 'build' || cho || hwi) && f === 0 && (e % 3 === 0 || e % 3 === 2)) vBassK(bus, t, root + (e % 3 === 2 ? 12 : 0), beat * (e % 3 === 0 ? 0.6 : 0.3), cho || hwi ? 0.12 : 0.1, true);
-  if (k === 'eot' && f === 0 && e === 0) vBassK(bus, t, root, beat * 3, 0.1, false);
-  // pads: two beats a chord
-  const padOn = f === 0 && e % 6 === 0;
-  if (padOn && (k === 'gut2' || k === 'build' || cho || hwi)) vPadK(bus, t, voic.slice(0, 3), beat * 2, cho || hwi ? 0.026 : 0.018, send);
-  if (k === 'eot' && f === 0 && e === 0) vPadK(bus, t, voic.slice(0, 3), beat * EOT, 0.016, send);
-  // melody: haegeum in the verses (a piri under it the second time), daegeum in the intro, the chorus on piri with the
-  // haegeum an octave down, the bridge on gayageum, the finale on piri and haegeum together
+  // the geomungo in the bass: struck on the strong beats
+  if ((gut || k === 'build') && f === 0 && (e === 0 || e === 6)) vGeomungo(bus, t, root, beat * 1.6, 0.13);
+  if ((cho || hwi) && f === 0 && e % 3 === 0 && !(hwi && lb >= 12)) vGeomungo(bus, t, root + (beatN % 2 ? 7 : 0), beat * 0.8, 0.14);
+  if (k === 'eot' && f === 0 && e === 0) vGeomungo(bus, t, root, beat * 2, 0.12);
+  // the melody: daegeum in the intro, haegeum in the verses (a piri under it the second time), the chorus and the
+  // finale on taepyeongso with the haegeum an octave down, the bridge on gayageum
   const mel = MELK.get(i);
   if (mel && !TAPS.has(i)) {
     const dd = mel.dur * beat;
-    if (k === 'intro') vLineK(bus, t, mel.m, dd, 0.08, 'dae', send);
-    else if (gut || k === 'build') { vLineK(bus, t, mel.m, dd, 0.07, 'hae', send); if (k === 'gut2') vLineK(bus, t, mel.m - 12, dd, 0.03, 'piri', null); }
-    else if (cho || hwi) { vLineK(bus, t, mel.m, dd, 0.06, 'piri', send); vLineK(bus, t, mel.m - 12, dd, 0.05, 'hae', null); }
+    if (k === 'intro') vLineK(bus, t, mel.m, dd, 0.08, 'dae', send, mel.orn);
+    else if (gut || k === 'build') { vLineK(bus, t, mel.m, dd, 0.07, 'hae', send, mel.orn); if (k === 'gut2') vLineK(bus, t, mel.m - 12, dd, 0.03, 'piri', null, mel.orn); }
+    else if (cho || hwi) { vLineK(bus, t, mel.m, dd, 0.055, 'tae', send, mel.orn); vLineK(bus, t, mel.m - 12, dd, 0.04, 'hae', null, mel.orn); }
     else if (k === 'eot') vGaya(bus, t, mel.m, dd, 0.14, send, true);
   }
-  // countermelodies: the daegeum holds the chord's top in the second chorus; in the bridge it answers the gayageum
-  if (k === 'cho2' && padOn && e === 0) vLineK(bus, t, voic[voic.length - 1] + 12, beat * 1.9, 0.035, 'dae', send);
-  if (k === 'eot' && f === 0 && e === 5) vLineK(bus, t, voic[2] + 12, beat * 1.5, 0.035, 'dae', send);
-  // a gayageum glissando (a rush down the strings) into each chorus and the finale
+  // sinawi: in the second chorus the daegeum wanders around the tune an octave up, a beat behind
+  if (k === 'cho2' && f === 0) { const prev = MELK.get(i - SUBK); if (prev && e % 3 === 0) vLineK(bus, t, prev.m + 12, Math.min(1, prev.dur) * beat, 0.022, 'dae', send, prev.orn); }
+  if (k === 'eot' && f === 0 && e === 5) vLineK(bus, t, voic[2] + 12, beat * 1.5, 0.035, 'dae', send, 'shake');
+  // a gayageum glissando, a rush down the strings, into each chorus and the finale
   if ((k === 'build' || k === 'eot' || (k === 'cho2' && lb >= 31)) && f === 0) {
     const toEnd = segK(b).len - lb;
     if (toEnd <= 1 + 1e-6 && toEnd > 0) { const run = [93, 91, 88, 86, 84, 81, 79, 76, 74, 72, 69, 67]; for (let j = 0; j < 12; j++) vGaya(bus, t + j * beat / 12, run[j], beat * 0.4, 0.05, j % 4 ? null : send, false); }
   }
-  // a riser into the chorus
-  if (k === 'build' && sb === 8 * SUBK) vNoiseSwell(bus, t, beat * 8, 0.07, 500, 9000);
   // the last hit and the outro
-  if (hwi && sb === 12 * SUBK) { [45, 52, 57, 60, 64, 69].forEach(m => vPadK(bus, t, [m], beat * 6, 0.02, send)); vBassK(bus, t, 33, beat * 5, 0.15, true); vLineK(bus, t, 81, beat * 3.5, 0.05, 'piri', send); }
-  if (k === 'outro' && sb === 0) { vLineK(bus, t, 81, beat * 6, 0.07, 'dae', send); vBassK(bus, t, 33, beat * 7, 0.08, false); }
+  if (hwi && sb === 12 * SUBK) { vLineK(bus, t, 81, beat * 3.5, 0.06, 'tae', send, 'shake'); vLineK(bus, t, 69, beat * 3.5, 0.04, 'hae', null, 'shake'); vLineK(bus, t, 45, beat * 5, 0.04, 'ajaeng', send); vGeomungo(bus, t, 33, beat * 3, 0.18); }
+  if (k === 'outro' && sb === 0) { vLineK(bus, t, 81, beat * 6, 0.07, 'dae', send, 'shake'); vLineK(bus, t, 45, beat * 7, 0.03, 'ajaeng', send); }
   if (k === 'outro' && sb === 3 * SUBK) { const run = [57, 60, 62, 64, 67, 69, 72, 74, 76, 79, 81]; run.forEach((m, j) => vGaya(bus, t + j * beat / 10, m, beat * 1.5, 0.05, send, false)); }
 }
 
@@ -259,9 +277,9 @@ const SKY_HUEK = [[0, 350], [16, 345], [80, 355], [96, 5], [128, 340], [148, 5],
 const PLANET_HUEK = [[0, 350], [16, 15], [96, 0], [128, 330], [148, 10], [196, 45]];
 const SECTIONSK = SEGK.map(s => ({ at: s.at, name: s.k, hue: 350, ph: 350 }));
 const SONG9 = {
-  ver: 1, key: 9, sub: SUBK, drum: i => drumAtK(i), step: (bus, i, t) => playStepK(bus, i, t), melody: () => melodyK(),
+  ver: 2, key: 9, sub: SUBK, drum: i => drumAtK(i), step: (bus, i, t) => playStepK(bus, i, t), melody: () => melodyK(),
   chordAt: bar => chordAtK(bar * 4).voicing,
-  voice: b => { const k = segK(b).k; return k === 'intro' ? 'dae9' : k === 'eot' ? 'gaya9' : k === 'cho1' || k === 'cho2' || k === 'hwi' ? 'piri9' : 'hae9'; },
+  voice: b => { const k = segK(b).k; return k === 'intro' ? 'dae9' : k === 'eot' ? 'gaya9' : k === 'cho1' || k === 'cho2' || k === 'hwi' ? 'tae9' : 'hae9'; },
   voiceFn: voice9,
   bd: { aurora: [0, 16], dust: [16, 80], streak: [96, 128], drop: [148, 196], dawn: [ENDK - 8, ENDK + 20] }, spin: 1, dropHue: 350,
   sections: SECTIONSK, sky: SKY_HUEK, planet: PLANET_HUEK, hint: HINT_STAGE,
