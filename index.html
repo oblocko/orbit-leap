@@ -3546,7 +3546,7 @@ function buildStage(def) {
       const sweep = has('sweep', bNext), up = has('up', bNext);          // keeps turning the way it came (flights in a row draw an arc) / goes straight up
       const side = cx < FW / 2 ? 1 : -1, lat = Math.cos(S.h) < 0 ? -1 : 1;
       const pref = wide ? -Math.PI / 2 + side * 0.95 : sideways ? -Math.PI / 2 + side * 1.15 : sweep ? -Math.PI / 2 + lat * 1.05 : up ? -Math.PI / 2 : -Math.PI / 2 + clamp((FW / 2 - cx) / 190, -1, 1) * 0.7;
-      const wMin = lap ? 1.0 : rev ? 2.3 : swing ? (def.swingMin || 1.4) : 1.4, wMax = swing ? 3.4 : Tw < 0.4 ? 6.5 : 4.6, mMin = lap ? 1 : 0;   // quick taps may whip round faster
+      const wMin = lap ? 1.0 : rev ? 2.3 : swing ? (def.swingMin || 1.4) : 1.4, wMax = swing ? (def.swingMax || 3.4) : Tw < 0.4 ? 6.5 : 4.6, mMin = lap ? 1 : 0;   // quick taps may whip round faster
       for (const off of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9]) {
         const h = pref + off;
         if (Math.abs(angDiff(h, -Math.PI / 2)) > (wide || sideways || sweep ? 1.35 : 1.2)) continue;
@@ -4015,6 +4015,7 @@ const STAGEU = {
   rests: RESTSU,
   styles: {}, gems: [], trios: [],
   minTw: 0.1,
+  swingMin: 2.6, swingMax: 4.6,   // black holes start fast enough that the double-speed fling is felt (at 1.5 rad/s it was not)
   // 7/8 runs mirrored; the whole final turned upside down
   view: { mirrors: [[SEGU[5].at - 0.4, SEGU[5].at + 28 - 0.4]], turn: SEGU[7].at - 0.5 },
 };
