@@ -5039,7 +5039,7 @@ const SONG6 = {
   ver: 1, key: 5, drum: i => drumAt6(i), step: (bus, i, t) => playStep6(bus, i, t), melody: () => melody6(),
   chordAt: bar => chordAtBeat6(bar * 4).ch,
   voice: b => { const k = seg6(b).k; return k === 'intro' || k === 'outro' ? 'box6' : k === 'verse' || k === 'verse2' || k === 'pre' ? 'violin6' : k === 'final' || k === 'chorus2' ? 'big6' : 'rock6'; },
-  bd: { aurora: [24, 60], dust: [196, 212], streak: [60, 84], drop: [84, 116], dawn: [260, 290] }, spin: 1, dropHue: 30, waltz: true,
+  bd: { aurora: [24, 60], dust: [196, 212], streak: [60, 84], drop: [84, 116], dawn: [260, 290] }, spin: 1, dropHue: 30, waltz: true, kit: { giant: false, galaxy: false, aurora: false, streak: false, shafts: false },
   sections: SECTIONS6, sky: SKY_HUE6, planet: PLANET_HUE6, hint: HINT_STAGE,
 };
 
@@ -5197,7 +5197,7 @@ const SONG7 = {
   ver: 1, key: 7, drum: i => drumAt7(i), step: (bus, i, t) => playStep7(bus, i, t), melody: () => melody7(),
   chordAt: bar => chordAt7(bar * 4).ch,
   voice: b => { const k = seg7(b).k; return k === 'drop' || k === 'final' ? 'big7' : 'bell7'; },
-  bd: { aurora: [16, 48], dust: [80, 112], streak: [112, 128], drop: [136, 200], dawn: [200, 240] }, spin: 1, dropHue: 190, silent: true,
+  bd: { aurora: [16, 48], dust: [80, 112], streak: [112, 128], drop: [136, 200], dawn: [200, 240] }, spin: 1, dropHue: 190, silent: true, kit: { giant: false, galaxy: false, aurora: false, dust: false, streak: false, shafts: false },
   sections: SECTIONS7, sky: SKY_HUE7, planet: PLANET_HUE7, hint: HINT_STAGE,
 };
 
@@ -5209,22 +5209,22 @@ const SONGS = [null, {
 }, {
   key: -7, drum: i => drumAt2(i), step: (bus, i, t) => playStep2(bus, i, t), melody: () => melody2(), chordAt: bar => chordAt2(bar),
   voice: b => b < 56 ? 'bell' : b < 72 ? 'bellEcho' : b < 88 ? 'leadEcho' : 'lead',
-  bd: { aurora: [40, 56], dust: [56, 72], streak: [72, 88], drop: [88, 120], dawn: [120, 170] }, spin: -1, dropHue: 300, twin: true,
+  bd: { aurora: [40, 56], dust: [56, 72], streak: [72, 88], drop: [88, 120], dawn: [120, 170] }, spin: -1, dropHue: 300, twin: true, kit: { giant: false, streak: false, shafts: false },
   sections: SECTIONS2, sky: SKY_HUE2, planet: PLANET_HUE2, hint: HINT_STAGE,
 }, {
   key: -3, drum: i => drumAt3(i), step: (bus, i, t) => playStep3(bus, i, t), melody: () => melody3(), chordAt: bar => chordAt3(bar),
   voice: b => b < 96 || b >= 112 ? 'lead' : 'leadEcho',
-  bd: { aurora: [40, 56], dust: [96, 112], streak: [112, 120], drop: [120, 152], dawn: [152, 190] }, spin: 1, dropHue: 285, hole: true,
+  bd: { aurora: [40, 56], dust: [96, 112], streak: [112, 120], drop: [120, 152], dawn: [152, 190] }, spin: 1, dropHue: 285, hole: true, kit: { giant: false, galaxy: false, aurora: false, shafts: false },
   sections: SECTIONS3, sky: SKY_HUE3, planet: PLANET_HUE3, hint: HINT_STAGE,
 }, {
   ver: 1, key: 2, drum: i => drumAt4(i), step: (bus, i, t) => playStep4(bus, i, t), melody: () => melody4(), chordAt: bar => chordAt4(bar),
   voice: b => b < 64 ? 'fm' : b < 112 ? 'fmEcho' : b < 176 ? 'fmLead' : b < 208 ? 'fmEcho' : 'fmLead',
-  bd: { aurora: [16, 64], dust: [64, 96], streak: [96, 112], drop: [112, 176], dawn: [240, 280] }, spin: 1, dropHue: 190, prism: true,
+  bd: { aurora: [16, 64], dust: [64, 96], streak: [96, 112], drop: [112, 176], dawn: [240, 280] }, spin: 1, dropHue: 190, prism: true, kit: { giant: false, galaxy: false, aurora: false, shafts: false },
   sections: SECTIONS4, sky: SKY_HUE4, planet: PLANET_HUE4, hint: HINT_STAGE,
 }, {
   ver: 5, key: 2, drum: i => drumAt5(i), step: (bus, i, t) => playStep5(bus, i, t), melody: () => melody5(), chordAt: bar => chordAt5(bar),
   voice: b => { const s = seg5(b); return s.k === 'intro' ? 'leadSoft' : s.k === 'bridge' ? 'leadEcho5' : (s.pass === 2 && (s.k === 'chorus' || s.k === 'end2')) || s.k === 'final' || s.k === 'outro' ? 'leadBig' : 'lead5'; },
-  bd: { aurora: [16, 48], dust: [176, 208], streak: [48, 64], drop: [64, 96], dawn: [248, 290] }, spin: 1, dropHue: 330, higher: true,
+  bd: { aurora: [16, 48], dust: [176, 208], streak: [48, 64], drop: [64, 96], dawn: [248, 290] }, spin: 1, dropHue: 330, higher: true, kit: { galaxy: false, streak: false, shafts: false },
   sections: SECTIONS5, sky: SKY_HUE5, planet: PLANET_HUE5, hint: HINT_STAGE,
 }, SONG6, SONG7];
 let SONG = SONGS[1];
@@ -5743,7 +5743,8 @@ function airy(at, vol, from, to, len, peak = 0.35, q = 1.4) {   // a soft breath
   const g = AC.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + len * peak); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
   src.connect(f); f.connect(g); g.connect(out); src.start(t, Math.random() * 0.4); src.stop(t + len + 0.05);
 }
-const UI_NOTES = [69, 73, 76, 81, 85, 88];   // A C# E A C# E
+// the swipe climbs the A major pentatonic one step per world, so every stage (however many) has its own note
+const uiNote = i => 69 + 12 * Math.floor(i / 5) + [0, 2, 4, 7, 9][i % 5];
 // Start: stardust. Tiny glassy grains scattered across the stereo field, thinning out as they drift,
 // over a slow, warm Amaj9 swell and a faint breath of wind. No ordered run, no hard attack.
 function dust(m, at, vol, len, pan) {
@@ -5787,7 +5788,7 @@ function uiSfx(kind) {
     case 'back': bell(85, 0, 0.06, 0.25); bell(76, 0.06, 0.06, 0.35); break;
     case 'on': bell(81, 0, 0.06, 0.2); bell(88, 0.05, 0.065, 0.3); break;
     case 'off': bell(88, 0, 0.05, 0.2); bell(81, 0.05, 0.05, 0.28); break;
-    case 'swipe': airy(0, 0.06, 2600, 900, 0.22); bell(UI_NOTES[clamp(menuSel + 1, 0, 5)], 0.05, 0.05, 0.3); break;
+    case 'swipe': airy(0, 0.06, 2600, 900, 0.22); bell(uiNote(menuSel), 0.05, 0.05, 0.3); bell(uiNote(menuSel) + 12, 0.07, 0.02, 0.25); break;
     case 'locked': { uiTone(40, 0.16, 'sine', 0.2); airy(0, 0.03, 500, 300, 0.12); break; }
     case 'sheet': bell(76, 0, 0.055, 0.35); airy(0, 0.03, 1200, 2400, 0.2); break;
   }
@@ -6306,11 +6307,12 @@ function drawStageBackdrop() {
   if (gfx().bd === 0) return;
   const lite = gfx().bd < 2;
   const s = G.stage, b = songTime() / SBEAT, tm = G.time, kick = s.kick, BDR = SONG.bd;
+  const K = SONG.kit || {};   // which shared layers this stage's sky uses (each stage leaves some out so its own scene shows)
   const wrap = (v, m) => ((v % m) + m) % m;
   // a beat clock that steps forward on every beat and eases between: waves and shapes move *on* the beat
   const fr = b - Math.floor(b), beatEase = Math.floor(b) + (1 - Math.pow(1 - Math.min(1, fr * 2.2), 3));
   // a ringed giant far behind everything, drifting slowly past
-  if (!lite) {
+  if (!lite && K.giant !== false) {
     const gx = VW * 0.16, gy = wrap(VH * 0.4 - G.camY * 0.012, VH * 2.2) - VH * 0.4, R = Math.min(130, VW * 0.3);
     const g = ctx.createRadialGradient(gx - R * 0.35, gy - R * 0.35, R * 0.1, gx, gy, R);
     g.addColorStop(0, `hsla(${G.hue + 30},45%,${34 + kick * 6}%,0.55)`); g.addColorStop(1, `hsla(${G.hue + 50},50%,10%,0.5)`);
@@ -6320,7 +6322,7 @@ function drawStageBackdrop() {
   }
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   const drop = secWeight(b, BDR.drop[0], BDR.drop[1]);
-  let w = lite ? 0 : 1 - 0.55 * drop;
+  let w = lite || K.galaxy === false ? 0 : 1 - 0.55 * drop;
   if (w > 0) {   // spiral galaxy
     const cx = VW * 0.74, cy = VH * 0.2 + wrap(-G.camY * 0.01, 40) - 20, rot = tm * 0.05 * SONG.spin, sz = Math.min(150, VW * 0.34);
     const cg = ctx.createRadialGradient(cx, cy, 0, cx, cy, sz * 0.5);
@@ -6332,7 +6334,7 @@ function drawStageBackdrop() {
       ctx.fillRect(x, y, p.s, p.s);
     }
   }
-  w = 0.35 + 0.65 * secWeight(b, BDR.aurora[0], BDR.aurora[1]) - 0.35 * drop;
+  w = K.aurora === false ? 0 : 0.35 + 0.65 * secWeight(b, BDR.aurora[0], BDR.aurora[1]) - 0.35 * drop;
   if (w > 0) {   // aurora in the sky's own colour: each beat pushes the wave along and swells it, claps shimmer it
     const swell = 1 + 0.55 * kick + 0.35 * s.bump;
     for (let k = 0; k < 3; k++) {
@@ -6346,7 +6348,7 @@ function drawStageBackdrop() {
       ctx.strokeStyle = `hsla(${G.hue - 40 + k * 25},90%,75%,${(0.12 + 0.2 * s.clap + 0.15 * kick) * w})`; ctx.lineWidth = 3; ctx.stroke();
     }
   }
-  w = lite ? 0 : 0.35 + 0.65 * secWeight(b, BDR.dust[0], BDR.dust[1]);
+  w = lite || K.dust === false ? 0 : 0.35 + 0.65 * secWeight(b, BDR.dust[0], BDR.dust[1]);
   if (w > 0) {   // drifting dust, thickest in the quiet part
     for (const d of BD.dust) {
       const x = d.x * VW + Math.sin(tm * 0.3 * d.sp + d.ph) * 30, y = wrap(d.y * VH - G.camY * 0.05 * d.sp + tm * 6 * d.sp, VH);
@@ -6355,7 +6357,7 @@ function drawStageBackdrop() {
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, d.r * 4, 0, TAU); ctx.fill();
     }
   }
-  w = Math.max(secWeight(b, BDR.streak[0], BDR.streak[1]), 0.4 * drop);
+  w = K.streak === false ? 0 : Math.max(secWeight(b, BDR.streak[0], BDR.streak[1]), 0.4 * drop);
   if (w > 0) {   // speed lines that quicken through the build-up and keep running under the drop
     const k = b < BDR.streak[1] ? clamp((b - BDR.streak[0]) / (BDR.streak[1] - BDR.streak[0]), 0, 1) : 0.6;
     ctx.lineWidth = 1.5;
@@ -6365,7 +6367,7 @@ function drawStageBackdrop() {
       ctx.beginPath(); ctx.moveTo(st.x * VW, y); ctx.lineTo(st.x * VW, y - len); ctx.stroke();
     }
   }
-  w = secWeight(b, BDR.drop[0], BDR.drop[1]);
+  w = K.shafts === false ? 0 : secWeight(b, BDR.drop[0], BDR.drop[1]);
   if (w > 0) {   // parallel light shafts drifting across the sky, brightening on the kick, and embers rising
     const tilt = 0.35, H = VH * 1.2;
     for (let i = 0; i < 6; i++) {
@@ -6680,6 +6682,31 @@ function drawHigherBackdrop(b, beatEase, fr) {
 const TRIO_COL = ['255,214,120', '255,150,180', '150,220,255'];
 function drawWaltzBackdrop(b, beatEase, fr) {
   const s = G.stage, kick = s.kick, sg = seg6(b), tm = G.time, lite = gfx().bd < 2, u = Math.min(VW, VH);
+  const loud = sg.k === 'chorus' || sg.k === 'chorus2' || sg.k === 'final';
+  // the carousel: soft light rays turning from the top, an arch of bulbs that chase in the bar's own count (three in
+  // the waltz, four in the rock), and confetti in the choruses
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 9; i++) {
+    const a = Math.PI / 2 + Math.sin(tm * 0.25) * 0.15 + (i - 4) * 0.22 + Math.sin(tm * 0.6 + i) * 0.02, L = VH * 1.1;
+    const g = ctx.createLinearGradient(VW / 2, -VH * 0.05, VW / 2 + Math.cos(a) * L, -VH * 0.05 + Math.sin(a) * L);
+    g.addColorStop(0, `hsla(${40 + i * 4},90%,75%,${(loud ? 0.07 : 0.04) + 0.04 * kick})`); g.addColorStop(1, 'hsla(40,90%,75%,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(VW / 2, -VH * 0.05);
+    ctx.lineTo(VW / 2 + Math.cos(a - 0.05) * L, -VH * 0.05 + Math.sin(a - 0.05) * L); ctx.lineTo(VW / 2 + Math.cos(a + 0.05) * L, -VH * 0.05 + Math.sin(a + 0.05) * L); ctx.closePath(); ctx.fill();
+  }
+  { const n = 15, mt = sg.ph.meter, beatAbs = Math.floor(b - sg.at + 1e-6);
+    for (let i = 0; i < n; i++) {
+      const x = VW * (0.04 + 0.92 * i / (n - 1)), y = VH * 0.035 + Math.sin(i / (n - 1) * Math.PI) * VH * 0.05;
+      const on = (i % mt) === (beatAbs % mt), al = on ? 0.9 : 0.3, r = u * (on ? 0.012 : 0.008) * (1 + 0.3 * kick);
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r * 4); g.addColorStop(0, `rgba(255,224,160,${al * 0.7})`); g.addColorStop(1, 'rgba(255,224,160,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 4, 0, TAU); ctx.fill();
+      ctx.fillStyle = `rgba(255,246,225,${al})`; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+    } }
+  if (loud && !lite) for (let i = 0; i < 34; i++) {
+    const ph = ((tm * (0.09 + (i % 5) * 0.015) + i * 0.137) % 1), x = ((i * 0.618) % 1) * VW + Math.sin(tm * 1.5 + i) * 18, y = ph * (VH + 40) - 20, rot = tm * (2 + i % 3) + i;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(1, Math.abs(Math.cos(tm * 3 + i)) + 0.15);
+    ctx.fillStyle = `rgba(${TRIO_COL[i % 3]},0.55)`; ctx.fillRect(-u * 0.008, -u * 0.004, u * 0.016, u * 0.008); ctx.restore();
+  }
+  ctx.restore();
   // the triple star of the bridge
   const wb = secWeight(b, SEG6.find(x => x.k === 'bridge').at, SEG6.find(x => x.k === 'final').at);
   if (wb > 0) {
@@ -6729,6 +6756,15 @@ function drawSilentBackdrop(b, beatEase, fr) {
   const R7 = SB.def.rests || [], cur = R7.find(([a, z]) => b >= a && b < z), next = R7.find(([a]) => a > b && a - b <= 1);
   const inR = cur ? clamp(Math.min((b - cur[0]) / 0.25, (cur[1] - b) / 0.25), 0, 1) : 0, warn = next ? 1 - (next[0] - b) : 0;
   ctx.save();
+  { // the floor: a techno stage grid running toward you on the beat (it stops dead in a rest)
+    const hy = VH * 0.6, vx = VW / 2, al = cur ? 0.08 : 0.2 + 0.12 * kick, go = cur ? Math.floor(b) : b;
+    const g = ctx.createLinearGradient(0, hy - 30, 0, hy + 30); g.addColorStop(0, 'rgba(200,215,255,0)'); g.addColorStop(0.5, `rgba(200,215,255,${al * 1.2})`); g.addColorStop(1, 'rgba(200,215,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, hy - 30, VW, 60);
+    ctx.strokeStyle = `rgba(200,215,255,${al})`; ctx.lineWidth = 1;
+    for (let i = -10; i <= 10; i++) { ctx.beginPath(); ctx.moveTo(vx + i * VW * 0.02, hy); ctx.lineTo(vx + i * VW * 0.32, VH); ctx.stroke(); }
+    for (let k = 0; k < 9; k++) { const z = ((k + (go % 1)) / 9), y = hy + (VH - hy) * z * z; ctx.globalAlpha = z; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(VW, y); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+  }
   if (!cur) {   // rings on the beat
     const n = lite ? 3 : 5;
     for (let k = 0; k < n; k++) {
@@ -7734,19 +7770,28 @@ function drawWorld(x, cx, cy, size, W, t, dim) {
       x.strokeStyle = `rgba(255,236,190,${1 - ph})`; x.lineWidth = 1.4; x.beginPath(); x.moveTo(nx + size * 0.02, ny); x.lineTo(nx + size * 0.02, ny - size * 0.07); x.stroke();
     }
   } else if (W.art === 'silent') {
-    // a square slab with a dark monolith; sound rings spread from it, then everything holds still for a while (a rest)
+    // a sound garden: a slab covered in equaliser bars that bounce to a beat, then all drop flat together and hold
+    // still for a rest; little rests and notes drift above, lanterns glow at the corners
     poly(x, [[cx - a, ty + d], [cx, ty + a * 0.5 + d], [cx, ty + a * 0.5 + d + size * 0.22]], `hsl(${C.under[0]},${C.under[1]}%,${C.under[2] + 8}%)`);
     poly(x, [[cx + a, ty + d], [cx, ty + a * 0.5 + d], [cx, ty + a * 0.5 + d + size * 0.22]], `hsl(${C.under[0]},${C.under[1]}%,${C.under[2]}%)`);
     isoBlock(x, cx, ty, a, d, C);
-    const cyc = t % 4, ph = Math.min(1, cyc / 2.4), still = cyc > 2.4;   // rings run for 2.4 s, then a rest
-    for (let i = 0; i < 3; i++) {
-      const u = (ph + i / 3) % 1; if (still && u > ph) continue;
-      x.strokeStyle = `rgba(235,240,255,${(still ? 0.25 : 0.55) * (1 - u)})`; x.lineWidth = 1.6;
-      x.beginPath(); x.ellipse(cx, ty + a * 0.02, a * (0.2 + u * 0.75), a * (0.1 + u * 0.37), 0, 0, TAU); x.stroke();
+    const cyc = t % 4.5, quiet = cyc > 3, fall = quiet ? Math.max(0, 1 - (cyc - 3) * 5) : Math.min(1, cyc * 4), N = 5;
+    for (let gy = 0; gy < N; gy++) for (let gx = 0; gx < N; gx++) {   // back to front
+      const u = (gx - (N - 1) / 2) / N * 1.5, v = (gy - (N - 1) / 2) / N * 1.5, bx = cx + (u - v) * a * 0.62, by = ty + (u + v) * a * 0.31;
+      const lvl = 0.25 + 0.75 * Math.abs(Math.sin(t * 3.3 + gx * 1.3 + gy * 0.7) * Math.cos(t * 1.7 + gx * 0.4 - gy)), h = size * (0.02 + 0.16 * lvl * fall);
+      const hue = 205 + (gx + gy) * 6;
+      isoBlock(x, bx, by - h, a * 0.07, h, { top: `hsl(${hue},70%,${quiet ? 72 : 82}%)`, left: `hsl(${hue},40%,${quiet ? 48 : 58}%)`, right: `hsl(${hue},40%,${quiet ? 38 : 46}%)` });
     }
-    isoBlock(x, cx + a * 0.05, ty - size * 0.02, a * 0.13, size * 0.24, { top: '#3b4266', left: '#22273f', right: '#151a2e' });
-    x.fillStyle = 'rgba(240,244,255,0.9)'; x.fillRect(cx + a * 0.05 - size * 0.035, ty - size * 0.2, size * 0.07, size * 0.03);   // a whole rest, hanging from its line
-    x.fillRect(cx + a * 0.05 - size * 0.05, ty - size * 0.205, size * 0.1, size * 0.006);
+    for (const [lx, ly] of [[cx - a * 0.86, ty], [cx + a * 0.86, ty], [cx, ty + a * 0.44]]) {
+      const g = x.createRadialGradient(lx, ly - size * 0.05, 0, lx, ly - size * 0.05, size * 0.07); g.addColorStop(0, 'rgba(230,238,255,0.9)'); g.addColorStop(1, 'rgba(230,238,255,0)');
+      x.fillStyle = g; x.beginPath(); x.arc(lx, ly - size * 0.05, size * 0.07, 0, TAU); x.fill();
+    }
+    for (let i = 0; i < 4; i++) {   // rests and notes drifting up
+      const ph = (t * 0.3 + i / 4) % 1, nx = cx + (i - 1.5) * a * 0.45 + Math.sin(ph * 5 + i) * size * 0.03, ny = ty - size * 0.12 - ph * size * 0.35, al = Math.sin(ph * Math.PI);
+      x.fillStyle = `rgba(240,244,255,${al * 0.85})`;
+      if (i % 2) { x.fillRect(nx - size * 0.025, ny, size * 0.05, size * 0.016); x.fillRect(nx - size * 0.035, ny - 1, size * 0.07, 1.2); }
+      else { x.beginPath(); x.ellipse(nx, ny, size * 0.018, size * 0.013, -0.35, 0, TAU); x.fill(); x.fillRect(nx + size * 0.015, ny - size * 0.06, 1.4, size * 0.06); }
+    }
   } else if (W.art === 'waltz') {
     // a round music box: a drum with a gold rim, a turning disc on top with three little stars waltzing round each
     // other (the triple star), a wind-up key on the side and notes drifting off
@@ -8030,14 +8075,21 @@ const M3 = (() => {
       const cone = underCone(0.98, 1.0, 10, '#7a3f6a', L); cone.position.y = -0.76; top.add(cone);
       for (let i = 0; i < 3; i++) { const nt = new T.Mesh(new T.SphereGeometry(0.07, 12, 8), new T.MeshBasicMaterial({ color: 0xffe3b0, transparent: true })); nt.scale.set(1.3, 0.9, 0.9); top.add(nt); lights.push({ note: nt, i }); }
     } else if (W.art === 'silent') {
-      // a slate slab and a dark monolith with a whole rest on it; rings of sound spread out, then stop for a rest
+      // a sound garden: a slab covered in equaliser bars that bounce, then drop flat together for a rest; lanterns at the corners
       const slab = new T.Mesh(new T.BoxGeometry(1.7, 0.3, 1.7), [mat('#7f8cb4', L), mat('#7f8cb4', L), mat('#c9d3ea', L), mat('#4c5780', L), mat('#8592b8', L), mat('#5c6890', L)]);
       top.add(slab);
       const cone = underCone(1.2, 1.1, 4, '#3a4266', L, Math.PI / 4); cone.position.y = -0.7; top.add(cone);
-      const mono = new T.Mesh(new T.BoxGeometry(0.34, 0.9, 0.14), mat('#262c48', L, { roughness: 0.25, metalness: 0.3 })); mono.position.set(0.1, 0.6, 0); top.add(mono);
-      const rest = new T.Mesh(new T.BoxGeometry(0.16, 0.05, 0.02), new T.MeshBasicMaterial({ color: 0xf0f4ff })); rest.position.set(0.1, 0.82, 0.08); top.add(rest);
-      const line = new T.Mesh(new T.BoxGeometry(0.26, 0.012, 0.02), new T.MeshBasicMaterial({ color: 0xf0f4ff })); line.position.set(0.1, 0.85, 0.08); top.add(line);
-      for (let i = 0; i < 3; i++) { const r = new T.Mesh(new T.TorusGeometry(1, 0.012, 6, 48), new T.MeshBasicMaterial({ color: 0xeef2ff, transparent: true })); r.rotation.x = Math.PI / 2; r.position.y = 0.17; top.add(r); lights.push({ wave: r, i }); }
+      const geo = new T.BoxGeometry(0.16, 1, 0.16); geo.translate(0, 0.5, 0);
+      for (let gz = 0; gz < 5; gz++) for (let gx = 0; gx < 5; gx++) {
+        const col = new T.Color().setHSL((205 + (gx + gz) * 6) / 360, 0.6, 0.72).convertSRGBToLinear();
+        const bar = new T.Mesh(geo, new T.MeshStandardMaterial({ color: L ? new T.Color(0x9aa0b0) : col, emissive: L ? new T.Color(0) : col.clone().multiplyScalar(0.25), roughness: 0.4 }));
+        bar.position.set(-0.6 + gx * 0.3, 0.15, -0.6 + gz * 0.3); top.add(bar); lights.push({ eq: bar, gx, gz });
+      }
+      for (const [lx, lz] of [[-0.78, 0.78], [0.78, 0.78], [0.78, -0.78], [-0.78, -0.78]]) {
+        const ln = new T.Sprite(new T.SpriteMaterial({ map: glowTex(), color: 0xe6eeff, transparent: true, blending: T.AdditiveBlending, depthWrite: false, opacity: L ? 0.2 : 0.8 }));
+        ln.scale.setScalar(0.3); ln.position.set(lx, 0.3, lz); top.add(ln);
+      }
+      for (let i = 0; i < 3; i++) { const r = new T.Mesh(new T.BoxGeometry(0.14, 0.045, 0.02), new T.MeshBasicMaterial({ color: 0xf0f4ff, transparent: true })); top.add(r); lights.push({ rest7: r, i }); }   // little whole rests drifting up
     } else if (W.art === 'waltz') {
       // a music box: a drum with a gold rim, a turning disc with a triple star waltzing on it, a wind-up key, notes
       const drum = new T.Mesh(new T.CylinderGeometry(0.98, 0.98, 0.3, 48), mat('#f2c79e', L)); top.add(drum);
@@ -8095,7 +8147,8 @@ const M3 = (() => {
       else if (l.note) { const ph = (t * 0.45 + l.i / 3) % 1, a = 2.0 + l.i * 0.4; l.note.position.set(0.64 + Math.sin(ph * 6 + l.i) * 0.08, 0.62 + ph * 0.8, 0.05); l.note.material.opacity = 1 - ph; }
       else if (l.prism) l.prism.rotation.z = Math.sin(t * 0.6) * 0.15;
       else if (l.disc) l.disc.rotation.y = -t * 0.8;
-      else if (l.wave) { const cyc = t % 4, ph = Math.min(1, cyc / 2.4), still = cyc > 2.4, u = (ph + l.i / 3) % 1; const on = !(still && u > ph); l.wave.scale.setScalar(0.15 + u * 0.75); l.wave.material.opacity = on ? (still ? 0.25 : 0.6) * (1 - u) : 0; }
+      else if (l.eq) { const cyc = t % 4.5, quiet = cyc > 3, fall = quiet ? Math.max(0, 1 - (cyc - 3) * 5) : Math.min(1, cyc * 4), lvl = 0.25 + 0.75 * Math.abs(Math.sin(t * 3.3 + l.gx * 1.3 + l.gz * 0.7) * Math.cos(t * 1.7 + l.gx * 0.4 - l.gz)); l.eq.scale.y = 0.1 + 0.85 * lvl * fall; }
+      else if (l.rest7) { const ph = (t * 0.3 + l.i / 3) % 1; l.rest7.position.set(-0.5 + l.i * 0.5 + Math.sin(ph * 5 + l.i) * 0.08, 0.6 + ph * 0.9, 0.3); l.rest7.material.opacity = Math.sin(ph * Math.PI) * 0.9; }
       else if (l.trio) { const a = t * 1.4 + l.i * TAU / 3; l.trio.position.set(Math.cos(a) * 0.34, 0.36 + Math.sin(t * 2.8 + l.i * 2.1) * 0.05, Math.sin(a) * 0.34); }
       else if (l.key) l.key.rotation.x = t * 1.2;
       else if (l.note6) { const ph = (t * 0.45 + l.i / 3) % 1; l.note6.position.set(-0.7 + Math.sin(ph * 6 + l.i) * 0.08, 0.3 + ph * 0.9, 0.2); l.note6.material.opacity = 1 - ph; }
