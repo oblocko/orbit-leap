@@ -2865,7 +2865,7 @@ const land = () => { const L = LANDS.find(x => x.id === landId); return L && lan
 function landFx(x, y, perfect, hue) {
   const L = land();
   if (L.id === 'dust') { burst(x, y, perfect ? 22 : 12, perfect ? 40 : hue); return; }
-  (G.fx || (G.fx = [])).push({ k: L.id, x, y, t0: G.time, life: L.id === 'galaxy' ? 1.6 : L.id === 'meteor' ? 1.3 : L.id === 'curtain' || L.id === 'infinity' || L.id === 'nova' || L.id === 'trio' || L.id === 'hush' || L.id === 'corona' ? 1.1 : 0.8, s: perfect ? 1 : 0.6, seed: Math.random() * 1000 });
+  (G.fx || (G.fx = [])).push({ k: L.id, x, y, t0: G.time, life: L.id === 'galaxy' ? 1.6 : L.id === 'meteor' ? 1.3 : L.id === 'corona' ? 1.3 : L.id === 'curtain' || L.id === 'infinity' || L.id === 'nova' || L.id === 'trio' || L.id === 'hush' ? 1.1 : 0.8, s: perfect ? 1 : 0.6, seed: Math.random() * 1000 });
   if (G.fx.length > 24) G.fx.shift();
 }
 function drawFx(c, f, age) {
@@ -3059,15 +3059,44 @@ function drawFx(c, f, age) {
       glow(x, y, (6 + 3 * Math.sin(age * 4)) * s, '255,246,222', ga);   // the core
     }
   } else if (f.k === 'corona') {
-    // an eclipse at the landing: a black disc, a corona that flares outward in streamers, a gold shockwave, then light
-    const D = (6 + ease * 6) * s, fl = Math.sin(Math.min(1, u * 1.6) * Math.PI);
-    glow(x, y, (30 + 40 * ease) * s, '255,140,70', 0.55 * fade);
-    for (let i = 0; i < 5; i++) { const a = r(i, TAU) + age * 1.2, rr = D + (6 + r(i + 20, 18)) * s * fl, sp = 0.6 + r(i + 9, 0.8);   // flames curling round the disc
-      c.strokeStyle = `rgba(255,${180 + (i % 4) * 15},${110 + (i % 3) * 30},${0.7 * fade})`; c.lineWidth = (2.5 - u * 1.5) * s; c.lineCap = 'round';
-      c.beginPath(); c.arc(x, y, rr, a, a + sp); c.stroke(); c.lineCap = 'butt'; }
-    const v = clamp(u / 0.6, 0, 1); if (v < 1) { ring((8 + v * 60) * s, 3 * (1 - v) + 0.5, '255,214,140', (1 - v) * fade, 1); ring((6 + v * 40) * s, 1.2, '255,250,230', (1 - v) * 0.8 * fade, 1); }
-    c.globalCompositeOperation = 'source-over'; c.fillStyle = `rgba(5,1,6,${Math.min(1, 1.4 - u * 1.4) * fade})`; c.beginPath(); c.arc(x, y, D, 0, TAU); c.fill();
-    c.globalCompositeOperation = 'lighter'; c.strokeStyle = `rgba(255,240,210,${fade})`; c.lineWidth = 1.2; c.beginPath(); c.arc(x, y, D, 0, TAU); c.stroke();
+    // a total eclipse in a second: the moon slides over a bright core, totality (a crisp red chromosphere, a breathing
+    // corona of soft layers, prominences curling up from the rim), the diamond ring, then the light returns as a gold
+    // shockwave and sparks curling away. Soft light only, no rays.
+    const fade = u < 0.78 ? 1 : 1 - (u - 0.78) / 0.22;   // full strength until the light has come back
+    const D = 12 * s, cover = easeIO(u / 0.2), tot = clamp((u - 0.15) / 0.1, 0, 1) * (1 - clamp((u - 0.7) / 0.12, 0, 1));
+    const out = clamp((u - 0.7) / 0.3, 0, 1), mx = x + (1 - cover) * D * 2.2 - out * D * 4.5, my = y - (1 - cover) * D * 0.6 + out * D * 1.2;
+    // the bright core the moon covers, and returns to
+    glow(x, y, D * (2.4 - cover * 0.9 + out * 2.4), '255,246,220', (1 - tot * 0.6) * fade);
+    // the corona: three soft layers, slightly oval and turning, breathing
+    for (let q = 0; q < 3; q++) {
+      const br = 1 + 0.08 * Math.sin(age * 7 + q * 2), rr = D * (1.9 + q * 1.1) * br;
+      c.save(); c.translate(x, y); c.rotate(age * (0.4 + q * 0.2) * (q % 2 ? -1 : 1) + q); c.scale(1.15, 0.9);
+      const g = c.createRadialGradient(0, 0, D * 0.9, 0, 0, rr); g.addColorStop(0, `rgba(255,${210 - q * 30},${150 - q * 40},${(0.85 - q * 0.2) * tot * fade})`); g.addColorStop(1, 'rgba(255,120,60,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(0, 0, rr, 0, TAU); c.fill(); c.restore();
+    }
+    // prominences: little loops of fire rising from the rim and curling over
+    for (let q = 0; q < 3; q++) {
+      const a = 0.9 + q * 2.1 + r(q, 0.6), h = D * (0.25 + 0.35 * Math.sin(Math.min(1, tot * 1.2) * Math.PI / 2)) * (0.8 + r(q + 5, 0.5));
+      const px = x + Math.cos(a) * D, py = y + Math.sin(a) * D;
+      c.strokeStyle = `rgba(255,${90 + q * 20},${70 + q * 10},${0.9 * tot * fade})`; c.lineWidth = 1.6 * s; c.lineCap = 'round';
+      c.beginPath(); c.arc(px + Math.cos(a) * h * 0.55, py + Math.sin(a) * h * 0.55, h * 0.6, a + Math.PI * 0.85, a + Math.PI * 2.05 + age * 0.6); c.stroke(); c.lineCap = 'butt';
+    }
+    // the moon, and the chromosphere: a thin crisp red ring at totality
+    c.globalCompositeOperation = 'source-over';
+    c.fillStyle = `rgba(4,1,6,${Math.min(1, cover * 1.3) * Math.pow(1 - out, 3)})`; c.beginPath(); c.arc(mx, my, D, 0, TAU); c.fill();
+    c.globalCompositeOperation = 'lighter';
+    c.strokeStyle = `rgba(255,96,80,${0.95 * tot * fade})`; c.lineWidth = 1.3 * s; c.beginPath(); c.arc(x, y, D * 1.02, 0, TAU); c.stroke();
+    c.strokeStyle = `rgba(255,230,200,${0.5 * tot * fade})`; c.lineWidth = 0.6 * s; c.beginPath(); c.arc(x, y, D * 1.08, 0, TAU); c.stroke();
+    // the diamond ring: one point of the rim blazing as the moon starts to leave
+    const dr = clamp(1 - Math.abs(u - 0.72) / 0.1, 0, 1);
+    if (dr > 0) { const da = -0.6, dx = x + Math.cos(da) * D, dy = y + Math.sin(da) * D; glow(dx, dy, D * 1.6 * dr, '255,255,245', dr * fade); glow(dx, dy, D * 0.45, '255,255,255', dr * fade); }
+    // the light returns: two gold shockwaves and sparks curling away
+    if (out > 0) {
+      ring(D * (1.2 + out * 6), 3.4 * (1 - out) * s + 0.6, '255,214,140', (1 - out) * fade, 1); glow(x, y, D * (1 + out * 5), '255,200,120', 0.35 * (1 - out) * fade);
+      ring(D * (1 + out * 4.2), 1.1 * s, '255,248,230', (1 - out) * 0.8 * fade, 1);
+      for (let q = 0; q < 16; q++) { const a = r(q + 30, TAU) + out * (q % 2 ? 1.2 : -1.2), d = D * (1.4 + out * (3 + r(q + 40, 3)));
+        c.fillStyle = `rgba(255,${190 + (q % 4) * 15},${120 + (q % 3) * 30},${(1 - out) * fade})`; c.beginPath(); c.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, (1.6 - out) * s, 0, TAU); c.fill(); }
+    }
   } else if (f.k === 'hush') {
     // stillness: a ring of sound spreads, stops dead in the air and hangs there, then breaks into dots that fade
     const go = Math.min(1, u / 0.28), hold = u < 0.62, br = clamp((u - 0.62) / 0.38, 0, 1), R = (8 + Math.pow(go, 0.6) * 36) * s;
@@ -3165,7 +3194,7 @@ function drawLandPreviews(dt) {
     c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 84, 56); c.globalAlpha = lock ? 0.35 : 1;
     if (age < 1.15) {
       if (L.id === 'dust') { for (let i = 0; i < 14; i++) { const an = i / 14 * TAU, d = Math.min(1, age / 0.6) * 26; c.fillStyle = `rgba(255,${190 + i * 4},120,${1 - age / 1.15})`; c.beginPath(); c.arc(42 + Math.cos(an) * d, 32 + Math.sin(an) * d, 2, 0, TAU); c.fill(); } }
-      else drawFx(c, { k: L.id, x: 42, y: 32, s: 0.62, life: L.id === 'galaxy' ? 1.6 : L.id === 'meteor' ? 1.3 : L.id === 'curtain' || L.id === 'infinity' || L.id === 'nova' || L.id === 'trio' || L.id === 'hush' || L.id === 'corona' ? 1.1 : 0.8, seed: 7 }, age);
+      else drawFx(c, { k: L.id, x: 42, y: 32, s: 0.62, life: L.id === 'galaxy' ? 1.6 : L.id === 'meteor' ? 1.3 : L.id === 'corona' ? 1.3 : L.id === 'curtain' || L.id === 'infinity' || L.id === 'nova' || L.id === 'trio' || L.id === 'hush' ? 1.1 : 0.8, seed: 7 }, age);
     }
     c.globalAlpha = 1; c.fillStyle = lock ? 'rgba(255,255,255,0.4)' : '#fff'; c.beginPath(); c.arc(42, 32, 3, 0, TAU); c.fill();
   }
