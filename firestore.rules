@@ -4,7 +4,8 @@ rules_version = '2';
 // players/{uid}: each player's own records (private: the player and admins).
 // board/{uid}: the public leaderboard entry (name, stars, endless best). Anyone may read it.
 // blocks/{uid}: written by admins; a blocked player can no longer write records or appear on the board.
-// admins/{uid}: made by hand in the console (a document whose ID is the developer's Google account UID).
+// admins/{uid}: made by hand in the console (a document whose ID is the developer's account UID). Anyone may read it:
+// the leaderboard marks developers with a yellow <> badge.
 service cloud.firestore {
   match /databases/{db}/documents {
     function signedIn() { return request.auth != null; }
@@ -43,8 +44,8 @@ service cloud.firestore {
       allow list, write: if isAdmin();
     }
     match /admins/{uid} {
-      allow get: if own(uid);
-      allow list, write: if false;
+      allow read: if true;     // public, so the leaderboard can mark developers (made only by hand in the console)
+      allow write: if false;
     }
   }
 }

@@ -59,7 +59,8 @@ window.orbitOnline = {
   async board(kind) {   // kind: 'endless' | 'stars'
     const u = await user(), { fs, db } = fb;
     const q = fs.query(fs.collection(db, 'board'), fs.orderBy(kind, 'desc'), fs.limit(100));
-    return { me: u.uid, rows: (await fs.getDocs(q)).docs.map(x => ({ uid: x.id, ...x.data() })) };
+    let devs = new Set(); try { devs = new Set((await fs.getDocs(fs.collection(db, 'admins'))).docs.map(x => x.id)); } catch (e) {}   // developers get a badge (if the rules allow reading the list)
+    return { me: u.uid, rows: (await fs.getDocs(q)).docs.map(x => ({ uid: x.id, ...x.data(), dev: devs.has(x.id) })) };
   },
   // developer
   async adminSignIn() {

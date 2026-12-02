@@ -418,6 +418,7 @@ body:has(#title:not([hidden])) #mute{background:rgba(18,40,64,.22);border-color:
 .sbar.in-sheet{z-index:13}
 .sheet-card{width:min(440px,100%);box-sizing:border-box;max-height:100%;overflow-y:auto;background:#0d1024;border:1px solid var(--line);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:16px;text-align:left;animation:cardUp .35s cubic-bezier(.2,.9,.3,1) both}
 .skin.secret{border-color:#ffb070!important;box-shadow:0 0 16px rgba(255,120,60,.45)}
+.devb{display:inline-flex;vertical-align:-3px;margin-left:7px;padding:1px 4px;border-radius:6px;color:#ffd24a;background:rgba(255,210,74,.16);filter:drop-shadow(0 0 4px rgba(255,210,74,.5))}
 .push-card{align-items:center;text-align:center}.push-card .push-bell{color:#ffd987;filter:drop-shadow(0 0 10px rgba(255,217,135,.5))}
 .sheet-card h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:24px;letter-spacing:.04em}
 #pause{justify-content:center;z-index:9;background:radial-gradient(ellipse at center,rgba(5,6,14,.7),rgba(5,6,14,.45) 70%)}
@@ -1257,6 +1258,7 @@ const EN = {
 "브리지": "Bridge",
 "전조": "Key Change",
 "한 키 위로": "One Key Up",
+"개발자": "Developer",
 "일식 혜성": "Eclipse Comet",
 "코로나": "Corona",
 "한계 너머": "Beyond the Limit",
@@ -2777,6 +2779,8 @@ async function rankRender() {
       const li = document.createElement('li'); if (r.uid === me) li.className = 'me';
       const rk = document.createElement('span'); rk.className = 'rk'; rk.textContent = String(i + 1);
       const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = r.name;
+      if (r.dev) { const dv = document.createElement('span'); dv.className = 'devb'; dv.title = T('개발자'); dv.setAttribute('aria-label', T('개발자'));
+        dv.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5"/></svg>'; nm.appendChild(dv); }
       const vl = document.createElement('span'); vl.className = 'vl'; vl.textContent = rankKind === 'endless' ? T`${r.endless}점` : `★ ${r.stars}`;
       li.append(rk, nm, vl); list.appendChild(li);
     });
@@ -9158,7 +9162,8 @@ window.orbitOnline = {
   async board(kind) {   // kind: 'endless' | 'stars'
     const u = await user(), { fs, db } = fb;
     const q = fs.query(fs.collection(db, 'board'), fs.orderBy(kind, 'desc'), fs.limit(100));
-    return { me: u.uid, rows: (await fs.getDocs(q)).docs.map(x => ({ uid: x.id, ...x.data() })) };
+    let devs = new Set(); try { devs = new Set((await fs.getDocs(fs.collection(db, 'admins'))).docs.map(x => x.id)); } catch (e) {}   // developers get a badge (if the rules allow reading the list)
+    return { me: u.uid, rows: (await fs.getDocs(q)).docs.map(x => ({ uid: x.id, ...x.data(), dev: devs.has(x.id) })) };
   },
   // developer
   async adminSignIn() {
