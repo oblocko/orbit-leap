@@ -3336,7 +3336,7 @@ function draw() {
   }
   // a cut in the song: the screen blinks out for a moment (off with the flash setting)
   const bl = G.stage && SET.flash ? G.stage.blink || 0 : 0;
-  if (bl > 0.01) { ctx.fillStyle = `rgba(2,2,8,${0.72 * Math.min(1, bl / 0.3)})`; ctx.fillRect(0, 0, VW, VH); }   // dark, held, then a quick fade back
+  if (bl > 0.01) { ctx.fillStyle = `rgba(0,0,0,${Math.min(1, bl / 0.3)})`; ctx.fillRect(0, 0, VW, VH); }   // fully black, held, then a quick fade back
 }
 
 /* ---------- UI ---------- */
