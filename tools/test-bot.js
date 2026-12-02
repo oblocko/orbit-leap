@@ -7,13 +7,13 @@ const N = +process.argv[2] || 20;
   const b = await chromium.launch(), ctx = await newContext(b, { viewport: { width: 400, height: 820 } });
   const pg = await ctx.newPage(), errs = []; pg.on('pageerror', e => errs.push(e.message));
   await pg.goto('file://' + makeTestPage()); await pg.waitForTimeout(600);
-  const ST = (process.env.STAGES || '1,2,3,4,5,6,7').split(',').map(Number);   // STAGES=5 node test-bot.js 30: one stage only
+  const ST = (process.env.STAGES || '1,2,3,4,5,6,7,8').split(',').map(Number);   // STAGES=5 node test-bot.js 30: one stage only
   const r = await pg.evaluate(([N, ST]) => {
     const S = __S, out = {};
     const g = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
     const run = (stage, off) => {
       S.setT(0); S.startStage(false, stage); let t = 0, k = -1, kOff = -2, o = 0; const dt = 1 / 60;
-      for (let i = 0; i < 60 * 130; i++) {   // long enough for the longest stage
+      for (let i = 0; i < 60 * 160; i++) {   // long enough for the longest stage (the Ultimate Challenge, 2:30)
         t += dt; S.setT(t); S.update(dt); const G = S.G, P = G.player;
         if (P.state === 'dead') return { clear: false, prog: G.stage.prog };
         if (G.stage.cleared) return { clear: true, judge: G.stage.judge.slice() };

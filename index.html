@@ -15,7 +15,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Orbit&family=IBM+Plex+Sans+KR:wght@300;400;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Orbit&family=Hahmlet:wght@300;800&family=IBM+Plex+Sans+KR:wght@300;400;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
 /* Layout: one full-bleed canvas; HUD pinned to the top; title header up top and rules card at the bottom so the live demo shows through the middle */
 :root{
@@ -74,6 +74,26 @@ html,body{height:100%;margin:0;background:var(--void);color:var(--ink);overflow:
 .w-bar{position:relative;width:min(300px,76vw);height:22px;margin-top:14px;border-radius:999px;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.85);box-shadow:0 0 16px rgba(255,255,255,.25),inset 0 0 10px rgba(255,255,255,.12);overflow:hidden;flex:none}
 .w-bar i{position:absolute;top:0;bottom:0;left:0;width:0;background:linear-gradient(90deg,rgba(95,180,250,.75),rgba(150,215,255,.8));box-shadow:0 0 12px rgba(170,220,255,.6);transition:width .5s}
 .w-bar span{position:relative;display:block;text-align:center;font-family:var(--f-num);font-weight:600;font-size:13px;line-height:19px;letter-spacing:.04em;color:#fff;text-shadow:0 1px 4px rgba(20,40,110,.55)}
+#paneStages{isolation:isolate}
+.w-tag{margin:2.6vh 0 -2vh;font-family:"Hahmlet",var(--f-body);font-weight:300;font-size:13px;letter-spacing:.55em;padding-left:.55em;color:#ffd9a0;text-shadow:0 0 12px rgba(255,140,60,.7)}
+.ult-fx{display:none;position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+body.ult .ult-fx{display:block}
+.ult-fx::before{content:"";position:absolute;left:50%;top:44%;width:150vmin;height:150vmin;margin:-75vmin 0 0 -75vmin;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 34px,rgba(255,190,120,.09) 35px 36px);-webkit-mask:radial-gradient(circle,#000 10%,transparent 62%);mask:radial-gradient(circle,#000 10%,transparent 62%);animation:ultRings 7s ease-in-out infinite}
+@keyframes ultRings{0%,100%{transform:scale(1);opacity:.8}50%{transform:scale(1.08);opacity:1}}
+.ult-fx::after{content:"";position:absolute;left:50%;top:44%;width:120vmin;height:120vmin;margin:-60vmin 0 0 -60vmin;background:radial-gradient(circle,rgba(255,90,50,.42),rgba(160,20,40,.18) 40%,transparent 68%);animation:ultBreath 3.2s ease-in-out infinite}
+.ult-fx i{position:absolute;inset:0;background-image:radial-gradient(2px 2px at 12% 90%,#ffb36b,transparent),radial-gradient(1.5px 1.5px at 28% 70%,#ff8a5b,transparent),radial-gradient(2px 2px at 47% 96%,#ffd27a,transparent),radial-gradient(1.5px 1.5px at 63% 80%,#ff7a6b,transparent),radial-gradient(2px 2px at 81% 92%,#ffc46b,transparent),radial-gradient(1.5px 1.5px at 92% 74%,#ff9a5b,transparent),radial-gradient(1.5px 1.5px at 6% 60%,#ffd27a,transparent),radial-gradient(2px 2px at 37% 55%,#ff8a5b,transparent),radial-gradient(1.5px 1.5px at 72% 62%,#ffb36b,transparent);background-size:100% 100%;animation:ultEmber 6s linear infinite;opacity:.9}
+@keyframes ultSpin{to{transform:rotate(360deg)}}
+@keyframes ultBreath{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes ultEmber{from{transform:translateY(20%);opacity:0}15%{opacity:.9}to{transform:translateY(-60%);opacity:0}}
+body.ult .w-name{font-family:"Hahmlet",var(--f-body);font-weight:800;letter-spacing:.06em;background:linear-gradient(180deg,#fff7de 0%,#ffd36e 42%,#f0782e 70%,#9c1c24 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 16px rgba(255,110,50,.55)) drop-shadow(0 2px 0 rgba(60,0,10,.7));animation:ultTitle 3.2s ease-in-out infinite}
+@keyframes ultTitle{0%,100%{filter:drop-shadow(0 0 12px rgba(255,110,50,.45)) drop-shadow(0 2px 0 rgba(60,0,10,.7))}50%{filter:drop-shadow(0 0 26px rgba(255,130,60,.85)) drop-shadow(0 2px 0 rgba(60,0,10,.7))}}
+body.ult .w-bar{border-color:rgba(255,200,120,.9);background:rgba(120,20,30,.3);box-shadow:0 0 18px rgba(255,100,50,.35),inset 0 0 10px rgba(255,150,80,.15)}
+body.ult .w-bar i{background:linear-gradient(90deg,#b8202e,#ff8a3c,#ffd36e);box-shadow:0 0 12px rgba(255,140,60,.7)}
+body.ult .w-arrow{border-color:rgba(255,200,120,.9);background:rgba(120,20,30,.3);box-shadow:0 0 14px rgba(255,100,50,.35)}
+body.ult .play-big{background:radial-gradient(circle at 38% 30%,rgba(255,170,120,.55),rgba(170,25,40,.75) 55%,rgba(60,5,15,.9));border-color:#ffd27a;box-shadow:0 0 28px rgba(255,90,50,.65),0 0 60px rgba(255,60,40,.3),inset 0 0 18px rgba(255,200,140,.35);animation:ultPulse 1.6s ease-in-out infinite}
+@keyframes ultPulse{0%,100%{box-shadow:0 0 22px rgba(255,90,50,.55),0 0 50px rgba(255,60,40,.25),inset 0 0 18px rgba(255,200,140,.35)}50%{box-shadow:0 0 34px rgba(255,110,60,.85),0 0 80px rgba(255,60,40,.4),inset 0 0 18px rgba(255,200,140,.45)}}
+body.ult .w-sub{color:#ffd9b0}
+@media (prefers-reduced-motion:reduce){.ult-fx::before,.ult-fx::after,.ult-fx i,body.ult .w-name,body.ult .play-big{animation:none}}
 #dioCv{width:calc(100% + 32px);margin-inline:-16px;flex:1;min-height:0;touch-action:pan-y;cursor:grab;display:block}
 .w-row{display:flex;align-items:center;gap:18px;flex:none}
 .w-arrow{appearance:none;width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 0 14px rgba(255,255,255,.25),inset 0 0 10px rgba(255,255,255,.12);transition:transform .15s,background .2s}
@@ -397,6 +417,7 @@ body:has(#title:not([hidden])) #mute{background:rgba(18,40,64,.22);border-color:
 .sbar.drag i{cursor:grabbing;background:linear-gradient(180deg,#ffe2a6,#ffc95e)}
 .sbar.in-sheet{z-index:13}
 .sheet-card{width:min(440px,100%);box-sizing:border-box;max-height:100%;overflow-y:auto;background:#0d1024;border:1px solid var(--line);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:16px;text-align:left;animation:cardUp .35s cubic-bezier(.2,.9,.3,1) both}
+.skin.secret{border-color:#ffb070!important;box-shadow:0 0 16px rgba(255,120,60,.45)}
 .push-card{align-items:center;text-align:center}.push-card .push-bell{color:#ffd987;filter:drop-shadow(0 0 10px rgba(255,217,135,.5))}
 .sheet-card h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:24px;letter-spacing:.04em}
 #pause{justify-content:center;z-index:9;background:radial-gradient(ellipse at center,rgba(5,6,14,.7),rgba(5,6,14,.45) 70%)}
@@ -516,6 +537,20 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
 #clearTitle .ct-eye{font-family:var(--f-num);font-size:12px;letter-spacing:.4em;color:var(--comet);text-transform:uppercase}
 #clearTitle .ct-main{font-family:var(--f-display);font-size:clamp(44px,13vw,72px);letter-spacing:.08em;background:linear-gradient(180deg,#fff8e6,#ffc46b 60%,#ff9f5a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(255,196,107,.5))}
 #clearTitle.show{animation:ctIn 3s ease forwards}
+#ultReveal{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none;text-align:center;background:radial-gradient(circle at 50% 45%,rgba(255,170,80,.35),rgba(80,10,20,.55) 55%,rgba(10,2,6,.75));opacity:0}
+#ultReveal.show{animation:urIn 5s ease forwards}
+@keyframes urIn{0%{opacity:0}10%{opacity:1}88%{opacity:1}100%{opacity:0}}
+#ultReveal .ur-rays{position:absolute;left:50%;top:45%;width:140vmin;height:140vmin;margin:-70vmin 0 0 -70vmin;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 28px,rgba(255,215,140,.16) 29px 31px);-webkit-mask:radial-gradient(circle,#000 6%,transparent 60%);mask:radial-gradient(circle,#000 6%,transparent 60%);animation:urRings 2.4s ease-out infinite}
+@keyframes urRings{from{transform:scale(.6);opacity:1}to{transform:scale(1.3);opacity:0}}
+#ultReveal .ur-eye{position:relative;margin:0;font-family:"Hahmlet",var(--f-body);font-weight:300;font-size:14px;letter-spacing:.6em;padding-left:.6em;color:#ffe0a8;text-shadow:0 0 14px rgba(255,150,60,.8)}
+#ultReveal .ur-main{position:relative;margin:0 16px;white-space:nowrap;font-family:"Hahmlet",var(--f-body);font-weight:800;font-size:clamp(26px,8vw,52px);letter-spacing:.04em;background:linear-gradient(180deg,#fffbe8,#ffd36e 45%,#f07a30 80%,#a8202a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(255,140,60,.8));animation:urScale 1.2s cubic-bezier(.2,1.4,.3,1) both .2s}
+@keyframes urScale{from{transform:scale(1.6);opacity:0;letter-spacing:.4em}to{transform:none;opacity:1}}
+#ultReveal .ur-gifts{position:relative;display:flex;flex-direction:column;gap:8px;margin-top:14px}
+#ultReveal .ur-gift{display:flex;flex-direction:column;align-items:center;padding:8px 22px;border:1.5px solid rgba(255,210,130,.85);border-radius:14px;background:rgba(60,8,16,.55);box-shadow:0 0 18px rgba(255,120,60,.45);opacity:0;animation:urGift .6s ease forwards}
+#ultReveal .ur-gift small{font-size:11px;letter-spacing:.2em;color:#ffcf9a}
+#ultReveal .ur-gift b{font-family:"Hahmlet",var(--f-body);font-weight:800;font-size:20px;color:#fff3d6}
+@keyframes urGift{from{opacity:0;transform:translateY(14px) scale(.9)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#ultReveal .ur-rays,#ultReveal .ur-main,#ultReveal .ur-gift{animation:none;opacity:1}}
 @keyframes ctIn{0%{opacity:0;transform:scale(1.5);letter-spacing:.5em}14%{opacity:1;transform:none;letter-spacing:.08em}82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-24px)}}
 #stageHud.done .pbar i{background:linear-gradient(90deg,#ffc46b,#fff1c4,#ffc46b);box-shadow:0 0 14px rgba(255,196,107,.8)}
 @media (prefers-reduced-motion:reduce){.grade.slam,.badge,#clearCard,#clearCard.shake{animation:none;opacity:1}#clearTitle.show{animation:ctr 3s linear forwards}@keyframes ctr{0%,100%{opacity:0}8%,85%{opacity:1}}}
@@ -572,6 +607,8 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
   </div>
 
   <div class="pane" id="paneStages" hidden>
+    <div class="ult-fx" aria-hidden="true"><i></i></div>
+    <p class="w-tag" id="worldTag" hidden></p>
     <h2 class="w-name" id="worldName">첫 공전</h2>
     <div class="w-bar"><i id="worldFill"></i><span id="worldPct">0%</span></div>
     <canvas id="dioCv" aria-hidden="true"></canvas>
@@ -795,6 +832,7 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
   </div>
 </section>
 
+<div id="ultReveal" hidden aria-live="polite"><div class="ur-rays" aria-hidden="true"></div><p class="ur-eye">BEYOND EVERY LIMIT</p><h2 class="ur-main">한계를 넘어섰습니다</h2><div class="ur-gifts" id="urGifts"></div></div>
 <div id="clearTitle" aria-hidden="true"><span class="ct-eye">Stage clear</span><span class="ct-main">첫 공전</span></div>
 
 <section id="clear" class="screen" hidden>
@@ -1219,6 +1257,17 @@ const EN = {
 "브리지": "Bridge",
 "전조": "Key Change",
 "한 키 위로": "One Key Up",
+"일식 혜성": "Eclipse Comet",
+"코로나": "Corona",
+"한계 너머": "Beyond the Limit",
+"얼티밋 챌린지를 완주하기": "Clear the Ultimate Challenge",
+"숨겨진 업적": "Hidden achievement",
+"새 혜성": "New comet",
+"새 착지 효과": "New landing effect",
+"한계를 넘어섰습니다": "Limit broken",
+"얼티밋 챌린지": "Ultimate Challenge",
+"모든 한계를 넘어서": "Beyond Every Limit",
+" · 개발자 전용": " · Developers only",
 "업데이트 알림을 켤까요?": "Turn on update notifications?",
 "새 스테이지와 업데이트 소식을 휴대폰 알림으로 알려 드려요. 나중에 설정에서 언제든 바꿀 수 있어요.": "Get a notification when new stages and updates arrive. You can change this any time in Settings.",
 "알림 켜기": "Turn on",
@@ -1975,6 +2024,7 @@ function stageView(t) {
   const Vd = SB.def.view; if (!Vd) return null;
   const b = t / SBEAT; let mx = 1, rot = 0;
   if (SB.repeatT != null) { const b0 = SB.repeatT / SBEAT; mx = 1 - 2 * easeIO((b - b0 + 0.15) / 0.6) + 2 * easeIO(b - Vd.mirror[1]); }
+  for (const [m0, m1] of Vd.mirrors || []) mx *= 1 - 2 * easeIO((b - m0) / 0.4) + 2 * easeIO((b - m1) / 0.4);   // mirrored stretches (Ultimate Challenge)
   if (Vd.turn != null) rot = Math.PI * easeIO(b - Vd.turn);
   return mx === 1 && !rot ? null : { mx, rot };
 }
@@ -2169,6 +2219,8 @@ const SKINS = [
   { id: 'nova', name: T('초신성 혜성'), nova: true, long: true, head: '#ffffff', glow: [255, 236, 200], need: { stars: 'all' } },
   { id: 'meteor', name: T('유성우 혜성'), meteor: true, long: true, head: '#ffffff', glow: [190, 225, 255], need: { ach: 'perfect1000' } },
   { id: 'galaxy', name: T('은하수 혜성'), galaxy: true, long: true, head: '#ffffff', glow: [200, 190, 255], need: { ach: 'all' } },
+  // hidden until earned: the Ultimate Challenge's comet
+  { id: 'eclipse', name: T('일식 혜성'), eclipse: true, long: true, hidden: true, head: '#050106', glow: [255, 150, 90], need: { ach: 'ultimate' } },
 ];
 const achAll = () => ACH.every(a => ACHS.got[a.id]);
 // developer overrides: a comet or landing effect forced open or locked (only while developer mode is on)
@@ -2287,6 +2339,15 @@ function drawComet(c, tr, x, y, sk, alive, t) {
         c.fillStyle = `rgba(255,226,170,${k})`; c.save(); c.translate(hx, hy); c.rotate(Math.atan2(ny, nx) + 1.2); c.beginPath(); c.ellipse(0, 0, 2.6 + k * 1.4, 1.8 + k, 0, 0, TAU); c.fill(); c.restore();
       }
     }
+  } else if (sk.eclipse) {
+    // a trail of fire: white-gold near the head, red, then a dark crimson smoke, with sparks thrown off
+    for (let i = 1; i < n; i++) {
+      const k = i / n, x0 = tr[i * 2 - 2], y0 = tr[i * 2 - 1], x1 = tr[i * 2], y1 = tr[i * 2 + 1];
+      c.strokeStyle = `hsla(${k * 45 - 5},100%,${30 + k * 50}%,${0.15 + k * 0.7})`; c.lineWidth = 1 + k * 8; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+      if (k > 0.7) { c.strokeStyle = `rgba(255,250,230,${(k - 0.7) * 2.6})`; c.lineWidth = 1 + k * 2.5; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); }
+      if (i % 5 === 2 && k < 0.9) { const dl = Math.hypot(x1 - x0, y1 - y0) || 1, off = Math.sin(t * 9 + i * 2.3) * (1 - k) * 14;
+        c.fillStyle = `rgba(255,${170 + i % 60},90,${(1 - k) * 0.9})`; c.beginPath(); c.arc(x1 - (y1 - y0) / dl * off, y1 + (x1 - x0) / dl * off, 1.3, 0, TAU); c.fill(); }
+    }
   } else if (sk.silent) {
     // silver dashes in the rhythm of the stage: sound, sound, sound, rest, over a faint dark core
     for (let i = 1; i < n; i++) { const k = i / n; c.strokeStyle = `rgba(150,165,215,${k * 0.18})`; c.lineWidth = 0.5 + k * 6; c.beginPath(); c.moveTo(tr[i * 2 - 2], tr[i * 2 - 1]); c.lineTo(tr[i * 2], tr[i * 2 + 1]); c.stroke(); }
@@ -2331,6 +2392,14 @@ function drawComet(c, tr, x, y, sk, alive, t) {
   }
   c.restore();
   if (!alive) return;
+  if (sk.eclipse) {   // the head: a black disc ringed by a burning corona
+    c.save(); c.globalCompositeOperation = 'lighter';
+    const cg = c.createRadialGradient(x, y, 5, x, y, 18); cg.addColorStop(0, 'rgba(255,230,180,0.95)'); cg.addColorStop(0.3, 'rgba(255,120,60,0.5)'); cg.addColorStop(1, 'rgba(255,60,40,0)');
+    c.fillStyle = cg; c.beginPath(); c.arc(x, y, 18, 0, TAU); c.fill();
+    c.strokeStyle = 'rgba(255,215,150,0.85)'; c.lineWidth = 1.4; c.beginPath(); c.arc(x, y, 6.5, 0, TAU); c.stroke();
+    for (let i = 0; i < 3; i++) { const a = t * 1.6 + i * TAU / 3; c.strokeStyle = 'rgba(255,170,100,0.7)'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 8.5, a, a + 0.7); c.stroke(); }
+    c.globalCompositeOperation = 'source-over'; c.fillStyle = '#050106'; c.beginPath(); c.arc(x, y, 5, 0, TAU); c.fill(); c.restore();
+  }
   if (sk.silent) {   // a hollow ring for a head: the shape of a rest held open
     c.save(); c.strokeStyle = 'rgba(245,248,255,0.95)'; c.lineWidth = 1.6; c.beginPath(); c.arc(x, y, 6 + Math.sin(t * 3) * 0.6, 0, TAU); c.stroke(); c.restore();
   }
@@ -2411,9 +2480,9 @@ try { const v = JSON.parse(localStorage.getItem('orbit.ach')); if (v && typeof v
 const achSave = () => store.set('orbit.ach', ACHS);
 const achC = k => ACHS.c[k] || 0;
 const achAdd = (k, n = 1) => { ACHS.c[k] = achC(k) + n; achSave(); };
-const anyStage = f => STATS.some((st, n) => n && st && f(st, n));
-const allStages = f => STATS.every((st, n) => !n || (st && f(st, n)));
-const totalTries = () => STATS.reduce((a, st) => a + (st ? st.tries : 0), 0);
+const anyStage = f => STATS.some((st, n) => n && st && !isU(n) && f(st, n));
+const allStages = f => STATS.every((st, n) => !n || isU(n) || (st && f(st, n)));
+const totalTries = () => STATS.reduce((a, st, n) => a + (st && !isU(n) ? st.tries : 0), 0);
 // each: branch, name, how to get it, and a check that returns [have, need]
 const ACH = [
   { id: 'clear1', b: 'journey', name: T('첫 궤도'), desc: T('첫 공전을 완주하기'), p: () => [STATS[1].clears ? 1 : 0, 1] },
@@ -2423,9 +2492,9 @@ const ACH = [
   { id: 'clear5', b: 'journey', name: T('한 키 위로'), desc: T('하이어키를 완주하기'), p: () => [STATS[5].clears ? 1 : 0, 1] },
   { id: 'clear6', b: 'journey', name: T('셋의 왈츠'), desc: T('트리플릿을 완주하기'), p: () => [STATS[6].clears ? 1 : 0, 1] },
   { id: 'clear7', b: 'journey', name: T('고요 속의 박자'), desc: T('사일런트를 완주하기'), p: () => [STATS[7].clears ? 1 : 0, 1] },
-  { id: 'clearAll', b: 'journey', name: T('모든 궤도'), desc: T('모든 스테이지를 완주하기'), p: () => [STATS.filter((st, n) => n && st.clears).length, STAGE_COUNT] },
+  { id: 'clearAll', b: 'journey', name: T('모든 궤도'), desc: T('모든 스테이지를 완주하기'), p: () => [STATS.filter((st, n) => n && !isU(n) && st.clears).length, STAGE_COUNT] },
   { id: 'rankS', b: 'precise', name: T('첫 S'), desc: T('아무 스테이지에서 S 등급 받기'), p: () => [anyStage(st => st.bestGrade === 'S') ? 1 : 0, 1] },
-  { id: 'rankAllS', b: 'precise', name: T('완벽한 항해'), desc: T('모든 스테이지에서 S 등급 받기'), p: () => [STATS.filter((st, n) => n && st.bestGrade === 'S').length, STAGE_COUNT] },
+  { id: 'rankAllS', b: 'precise', name: T('완벽한 항해'), desc: T('모든 스테이지에서 S 등급 받기'), p: () => [STATS.filter((st, n) => n && !isU(n) && st.bestGrade === 'S').length, STAGE_COUNT] },
   { id: 'noMiss', b: 'precise', name: T('흠 없는 궤도'), desc: T('한 스테이지를 전부 완벽으로 완주하기'), p: () => [achC('allPerfect') ? 1 : 0, 1] },
   { id: 'perfect500', b: 'precise', name: T('완벽 500'), desc: T('완벽 판정 500번 모으기'), p: () => [achC('perfect'), 500] },
   { id: 'perfect1000', b: 'precise', name: T('완벽 1000'), desc: T('완벽 판정 1000번 모으기'), p: () => [achC('perfect'), 1000] },
@@ -2441,7 +2510,7 @@ const ACH = [
   { id: 'endZone', b: 'endless', name: T('끝없는 궤도에서'), desc: T('무한 모드에서 끝없는 궤도 구역에 닿기'), p: () => [Math.min(1, achC('endZone')), 1] },
   { id: 'skinSwap', b: 'comets', name: T('새 꼬리'), desc: T('혜성 바꾸기'), p: () => [Math.min(1, achC('skinSwap')), 1] },
   { id: 'skin5', b: 'comets', name: T('혜성 다섯'), desc: T('혜성 5가지 열기'), p: () => [Math.min(5, SKINS.filter(skinOpenReal).length), 5] },
-  { id: 'skinAll', b: 'comets', name: T('혜성 박물관'), desc: T('혜성 모두 열기'), p: () => { const ks = SKINS.filter(sk => !(sk.need && sk.need.ach === 'all')); return [ks.filter(skinOpenReal).length, ks.length]; } },   // the every-achievement comet does not count, or it could never be reached
+  { id: 'skinAll', b: 'comets', name: T('혜성 박물관'), desc: T('혜성 모두 열기'), p: () => { const ks = SKINS.filter(sk => !sk.hidden && !(sk.need && sk.need.ach === 'all')); return [ks.filter(skinOpenReal).length, ks.length]; } },   // the every-achievement comet does not count, or it could never be reached
   { id: 'rev10', b: 'grit', name: T('되감기 달인'), desc: T('역회전 행성에서 완벽 10번'), p: () => [achC('rev'), 10] },
   { id: 'swing10', b: 'grit', name: T('중력 조련사'), desc: T('블랙홀 스윙에서 완벽 10번'), p: () => [achC('swing'), 10] },
   { id: 'warp10', b: 'grit', name: T('워프 항법사'), desc: T('워프 게이트를 지나 완벽 10번'), p: () => [achC('warp'), 10] },
@@ -2482,6 +2551,18 @@ function achOpen() {
   for (let i = 0; i < 26; i++) { const x = rnd() * S, y = rnd() * S, z = 4 + rnd() * 6; el('rect', { x, y, width: z, height: z, fill: 'rgba(255,255,255,0.55)', transform: `rotate(45 ${x + z / 2} ${y + z / 2})` }); }
   // a comet crossing the top corner
   const cm = el('g', { opacity: 0.85, filter: 'url(#achGlow)' }); el('path', { d: 'M1140 120 Q1240 70 1320 96', fill: 'none', stroke: 'rgba(255,255,255,0.8)', 'stroke-width': 4, 'stroke-linecap': 'round' }, cm); el('circle', { cx: 1320, cy: 96, r: 9, fill: '#fff' }, cm);
+  svg.setAttribute('viewBox', '0 0 1400 1400');
+  if (ACHS.got.ultimate) {   // the hidden one, above everything: a crown of gold
+    svg.setAttribute('viewBox', '0 -190 1400 1590');   // room above the map for it
+    const ux = C, uy = -95, gU = el('g', { class: 'ach-node got', tabindex: 0, role: 'button', 'aria-label': `${T('한계 너머')}: ${T('얼티밋 챌린지를 완주하기')}` });
+    const lit = el('g', { filter: 'url(#achGlow)' }, gU);
+    el('circle', { cx: ux, cy: uy, r: 34, fill: 'rgba(255,150,70,0.35)', stroke: '#ffd27a', 'stroke-width': 3.5 }, lit);
+    el('ellipse', { cx: ux, cy: uy, rx: 56, ry: 13, fill: 'none', stroke: '#ffd27a', 'stroke-width': 2.4, transform: `rotate(-15 ${ux} ${uy})` }, lit);
+    el('path', { d: `M${ux - 15} ${uy + 8} l0 -14 7 7 8 -12 8 12 7 -7 0 14 z`, fill: '#fff3d6' }, lit);
+    const tl = el('text', { x: ux, y: uy + 62, class: 'ach-label got', fill: '#ffd27a' }); tl.textContent = T('한계 너머');
+    const pickU = () => achDetail({ id: 'ultimate', name: T('한계 너머'), desc: T('얼티밋 챌린지를 완주하기'), p: () => [1, 1] }, { id: 'ult', name: T('숨겨진 업적'), col: '#ffb070' });
+    gU.addEventListener('click', pickU); gU.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickU(); } });
+  }
   const n = ACH_BRANCH.length, labels = [];
   // branches with more achievements get a wider slice of the circle (the first one stays at the top)
   const wts = ACH_BRANCH.map(b => ACH.filter(a => a.b === b.id).length + 2), tot = wts.reduce((a, w) => a + w, 0);
@@ -2624,7 +2705,7 @@ let myName = store.get('orbit.name', ''), rankKind = 'endless', onlineBlocked = 
 const boardOn = () => store.get('orbit.board', true) !== false;
 function onlineData() {
   const stages = {};
-  for (let n = 1; n < STATS.length; n++) { const st = STATS[n]; if (st) stages['s' + n] = { best: st.best | 0, grade: st.bestGrade || '', clears: st.clears | 0, tries: st.tries | 0, gems: st.gems.filter(Boolean).length }; }
+  for (let n = 1; n < STATS.length; n++) { const st = STATS[n]; if (st && !isU(n)) stages['s' + n] = { best: st.best | 0, grade: st.bestGrade || '', clears: st.clears | 0, tries: st.tries | 0, gems: st.gems.filter(Boolean).length }; }
   const ua = navigator.userAgent;
   return { name: myName, board: boardOn(), lang: LANG, platform: /iP(hone|ad|od)/.test(ua) ? 'ios' : /Android/.test(ua) ? 'android' : 'desktop',
     dev: devMode, stars: realStars(), gems: totalGems(), endless: best, tries: totalTries(), stages };
@@ -2774,6 +2855,7 @@ const LANDS = [
   { id: 'nova', name: T('초신성'), col: '#fff1c4', ach: 'rankAllS' },
   { id: 'meteor', name: T('별똥별'), col: '#cfe6ff', ach: 'perfect1000' },
   { id: 'galaxy', name: T('은하 탄생'), col: '#c8beff', ach: 'all' },   // the reward for every achievement
+  { id: 'corona', name: T('코로나'), col: '#ffb070', ach: 'ultimate', hidden: true },   // hidden until the Ultimate Challenge is cleared
 ];
 let landId = store.get('orbit.land', 'dust');
 const landOpenReal = L => !L.ach || (L.ach === 'all' ? achAll() || skinsSeen.has('galaxy') : !!ACHS.got[L.ach]);   // the galaxy stays once earned
@@ -2783,7 +2865,7 @@ const land = () => { const L = LANDS.find(x => x.id === landId); return L && lan
 function landFx(x, y, perfect, hue) {
   const L = land();
   if (L.id === 'dust') { burst(x, y, perfect ? 22 : 12, perfect ? 40 : hue); return; }
-  (G.fx || (G.fx = [])).push({ k: L.id, x, y, t0: G.time, life: L.id === 'galaxy' ? 1.6 : L.id === 'meteor' ? 1.3 : L.id === 'curtain' || L.id === 'infinity' || L.id === 'nova' || L.id === 'trio' || L.id === 'hush' ? 1.1 : 0.8, s: perfect ? 1 : 0.6, seed: Math.random() * 1000 });
+  (G.fx || (G.fx = [])).push({ k: L.id, x, y, t0: G.time, life: L.id === 'galaxy' ? 1.6 : L.id === 'meteor' ? 1.3 : L.id === 'curtain' || L.id === 'infinity' || L.id === 'nova' || L.id === 'trio' || L.id === 'hush' || L.id === 'corona' ? 1.1 : 0.8, s: perfect ? 1 : 0.6, seed: Math.random() * 1000 });
   if (G.fx.length > 24) G.fx.shift();
 }
 function drawFx(c, f, age) {
@@ -2976,6 +3058,16 @@ function drawFx(c, f, age) {
       }
       glow(x, y, (6 + 3 * Math.sin(age * 4)) * s, '255,246,222', ga);   // the core
     }
+  } else if (f.k === 'corona') {
+    // an eclipse at the landing: a black disc, a corona that flares outward in streamers, a gold shockwave, then light
+    const D = (6 + ease * 6) * s, fl = Math.sin(Math.min(1, u * 1.6) * Math.PI);
+    glow(x, y, (30 + 40 * ease) * s, '255,140,70', 0.55 * fade);
+    for (let i = 0; i < 5; i++) { const a = r(i, TAU) + age * 1.2, rr = D + (6 + r(i + 20, 18)) * s * fl, sp = 0.6 + r(i + 9, 0.8);   // flames curling round the disc
+      c.strokeStyle = `rgba(255,${180 + (i % 4) * 15},${110 + (i % 3) * 30},${0.7 * fade})`; c.lineWidth = (2.5 - u * 1.5) * s; c.lineCap = 'round';
+      c.beginPath(); c.arc(x, y, rr, a, a + sp); c.stroke(); c.lineCap = 'butt'; }
+    const v = clamp(u / 0.6, 0, 1); if (v < 1) { ring((8 + v * 60) * s, 3 * (1 - v) + 0.5, '255,214,140', (1 - v) * fade, 1); ring((6 + v * 40) * s, 1.2, '255,250,230', (1 - v) * 0.8 * fade, 1); }
+    c.globalCompositeOperation = 'source-over'; c.fillStyle = `rgba(5,1,6,${Math.min(1, 1.4 - u * 1.4) * fade})`; c.beginPath(); c.arc(x, y, D, 0, TAU); c.fill();
+    c.globalCompositeOperation = 'lighter'; c.strokeStyle = `rgba(255,240,210,${fade})`; c.lineWidth = 1.2; c.beginPath(); c.arc(x, y, D, 0, TAU); c.stroke();
   } else if (f.k === 'hush') {
     // stillness: a ring of sound spreads, stops dead in the air and hangs there, then breaks into dots that fade
     const go = Math.min(1, u / 0.28), hold = u < 0.62, br = clamp((u - 0.62) / 0.38, 0, 1), R = (8 + Math.pow(go, 0.6) * 36) * s;
@@ -3073,7 +3165,7 @@ function drawLandPreviews(dt) {
     c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 84, 56); c.globalAlpha = lock ? 0.35 : 1;
     if (age < 1.15) {
       if (L.id === 'dust') { for (let i = 0; i < 14; i++) { const an = i / 14 * TAU, d = Math.min(1, age / 0.6) * 26; c.fillStyle = `rgba(255,${190 + i * 4},120,${1 - age / 1.15})`; c.beginPath(); c.arc(42 + Math.cos(an) * d, 32 + Math.sin(an) * d, 2, 0, TAU); c.fill(); } }
-      else drawFx(c, { k: L.id, x: 42, y: 32, s: 0.62, life: L.id === 'galaxy' ? 1.6 : L.id === 'meteor' ? 1.3 : L.id === 'curtain' || L.id === 'infinity' || L.id === 'nova' || L.id === 'trio' || L.id === 'hush' ? 1.1 : 0.8, seed: 7 }, age);
+      else drawFx(c, { k: L.id, x: 42, y: 32, s: 0.62, life: L.id === 'galaxy' ? 1.6 : L.id === 'meteor' ? 1.3 : L.id === 'curtain' || L.id === 'infinity' || L.id === 'nova' || L.id === 'trio' || L.id === 'hush' || L.id === 'corona' ? 1.1 : 0.8, seed: 7 }, age);
     }
     c.globalAlpha = 1; c.fillStyle = lock ? 'rgba(255,255,255,0.4)' : '#fff'; c.beginPath(); c.arc(42, 32, 3, 0, TAU); c.fill();
   }
@@ -3172,9 +3264,17 @@ function draw() {
   if (V) { ctx.translate(VW / 2, VH / 2); ctx.rotate(V.rot); ctx.scale(V.mx, 1); ctx.translate(-VW / 2, -VH / 2); }
   ctx.translate(OX + sx, -G.camY + sy);
   for (const H of G.holes) drawHole(H);
-  if (G.stage && SONG.waltz) drawTrios();
+  if (G.stage && SB.def.trios && SB.def.trios.length) drawTrios();
   { const tt = G.stage ? songTime() : 0;
-    for (const p of G.planets) if (!(G.stage && ((p.hideAt != null && tt >= p.hideAt) || (p.showAt != null && tt < p.showAt)))) drawPlanet(p); }
+    if (G.stage) drawDecoys(tt);
+    for (const p of G.planets) {
+      if (G.stage && ((p.hideAt != null && tt >= p.hideAt) || (p.showAt != null && tt < p.showAt))) continue;
+      if (G.stage && p.ghostT != null) {   // a phantom: nothing until the comet lets go of the planet before, then it shimmers in
+        const a = clamp((tt - p.ghostT) / 0.12, 0, 1); if (a <= 0) continue;
+        if (a < 1) { ctx.save(); ctx.globalAlpha = a; drawPlanet(p); ctx.restore(); ctx.strokeStyle = `rgba(235,240,255,${1 - a})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x, p.y, p.R * (1.6 - a * 0.6), 0, TAU); ctx.stroke(); continue; }
+      }
+      drawPlanet(p);
+    } }
   for (const s of G.stars) drawStar(s);
   for (const r of G.rocks) drawRock(r);
   if (G.stage) drawStageGuides(); else drawAim();
@@ -3497,6 +3597,7 @@ function buildStage(def) {
     }
     a.win = [lo, hi];
   }
+  ch.forEach((b, k) => { if (k > 0 && has('ghost', b)) ps[k].ghostT = ps[k - 1].tRel; });   // phantom planets: unseen until the release before them (Ultimate Challenge)
   if (def.rests) ch.forEach((b, k) => { if (def.rests.some(([a, z]) => b >= a && b < z)) ps[k].rest = true; });   // taps inside a rest (stage 7)
   (def.trios || []).forEach((g, gi) => g.forEach((b, i) => { const k = ch.indexOf(b); if (k >= 0) ps[k].trio = { g: gi, i }; }));   // triple stars (stage 6)
   let repeatT = null;
@@ -3823,14 +3924,144 @@ for (const sg of SEG7) for (const [k, offs] of Object.entries(ST7[sg.k] || {})) 
 // the gems: the last note of the first rest, the last of the long silence, the end of the drop's silent run
 STAGE7.gems = [SEG7[1].at + 30, SEG7[5].at + 6, SEG7[6].at + 31];
 
+/* The Ultimate Challenge (얼티밋 챌린지) · Beyond Every Limit. Always the last stage, before the endless orbit, for
+   developers only for now; its records are kept apart (orbit.stageU) and count toward nothing else. */
+const SUBU = 12, T3U = 4 / 3;
+const NOTEU = s => { const m = s.match(/^([A-G])(#|b)?(\d)$/); return 12 * (+m[3] + 1) + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0); };
+// wide voicings, and the bass note under each
+const CHU = { 'F#m9': [54, 61, 64, 68], Dmaj7: [50, 57, 61, 66], Aadd9: [57, 64, 69, 71], 'E/G#': [56, 59, 64, 68], Bm7: [47, 54, 57, 62],
+  'C#sus': [49, 56, 61, 66], 'C#': [49, 56, 61, 65], Gmaj7: [55, 62, 66, 71], 'F#m': [54, 61, 66, 69] };
+const RTU = { 'F#m9': 42, Dmaj7: 38, Aadd9: 45, 'E/G#': 44, Bm7: 47, 'C#sus': 37, 'C#': 37, Gmaj7: 43, 'F#m': 42 };
+const triU = (b, n) => b + n * T3U;
+// the hook: leaps and held notes, not a scale run
+const HOOK = [[0, 'C#5', 1.5], [1.5, 'E5', 1], [2.5, 'F#5', 1.5], [4, 'E5', 1], [5, 'C#5', 1], [6, 'B4', 2],
+  [8, 'A4', 1.5], [9.5, 'C#5', 1], [10.5, 'F#5', 1.5], [12, 'E5', 2], [14, 'C#5', 1], [15, 'A4', 1],
+  [16, 'B4', 1.5], [17.5, 'C#5', 1], [18.5, 'E5', 1.5], [20, 'F#5', 1], [21, 'G#5', 1], [22, 'A5', 2],
+  [24, 'G#5', 1.5], [25.5, 'E5', 1], [26.5, 'B4', 1.5], [28, 'C#5', 3], [31, 'G#4', 1]];
+const HOOK_TAPS = [0, 1.5, 2.5, 4, 6, 8, 9.5, 10.5, 12, 14, 16, 17.5, 18.5, 20, 21, 22, 24, 25.5, 26.5, 28];
+const HOOK_CH = ['F#m9', 'F#m9', 'Dmaj7', 'Dmaj7', 'Aadd9', 'Aadd9', 'E/G#', 'C#sus'];
+const shift = (mel, by) => mel.map(([o, n, d]) => [o + by, n, d]);
+// phrases: bars (beats in each), chords (one per bar), melody [beat, note, length], taps, transpose
+const PHU = {
+  intro: { bars: Array(8).fill(4), chords: ['F#m9', 'F#m9', 'Dmaj7', 'Dmaj7', 'Bm7', 'Bm7', 'C#sus', 'C#'], taps: [16, 20, 24, 26, 28, 30],
+    mel: [[16, 'F#4', 4], [20, 'C#5', 4], [24, 'B4', 2], [26, 'A4', 2], [28, 'G#4', 2], [30, 'C#5', 2]] },
+  build: { bars: Array(8).fill(4), chords: ['F#m9', 'Dmaj7', 'Bm7', 'C#sus', 'F#m9', 'Dmaj7', 'E/G#', 'C#'],
+    taps: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 19, 20, 22, 23, 24, 25, 26, 27, 28, 29, 30],
+    mel: [[0, 'C#5', 2], [2, 'F#5', 2], [4, 'E5', 2], [6, 'C#5', 2], [8, 'B4', 2], [10, 'F#5', 2], [12, 'G#5', 2], [14, 'E#5', 2],
+      [16, 'C#5', 2], [18, 'F#5', 1], [19, 'C#5', 1], [20, 'A5', 2], [22, 'F#5', 1], [23, 'D5', 1], [24, 'B5', 1], [25, 'G#5', 1], [26, 'E5', 1], [27, 'B4', 1],
+      [28, 'C#5', 1], [29, 'E#5', 1], [30, 'G#5', 2]] },
+  drop1: { bars: Array(16).fill(4), chords: [...HOOK_CH, ...HOOK_CH],
+    taps: [...HOOK_TAPS, ...HOOK_TAPS.map(b => b + 32).filter(b => b < 60), 60, 61, 62, 63],
+    mel: [...HOOK, ...shift(HOOK.filter(([o]) => o < 28), 32), [60, 'C#5', 1], [61, 'E5', 1], [62, 'G#5', 1], [63, 'C#6', 1]] },
+  // a dead stop, then the hook slowly on piano, choir and strings
+  break: { bars: Array(12).fill(4), chords: ['Dmaj7', 'Dmaj7', 'Aadd9', 'Aadd9', 'Bm7', 'Bm7', 'Gmaj7', 'Gmaj7', 'Dmaj7', 'Aadd9', 'E/G#', 'C#sus'],
+    taps: [4, 8, 12, 16, 20, 24, 28, 32, 34, 36, 38, 40, 42, 44, 46],
+    mel: [[4, 'F#5', 4], [8, 'E5', 4], [12, 'C#5', 4], [16, 'E5', 3], [19, 'F#5', 1], [20, 'B4', 4], [24, 'D5', 4], [28, 'F#5', 2], [30, 'E5', 2],
+      [32, 'F#5', 2], [34, 'A5', 2], [36, 'G#5', 2], [38, 'E5', 2], [40, 'B4', 2], [42, 'E5', 2], [44, 'C#5', 2], [46, 'G#4', 2]] },
+  build2: { bars: Array(4).fill(4), chords: ['F#m9', 'Dmaj7', 'E/G#', 'C#'], taps: [0, 2, 4, 6, 8, 9, 10, 11, 12, 13, 14, 15],
+    mel: [[0, 'F#4', 2], [2, 'C#5', 2], [4, 'A4', 2], [6, 'F#5', 2], [8, 'G#4', 1], [9, 'B4', 1], [10, 'E5', 1], [11, 'G#5', 1], [12, 'C#5', 1], [13, 'E#5', 1], [14, 'G#5', 1], [15, 'C#6', 1]] },
+  // 7/8 (2+2+3), three against four, then half-time neuro
+  drop2: { bars: [...Array(8).fill(3.5), ...Array(8).fill(4), ...Array(8).fill(4)],
+    chords: ['F#m9', 'F#m9', 'Dmaj7', 'Dmaj7', 'Bm7', 'Bm7', 'C#sus', 'C#', 'F#m9', 'Dmaj7', 'Aadd9', 'E/G#', 'F#m9', 'Dmaj7', 'Bm7', 'C#', ...HOOK_CH], taps: null, mel: null },
+  // the orchestra: taiko, brass, choir, the hook in long notes
+  bridge: { bars: Array(8).fill(4), chords: ['Bm7', 'Gmaj7', 'Dmaj7', 'Aadd9', 'Bm7', 'Gmaj7', 'C#sus', 'C#'], taps: [0, 3, 4, 8, 11, 12, 16, 19, 20, 24, 26, 28, 29, 30, 31],
+    mel: [[0, 'F#5', 3], [3, 'D5', 1], [4, 'B4', 4], [8, 'A5', 3], [11, 'F#5', 1], [12, 'E5', 4], [16, 'F#5', 3], [19, 'G5', 1], [20, 'B5', 4],
+      [24, 'G#5', 2], [26, 'E#5', 2], [28, 'C#5', 1], [29, 'E#5', 1], [30, 'G#5', 1], [31, 'C#6', 1]] },
+  final: { bars: Array(36).fill(4), chords: [...HOOK_CH, ...HOOK_CH, ...HOOK_CH, ...HOOK_CH.slice(0, 6), 'Bm7', 'C#sus', 'Dmaj7', 'E/G#', 'C#sus', 'C#'], tr: 1, taps: null, mel: null },
+  outro: { bars: [4, 4, 4, 4], chords: ['F#m9', 'Dmaj7', 'C#sus', 'F#m'], tr: 1, taps: [0, 2.5, 4, 6.5, 8, 10, 11, 12],
+    mel: [[0, 'C#5', 2.5], [2.5, 'F#5', 1.5], [4, 'A5', 2.5], [6.5, 'F#5', 1.5], [8, 'G#5', 2], [10, 'E#5', 1], [11, 'C#5', 1], [12, 'F#5', 4]] },
+};
+{ // drop 2
+  const t = [], m = [], cell = ['F#5', 'C#5', 'E5', 'F#5', 'A5', 'E5', 'D5', 'A4', 'C#5', 'B4', 'F#5', 'D5', 'G#4', 'C#5', 'E#5', 'G#5'];
+  let at = 0;
+  for (let bar = 0; bar < 8; bar++) { [0, 1, 2].forEach((o, j) => { t.push(at + o); m.push([at + o, cell[(bar * 2 + j) % 16], j === 2 ? 1.5 : 1]); }); at += 3.5; }
+  const tri = ['C#5', 'F#5', 'A5', 'A4', 'D5', 'F#5', 'C#5', 'E5', 'A5', 'B4', 'E5', 'G#5', 'C#5', 'F#5', 'A5', 'D5', 'F#5', 'A5', 'B4', 'D5', 'F#5', 'C#5', 'E#5', 'G#5'];
+  for (let bar = 0; bar < 8; bar++) { for (let j = 0; j < 3; j++) { const b = triU(at, j); t.push(b); m.push([b, tri[bar * 3 + j], T3U]); } at += 4; }
+  // half-time neuro: the hook, cut up and pushed off the beat
+  const hb = at; HOOK.forEach(([o, n, d]) => m.push([hb + o, n, d]));
+  [0, 1.5, 3, 4, 6, 7.5, 9, 10.5, 12, 14, 15, 16, 17.5, 19, 20, 22, 23, 24, 25.5, 27, 28, 29, 30, 31].forEach(o => t.push(hb + o));
+  PHU.drop2.taps = t; PHU.drop2.mel = m;
+}
+{ // the final, a semitone up: the hook, then gabber with one-beat runs, then a long climax (the hook with triplets
+  // and pushes, the hook again with one-beat fills, and a four-bar run to the top)
+  const fills = [[7, 'C#5', 1], [11, 'A4', 1], [23, 'G#5', 1], [27, 'C#5', 1]];
+  const m = [...HOOK, ...shift(HOOK, 32), ...shift(HOOK, 64), ...shift(HOOK, 96), ...shift(fills, 96),
+    [128, 'C#5', 1], [129, 'E5', 1], [130, 'G#5', 1], [131, 'B5', 1], [132, 'C#6', 2], [134, 'B5', 1], [135, 'G#5', 1],
+    [136, 'A5', 2], [138, 'G#5', 1], [139, 'E5', 1], [140, 'E#5', 1], [141, 'G#5', 1], [142, 'B5', 1], [143, 'C#6', 1]];
+  const t = [...HOOK_TAPS,
+    32, 33, 34, 35, 36, 37, 38, 39, 40, 41.5, 42.5, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57.5, 58.5, 60, 61, 62, 63,
+    64, triU(64, 1), triU(64, 2), 68, 69, 70, 72, triU(72, 1), triU(72, 2), 76, 77.5, 78.5, 80, triU(80, 1), triU(80, 2), 84, 85, 86, 88, 89.5, 90.5, 92, 94,
+    96, 97.5, 98.5, 100, 101, 102, 103, 104, 105.5, 106.5, 108, 110, 111, 112, 113.5, 114.5, 116, 117, 118, 119, 120, 121.5, 122.5, 124, 125, 126, 127,
+    128, 129, 130, 131, 132, 134, 135, 136, 138, 139, 140, 141, 142, 143];
+  PHU.final.mel = m; PHU.final.taps = t;
+}
+const SEGU = (() => {
+  const order = ['intro', 'build', 'drop1', 'break', 'build2', 'drop2', 'bridge', 'final', 'outro'];
+  let at = 0; return order.map(k => { const ph = PHU[k], len = ph.bars.reduce((a, x) => a + x, 0), s = { k, at, len, ph, tr: ph.tr || 0 }; at += len; return s; });
+})();
+const ENDU = SEGU[SEGU.length - 1].at + SEGU[SEGU.length - 1].len;
+const segU = b => { let s = SEGU[0]; for (const x of SEGU) if (b >= x.at - 1e-6) s = x; return s; };
+const barOfU = (s, lb) => { let a = 0; for (let i = 0; i < s.ph.bars.length; i++) { if (lb < a + s.ph.bars[i] - 1e-6) return { bar: i, at: a, len: s.ph.bars[i] }; a += s.ph.bars[i]; } const L = s.ph.bars.length - 1; return { bar: L, at: a - s.ph.bars[L], len: s.ph.bars[L] }; };
+const chordAtU = b => { const s = segU(b), { bar } = barOfU(s, b - s.at), name = s.ph.chords[bar]; return { ch: CHU[name].map(x => x + s.tr), root: RTU[name] + s.tr }; };
+
+// the rests of the Ultimate Challenge: two beats of silence at the end of the gabber run and before the last run up
+const RESTSU = [[SEGU[7].at + 62, SEGU[7].at + 64], [SEGU[7].at + 126, SEGU[7].at + 128]];
+const STAGEU = {
+  name: T('얼티밋 챌린지'), en: 'Ultimate Challenge', tagline: T('모든 한계를 넘어서'), ultimate: true,
+  bpm: 190, endBeat: ENDU, sub: SUBU,
+  world: { art: 'ultimate', hue: 0, sky: ['#3a0d1c', '#16060f', '#050208'] },
+  early: 0.17, late: 0.2,
+  chart: SEGU.flatMap(s => s.ph.taps.map(o => s.at + o)),
+  rests: RESTSU,
+  styles: {}, gems: [], trios: [],
+  minTw: 0.1,
+  // 7/8 runs mirrored; the whole final turned upside down
+  view: { mirrors: [[SEGU[5].at - 0.4, SEGU[5].at + 28 - 0.4]], turn: SEGU[7].at - 0.5 },
+};
+// Every gimmick, a new one of its own (phantom planets, unseen until the comet lets go of the one before, with false
+// planets hanging nearby), and leaps that never settle: the intro floats and reverses once; the build climbs a staircase and
+// fires a warp; drop 1 throws through warp gates on the hook's downbeats and flips on its pushes; the break reverses
+// on wide planets; drop 2 runs mirrored in 7/8, then becomes a chain of triple stars, then warps again in half time;
+// the bridge swings round black holes; the final turns the screen over, warps, braids triple stars, and goes silent
+// twice with taps inside the silence.
+const STU = {
+  intro: { big: [16], far: [16], rev: [20], up: [24], side: [26], sweep: [28], long: [30] },
+  build: { up: [0, 4, 8], side: [2, 6, 10], warp: [14], short: [18, 22, 24, 26, 28], tiny: [19, 23, 25, 27, 29], flip: [19, 23, 27] },
+  drop1: { warp: [0, 16, 32, 48], side: [4, 20, 36, 52], flip: [1.5, 9.5, 17.5, 25.5, 41.5, 49.5, 57.5], sweep: [8, 24, 40], small: [2.5, 10.5, 18.5, 26.5], short: [60, 61, 62], tiny: [61, 62, 63] },
+  break: { big: [4, 8, 16, 24], rev: [8, 16, 24], far: [4, 12, 20], side: [28], up: [32, 36], flip: [40, 44] },
+  build2: { up: [0, 2], side: [4, 6], short: [8, 9, 10, 11, 12, 13, 14], tiny: [9, 11, 13, 15], flip: [9, 11, 13] },
+  drop2: { ghost: [64, 72, 80, 88] },   // half-time neuro: phantom planets, seen only when you let go
+  bridge: { swing: [8, 16, 24], big: [0, 4, 12, 20], far: [4, 12, 20], side: [26], short: [28, 29, 30], tiny: [29, 30, 31] },
+  final: { warp: [0, 16, 64, 72], side: [4, 20, 36, 52], flip: [1.5, 9.5, 17.5, 25.5, 33, 37, 41.5, 45, 49, 53, 57.5, 61], sweep: [8, 24], short: [32, 34, 36, 38, 40, 44, 46, 48, 50, 52, 54, 56, 60], tiny: [33, 35, 37, 39, 45, 47, 49, 51, 53, 55, 61, 62, 63],
+    up: [96, 104, 112, 120], far: [94], long: [128], ghost: [100, 104, 108, 112, 116, 120] },
+  outro: { far: [0, 4], big: [0, 4, 8], side: [10] },
+};
+// the triple stars: drop 2's three-against-four, and the climax's triplets
+const TRIOU = { drop2: [28, 32, 36, 40, 44, 48, 52, 56].map(o => [o, T3U]), final: [[64, T3U], [72, T3U], [80, T3U]] };
+for (const sg of SEGU) {
+  const tap = o => { const b = sg.ph.taps.find(x => Math.abs(x - o) < 1e-6); if (b == null) throw new Error('no tap ' + sg.k + ' ' + o); return sg.at + b; };
+  for (const [k, offs] of Object.entries(STU[sg.k] || {})) for (const o of offs) (STAGEU.styles[k] = STAGEU.styles[k] || []).push(tap(o));
+  for (const [b0, dt] of TRIOU[sg.k] || []) {
+    const g = [0, 1, 2].map(i => tap(b0 + i * dt)); STAGEU.trios.push(g);
+    (STAGEU.styles.short = STAGEU.styles.short || []).push(g[0], g[1]); (STAGEU.styles.small = STAGEU.styles.small || []).push(g[1], g[2]);
+  }
+}
+STAGEU.styles.short = [...new Set([...STAGEU.styles.short, ...STAGEU.chart.filter((b, j, c) => j < c.length - 1 && c[j + 1] - b <= 1)])];
+// gems (not counted with the others): the last tap of the 7/8, the last tap inside the second silence, the top of the run
+STAGEU.gems = [SEGU[5].at + 24.5 + 2, SEGU[7].at + 127, SEGU[7].at + 143];
+
 // stages still in the making: shown locked in the menu
 const PLANNED = [];
-return { buildStage, DEFS: [null, STAGE1, STAGE2, STAGE3, STAGE4, STAGE5, STAGE6, STAGE7], PLANNED, STAGE1, STAGE2, STAGE3, STAGE4, STAGE5, STAGE6, NOTE5, CH5, RT5, PH5, SEG5, seg5,
-  SUB6, NOTE6, CH6, RT6, PH6, SEG6, END6, seg6, chordAtBeat6, STAGE7, NOTE7, CH7, RT7, PH7, SEG7, END7, seg7, RESTS7, restAt7, chordAt7, angDiff, flightBeats, warpThrough, warpBack, WARP_GATE };
+return { buildStage, DEFS: [null, STAGE1, STAGE2, STAGE3, STAGE4, STAGE5, STAGE6, STAGE7, STAGEU], PLANNED, STAGE1, STAGE2, STAGE3, STAGE4, STAGE5, STAGE6, NOTE5, CH5, RT5, PH5, SEG5, seg5,
+  SUB6, NOTE6, CH6, RT6, PH6, SEG6, END6, seg6, chordAtBeat6, STAGE7, NOTE7, CH7, RT7, PH7, SEG7, END7, seg7, RESTS7, restAt7, chordAt7, STAGEU, SUBU, NOTEU, CHU, RTU, PHU, SEGU, ENDU, segU, barOfU, chordAtU, RESTSU, angDiff, flightBeats, warpThrough, warpBack, WARP_GATE };
 })();
 
 /* ================= STAGE MODE: a designed level synced to music ================= */
-const STAGE_DEFS = SBUILD.DEFS, STAGE_COUNT = STAGE_DEFS.length - 1;
+const STAGE_DEFS = SBUILD.DEFS;
+// the Ultimate Challenge sits at the end of the list, after every normal stage; it counts toward nothing else
+const isU = n => !!(STAGE_DEFS[n] && STAGE_DEFS[n].ultimate);
+const STAGE_U = STAGE_DEFS.findIndex(d => d && d.ultimate), STAGE_COUNT = STAGE_DEFS.filter((d, n) => n && !d.ultimate).length;
+const stageKey = n => isU(n) ? 'orbit.stageU' : 'orbit.stage' + n;   // its record keeps its name whatever its number becomes
 const BUILT = [];
 const built = n => BUILT[n] || (BUILT[n] = SBUILD.buildStage(STAGE_DEFS[n]));
 // SUB: grid steps per beat. 4 (sixteenth notes) unless a stage needs triplets too (12 holds both).
@@ -3875,16 +4106,16 @@ const SKY_HUE5 = [[0, 318], [16, 300], [48, 330], [63.5, 336], [64, 348], [88, 3
 const PLANET_HUE5 = [[0, 300], [16, 285], [64, 325], [96, 285], [144, 330], [176, 245], [208, 350], [216, 395]];
 let SECTIONS = SECTIONS1, SKY_HUE = SKY_HUE1, PLANET_HUE = PLANET_HUE1;
 function loadStats(n) {
-  let st = store.get('orbit.stage' + n, null);
+  let st = store.get(stageKey(n), null);
   if (!st || typeof st !== 'object' || !Array.isArray(st.hist)) st = { tries: 0, best: 0, clears: 0, firstClear: 0, bestPractice: 0, hist: [] };
   if (!Array.isArray(st.gems)) st.gems = [false, false, false];
   return st;
 }
 const STATS = STAGE_DEFS.map((d, n) => n ? loadStats(n) : null);
 const GEM_WIN = 0.035;   // a crystal needs a tap this close to the beat
-const totalGems = () => STATS.reduce((a, st) => a + (st ? st.gems.filter(Boolean).length : 0), 0);
+const totalGems = () => STATS.reduce((a, st, n) => a + (st && !isU(n) ? st.gems.filter(Boolean).length : 0), 0);
 let stats1 = STATS[1];   // the stats of the stage being played
-const saveStats1 = () => { store.set('orbit.stage' + STAGE_N, stats1); onlineSync(); };
+const saveStats1 = () => { store.set(stageKey(STAGE_N), stats1); onlineSync(); };
 /* Developer bot: plays for you (stages: every tap on the beat; endless: the planning pilot). Its runs are
    recorded exactly like a person's; the clear card only notes that the bot played. */
 let botOn = false;
@@ -4020,6 +4251,7 @@ function voiceNote(t, m, dur, v, b) {
   if (v === 'fm' || v === 'fmEcho' || v === 'fmLead') voice4(t, m, dur, v, b);
   else if (v === 'box6' || v === 'violin6' || v === 'rock6' || v === 'big6') voice6(t, m, dur, v, b);
   else if (v === 'bell7' || v === 'big7') voice7(t, m, dur, v, b);
+  else if (v === 'pianoU' || v === 'epicU' || v === 'epicBig') voiceU(t, m, dur, v, b);
   else if (v === 'leadSoft' || v === 'leadEcho5' || v === 'lead5' || v === 'leadBig') voice5(t, m, dur, v === 'leadEcho5' ? 'leadEcho' : v, b);
   else if (v === 'tri' || v === 'triQuiet') {
     const quiet = v === 'triQuiet';
@@ -5230,6 +5462,186 @@ const SONG7 = {
   sections: SECTIONS7, sky: SKY_HUE7, planet: PLANET_HUE7, hint: HINT_STAGE,
 };
 
+/* ---- The Ultimate Challenge song: "얼티밋 챌린지", F# minor -> G minor, 190 BPM, 12 grid steps a beat ---- */
+const { SUBU, NOTEU, CHU, RTU, PHU, SEGU, ENDU, segU, barOfU, chordAtU, RESTSU } = SBUILD;
+const MELU = (() => { const M = new Map(); for (const s of SEGU) for (const [o, n, d] of s.ph.mel) M.set(Math.round((s.at + o) * SUBU), { m: NOTEU(n) + s.tr, dur: d }); return M; })();
+function melodyU() {
+  const M = new Map(), ch = SB.def.chart;
+  ch.forEach((b, j) => { const step = Math.round(b * SUBU), n = MELU.get(step), gap = j < ch.length - 1 ? ch[j + 1] - b : 4; M.set(step, { m: n ? n.m : 73, dur: (n ? n.dur : Math.min(gap, 1.5)) * SBEAT }); });
+  return M;
+}
+const CLIPU = (() => { const n = 1024, c = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; c[i] = Math.tanh(x * 3.2) * 0.95; } return c; })();
+function vKickU(bus, t, v, root, long) {   // a modern hardcore kick: a fast pitch drop through soft clipping, its tail tuned to the root
+  const o = AC.createOscillator(), g = AC.createGain(), ws = AC.createWaveShaper(), out = AC.createGain(), tail = mtof(root - 12), L = long ? 0.42 : 0.2;
+  ws.curve = CLIPU; o.frequency.setValueAtTime(380, t); o.frequency.exponentialRampToValueAtTime(tail * 1.6, t + 0.045); o.frequency.exponentialRampToValueAtTime(tail, t + 0.12);
+  g.gain.setValueAtTime(1.3, t); g.gain.exponentialRampToValueAtTime(0.55, t + L * 0.55); g.gain.exponentialRampToValueAtTime(0.001, t + L);
+  out.gain.value = v; o.connect(g); g.connect(ws); ws.connect(out); out.connect(bus); o.start(t); o.stop(t + L + 0.02);
+  vNoise(bus, t, 0.005, 'highpass', 3000, v * 0.35, 0.7);
+}
+function vPumpPad(bus, t, ch, beats, beat, v, cut, send) {   // a supersaw chord for a whole bar, ducking after every kick (sidechain)
+  const f = AC.createBiquadFilter(), g = AC.createGain(), d = beats * beat; f.type = 'lowpass'; f.frequency.value = cut; f.Q.value = 0.7;
+  ch.forEach(m => { for (const det of [-0.16, 0, 0.16]) { const o = AC.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m + 12 + det); o.connect(f); o.start(t); o.stop(t + d + 0.05); } });
+  g.gain.setValueAtTime(0.0001, t);
+  for (let k = 0; k < Math.ceil(beats); k++) { const tk = t + k * beat; g.gain.setValueAtTime(v * 0.12, tk); g.gain.linearRampToValueAtTime(v, tk + beat * 0.55); }
+  g.gain.setValueAtTime(v, t + d - 0.03); g.gain.linearRampToValueAtTime(0.0001, t + d);
+  f.connect(g); g.connect(bus); if (send) g.connect(send);
+}
+function vEpic(bus, t, m, dur, v, send) {   // the epic lead: stacked saws over a square an octave down, the filter blooming open, vibrato on held notes
+  const d = Math.max(0.12, dur), f = AC.createBiquadFilter(), g = AC.createGain();
+  f.type = 'lowpass'; f.Q.value = 1.4; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(5200, t + 0.06); f.frequency.exponentialRampToValueAtTime(2600, t + Math.min(d, 0.5));
+  const vib = AC.createOscillator(), vg = AC.createGain(); vib.frequency.value = 5.2; vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(d > 0.45 ? mtof(m) * 0.007 : 0, t + Math.min(0.4, d)); vib.connect(vg);
+  for (const [det, type, gain] of [[-0.12, 'sawtooth', 0.8], [0.12, 'sawtooth', 0.8], [0, 'sawtooth', 0.6], [-12, 'square', 0.5], [7, 'sawtooth', 0.18]]) {
+    const o = AC.createOscillator(), og = AC.createGain(); o.type = type; o.frequency.value = mtof(m + det); og.gain.value = gain; vg.connect(o.frequency);
+    o.connect(og); og.connect(f); o.start(t); o.stop(t + d + 0.1);
+  }
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.01); g.gain.setValueAtTime(v * 0.85, t + d * 0.75); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.08);
+  f.connect(g); g.connect(bus); if (send) g.connect(send);
+  vib.start(t); vib.stop(t + d + 0.1);
+}
+function vSpic(bus, t, m, v) { vTone(bus, t, m, 0.11, 'sawtooth', v, 1700, 0.003); vTone(bus, t, m + 0.08, 0.1, 'sawtooth', v * 0.7, 1500, 0.003); }   // spiccato strings
+function vTaiko(bus, t, v, send) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.25);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+  o.connect(g); g.connect(bus); if (send) g.connect(send); o.start(t); o.stop(t + 0.72);
+  vNoise(bus, t, 0.08, 'lowpass', 500, v * 0.6, 0.8);
+}
+function vGrowl(bus, t, m, dur, v, vowel) {   // a neuro growl: an FM-ed saw through a moving formant filter
+  const c = AC.createOscillator(), md = AC.createOscillator(), mg = AC.createGain(), f = AC.createBiquadFilter(), g = AC.createGain();
+  c.type = 'sawtooth'; c.frequency.value = mtof(m); md.frequency.value = mtof(m) * 2; mg.gain.setValueAtTime(mtof(m) * 4, t); mg.gain.linearRampToValueAtTime(mtof(m) * (1 + vowel), t + dur);
+  md.connect(mg); mg.connect(c.frequency);
+  f.type = 'bandpass'; f.Q.value = 4; f.frequency.setValueAtTime(400 + vowel * 900, t); f.frequency.exponentialRampToValueAtTime(1600 - vowel * 700, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.006); g.gain.setValueAtTime(v, t + dur * 0.8); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  c.connect(f); f.connect(g); g.connect(bus); c.start(t); md.start(t); c.stop(t + dur + 0.02); md.stop(t + dur + 0.02);
+  vTone(bus, t, m - 12, dur, 'sine', v * 1.2, null, 0.005);
+}
+function voiceU(t, m, dur, v, b) {
+  const bus = mus.voice || mus.bus, d = Math.min(1.2, dur);
+  if (v === 'pianoU') { vPiano5(bus, t, m, d, 0.07, mus.send); vEpic(bus, t, m, d, 0.02, mus.send); }
+  else { vEpic(bus, t, m, d, v === 'epicBig' ? 0.05 : 0.045, null); if (v === 'epicBig') vEpic(bus, t, m + 12, d, 0.016, null); }
+}
+
+function posU(i) { const b = i / SUBU, s = segU(b), lb = b - s.at, B = barOfU(s, lb), ib = Math.round((lb - B.at) * SUBU); return { b, s, k: s.k, lb, bar: B.bar, bl: B.len, ib, f: ib % SUBU, beatN: Math.floor(ib / SUBU) }; }
+function drumAtU(i) {
+  const o = { kick: 0, clap: 0, hat: 0, rim: 0, crash: 0, snare: 0, core: 0, open: 0, ride: 0, tom: 0, taiko: 0 };
+  const { s, k, lb, ib, f, beatN, b } = posU(i);
+  if (RESTSU.some(([a, z]) => b >= a && b < z)) return o;
+  if (k === 'intro') {
+    if (f === 0 && beatN === 0) o.taiko = 0.35 + lb * 0.008;
+    if (lb >= 16 && f === 0 && beatN === 2) o.taiko = 0.3;
+    if (lb >= 24 && f % 6 === 0) o.hat = 0.012;
+  } else if (k === 'build' || k === 'build2') {
+    const L = s.len, u = lb / L;
+    if (f === 0) o.kick = 0.7 + u * 0.3;
+    const step = u < 0.25 ? 12 : u < 0.5 ? 6 : u < 0.7 ? 3 : u < 0.87 ? 2 : 1;
+    if (ib % step === 0) o.snare = 0.05 + u * 0.22;
+    if (f % 6 === 0) o.hat = 0.015;
+    if (lb >= L - 1) { o.kick = 0; o.hat = 0; }
+  } else if (k === 'drop1' || k === 'final') {
+    const fin = k === 'final', gab = fin && lb >= 32 && lb < 64;
+    if (f === 0) { o.kick = 1; o.core = 1; } if (gab && f === 6) o.kick = 0.8;
+    if (f === 0 && beatN % 2 === 1) o.clap = 0.34;
+    if (f === 6) o.open = 0.05;
+    if (f === 3 || f === 9) o.hat = 0.018;
+    if (fin && f === 0) o.ride = 0.02;
+    if (lb % 16 === 0) o.crash = 0.24;
+    if (lb % 32 >= 30 && f % 3 === 0) o.tom = 1 + Math.floor((lb % 32 - 30) * 4);
+  } else if (k === 'break') {
+    if (lb < 4) return o;
+    if (lb === 4) o.crash = 0.14;
+    if (lb >= 20 && f === 0 && beatN === 0) o.taiko = 0.3;
+    if (lb >= 32 && f === 0 && beatN === 2) o.clap = 0.16;
+  } else if (k === 'drop2') {
+    if (lb < 28) {
+      if (ib === 0 || ib === 24) { o.kick = 1; o.core = 1; } if (ib === 12) o.clap = 0.3; if (ib === 33) o.clap = 0.22; if (ib % 6 === 3) o.hat = 0.02; if (ib === 18) o.rim = 0.12;
+      if (ib === 36) o.blink = 1;   // the cut at the end of each 7/8 bar: the screen blinks with it
+    } else if (lb < 60) {
+      if (ib === 0 || ib === 18 || ib === 30) { o.kick = 1; o.core = 1; } if (ib === 12 || ib === 36) o.clap = 0.32; if (f % 3 === 0) o.hat = f % 6 ? 0.012 : 0.022; if (ib % 16 === 0) o.tom = 2 + (ib / 16) % 3;
+    } else {   // half-time: kick on 1, snare on 3, ghost notes
+      if (ib === 0 || ib === 30) { o.kick = 1; o.core = 1; } if (ib === 24) o.clap = 0.38; if (ib === 9 || ib === 39 || ib === 45) o.snare = 0.07; if (f % 3 === 0) o.hat = f % 6 ? 0.01 : 0.022;
+    }
+    if (lb === 0 || lb === 28 || lb === 60) o.crash = 0.24;
+  } else if (k === 'bridge') {
+    if (f === 0) o.taiko = beatN % 2 ? 0.28 : 0.42; if (f === 6 && beatN === 3) o.taiko = 0.3;
+    if (f === 0 && beatN === 2) o.clap = 0.24; if (lb === 0 || lb === 16) o.crash = 0.2;
+    if (lb >= 28 && f % 3 === 0) o.snare = 0.06 + (lb - 28) * 0.05;
+  } else if (k === 'outro') {
+    if (lb < 12 && f === 0) { o.kick = 1; o.core = 1; } if (lb < 12 && f === 0 && beatN % 2) o.clap = 0.34; if (lb === 0 || lb === 12) { o.crash = 0.3; o.taiko = 0.5; }
+  }
+  return o;
+}
+
+function playStepU(bus, i, t) {
+  const { b, s, k, lb, bar, bl, ib, f, beatN } = posU(i); if (b >= SB.def.endBeat) return;
+  for (const [a] of RESTSU) if (Math.abs(b - (a - 1)) < 1e-6) vNoiseSwell(bus, t, SBEAT / mus.rate, 0.14, 600, 9000);   // a rest is coming
+  if (RESTSU.some(([a, z]) => b >= a && b < z)) return;   // the rests: silence, only the player's notes
+  const { ch, root } = chordAtU(b), d = drumAtU(i), send = mus.send, beat = SBEAT / mus.rate, at = x => Math.abs(b - x) < 1e-6;
+  const drop = k === 'drop1' || k === 'drop2' || k === 'final', fin = k === 'final';
+  if (d.kick) vKickU(bus, t, d.kick * 0.26, root, !(fin && lb >= 32 && lb < 64));
+  if (d.core) vCore(bus, t, 0.3);
+  if (d.clap) { vSnare5(bus, t, d.clap, send); vNoise(bus, t, 0.25, 'bandpass', 3000, d.clap * 0.25, 0.8); }
+  if (d.snare) vNoise(bus, t, 0.05, 'bandpass', 2200 + lb * 15, d.snare, 1.1);
+  if (d.hat) vNoise(bus, t, 0.02, 'highpass', 9800, d.hat);
+  if (d.open) vNoise(bus, t, 0.12, 'highpass', 7800, d.open);
+  if (d.rim) vNoise(bus, t, 0.02, 'bandpass', 1800, d.rim, 4);
+  if (d.ride) vNoise(bus, t, 0.3, 'bandpass', 6400, d.ride, 4);
+  if (d.tom) vTom5(bus, t, d.tom, 0.35);
+  if (d.taiko) vTaiko(bus, t, d.taiko * 0.5, send);
+  if (d.crash) vCrash(bus, t, d.crash);
+  // transitions: risers, swells, impacts with an orchestral hit, a downlifter out of each drop
+  for (const x of SEGU) {
+    if ((x.k === 'build' || x.k === 'build2') && at(x.at)) vRiser(bus, t, x.len * beat - 0.05);
+    if ((x.k === 'drop1' || x.k === 'drop2' || x.k === 'final' || x.k === 'bridge') && at(x.at)) { vImpact5(bus, t, 0.55); ch.forEach(m => vBrass5(bus, t, m + 12, beat * 1.5, 0.02, send)); }
+    if ((x.k === 'bridge' || x.k === 'final') && at(x.at - 8)) vRiser(bus, t, 8 * beat - 0.05);
+    if (at(x.at - 1) && x.k !== 'intro') vNoiseSwell(bus, t, beat, 0.12, 500, 9000);
+    if ((x.k === 'break' || x.k === 'outro') && at(x.at)) vNoiseSwell(bus, t, beat * 4, 0.08, 7000, 300);
+  }
+  // the tune between the taps
+  const mel = MELU.get(i);
+  if (mel && !TAPS.has(i)) { const dd = mel.dur * beat; if (k === 'break' || k === 'intro') vPiano5(bus, t, mel.m, dd, 0.05, send); else vEpic(bus, t, mel.m, dd, 0.036, null); }
+  // the chord bed: a pumping supersaw in the drops, a slow wide pad elsewhere
+  if (ib === 0) {
+    if (drop || k === 'outro') vPumpPad(bus, t, ch, bl, beat, fin ? 0.011 : 0.009, fin ? 3600 : 2800, null);
+    else if (k === 'intro' || k === 'build' || k === 'build2') vPumpPad(bus, t, ch, bl, beat, 0.006 + (k === 'intro' ? 0 : lb / s.len * 0.004), k === 'intro' ? 600 + lb * 30 : 1800 + lb * 60, send);
+    else if (k === 'break' && lb >= 4) ch.forEach(m => vStr5(bus, t, m + 12, beat * 4.1, 0.012, send));
+    else if (k === 'bridge') { ch.forEach(m => vStr5(bus, t, m + 12, beat * 4.1, 0.013, send)); vChoir5(bus, t, ch.slice(1), beat * 3.9, 0.02, 'a', send); }
+  }
+  // cinematic string ostinato in the intro, the builds and the bridge
+  if ((k === 'intro' && lb >= 8) || k === 'build' || k === 'bridge' || k === 'build2') {
+    if (f % 6 === 0) vSpic(bus, t, [root + 12, root + 24, ch[1] + 12, root + 24][(ib / 6) % 4], 0.014 + (k === 'bridge' ? 0.004 : 0));
+  }
+  // bass: a sub with the reese on the off-eighths; a growl in drop 2
+  if (k === 'drop1' || fin) {
+    if (f === 6 || f === 9) vReese(bus, t, root, beat * 0.22, 0.035, 900 + (lb % 8) * 100, 6, 900);
+    if (f === 0) vTone(bus, t, root - 12, beat * 0.9, 'sine', 0.05, null, 0.01);
+  }
+  if (k === 'drop2') {
+    const sev = lb < 28, half = lb >= 60;
+    if (sev ? (ib === 6 || ib === 18 || ib === 30) : half ? (ib === 15 || ib === 33 || ib === 42) : (f === 6)) vGrowl(bus, t, root, beat * (half ? 0.55 : 0.4), 0.04, (ib / 6) % 3 / 2);
+    if (ib === 0) vTone(bus, t, root - 12, beat * bl * 0.95, 'sine', 0.045, null, 0.01);
+  }
+  if (k === 'bridge' && ib === 0) vTone(bus, t, root - 12, beat * 3.9, 'sine', 0.08, null, 0.02);
+  if (k === 'break' && lb >= 4 && ib === 0) vTone(bus, t, root - 12, beat * 3.9, 'sine', 0.07, null, 0.05);
+  // colours: brass answers and a choir in the drops, piano arpeggios in the break, a counterline in the climax
+  if (drop && bar % 2 === 1 && beatN === 3 && (f === 0 || f === 6)) ch.forEach(m => vBrass5(bus, t, m + 12, 0.17, 0.013, null));
+  if ((fin || (k === 'drop1' && lb >= 32)) && ib === 0 && bar % 2 === 0) vChoir5(bus, t, ch.slice(1), beat * 7.8, fin ? 0.02 : 0.014, 'a', send);
+  if (k === 'break' && lb >= 4 && f % 6 === 0) vPiano5(bus, t, [ch[0], ch[1], ch[2], ch[3], ch[2], ch[1]][Math.round(lb * 2) % 6] + 12, beat * 0.9, 0.012, send);
+  if (fin && lb >= 64 && f === 0) { const cl = [ch[3], ch[2], ch[3], ch[1]][beatN]; vEpic(bus, t, cl + 12, beat * 0.9, 0.012, send); }
+  if (k === 'outro' && at(s.at + 12)) { vImpact5(bus, t, 0.7); ch.forEach(m => { vBrass5(bus, t, m + 12, beat * 3.5, 0.02, send); vStr5(bus, t, m + 12, beat * 4, 0.014, send); }); vChoir5(bus, t, ch.slice(1), beat * 3.8, 0.024, 'a', send); vTone(bus, t, root - 12, beat * 4, 'sine', 0.14, null, 0.01); vTaiko(bus, t, 0.4, send); }
+  if (k === 'outro' && lb < 12 && (f === 6 || f === 9)) vReese(bus, t, root, beat * 0.22, 0.035, 1200, 6, 900);
+}
+
+const SKY_HUEU = [[0, 340], [32, 350], [64, 0], [128, 260], [176, 300], [192, 320], [284, 280], [316, 330], [317, 15], [ENDU, 5]];
+const PLANET_HUEU = [[0, 345], [64, 365], [128, 265], [192, 320], [284, 285], [317, 380]];
+const SECTIONSU = SEGU.map(s => ({ at: s.at, name: s.k, hue: 0, ph: 0 }));
+const SONGU = {
+  ver: 1, key: 6, drum: i => drumAtU(i), step: (bus, i, t) => playStepU(bus, i, t), melody: () => melodyU(),
+  chordAt: bar => chordAtU(bar * 4).ch,
+  voice: b => { const k = segU(b).k; return k === 'final' || k === 'outro' ? 'epicBig' : k === 'break' || k === 'intro' ? 'pianoU' : 'epicU'; },
+  bd: { aurora: [0, 32], dust: [128, 176], streak: [32, 64], drop: [64, 128], dawn: [ENDU - 16, ENDU + 20] }, spin: 1, dropHue: 0, ultimate: true, kit: { giant: false, galaxy: false, aurora: false, dust: false, streak: false, shafts: false },
+  sections: SECTIONSU, sky: SKY_HUEU, planet: PLANET_HUEU, hint: HINT_STAGE,
+};
+
 const SONGS = [null, {
   key: 0, drum: i => drumAt1(i), step: (bus, i, t) => playStep1(bus, i, t), melody: () => melody1(), chordAt: bar => CHORD[chordAt(bar)],
   voice: b => b < 58 ? 'tri' : b < 74 ? 'triQuiet' : b < 88 ? 'leadEcho' : 'lead',
@@ -5255,7 +5667,7 @@ const SONGS = [null, {
   voice: b => { const s = seg5(b); return s.k === 'intro' ? 'leadSoft' : s.k === 'bridge' ? 'leadEcho5' : (s.pass === 2 && (s.k === 'chorus' || s.k === 'end2')) || s.k === 'final' || s.k === 'outro' ? 'leadBig' : 'lead5'; },
   bd: { aurora: [16, 48], dust: [176, 208], streak: [48, 64], drop: [64, 96], dawn: [248, 290] }, spin: 1, dropHue: 330, higher: true, kit: { galaxy: false, streak: false, shafts: false },
   sections: SECTIONS5, sky: SKY_HUE5, planet: PLANET_HUE5, hint: HINT_STAGE,
-}, SONG6, SONG7];
+}, SONG6, SONG7, SONGU];
 let SONG = SONGS[1];
 function useStage(n) {
   STAGE_N = n; SB = built(n); SBEAT = SB.beat; SUB = SB.def.sub || 4; STEP = SBEAT / SUB; SONG = SONGS[n];
@@ -5491,6 +5903,33 @@ function tapClick(good) {
 }
 
 /* ---- level state ---- */
+// Phantoms: around each hidden planet, a few false planets hang where it might be; they dissolve when it appears.
+function stageDecoys(planets) {
+  const out = [];
+  planets.forEach((p, k) => {
+    if (p.ghostT == null) return;
+    let made = 0;
+    for (let tr = 0; tr < 14 && made < 2; tr++) {
+      const a = (k * 2.3 + tr * 1.9) % TAU, d = 150 + (tr % 4) * 40, x = p.x + Math.cos(a) * d, y = p.y + Math.sin(a) * d * 0.7, R = p.R;
+      if (x < R + 10 || x > FW - R - 10) continue;
+      if (planets.some(q => Math.hypot(q.x - x, q.y - y) < q.R + R + 24) || out.some(q => Math.hypot(q.x - x, q.y - y) < R * 2 + 20)) continue;
+      out.push({ x, y, rho: p.rho, R, r: p.r, hue: p.hue + (made ? 25 : -25), until: p.ghostT }); made++;
+    }
+  });
+  return out;
+}
+function drawDecoys(tt) {
+  for (const q of G.decoys || []) {
+    const gone = clamp((tt - q.until) / 0.25, 0, 1); if (gone >= 1) continue;
+    const a = (1 - gone) * (0.55 + 0.15 * Math.sin(G.time * 5 + q.x));
+    ctx.save(); ctx.globalAlpha = a;
+    ctx.strokeStyle = `hsla(${q.hue},70%,72%,0.45)`; ctx.lineWidth = 1.5; ctx.setLineDash([4, 7]); ctx.beginPath(); ctx.arc(q.x, q.y, q.R * (1 + gone * 0.4), 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+    const g = ctx.createRadialGradient(q.x - q.r * 0.3, q.y - q.r * 0.3, q.r * 0.1, q.x, q.y, q.r);
+    g.addColorStop(0, `hsla(${q.hue},60%,62%,1)`); g.addColorStop(1, `hsla(${q.hue},60%,22%,1)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(q.x, q.y, q.r * (1 - gone * 0.6), 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+}
 function stagePlanets() {
   const ch = SB.def.chart;
   return SB.planets.map((d, k) => ({
@@ -5521,13 +5960,13 @@ function stageRestart(count, opt = {}) {
   if (count) { STG.attempts++; if (!STG.practice) { stats1.tries++; saveStats1(); } }
   const ch = SB.def.chart;
   const k = opt.resumeK != null ? opt.resumeK : STG.practice && STG.cpBeat ? ch.indexOf(STG.cpBeat) : 0;
-  const planets = stagePlanets();
+  const planets = stagePlanets(), decoys = stageDecoys(planets);
   // a retry skips most of the intro: the song picks up four beats before the first tap
   const startBeat = k ? Math.max(ch[k] - 2, planets[k].tc / SBEAT + 0.05) : STG.attempts > 1 && opt.resumeK == null ? Math.max(0, ch[0] - 4) : 0;
   for (let i = 0; i <= k; i++) planets[i].visited = true;
   const p = planets[k];
   G = {
-    auto: false, planets, stars: [], rocks: [], holes: [], parts: [], texts: [], score: 0, combo: 0, maxCombo: 0, perfects: 0, starsGot: 0,
+    auto: false, planets, decoys, stars: [], rocks: [], holes: [], parts: [], texts: [], score: 0, combo: 0, maxCombo: 0, perfects: 0, starsGot: 0,
     maxIdx: k, zone: 0, time: 0, shake: 0, speed: planets[k].v, decay: 0, assist: 0, released: true, releases: 1, readyT: 0, hops: 1,
     hue: keyLerp(SKY_HUE, startBeat), lockOn: false, lockRel: 0, lockMiss: 0, lockPending: false,
     stage: { k, startBeat, tr: 0, rx: 0, ry: 0, vx: 0, vy: 0, delta: 0, snap: null, lastBeat: -1, deadT: 0, guard: 0.25, flash: 0,
@@ -5688,13 +6127,14 @@ function stageCleared() {
   if (!STG.practice) { stats1.clears++; if (!stats1.firstClear) stats1.firstClear = stats1.tries; stats1.best = 100; stats1.hist.push(100); }
   else stats1.bestPractice = 100;
   saveStats1();
-  s.unlocked = nextW && nextW.kind === 'stage' && !wasOpen && nextW.open ? nextW : null;
+  s.unlocked = nextW && nextW.kind === 'stage' && !wasOpen && nextW.open && !nextW.ultimate ? nextW : null;
+  if (isU(STAGE_N) && !STG.practice) { s.ultFirst = !ACHS.got.ultimate; if (s.ultFirst) { ACHS.got.ultimate = Date.now(); achSave(); } s.ultSeq = true; ultFanfare(); }
   s.outro = { t: 0, a: P.a, r: P.r, ignite: 0, fw: 0, lastBeat: Math.floor(songTime() / SBEAT) };
   G.zoom = 1; s.flash = 1;
   clearFanfare();
   $('stageHud').classList.add('done');
   $('hint').hidden = true;
-  const ct = $('clearTitle'); ct.querySelector('.ct-main').textContent = SB.def.name; ct.classList.remove('show'); void ct.offsetWidth; ct.classList.add('show');
+  const ct = $('clearTitle'); ct.querySelector('.ct-main').textContent = SB.def.name; ct.classList.remove('show'); void ct.offsetWidth; if (!isU(STAGE_N)) ct.classList.add('show');
 }
 // The finale: the comet spirals home, the goal ignites into a sun, light runs back along the route, fireworks on the beat.
 function stageOutro(dt) {
@@ -5725,7 +6165,40 @@ function stageOutro(dt) {
     for (let i = 0; i < 70; i++) { const a = rand(0, TAU), sp = rand(60, 260); addPart(fx, fy, Math.cos(a) * sp, Math.sin(a) * sp, rand(0.9, 1.7), hue + rand(-12, 12), rand(1.5, 3.2)); }
     s.rings.push({ x: fx, y: fy, r: 4, grow: 190, life: 0.55, max: 0.55, col: '255,236,200', w: 2 });
   }
-  if (c.t > 3.1 && mode === 'stage') showStageClear();
+  if (s.ultSeq) ultOutro(dt, c, goal);
+  if (c.t > (s.ultSeq ? 7.2 : 3.1) && mode === 'stage') { $('ultReveal').hidden = true; showStageClear(); }
+}
+// The Ultimate Challenge's finale: a white-out, gold shockwaves and fireworks without end, then over turning gold rays
+// "한계를 넘어섰습니다"; the first time, the hidden rewards are revealed one by one.
+function ultOutro(dt, c, goal) {
+  const s = G.stage;
+  if (!c.ult) c.ult = { rings: 0, fw: 0, shown: false };
+  const U = c.ult;
+  if (U.rings < 6 && c.t > 0.4 + U.rings * 0.28) { U.rings++; s.rings.push({ x: goal.x, y: goal.y, r: 10, grow: 420 + U.rings * 60, life: 1.4, max: 1.4, col: '255,214,140', w: 6 }); if (U.rings === 1) { s.flash = 1; G.shake = reduceMotion ? 0 : 12; } }
+  if (c.t > 0.6 && c.t < 6.8 && Math.floor(c.t * 5) > U.fw) {
+    U.fw = Math.floor(c.t * 5);
+    const fx = goal.x + rand(-220, 220), fy = goal.y - rand(80, 460), hue = [44, 18, 352, 52, 30][U.fw % 5];
+    for (let i = 0; i < 60; i++) { const a = rand(0, TAU), sp = rand(80, 300); addPart(fx, fy, Math.cos(a) * sp, Math.sin(a) * sp, rand(0.9, 1.8), hue + rand(-10, 10), rand(1.5, 3.4)); }
+  }
+  if (c.t > 2.2 && !U.shown) {
+    U.shown = true;
+    const el = $('ultReveal'), gifts = $('urGifts'); gifts.textContent = '';
+    if (s.ultFirst) [[T('숨겨진 업적'), T('한계 너머')], [T('새 혜성'), T('일식 혜성')], [T('새 착지 효과'), T('코로나')]].forEach(([k, v], i) => {
+      const d = document.createElement('div'); d.className = 'ur-gift'; d.style.animationDelay = `${1.1 + i * 0.55}s`;
+      const a = document.createElement('small'); a.textContent = k; const b = document.createElement('b'); b.textContent = v; d.append(a, b); gifts.appendChild(d);
+    });
+    el.hidden = false; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+    if (AC) { bell(81, 0, 0.06, 0.6); bell(88, 0.15, 0.05, 0.6); bell(93, 0.3, 0.05, 0.8); }
+  }
+}
+function ultFanfare() {
+  if (!AC || !mus || mus.noAudio) return;
+  const t0 = AC.currentTime + 0.05, bus = mus.bus, send = mus.send, ch = [55, 62, 67, 70, 74];   // G minor, wide, then G major
+  vImpact5(bus, t0, 0.8); vTaiko(bus, t0, 0.5, send); vCrash(bus, t0, 0.3);
+  ch.forEach(m => { vBrass5(bus, t0, m, 2.2, 0.03, send); vStr5(bus, t0, m + 12, 3.5, 0.016, send); });
+  vChoir5(bus, t0 + 0.4, [67, 71, 74], 4, 0.03, 'a', send);
+  [55, 59, 62, 67, 71, 74, 79].forEach((m, i) => vTone(bus, t0 + 2.2 + i * 0.09, m + 12, 1.4, 'triangle', 0.06, null, 0.004, send));
+  vTone(bus, t0 + 2.2, 43, 4, 'sine', 0.18, null, 0.02); vTaiko(bus, t0 + 2.2, 0.6, send); vCrash(bus, t0 + 2.2, 0.25);
 }
 function clearFanfare() {
   if (!AC || !mus || mus.noAudio) return;
@@ -6092,7 +6565,7 @@ $('resetRec').addEventListener('click', () => {
   const b = $('resetRec');
   if (performance.now() - resetArm > 3000) { resetArm = performance.now(); b.classList.add('armed'); b.textContent = T('한 번 더 누르면 모든 기록이 지워져요');
     setTimeout(() => { if (performance.now() - resetArm >= 2900) { b.classList.remove('armed'); b.textContent = T('기록 초기화'); } }, 3000); return; }
-  for (const k of [...STAGE_DEFS.slice(1).map((d, i) => 'orbit.stage' + (i + 1)), 'orbit.best', 'orbit.plays']) { try { localStorage.removeItem(k); } catch (e) {} }
+  for (const k of [...STAGE_DEFS.slice(1).map((d, i) => stageKey(i + 1)), 'orbit.best', 'orbit.plays']) { try { localStorage.removeItem(k); } catch (e) {} }
   location.reload();
 });
 /* ---- sync calibration ----
@@ -6441,6 +6914,7 @@ function drawStageBackdrop() {
   if (SONG.higher) drawHigherBackdrop(b, beatEase, fr);
   if (SONG.waltz) drawWaltzBackdrop(b, beatEase, fr);
   if (SONG.silent) drawSilentBackdrop(b, beatEase, fr);
+  if (SONG.ultimate) drawUltimateBackdrop(b, beatEase, fr);
   w = secWeight(b, BDR.dawn[0], BDR.dawn[1]);
   if (w > 0) {   // dawn along the horizon at the landing
     const g = ctx.createLinearGradient(0, VH, 0, VH * 0.35);
@@ -6732,15 +7206,14 @@ const TRIO_COL = ['255,214,120', '255,150,180', '150,220,255'];
 function drawWaltzBackdrop(b, beatEase, fr) {
   const s = G.stage, kick = s.kick, sg = seg6(b), tm = G.time, lite = gfx().bd < 2, u = Math.min(VW, VH);
   const loud = sg.k === 'chorus' || sg.k === 'chorus2' || sg.k === 'final';
-  // the carousel: soft light rays turning from the top, an arch of bulbs that chase in the bar's own count (three in
+  // the carousel: two spotlights sweeping, an arch of bulbs that chase in the bar's own count (three in
   // the waltz, four in the rock), and confetti in the choruses
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 9; i++) {
-    const a = Math.PI / 2 + Math.sin(tm * 0.25) * 0.15 + (i - 4) * 0.22 + Math.sin(tm * 0.6 + i) * 0.02, L = VH * 1.1;
-    const g = ctx.createLinearGradient(VW / 2, -VH * 0.05, VW / 2 + Math.cos(a) * L, -VH * 0.05 + Math.sin(a) * L);
-    g.addColorStop(0, `hsla(${40 + i * 4},90%,75%,${(loud ? 0.07 : 0.04) + 0.04 * kick})`); g.addColorStop(1, 'hsla(40,90%,75%,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(VW / 2, -VH * 0.05);
-    ctx.lineTo(VW / 2 + Math.cos(a - 0.05) * L, -VH * 0.05 + Math.sin(a - 0.05) * L); ctx.lineTo(VW / 2 + Math.cos(a + 0.05) * L, -VH * 0.05 + Math.sin(a + 0.05) * L); ctx.closePath(); ctx.fill();
+  for (let i = 0; i < 2; i++) {   // two stage spotlights sweeping slowly from the top corners
+    const ox = i ? VW * 1.05 : -VW * 0.05, a = Math.PI / 2 + (i ? 0.45 : -0.45) + Math.sin(tm * 0.35 + i * 2) * 0.28, L = VH * 1.2, w = 0.13;
+    const g = ctx.createLinearGradient(ox, 0, ox + Math.cos(a) * L, Math.sin(a) * L);
+    g.addColorStop(0, `hsla(42,90%,78%,${(loud ? 0.13 : 0.08) + 0.05 * kick})`); g.addColorStop(1, 'hsla(42,90%,75%,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(ox, 0); ctx.lineTo(ox + Math.cos(a - w) * L, Math.sin(a - w) * L); ctx.lineTo(ox + Math.cos(a + w) * L, Math.sin(a + w) * L); ctx.closePath(); ctx.fill();
   }
   { const n = 15, mt = sg.ph.meter, beatAbs = Math.floor(b - sg.at + 1e-6);
     for (let i = 0; i < n; i++) {
@@ -6835,6 +7308,105 @@ function drawSilentBackdrop(b, beatEase, fr) {
     for (let k = 0; k < Math.round(cur[1] - cur[0]); k++) { ctx.fillStyle = `rgba(240,244,255,${0.3 * inR})`; ctx.beginPath(); ctx.arc(VW / 2 + (k - (cur[1] - cur[0] - 1) / 2) * u * 0.03, y + rh + u * 0.04, u * 0.006, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+// The Ultimate Challenge's sky: a total eclipse with a burning corona that beats with the kick, red light falling,
+// embers rising, lightning at each drop; in the rests the dark and the whole rest; in the final (a semitone up) the
+// eclipse passes and the corona becomes a golden sun.
+function drawUltimateBackdrop(b, beatEase, fr) {
+  const s = G.stage, kick = s.kick, tm = G.time, lite = gfx().bd < 2, u = Math.min(VW, VH), sg = segU(b), k = sg.k;
+  const fin = clamp((b - SEGU[7].at) / 4, 0, 1), cx = VW / 2, cy = VH * 0.25, R = u * 0.15;
+  const drop = k === 'drop1' || k === 'drop2' || k === 'final', hue = 355 + fin * 42;
+  const hsl = (h, sat, l, a) => `hsla(${h},${sat}%,${l}%,${a})`;
+  ctx.save();
+  // the sky: deep red to black, gold in the final
+  const sky = ctx.createLinearGradient(0, 0, 0, VH);
+  sky.addColorStop(0, hsl(hue, 70, 9 + fin * 10, 0.6)); sky.addColorStop(0.55, hsl(hue - 10, 60, 5 + fin * 5, 0.45)); sky.addColorStop(1, hsl(hue - 20, 50, 2, 0.4));
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, VW, VH);
+  ctx.globalCompositeOperation = 'lighter';
+  // far nebulae drifting
+  if (!lite) for (let i = 0; i < 5; i++) {
+    const nx = ((i * 0.27 + tm * 0.004 * (i % 2 ? 1 : -1)) % 1.4 - 0.2) * VW, ny = VH * (0.15 + (i % 3) * 0.3) + Math.sin(tm * 0.1 + i) * 20, nr = u * (0.45 + (i % 2) * 0.2);
+    const g = ctx.createRadialGradient(nx, ny, 0, nx, ny, nr); g.addColorStop(0, hsl(hue + i * 8 - 10, 80, 35, 0.12 + 0.04 * kick)); g.addColorStop(1, hsl(hue, 80, 30, 0));
+    ctx.fillStyle = g; ctx.fillRect(nx - nr, ny - nr, nr * 2, nr * 2);
+  }
+  // in the bridge and the final a warm haze rises from the horizon (no rays: soft light only)
+  const haze = Math.max(secWeight(b, SEGU[6].at, SEGU[7].at), fin);
+  if (haze > 0) { const g = ctx.createLinearGradient(0, VH, 0, VH * 0.35); g.addColorStop(0, hsl(25 + fin * 20, 100, 60, 0.16 * haze * (1 + kick * 0.5))); g.addColorStop(1, hsl(25, 100, 60, 0)); ctx.fillStyle = g; ctx.fillRect(0, VH * 0.35, VW, VH * 0.65); }
+  // the corona: a wide glow, curved streamers, prominences at the rim, the red chromosphere
+  const pulse = 1 + 0.22 * kick + 0.04 * Math.sin(tm * 2);
+  const cg = ctx.createRadialGradient(cx, cy, R * 0.9, cx, cy, R * 3.2 * pulse);
+  cg.addColorStop(0, hsl(18 + fin * 28, 100, 72 + fin * 15, 0.7 + 0.2 * kick)); cg.addColorStop(0.25, hsl(8 + fin * 32, 100, 55, 0.3)); cg.addColorStop(1, hsl(0, 100, 50, 0));
+  ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(cx, cy, R * 3.2 * pulse, 0, TAU); ctx.fill();
+  for (let i = 0; i < 6; i++) {   // a few soft wisps of corona, curling unevenly (never straight rays)
+    const a = i * 1.13 + 0.4 + Math.sin(tm * 0.12 + i) * 0.15, L = R * (1.6 + 0.5 * Math.sin(i * 3.1 + tm * 0.3)) * pulse, curl = 0.6 + 0.2 * Math.sin(tm * 0.25 + i);
+    const x0 = cx + Math.cos(a) * R, y0 = cy + Math.sin(a) * R, x1 = cx + Math.cos(a + curl) * L, y1 = cy + Math.sin(a + curl) * L;
+    const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, hsl(25 + fin * 25, 100, 75, 0.22 + 0.15 * kick)); g.addColorStop(1, hsl(15, 100, 60, 0));
+    ctx.strokeStyle = g; ctx.lineWidth = R * 0.22; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(cx + Math.cos(a + curl * 0.3) * L * 0.9, cy + Math.sin(a + curl * 0.3) * L * 0.9, x1, y1); ctx.stroke(); ctx.lineCap = 'butt';
+  }
+  for (let i = 0; i < 4; i++) {   // prominences: looping arcs of fire at the rim
+    const a = i * 1.7 + tm * 0.05, h = R * (0.18 + 0.1 * Math.sin(tm * 0.7 + i)), px = cx + Math.cos(a) * R, py = cy + Math.sin(a) * R;
+    ctx.strokeStyle = hsl(8 + fin * 30, 100, 62, 0.75 * (1 - fin * 0.5)); ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(px + Math.cos(a) * h * 0.5, py + Math.sin(a) * h * 0.5, h, a + Math.PI * 0.9, a + Math.PI * 2.1); ctx.stroke();
+  }
+  // shockwaves from the eclipse on the kicks of the drops
+  if (drop) for (let q = 0; q < 3; q++) { const ph = (fr + q) / 3, rr = R * (1.2 + ph * 5); ctx.strokeStyle = hsl(20 + fin * 25, 100, 70, (0.2 + 0.25 * kick) * (1 - ph)); ctx.lineWidth = 3 * (1 - ph) + 0.5; ctx.beginPath(); ctx.arc(cx, cy, rr, 0, TAU); ctx.stroke(); }
+  ctx.globalCompositeOperation = 'source-over';
+  // the moon's disc; in the final it slides away and the sun blazes
+  if (fin > 0) { const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R); g.addColorStop(0, `rgba(255,252,235,${fin})`); g.addColorStop(1, `rgba(255,205,120,${fin})`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill(); }
+  const off = fin * R * 2.8;
+  ctx.fillStyle = '#040105'; ctx.beginPath(); ctx.arc(cx + off, cy - off * 0.35, R * 0.98, 0, TAU); ctx.fill();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.strokeStyle = hsl(5, 100, 60, 0.85 * (1 - fin)); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();   // the chromosphere
+  { const da = -0.7 + Math.sin(tm * 0.3) * 0.1, dx = cx + Math.cos(da) * R, dy = cy + Math.sin(da) * R, dg = ctx.createRadialGradient(dx, dy, 0, dx, dy, R * 0.5);   // the diamond ring
+    dg.addColorStop(0, `rgba(255,255,245,${(0.9 + 0.1 * kick) * (1 - fin)})`); dg.addColorStop(1, 'rgba(255,220,180,0)'); ctx.fillStyle = dg; ctx.beginPath(); ctx.arc(dx, dy, R * 0.5, 0, TAU); ctx.fill();
+    ctx.strokeStyle = `rgba(255,250,235,${0.6 * (1 - fin)})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(dx - R * 0.7, dy); ctx.lineTo(dx + R * 0.7, dy); ctx.moveTo(dx, dy - R * 0.5); ctx.lineTo(dx, dy + R * 0.5); ctx.stroke(); }
+  if (fin > 0) for (const [f2, r2, a2] of [[0.6, 0.18, 0.25], [1.1, 0.1, 0.2], [1.6, 0.28, 0.12]]) {   // lens flare toward the middle
+    const fx = cx + (VW / 2 - cx) * f2, fy = cy + (VH * 0.6 - cy) * f2, g = ctx.createRadialGradient(fx, fy, 0, fx, fy, R * r2 * 3);
+    g.addColorStop(0, `rgba(255,220,150,${a2 * fin})`); g.addColorStop(1, 'rgba(255,200,120,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(fx, fy, R * r2 * 3, 0, TAU); ctx.fill();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  // shards of obsidian floating at three depths, lit red from the eclipse side
+  if (!lite) for (let i = 0; i < 9; i++) {
+    const depth = 0.4 + (i % 3) * 0.3, sx = ((i * 0.37 + tm * 0.006 * depth) % 1.2 - 0.1) * VW, sy = ((i * 0.53 + 0.1) % 1) * VH * 0.9 + Math.sin(tm * 0.5 + i) * 10 - G.camY * 0.0 * depth;
+    const z = u * 0.02 * depth * (1 + (i % 2)), rot = tm * 0.2 * (i % 2 ? 1 : -1) + i;
+    ctx.save(); ctx.translate(sx, sy); ctx.rotate(rot); ctx.globalAlpha = 0.55 + 0.4 * depth;
+    ctx.fillStyle = '#0a0308'; ctx.beginPath(); ctx.moveTo(0, -z * 1.6); ctx.lineTo(z, 0); ctx.lineTo(z * 0.3, z * 1.2); ctx.lineTo(-z * 0.9, z * 0.2); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = hsl(10 + fin * 30, 100, 60, 0.6); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, -z * 1.6); ctx.lineTo(z, 0); ctx.stroke(); ctx.restore();
+  }
+  // a colossal ringed world filling the bottom of the sky, its rim lit
+  { const pr = VW * 1.6, py = VH + pr * 0.78;
+    const g = ctx.createRadialGradient(cx, py - pr * 0.4, pr * 0.2, cx, py, pr); g.addColorStop(0, hsl(hue - 15, 40, 10, 0.95)); g.addColorStop(1, hsl(hue - 20, 50, 3, 0.95));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, py, pr, 0, TAU); ctx.fill();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = hsl(15 + fin * 30, 100, 62, 0.5 + 0.3 * kick); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(cx, py, pr, Math.PI * 1.25, Math.PI * 1.75); ctx.stroke();
+    ctx.strokeStyle = hsl(25 + fin * 25, 90, 70, 0.22); ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(cx, py - pr * 0.82, pr * 1.15, pr * 0.07, -0.05, Math.PI * 1.02, Math.PI * 1.98); ctx.stroke();
+    ctx.globalCompositeOperation = 'source-over'; }
+  // embers rising (ash falling in the break)
+  ctx.globalCompositeOperation = 'lighter';
+  const ash = k === 'break';
+  if (!lite) for (let i = 0; i < 50; i++) {
+    const ph = (tm * (0.04 + (i % 7) * 0.01) + i * 0.173) % 1, x = ((i * 0.618) % 1) * VW + Math.sin(tm * 0.8 + i) * 16, y = ash ? VH * (ph * 1.1 - 0.05) : VH * (1.05 - ph * 1.1);
+    ctx.fillStyle = ash ? `rgba(220,200,200,${0.35 * Math.sin(ph * Math.PI)})` : hsl(15 + (i % 5) * 8 + fin * 25, 100, 65, 0.55 * Math.sin(ph * Math.PI));
+    ctx.fillRect(x, y, ash ? 1.6 : 2, ash ? 1.6 : 2);
+  }
+  // lightning at the start of each drop, the bridge and the final
+  for (const x of SEGU) if ((x.k === 'drop1' || x.k === 'drop2' || x.k === 'final' || x.k === 'bridge') && b >= x.at && b < x.at + 0.5) {
+    const kk = 1 - (b - x.at) / 0.5;
+    for (const side of [0.25, 0.75]) {
+      ctx.strokeStyle = `rgba(255,235,220,${0.85 * kk})`; ctx.lineWidth = 2.5;
+      let px = VW * side + Math.sin(x.at) * 30, py = 0; ctx.beginPath(); ctx.moveTo(px, py);
+      for (let j = 0; j < 10; j++) { px += Math.sin(x.at * 13 + j * 7.1 + side * 9) * 34; py += VH * 0.065; ctx.lineTo(px, py); } ctx.stroke();
+    }
+    if (SET.flash) { ctx.fillStyle = `rgba(255,220,200,${0.2 * kk})`; ctx.fillRect(0, 0, VW, VH); }
+  }
+  ctx.restore();
+  // the rests: the dark and the whole rest (as in Silent)
+  const R7 = SB.def.rests || [], cur = R7.find(([a, z]) => b >= a && b < z);
+  if (cur) {
+    const inR = clamp(Math.min((b - cur[0]) / 0.25, (cur[1] - b) / 0.25), 0, 1), y = VH * 0.17, lw = u * 0.2, rw = u * 0.075, rh = u * 0.03;
+    ctx.fillStyle = `rgba(4,0,4,${0.5 * inR})`; ctx.fillRect(0, 0, VW, VH);
+    ctx.fillStyle = `rgba(255,236,220,${0.6 * inR})`; ctx.fillRect(VW / 2 - lw / 2, y, lw, 1.5); ctx.fillRect(VW / 2 - rw / 2, y + 1.5, rw, rh);
+  }
 }
 // The triple stars in the world: the three planets of every triplet are tied by a glowing triangle and a slowly
 // turning ring round them; the one being played lights up.
@@ -7028,7 +7600,7 @@ function drawStageGuides() {
   if (!s.cleared && SET.arrows && !quiet) {
     let shown = 0; const ahead = inSecondPass(t) ? 1 : 2;   // the second time round, only the next planet is shown
     for (let i = s.k + 1; i < G.planets.length && shown < ahead; i++) {
-      const q = G.planets[i]; if (q.goal) break;
+      const q = G.planets[i]; if (q.goal || (q.ghostT != null && t < q.ghostT)) break;   // a phantom gives nothing away
       const al = shown === 0 ? 0.3 : 0.14, nx = G.planets[i + 1];
       const sweep = (from, to, t0, t1, dir, col, lw) => {   // the angle covered between two times, never more than one turn
         const span = Math.min(TAU - 0.01, Math.abs(designAngle(q, t1) - designAngle(q, t0))); if (span <= 0.02) return;
@@ -7220,13 +7792,16 @@ document.addEventListener('visibilitychange', () => {
 const fmtLen = sec => { const r = Math.round(sec); return `${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}`; };
 const HOME_SKY = ['#a6dad6', '#79acc6', '#3c5b8c'];
 const stageDone = n => STATS[n].clears > 0 || STATS[n].bestPractice >= 100;
+const DEV_AT_LOAD = !!store.get('orbit.dev', false);
 const WORLDS = [
-  ...STAGE_DEFS.slice(1).map((d, i) => { const n = i + 1; return {
+  ...STAGE_DEFS.slice(1, STAGE_COUNT + 1).map((d, i) => { const n = i + 1; return {
     kind: 'stage', n, name: d.name, diff: n, ...d.world,
     // the first stage is always open; each later one opens when the one before is finished
     get open() { if (n === 1) return true; const o = devLock(n); return o ? o === 'open' : stageDone(n - 1); },
     needs: n > 1 ? T`스테이지 ${n - 1}을 완주하면 열려요` : '' }; }),
   ...SBUILD.PLANNED.map((d, i) => ({ kind: 'stage', n: STAGE_COUNT + 1 + i, name: d.name, open: false, diff: STAGE_COUNT + 1 + i, ...d.world })),
+  // the Ultimate Challenge: always last before the endless orbit, and for now only in developer mode
+  ...(DEV_AT_LOAD && STAGE_U > 0 ? [{ kind: 'stage', n: STAGE_U, ultimate: true, name: STAGE_DEFS[STAGE_U].name, tagline: STAGE_DEFS[STAGE_U].tagline, diff: STAGE_U, open: true, ...STAGE_DEFS[STAGE_U].world }] : []),
   { kind: 'endless', name: T('무한 궤도'), open: true, art: 'endless', hue: 222, sky: ['#b0cdf2', '#7193d3', '#2e4182'] },
 ];
 let menuSel = 0, menuTab = 'home', menuDrag = null, menuSlide = 0;
@@ -7323,17 +7898,18 @@ function devUnlockShow(done) {
 }
 function devFold(open) { $('devCard').classList.toggle('open', open); $('devFold').setAttribute('aria-expanded', String(open)); }
 function setDevMode(on) {
-  devMode = on; store.set('orbit.dev', on);
+  const was = devMode; devMode = on; store.set('orbit.dev', on);
+  if (was !== on && STAGE_U > 0) setTimeout(() => location.reload(), 250);   // the Ultimate Challenge's island comes or goes
   $('devCard').hidden = !on;
   refreshMenu(); if (on) renderDev();
 }
 const practiceOn = () => $('practiceChk').getAttribute('aria-pressed') === 'true';
 const gradeStars = g => ({ S: 3, A: 2, B: 1, C: 1 })[g] || 0;
-const realStars = () => STATS.reduce((a, st) => a + (st ? gradeStars(st.bestGrade) : 0), 0);
+const realStars = () => STATS.reduce((a, st, n) => a + (st && !isU(n) ? gradeStars(st.bestGrade) : 0), 0);
 const totalStars = () => devRecOn('stars') ? devRec.stars : realStars();
 const bestShown = () => devRecOn('best') ? devRec.best : best;
 // "tap to start" on the home screen: the newest stage that is open and not yet cleared, else the newest open one
-function homeStage() { const open = WORLDS.filter(w => w.kind === 'stage' && w.open); const fresh = open.find(w => !STATS[w.n].clears); return (fresh || open[open.length - 1]).n; }
+function homeStage() { const open = WORLDS.filter(w => w.kind === 'stage' && w.open && !w.ultimate); const fresh = open.find(w => !STATS[w.n].clears); return (fresh || open[open.length - 1]).n; }
 // The phone's status bar takes its colour from the page. Keep telling it the colour at the very top of the
 // screen: the menu sky, or during play the top row of the game canvas.
 let chromeCol = '', chromeT = 0;
@@ -7356,6 +7932,7 @@ function setTab(name) {
   if (name === 'settings' && menuTab !== 'settings') devSeq.settingsAt = devSeq.exits >= 5 && performance.now() - devSeq.lastExit <= 3000 ? performance.now() : 0;
   const changed = menuTab !== name;
   menuTab = name; $('title').dataset.tab = name;
+  document.body.classList.toggle('ult', name === 'stages' && !!WORLDS[menuSel].ultimate);
   if (name === 'settings') requestAnimationFrame(() => { gfxPreview(); syncPush(); });
   for (const [id, n] of [['paneHome', 'home'], ['paneStages', 'stages'], ['paneRecords', 'records'], ['paneSkins', 'skins'], ['paneSettings', 'settings']]) $(id).hidden = n !== name;
   // coming back to a tab starts it at the top, wherever it was scrolled to before
@@ -7370,6 +7947,8 @@ function refreshMenu() {
   $('bestTitle').textContent = bestShown();
   const w = WORLDS[menuSel];
   $('worldName').textContent = w.name;
+  document.body.classList.toggle('ult', menuTab === 'stages' && !!w.ultimate);
+  $('worldTag').hidden = !w.ultimate; $('worldTag').textContent = w.ultimate ? w.tagline : '';
   let pct = 0, label = '';
   if (w.kind === 'endless') { pct = Math.min(1, bestShown() / 100); label = T`최고 ${bestShown()}점`; }
   else if (w.open) { const st = STATS[w.n]; pct = st.best / 100; label = `${st.best}%` + (st.bestGrade ? ` · ${st.bestGrade}` : ''); }
@@ -7379,7 +7958,7 @@ function refreshMenu() {
   $('gemCount').textContent = `${totalGems()}`;
   $('worldSub').textContent = w.kind === 'endless' ? T('음악 없이 끝없이 이어지는 궤도 · 표면 가까이 붙잡히면 콤보')
     : !w.open ? (w.needs || T('다음 업데이트에서 열려요'))
-    : `${STAGE_DEFS[w.n].bpm} BPM · ${fmtLen(built(w.n).total)} · ${STATS[w.n].tries ? T`시도 ${STATS[w.n].tries}회` : T('첫 도전')}`;
+    : `${STAGE_DEFS[w.n].bpm} BPM · ${fmtLen(built(w.n).total)} · ${STATS[w.n].tries ? T`시도 ${STATS[w.n].tries}회` : T('첫 도전')}` + (w.ultimate ? T(' · 개발자 전용') : '');
   $('playBtn').setAttribute('aria-disabled', String(!w.open)); $('playBtn').classList.toggle('locked', !w.open); $('launch').classList.toggle('locked', !w.open); $('playLbl').textContent = w.open ? T('출발') : T('잠김');
   syncPackBtn();
   $('playBtn').style.setProperty('--wh', w.hue); $('launch').classList.remove('go');
@@ -7406,12 +7985,13 @@ function refreshMenu() {
   }
   {
     const sl = $('skinList'); sl.textContent = '';
-    $('skinSub').textContent = T`${SKINS.filter(skinOpen).length} / ${SKINS.length} 열림 · 별 ${totalStars()} · 결정 ${totalGems()}`;
+    const shownSkins = SKINS.filter(sk => !sk.hidden || skinOpen(sk));
+    $('skinSub').textContent = T`${shownSkins.filter(skinOpen).length} / ${shownSkins.length} 열림 · 별 ${totalStars()} · 결정 ${totalGems()}`;
     const box = document.createElement('div'); box.className = 'skins';
     const grid = document.createElement('div'); grid.className = 'skin-grid';
-    for (const sk of SKINS) {
+    for (const sk of shownSkins) {
       const open = skinOpen(sk), on = skin().id === sk.id;
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'skin' + (open ? '' : ' locked') + (on ? ' on' : '');
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'skin' + (open ? '' : ' locked') + (on ? ' on' : '') + (sk.hidden ? ' secret' : '');
       b.setAttribute('aria-pressed', String(on)); b.disabled = !open;
       const cv2 = document.createElement('canvas'); cv2.width = 168; cv2.height = 112; cv2.setAttribute('aria-hidden', 'true');
       const nm = document.createElement('b'); nm.textContent = sk.name;
@@ -7427,9 +8007,9 @@ function refreshMenu() {
     box.appendChild(grid); sl.appendChild(box);
     const lh = document.createElement('h3'); lh.className = 'skin-h'; lh.textContent = T('착지 효과'); sl.appendChild(lh);
     const lg = document.createElement('div'); lg.className = 'skin-grid';
-    for (const L of LANDS) {
+    for (const L of LANDS.filter(L => !L.hidden || landOpen(L))) {
       const open = landOpen(L), on = land().id === L.id, ach = L.ach && ACH.find(a => a.id === L.ach);
-      const b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'skin' + (open ? '' : ' locked') + (on ? ' on' : ''); b2.disabled = !open; b2.setAttribute('aria-pressed', String(on));
+      const b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'skin' + (open ? '' : ' locked') + (on ? ' on' : '') + (L.hidden ? ' secret' : ''); b2.disabled = !open; b2.setAttribute('aria-pressed', String(on));
       const c3 = document.createElement('canvas'); c3.width = 168; c3.height = 112; c3.setAttribute('aria-hidden', 'true'); c3.dataset.land = L.id;
       const nm2 = document.createElement('b'); nm2.textContent = L.name;
       const nd2 = document.createElement('small'); nd2.textContent = on ? T('사용 중') : open ? T('고르기') : (L.ach === 'all' ? T('모든 업적 달성') : T`업적 · ${ach ? ach.name : ''}`);
@@ -7649,6 +8229,8 @@ const PALETTE = {
     spots: [{ lat: -0.25, lon: 0.6, r: 0.3, spin: 0.4, col: 'rgba(255,220,160,0.35)' }, { lat: 0.3, lon: 2.9, r: 0.27, spin: 0.4, col: 'rgba(120,60,170,0.4)' }] },
   waltz: { light: '#fffaf0', base: '#f0a878', dark: '#4a2350', atmo: 'rgba(255,215,170,0.45)', rim: 'rgba(255,245,220,0.7)', ring: '255,226,170', comet: '255,226,170',
     spots: [{ lat: -0.2, lon: 0.5, r: 0.3, spin: 0.4, col: 'rgba(255,240,200,0.35)' }, { lat: 0.3, lon: 2.8, r: 0.27, spin: 0.4, col: 'rgba(200,90,130,0.38)' }] },
+  ultimate: { light: '#fff0e0', base: '#c0283c', dark: '#1a0410', atmo: 'rgba(255,120,90,0.45)', rim: 'rgba(255,220,170,0.75)', ring: '255,200,120', comet: '255,200,130',
+    spots: [{ lat: -0.2, lon: 0.6, r: 0.3, spin: 0.5, col: 'rgba(255,200,120,0.35)' }, { lat: 0.3, lon: 3, r: 0.27, spin: 0.5, col: 'rgba(40,0,10,0.5)' }] },
   silent: { light: '#f4f7ff', base: '#6f80b0', dark: '#121630', atmo: 'rgba(190,205,240,0.4)', rim: 'rgba(240,245,255,0.7)', ring: '220,228,250', comet: '230,236,255',
     spots: [{ lat: -0.2, lon: 0.6, r: 0.3, spin: 0.3, col: 'rgba(220,230,255,0.3)' }, { lat: 0.3, lon: 3, r: 0.27, spin: 0.3, col: 'rgba(30,36,80,0.45)' }] },
   prism: { light: '#f2fdff', base: '#5fc6dc', dark: '#16305a', atmo: 'rgba(170,240,255,0.45)', rim: 'rgba(255,235,250,0.7)', ring: '255,200,240', comet: '200,250,255',
@@ -7756,6 +8338,7 @@ const ISLAND = {
   prism: { top: '#c3f1f6', left: '#7cc3d3', right: '#5294ab', under: [205, 28, 30] },
   waltz: { top: '#ffe6c8', left: '#e8b48c', right: '#bf8662', under: [22, 34, 32] },
   silent: { top: '#c9d3ea', left: '#8592b8', right: '#5c6890', under: [228, 22, 26] },
+  ultimate: { top: '#3a1a26', left: '#24101a', right: '#160810', under: [350, 40, 10] },
   endless: { top: '#b8ccff', left: '#7d93df', right: '#5466b4', under: [228, 30, 30] },
 };
 // one floating island per world, each with its own shape and props
@@ -7818,6 +8401,19 @@ function drawWorld(x, cx, cy, size, W, t, dim) {
       x.fillStyle = `rgba(255,236,190,${1 - ph})`; x.beginPath(); x.ellipse(nx, ny, size * 0.022, size * 0.016, -0.35, 0, TAU); x.fill();
       x.strokeStyle = `rgba(255,236,190,${1 - ph})`; x.lineWidth = 1.4; x.beginPath(); x.moveTo(nx + size * 0.02, ny); x.lineTo(nx + size * 0.02, ny - size * 0.07); x.stroke();
     }
+  } else if (W.art === 'ultimate') {
+    // an obsidian crown: a black crystal spire with a burning red core, shards orbiting it, a gold halo above
+    const pts = hexPrism(x, cx, ty, a * 0.95, d, C);
+    const bottom = pts.filter(q => q[1] >= ty - 0.01).sort((p1, p2) => p1[0] - p2[0]).map(q => [q[0], q[1] + d]);
+    underside(x, bottom, cx, ty, ty + a * 0.5 + d + size * 0.3, C.under[0], C.under[1], C.under[2] + 6);
+    hexPrism(x, cx, ty, a * 0.95, d, C);
+    const glow = x.createRadialGradient(cx, ty - size * 0.1, 0, cx, ty - size * 0.1, size * 0.4); glow.addColorStop(0, `rgba(255,90,50,${0.45 + 0.15 * Math.sin(t * 3)})`); glow.addColorStop(1, 'rgba(255,60,40,0)');
+    x.fillStyle = glow; x.beginPath(); x.arc(cx, ty - size * 0.1, size * 0.4, 0, TAU); x.fill();
+    for (const [u, h, w2] of [[-0.42, 0.18, 0.04], [0.4, 0.2, 0.04], [-0.2, 0.12, 0.03], [0.22, 0.13, 0.03]]) crystal(x, cx + u * a, ty + a * 0.06, size * w2, size * h, '#3b1622', '#ff5a3c');
+    crystal(x, cx, ty + a * 0.02, size * 0.07, size * 0.42, '#2a0c16', '#ff4a3a');
+    for (let i = 0; i < 7; i++) { const an = t * 0.8 + i * TAU / 7, rx = cx + Math.cos(an) * a * 0.85, ry = ty - size * 0.16 + Math.sin(an) * a * 0.22, ds = size * 0.018;
+      isoBlock(x, rx, ry, ds, ds, { top: '#4a1e2a', left: '#2a0e18', right: '#1a060e' }); }
+    x.strokeStyle = `rgba(255,210,130,${0.7 + 0.2 * Math.sin(t * 2)})`; x.lineWidth = 2; x.beginPath(); x.ellipse(cx, ty - size * 0.5, size * 0.12, size * 0.035, 0, 0, TAU); x.stroke();
   } else if (W.art === 'silent') {
     // a sound garden: a slab covered in equaliser bars that bounce to a beat, then all drop flat together and hold
     // still for a rest; little rests and notes drift above, lanterns glow at the corners
@@ -7961,7 +8557,7 @@ const M3 = (() => {
   const texCache = {};
   function planetTex(art) {
     if (texCache[art]) return texCache[art];
-    const P = { silent: ['#a9b6d8', '#5d6c9c', '#141a3a', '#e8eeff', '#3c4880'], waltz: ['#ffdcb0', '#e8936c', '#5a2c5e', '#fff1c9', '#ff9fb8'], higher: ['#ffb3d4', '#d8629f', '#43205f', '#ffe1a6', '#a98af5'], prism: ['#8fe6f2', '#3d9cc4', '#1a3270', '#ffb2e6', '#fff1a8'], dawn: ['#6fa6f5', '#2f62cf', '#152a7a', '#62d4c8', '#ffcf8a'], twin: ['#d08ef0', '#8f43c4', '#3e1477', '#ff9fdc', '#a98af5'], endless: ['#8798f5', '#4a5ee0', '#1c2694', '#8fb0ff', '#ffc98f'] }[art];
+    const P = { ultimate: ['#ff6a5c', '#8a1530', '#14040c', '#ffcf7a', '#ff2d55'], silent: ['#a9b6d8', '#5d6c9c', '#141a3a', '#e8eeff', '#3c4880'], waltz: ['#ffdcb0', '#e8936c', '#5a2c5e', '#fff1c9', '#ff9fb8'], higher: ['#ffb3d4', '#d8629f', '#43205f', '#ffe1a6', '#a98af5'], prism: ['#8fe6f2', '#3d9cc4', '#1a3270', '#ffb2e6', '#fff1a8'], dawn: ['#6fa6f5', '#2f62cf', '#152a7a', '#62d4c8', '#ffcf8a'], twin: ['#d08ef0', '#8f43c4', '#3e1477', '#ff9fdc', '#a98af5'], endless: ['#8798f5', '#4a5ee0', '#1c2694', '#8fb0ff', '#ffc98f'] }[art];
     const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d');
     const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, P[0]); g.addColorStop(0.5, P[1]); g.addColorStop(1, P[2]);
     x.fillStyle = g; x.fillRect(0, 0, 512, 256);
@@ -8041,11 +8637,11 @@ const M3 = (() => {
     grp.add(body);
     const clouds = new T.Mesh(new T.SphereGeometry(R * 1.025, 48, 32), new T.MeshStandardMaterial({ map: cloudTex(), transparent: true, opacity: 0.45, depthWrite: false, roughness: 1 }));
     grp.add(clouds);
-    const atmo = new T.Mesh(new T.SphereGeometry(R * 1.16, 48, 32), fresnel({ dawn: 0x9fd6ff, twin: 0xf0b4ff, endless: 0xaab8ff, prism: 0xb4f4ff, higher: 0xffc2e0, waltz: 0xffd9b0, silent: 0xc8d4f4 }[art]));
+    const atmo = new T.Mesh(new T.SphereGeometry(R * 1.16, 48, 32), fresnel({ dawn: 0x9fd6ff, twin: 0xf0b4ff, endless: 0xaab8ff, prism: 0xb4f4ff, higher: 0xffc2e0, waltz: 0xffd9b0, silent: 0xc8d4f4, ultimate: 0xff7a6a }[art]));
     grp.add(atmo);
     const tilt = new T.Group(); tilt.rotation.set(-1.15, 0, -0.38); grp.add(tilt);
     if (art !== 'twin') {
-      const ringCol = { dawn: '255,222,160', endless: '180,210,255', higher: '255,214,150', waltz: '255,226,170', silent: '220,228,250' }[art];
+      const ringCol = { dawn: '255,222,160', endless: '180,210,255', higher: '255,214,150', waltz: '255,226,170', silent: '220,228,250', ultimate: '255,190,110' }[art];
       // the prism world wears a rainbow ring
       const stops = art === 'prism' ? [[0, 'rgba(255,120,150,0)'], [0.1, 'rgba(255,130,160,0.6)'], [0.28, 'rgba(255,210,120,0.7)'], [0.45, 'rgba(150,255,170,0.6)'], [0.62, 'rgba(120,220,255,0.75)'], [0.8, 'rgba(180,150,255,0.6)'], [1, 'rgba(180,150,255,0)']]
         : [[0, `rgba(${ringCol},0)`], [0.08, `rgba(${ringCol},0.55)`], [0.3, `rgba(${ringCol},0.8)`], [0.42, `rgba(${ringCol},0.15)`], [0.5, `rgba(${ringCol},0.6)`], [0.8, `rgba(${ringCol},0.35)`], [1, `rgba(${ringCol},0)`]];
@@ -8063,7 +8659,7 @@ const M3 = (() => {
       tilt.add(path);
       comets.push({ A, speed, phase, head, core, trail });
     };
-    addComet(R * 2.45, 0.9, 0, { dawn: 0xffc878, twin: 0xf0b4ff, endless: 0xffd296, prism: 0xc8faff, higher: 0xffd6a0, waltz: 0xffe0a8, silent: 0xe0e8ff }[art]);
+    addComet(R * 2.45, 0.9, 0, { dawn: 0xffc878, twin: 0xf0b4ff, endless: 0xffd296, prism: 0xc8faff, higher: 0xffd6a0, waltz: 0xffe0a8, silent: 0xe0e8ff, ultimate: 0xffb070 }[art]);
     if (art === 'twin') addComet(R * 2.45, -0.9, 2, 0xa0dcff);
     if (art === 'endless') addComet(R * 1.9, 1.25, 3, 0xc8aaff);
     grp.userData = { body, clouds, comets };
@@ -8123,6 +8719,15 @@ const M3 = (() => {
       const base = new T.Mesh(new T.CylinderGeometry(0.98, 0.98, 0.22, 10), mat('#e7a3c6', L)); base.position.y = -0.2; top.add(base);
       const cone = underCone(0.98, 1.0, 10, '#7a3f6a', L); cone.position.y = -0.76; top.add(cone);
       for (let i = 0; i < 3; i++) { const nt = new T.Mesh(new T.SphereGeometry(0.07, 12, 8), new T.MeshBasicMaterial({ color: 0xffe3b0, transparent: true })); nt.scale.set(1.3, 0.9, 0.9); top.add(nt); lights.push({ note: nt, i }); }
+    } else if (W.art === 'ultimate') {
+      // an obsidian crown: a black crystal spire with a red core, smaller spires round it, shards orbiting, a gold halo
+      const base = new T.Mesh(new T.CylinderGeometry(0.98, 0.9, 0.32, 8), mat('#2a1018', L, { roughness: 0.3, metalness: 0.4 })); top.add(base);
+      const cone = underCone(0.95, 1.3, 8, '#1a060e', L); cone.position.y = -0.8; top.add(cone);
+      const veins = new T.Mesh(new T.TorusGeometry(0.98, 0.02, 6, 64), new T.MeshBasicMaterial({ color: L ? 0x777777 : 0xff4a3a })); veins.rotation.x = Math.PI / 2; veins.position.y = 0.16; top.add(veins); lights.push({ vein: veins });
+      const spire = octo('#2a0c16', L, 0.24, 4.2); spire.material.emissive = L ? new T.Color(0) : lin('#ff3a2a').multiplyScalar(0.35); spire.position.y = 1.0; top.add(spire); lights.push({ spire });
+      [[-0.55, 0.1, 0.12, 2.4], [0.55, -0.05, 0.12, 2.6], [-0.2, -0.5, 0.09, 2], [0.25, 0.5, 0.09, 2.2], [0.1, -0.6, 0.07, 1.8]].forEach(([x, z, sz, h]) => { const c = octo('#3b1622', L, sz, h); c.material.emissive = L ? new T.Color(0) : lin('#ff5a3c').multiplyScalar(0.2); c.position.set(x, 0.16 + sz * h * 0.8, z); top.add(c); });
+      for (let i = 0; i < 9; i++) { const sh = octo('#4a1e2a', L, 0.06, 1.4); top.add(sh); lights.push({ shard: sh, i }); }
+      const halo = new T.Mesh(new T.TorusGeometry(0.34, 0.025, 8, 48), new T.MeshBasicMaterial({ color: L ? 0x999999 : 0xffd27a })); halo.position.y = 2.15; halo.rotation.x = Math.PI / 2.4; top.add(halo); lights.push({ halo });
     } else if (W.art === 'silent') {
       // a sound garden: a slab covered in equaliser bars that bounce, then drop flat together for a rest; lanterns at the corners
       const slab = new T.Mesh(new T.BoxGeometry(1.7, 0.3, 1.7), [mat('#7f8cb4', L), mat('#7f8cb4', L), mat('#c9d3ea', L), mat('#4c5780', L), mat('#8592b8', L), mat('#5c6890', L)]);
@@ -8180,7 +8785,7 @@ const M3 = (() => {
       for (let i = 0; i < 12; i++) { const b = new T.Mesh(new T.SphereGeometry(0.045, 10, 8), new T.MeshBasicMaterial({ color: 0xffeec2 })); top.add(b); lights.push({ run: b, i }); }
     }
     const planet = makePlanet(W.art, W.art === 'hole' ? 0.36 : 0.4, L);
-    planet.position.y = W.art === 'endless' ? 0.95 : 1.1; g.add(planet);
+    planet.position.y = W.art === 'endless' ? 0.95 : W.art === 'ultimate' ? 1.62 : 1.1; g.add(planet);
     if (L) { const lock = new T.Sprite(new T.SpriteMaterial({ map: lockTex(), transparent: true, depthTest: false })); lock.scale.setScalar(0.42); lock.position.y = planet.position.y; lock.renderOrder = 10; g.add(lock); }
     g.userData = { planet, lights, top };
     return g;
@@ -8196,6 +8801,10 @@ const M3 = (() => {
       else if (l.note) { const ph = (t * 0.45 + l.i / 3) % 1, a = 2.0 + l.i * 0.4; l.note.position.set(0.64 + Math.sin(ph * 6 + l.i) * 0.08, 0.62 + ph * 0.8, 0.05); l.note.material.opacity = 1 - ph; }
       else if (l.prism) l.prism.rotation.z = Math.sin(t * 0.6) * 0.15;
       else if (l.disc) l.disc.rotation.y = -t * 0.8;
+      else if (l.shard) { const a = t * 0.9 + l.i * TAU / 9, r = 1.15 + Math.sin(t + l.i) * 0.06; l.shard.position.set(Math.cos(a) * r, 0.7 + Math.sin(t * 1.3 + l.i * 1.7) * 0.18, Math.sin(a) * r); l.shard.rotation.set(t + l.i, t * 1.4, 0); }
+      else if (l.halo) { l.halo.rotation.z = t * 0.6; l.halo.position.y = 2.15 + Math.sin(t * 1.5) * 0.05; }
+      else if (l.spire) { l.spire.rotation.y = t * 0.3; }
+      else if (l.vein) { l.vein.material.color.setHSL(0.01, 1, 0.45 + 0.15 * Math.sin(t * 3)); }
       else if (l.eq) { const cyc = t % 4.5, quiet = cyc > 3, fall = quiet ? Math.max(0, 1 - (cyc - 3) * 5) : Math.min(1, cyc * 4), lvl = 0.25 + 0.75 * Math.abs(Math.sin(t * 3.3 + l.gx * 1.3 + l.gz * 0.7) * Math.cos(t * 1.7 + l.gx * 0.4 - l.gz)); l.eq.scale.y = 0.1 + 0.85 * lvl * fall; }
       else if (l.rest7) { const ph = (t * 0.3 + l.i / 3) % 1; l.rest7.position.set(-0.5 + l.i * 0.5 + Math.sin(ph * 5 + l.i) * 0.08, 0.6 + ph * 0.9, 0.3); l.rest7.material.opacity = Math.sin(ph * Math.PI) * 0.9; }
       else if (l.trio) { const a = t * 1.4 + l.i * TAU / 3; l.trio.position.set(Math.cos(a) * 0.34, 0.36 + Math.sin(t * 2.8 + l.i * 2.1) * 0.05, Math.sin(a) * 0.34); }
