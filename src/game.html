@@ -2236,6 +2236,23 @@ let skinId = store.get('orbit.skin', 'gold');
 const skin = () => { const k = SKINS.find(x => x.id === skinId); return k && skinOpen(k) ? k : SKINS[0]; };
 const trailMax = () => skin().long ? 96 : 56;
 // the trail and head of a comet, for the game and for the skin previews
+// a point at a distance back along a trail from its head, with a steady direction (averaged over several points), so
+// marks placed this way glide with the comet instead of hopping from point to point as the trail moves on
+function trailAt(tr, d) {
+  const n = tr.length / 2;
+  const at = d => {   // the point d back from the head, by distance along the trail
+    let acc = 0;
+    for (let i = n - 1; i > 0; i--) {
+      const x1 = tr[i * 2], y1 = tr[i * 2 + 1], x0 = tr[i * 2 - 2], y0 = tr[i * 2 - 1], L = Math.hypot(x1 - x0, y1 - y0);
+      if (acc + L >= d) { const f = L ? (d - acc) / L : 0; return { x: x1 + (x0 - x1) * f, y: y1 + (y0 - y1) * f, k: (i - f) / n }; }
+      acc += L;
+    }
+    return null;
+  };
+  const P = at(d); if (!P) return null;
+  const A = at(Math.max(0, d - 10)), B = at(d + 10) || P, dx = A.x - B.x, dy = A.y - B.y, dl = Math.hypot(dx, dy) || 1;   // the direction, from 10 px either side
+  return { x: P.x, y: P.y, ux: dx / dl, uy: dy / dl, k: P.k };
+}
 function drawComet(c, tr, x, y, sk, alive, t) {
   c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
   const n = tr.length / 2;
@@ -2324,10 +2341,6 @@ function drawComet(c, tr, x, y, sk, alive, t) {
         c.strokeStyle = `hsla(${330 + k * 60},90%,${70 + k * 15}%,${k * (j ? 0.45 : 0.7)})`; c.lineWidth = j ? 0.9 : 1.3;
         c.beginPath(); c.moveTo(x0 + nx * j * sp, y0 + ny * j * sp); c.lineTo(x1 + nx * j * sp, y1 + ny * j * sp); c.stroke();
       }
-      if (i % 7 === 3 && k < 0.92) {   // a note on the staff, bobbing a line up and down
-        const off = Math.round(Math.sin(t * 4 + i) * 2) * sp, hx = x1 + nx * off, hy = y1 + ny * off;
-        c.fillStyle = `rgba(255,226,170,${k})`; c.save(); c.translate(hx, hy); c.rotate(Math.atan2(ny, nx) + 1.2); c.beginPath(); c.ellipse(0, 0, 2.6 + k * 1.4, 1.8 + k, 0, 0, TAU); c.fill(); c.restore();
-      }
     }
   } else if (sk.eclipse) {
     // a solar wind: a wide amber haze, a crimson-to-gold ribbon, a white-gold core by the head, sparks; and along it an
@@ -2341,19 +2354,16 @@ function drawComet(c, tr, x, y, sk, alive, t) {
       if (i % 6 === 3 && k < 0.92) { const dl = Math.hypot(x1 - x0, y1 - y0) || 1, off = Math.sin(t * 7 + i * 2.3) * (1 - k) * 16;
         c.fillStyle = `rgba(255,${170 + i % 70},100,${(1 - k) * 0.85})`; c.beginPath(); c.arc(x1 - (y1 - y0) / dl * off, y1 + (x1 - x0) / dl * off, 1.2, 0, TAU); c.fill(); }
     }
-    const steps = Math.floor((n - 6) / 9);
-    for (let q = 1; q <= steps; q++) {
-      const i = n - 1 - q * 9; if (i < 2) break;
-      const k = i / n, px = tr[i * 2], py = tr[i * 2 + 1], qx = tr[i * 2 - 2], qy = tr[i * 2 - 1], dl = Math.hypot(px - qx, py - qy) || 1, ux = (px - qx) / dl, uy = (py - qy) / dl;
-      const rr = 1.4 + k * 3, ph = q / (steps + 0.5), al = 0.35 + k * 0.6, side = 7 + k * 9;
-      const px2 = px + uy * side, py2 = py - ux * side;   // beside the trail, like a row of photographs
-      { const px = px2, py = py2;
+    for (let q = 1; q <= 9; q++) {
+      const P = trailAt(tr, q * 24); if (!P || P.k < 0.08) break;
+      const k = P.k, ux = P.ux, uy = P.uy, rr = 1.4 + k * 3, ph = Math.min(1, q / 7.5), al = 0.35 + k * 0.6, side = 7 + k * 9;
+      const px = P.x + uy * side, py = P.y - ux * side;   // beside the trail, like a row of photographs
       const g = c.createRadialGradient(px, py, 0, px, py, rr * 2.6); g.addColorStop(0, `rgba(255,220,160,${0.35 * al})`); g.addColorStop(1, 'rgba(255,170,90,0)');
       c.fillStyle = g; c.beginPath(); c.arc(px, py, rr * 2.6, 0, TAU); c.fill();
       c.fillStyle = `rgba(255,236,190,${al})`; c.beginPath(); c.arc(px, py, rr, 0, TAU); c.fill();
       c.save(); c.globalCompositeOperation = 'source-over'; c.beginPath(); c.arc(px, py, rr, 0, TAU); c.clip();   // the moon, seen only over its sun
       c.fillStyle = `rgba(6,2,8,${al})`; c.beginPath(); c.arc(px - ux * rr * 2.2 * ph, py - uy * rr * 2.2 * ph, rr * 0.97, 0, TAU); c.fill(); c.restore();
-      if (ph < 0.25) { c.strokeStyle = `rgba(255,120,90,${al * (1 - ph * 4)})`; c.lineWidth = 0.7; c.beginPath(); c.arc(px, py, rr * 1.08, 0, TAU); c.stroke(); } }
+      if (ph < 0.25) { c.strokeStyle = `rgba(255,120,90,${al * (1 - ph * 4)})`; c.lineWidth = 0.7; c.beginPath(); c.arc(px, py, rr * 1.08, 0, TAU); c.stroke(); }
     }
     c.lineCap = 'round';
   } else if (sk.silent) {
@@ -2376,6 +2386,11 @@ function drawComet(c, tr, x, y, sk, alive, t) {
       c.beginPath(); c.moveTo(x0 + nx * o0, y0 + ny * o0); c.lineTo(x1 + nx * o1, y1 + ny * o1); c.stroke();
     }
     for (let i = 1; i < n; i++) { const k = i / n; c.strokeStyle = `rgba(255,240,220,${k * 0.25})`; c.lineWidth = 0.5 + k * 5; c.beginPath(); c.moveTo(tr[i * 2 - 2], tr[i * 2 - 1]); c.lineTo(tr[i * 2], tr[i * 2 + 1]); c.stroke(); }
+    for (let q = 1; q <= 7; q++) {   // notes riding the staff, each on a line that steps up and down with the beat
+      const P = trailAt(tr, 10 + q * 20); if (!P || P.k > 0.92 || P.k < 0.06) { if (!P) break; continue; }
+      const k = P.k, nx = -P.uy, ny = P.ux, sp = 1 + k * 1.8, off = Math.round(Math.sin(t * 4 + q * 1.7) * 2) * sp, hx = P.x + nx * off, hy = P.y + ny * off;
+      c.fillStyle = `rgba(255,226,170,${k})`; c.save(); c.translate(hx, hy); c.rotate(Math.atan2(ny, nx) + 1.2); c.beginPath(); c.ellipse(0, 0, 2.6 + k * 1.4, 1.8 + k, 0, 0, TAU); c.fill(); c.restore();
+    }
   } else if (sk.prism) {
     // white at the head, splitting into six coloured strands that fan apart toward the tail, like light out of a prism
     for (let i = 1; i < n; i++) {
