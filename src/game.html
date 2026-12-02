@@ -1309,7 +1309,7 @@ const EN = {
 "플레이어 목록 열기": "Open the player list",
 "불러오는 중…": "Loading…",
 "이 기기는 순위표 이용이 제한되었어요": "This device can no longer use the leaderboard",
-"닉네임을 정하면 순위표에 올라가요": "Choose a name to appear on the leaderboard",
+"닉네임을 정하면 그 이름으로 올라가요": "Set a nickname to appear under it",
 "설정에서 순위표에 올리기가 꺼져 있어요": "Showing you on the leaderboard is off in settings",
 "아직 아무도 없어요": "No one here yet",
 "순위표를 불러오지 못했어요. 인터넷 연결을 확인해 주세요": "Could not load the leaderboard. Check your connection",
@@ -2758,8 +2758,13 @@ async function rankRender() {
   const list = $('rankList'), msg = $('rankMsg'); list.textContent = ''; msg.textContent = T('불러오는 중…');
   try {
     const { me, rows } = await window.orbitOnline.board(rankKind);
-    msg.textContent = onlineBlocked ? T('이 기기는 순위표 이용이 제한되었어요') : !myName ? T('닉네임을 정하면 순위표에 올라가요') : !boardOn() ? T('설정에서 순위표에 올리기가 꺼져 있어요') : rows.length ? '' : T('아직 아무도 없어요');
-    rows.forEach((r, i) => {
+    msg.textContent = onlineBlocked ? T('이 기기는 순위표 이용이 제한되었어요') : !myName ? T('닉네임을 정하면 그 이름으로 올라가요') : !boardOn() ? T('설정에서 순위표에 올리기가 꺼져 있어요') : rows.length ? '' : T('아직 아무도 없어요');
+    // one device signed in again (a new anonymous account) leaves its old entry behind: show identical entries once,
+    // keeping the player's own if it is one of them
+    const seen = new Map();
+    for (const r of rows) { const key = `${r.name}|${r.endless}|${r.stars}`, was = seen.get(key); if (!was || r.uid === me) seen.set(key, r); }
+    const shown = rows.filter(r => seen.get(`${r.name}|${r.endless}|${r.stars}`) === r);
+    shown.forEach((r, i) => {
       const li = document.createElement('li'); if (r.uid === me) li.className = 'me';
       const rk = document.createElement('span'); rk.className = 'rk'; rk.textContent = String(i + 1);
       const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = r.name;

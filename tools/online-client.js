@@ -43,13 +43,15 @@ window.orbitOnline = {
       const at = f && f.at && f.at.toMillis ? String(f.at.toMillis()) : null;
       if (f && at && localStorage.getItem('orbit.nameAck') !== at) { renamed = clean(f.name); localStorage.setItem('orbit.nameAck', at); d.name = renamed; }
     } catch (e) {}
-    const name = clean(d.name);
+    // no nickname yet: a default one from the account, so every player shows on the board unless they turn it off
+    const name = clean(d.name) || (d.lang === 'en' ? 'Traveler ' : '여행자 ') + u.uid.slice(-4).toUpperCase();
     await fs.setDoc(fs.doc(db, 'players', u.uid), {
       name, lang: d.lang, platform: d.platform, dev: !!d.dev, stars: d.stars | 0, gems: d.gems | 0, endless: d.endless | 0,
       tries: d.tries | 0, stages: d.stages || {}, lastSeen: fs.serverTimestamp(),
       ...(localStorage.getItem('orbit.joined') === u.uid ? {} : { created: fs.serverTimestamp() }),   // when this player first appeared
     }, { merge: true });
     localStorage.setItem('orbit.joined', u.uid);
+    if (!u.isAnonymous) return { renamed };   // the developer's Google account: never a second board entry for the same device
     if (name && d.board) await fs.setDoc(fs.doc(db, 'board', u.uid), { name, stars: d.stars | 0, endless: d.endless | 0, updated: fs.serverTimestamp() });
     else await fs.deleteDoc(fs.doc(db, 'board', u.uid)).catch(() => {});
     return { renamed };
