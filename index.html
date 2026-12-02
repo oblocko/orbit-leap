@@ -2375,16 +2375,30 @@ function drawComet(c, tr, x, y, sk, alive, t) {
       c.fillStyle = `rgba(255,226,170,${k})`; c.save(); c.translate(hx, hy); c.rotate(Math.atan2(ny, nx) + 1.2); c.beginPath(); c.ellipse(0, 0, 2.6 + k * 1.4, 1.8 + k, 0, 0, TAU); c.fill(); c.restore();
     }
   } else if (sk.brass) {
-    // polished brass: a gold ribbon with a darker rim, a sheen sliding down it, and swung eighth-note pairs riding along
-    c.lineCap = 'butt';
-    for (let i = 1; i < n; i++) {
-      const k = i / n, x0 = tr[i * 2 - 2], y0 = tr[i * 2 - 1], x1 = tr[i * 2], y1 = tr[i * 2 + 1], sh = ((k * 3 - t * 1.2) % 1 + 1) % 1, gl = Math.max(0, 1 - Math.abs(sh - 0.5) * 6);
-      c.strokeStyle = `hsla(36,70%,${22 + k * 20}%,${0.15 + k * 0.5})`; c.lineWidth = 1 + k * 8; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
-      c.strokeStyle = `hsla(${42 + gl * 8},90%,${45 + k * 25 + gl * 25}%,${0.25 + k * 0.6})`; c.lineWidth = 0.6 + k * 4.5; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
-    }
+    // polished brass: a wide horn-gold ribbon with a dark lacquered rim, bright bands of sheen sliding down it, a
+    // white-gold lip at the head like the bell of a trumpet, and swung eighth notes blown off the trail, drifting away
     c.lineCap = 'round';
-    for (let q = 1; q <= 6; q++) { const P = trailAt(tr, 16 + q * 30); if (!P) break; if (P.k > 0.95) continue;
-      const off = (q % 2 ? 1 : -1) * (6 + P.k * 4); noteGlyph(c, P.x - P.uy * off - 3, P.y + P.ux * off, 1.4 + P.k * 1.4, P.k * 0.9, true); }
+    for (let i = 1; i < n; i++) {
+      const k = i / n, x0 = tr[i * 2 - 2], y0 = tr[i * 2 - 1], x1 = tr[i * 2], y1 = tr[i * 2 + 1], sh = ((k * 2.2 - t * 1.4) % 1 + 1) % 1, gl = Math.max(0, 1 - Math.abs(sh - 0.5) * 5);
+      const seg = (col, w) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); };
+      seg(`rgba(255,170,60,${k * 0.14})`, 4 + k * 16);                                    // warm glow
+      seg(`hsla(30,75%,${18 + k * 14}%,${0.25 + k * 0.6})`, 1.5 + k * 10);                // lacquered rim
+      seg(`hsla(${40 + gl * 8},95%,${42 + k * 20 + gl * 30}%,${0.3 + k * 0.65})`, 0.8 + k * 6.5);   // brass, with the sheen
+      if (k > 0.55) seg(`rgba(255,250,228,${(k - 0.55) * 1.9 * (0.55 + 0.45 * gl)})`, 0.6 + k * 1.8);   // the polished highlight
+    }
+    let L = 0; for (let i = 1; i < n; i++) L += Math.hypot(tr[i * 2] - tr[i * 2 - 2], tr[i * 2 + 1] - tr[i * 2 - 1]);
+    if (L > 20) for (let m = 0; m < 7; m++) {   // notes blown off the trail: each rises from a point on it and drifts outward
+      const ph = ((t * 0.75 + m / 7) % 1 + 1) % 1, P = trailAt(tr, L * (0.08 + 0.72 * ((m * 0.618) % 1))); if (!P) continue;
+      const side = m % 2 ? 1 : -1, d = 6 + ph * 30, al = Math.sin(ph * Math.PI) * (0.45 + 0.55 * P.k);
+      const x = P.x - P.uy * side * d, y = P.y + P.ux * side * d - ph * 8;
+      noteGlyph(c, x - 3, y, 1.9 + P.k * 1.3, al, m % 3 !== 1);
+    }
+    const hx = x, hy = y, P0 = trailAt(tr, 6);
+    if (P0) {   // the bell: a flared golden lip around the head, facing forward
+      const a = Math.atan2(P0.uy, P0.ux), pu = 0.5 + 0.5 * Math.sin(t * 6);
+      c.strokeStyle = `rgba(255,214,120,${0.55 + 0.25 * pu})`; c.lineWidth = 2.2; c.beginPath(); c.arc(hx, hy, 8.5 + pu, a - 1.25, a + 1.25); c.stroke();
+      c.strokeStyle = 'rgba(255,248,220,0.8)'; c.lineWidth = 1; c.beginPath(); c.arc(hx, hy, 10.5 + pu, a - 1.05, a + 1.05); c.stroke();
+    }
   } else if (sk.eclipse) {
     // a solar wind: a wide amber haze, a crimson-to-gold ribbon, a white-gold core by the head, sparks; and along it an
     // eclipse sequence: small suns from total eclipse at the head to a crescent and a whole sun toward the tail
