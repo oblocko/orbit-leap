@@ -43,9 +43,12 @@ const PHK = {
     mel: [[0, 'A5', 1], [1, 'C6', 1], [2, 'D6', 1], [3, 'E6', E1], [3 + E1, 'D6', E1], [3 + E2, 'C6', E1], [4, 'A5', 1], [5, 'G5', 1], [6, 'A5', 1], [7, 'C6', E1], [7 + E1, 'A5', E1], [7 + E2, 'G5', E1],
       [8, 'E5', 1], [9, 'G5', 1], [10, 'A5', E1], [10 + E1, 'C6', E1], [10 + E2, 'D6', E1], [11, 'E6', 1], [12, 'A6', 4]],
     taps: [0, 1, 2, 3, 3 + E1, 3 + E2, 5, 6, 7, 7 + E1, 7 + E2, 9, 10, 10 + E1, 10 + E2, 12] },
+  // pan: the samulnori alone. The lead kkwaenggwari calls (the player's taps are his strokes), the second answers,
+  // the janggu and the buk join, it thickens into runs of three and ends on four strokes together
+  sam: { len: 24, mel: [], taps: [0, 1, 2, 3, 4, 5, 6, 6 + E2, 7 + E1, 8, 9, 10, 11, 12, 12 + E2, 13 + E1, 14, 15, 16, 17, 18, 19, 20, 21, 21 + E1, 21 + E2, 22, 23] },
   outro: { len: 8, mel: [], taps: [] },
 };
-const SEGK = (() => { const order = ['intro', 'gut1', 'gut2', 'build', 'cho1', 'eot', 'cho2', 'hwi', 'outro']; let at = 0;
+const SEGK = (() => { const order = ['intro', 'gut1', 'gut2', 'build', 'cho1', 'sam', 'eot', 'cho2', 'hwi', 'outro']; let at = 0;
   return order.map(k => { const ph = PHK[k], s = { k, at, len: ph.len, ph }; at += ph.len; return s; }); })();
 const ENDK = SEGK[SEGK.length - 1].at + SEGK[SEGK.length - 1].len;
 const segK = b => { let s = SEGK[0]; for (const x of SEGK) if (b >= x.at - 1e-6) s = x; return s; };
@@ -263,6 +266,7 @@ function posK(i) {   // where step i falls: section, beat in it, eighth in the b
   const bar = Math.floor(sb / 48), inb = sb - bar * 48; return { b, s, k: s.k, lb, sb, bar, e: Math.floor(inb / 4), f: inb % 4, beatN: Math.floor(inb / 12) };
 }
 // samulnori: kkwaenggwari (the lead, with a second answering him), janggu, buk and jing. What they play, per step.
+const P_bar = sb => Math.floor(sb / 48);
 function drumAtK(i) {
   const o = { kick: 0, clap: 0, hat: 0, rim: 0, crash: 0, snare: 0 };
   const { k, lb, e, f, bar, sb } = posK(i), cho = k === 'cho1' || k === 'cho2', hwi = k === 'hwi';
@@ -278,6 +282,18 @@ function drumAtK(i) {
     return fin();
   }
   if (hwi && lb >= 12) { if (sb === 12 * SUBK) { o.jing = 1; o.buk = 1; o.deong = 1; o.kkw = 0.13; o.kkwOpen = true; o.sub = 0.6; } return fin(); }
+  if (k === 'sam') {
+    const tap = typeof TAPS !== 'undefined' && TAPS.has(i), ph = e % 3;
+    if (lb < 4) { if (sb === 0) o.jing = 0.8; return fin(); }   // the lead alone
+    const hit = JAJIN[e]; if (hit === 'deong') o.deong = 1; else if (hit === 'deok') o.deok = 0.9; else if (hit === 'kung') o.kung = 0.9; else if (hit === 'roll') o.roll = 0.9;
+    if (lb >= 16 && !hit) o.deok = 0.55;
+    if (!tap) { if (ph === 0 && lb >= 8) { o.kkw = 0.1; o.kkwOpen = true; } else o.kkw2 = 0.06; }
+    if (lb >= 8 && ph === 0) o.buk = e === 0 ? 1 : 0.6; if (lb >= 16 && ph === 2) o.buk = 0.45;
+    if (e === 0 && P_bar(sb) % 2 === 0) o.jing = 0.8;
+    if (lb >= 22) { o.deong = 1; o.buk = 1; if (ph === 0) { o.kkw = 0.12; o.kkwOpen = true; } }
+    if (sb === 23 * SUBK) o.jing = 1;
+    return fin();
+  }
   const pat = k === 'eot' ? EOTMORI : (cho || hwi || (k === 'build' && lb >= 8)) ? JAJIN : GUTGEORI, hit = pat[e];
   const jv = k === 'gut1' ? 0.7 : k === 'eot' ? 0.5 : 1;
   if (hit === 'deong') o.deong = jv; else if (hit === 'deok') o.deok = jv; else if (hit === 'kung') o.kung = jv; else if (hit === 'roll') o.roll = jv;
@@ -309,7 +325,8 @@ function drumAtK(i) {
 }
 
 // who carries the tune in each section, and how loud
-const LEADK = { intro: ['dae', 0.45], gut1: ['hae', 0.34], gut2: ['hae', 0.34], build: ['hae', 0.36], cho1: ['tae', 0.33], cho2: ['tae', 0.33], hwi: ['tae', 0.36] };
+// the winds belong to the opening and the close; in the middle the strings carry the tune softly and the drums lead
+const LEADK = { intro: ['dae', 0.45], gut1: ['gaya', 0.5], gut2: ['gaya', 0.5], build: ['gaya', 0.52], cho1: ['gaya', 0.58, 0.1], cho2: ['tae', 0.24, 0.14], hwi: ['tae', 0.36, 0.2] };
 function playStepK(bus, i, t) {
   const b = i / SUBK; if (b >= SB.def.endBeat) return;
   const P = posK(i), { k, lb, e, f, sb } = P, d = drumAtK(i), beat = SBEAT / mus.rate;
@@ -326,8 +343,8 @@ function playStepK(bus, i, t) {
   if (f !== 0) return;
   // the ajaeng's drone on la and mi, a long bow every bar (the eotmori bar is shorter)
   const barLen = k === 'eot' ? EOT : 4;
-  if (e === 0 && k !== 'outro' && !fin && !(k === 'intro' && lb > 0)) {
-    const L = k === 'intro' ? 14 : barLen, lv = cho || hwi ? 0.11 : 0.09;
+  if (e === 0 && k !== 'outro' && k !== 'sam' && !fin && !(k === 'intro' && lb > 0)) {
+    const L = k === 'intro' ? 14 : barLen, lv = k === 'cho2' || hwi ? 0.1 : k === 'intro' ? 0.09 : 0.055;
     vLineK(bus, t, 45, L * beat, lv, 'aja', i, { wet: 0.4 }); vLineK(bus, t + 0.05, 52, L * beat, lv * 0.55, 'aja', i + 0.5, { wet: 0.4 });
   }
   // the tune itself (the player's taps play it where they fall)
@@ -335,17 +352,20 @@ function playStepK(bus, i, t) {
   if (mel && !TAPS.has(i)) {
     const dd = mel.dur * beat * 1.03, o = { orn: mel.orn, from: mel.from };
     if (k === 'eot') vGayaK(bus, t, mel.m, dd, 0.5, i, { orn: mel.orn, bend: true });
-    else if (lead) { vLineK(bus, t, mel.m, dd, lead[1], lead[0], i, o); if (lead[0] === 'tae') vLineK(bus, t, mel.m - 12, dd, 0.2, 'hae', i + 0.5, o); }
+    else if (lead) {
+      if (lead[0] === 'gaya') vGayaK(bus, t, mel.m, dd, lead[1], i, { orn: mel.orn, bend: !!mel.from }); else vLineK(bus, t, mel.m, dd, lead[1], lead[0], i, o);
+      if (lead[2]) vLineK(bus, t, mel.m - 12, dd, lead[2], 'hae', i + 0.5, o);
+    }
   }
   // heterophony: the gayageum plucks the tune on each beat (an octave down when it climbs) and anticipates the
   // next beat's note on the last eighth; the geomungo strikes the bare bones of it low on the strong beats;
   // the daegeum wanders round it an octave up in the second verse and the second chorus
   const now = melAtK(b), nxt = melAtK(b + 1 / 3 + 1e-3);
   const low = m => { let x = m; while (x > 72) x -= 12; return x; };
-  if ((gut || k === 'build' || cho || (hwi && !fin)) && e % 3 === 0 && now) vGayaK(bus, t, low(now.m), beat * 0.9, cho || hwi ? 0.24 : 0.22, i, { orn: now.orn, bend: hashK(i, 11) < 0.3 });
+  if ((gut || k === 'build' || cho || (hwi && !fin)) && e % 3 === 0 && now) vGayaK(bus, t, low(now.m), beat * 0.9, cho || hwi ? 0.2 : 0.16, i, { orn: now.orn, bend: hashK(i, 11) < 0.3 });
   if ((gut || cho) && e % 3 === 2 && nxt && hashK(i, 12) < 0.55) vGayaK(bus, t, low(nxt.m), beat * 0.3, 0.16, i, {});
   if ((gut || k === 'build' || cho || (hwi && !fin)) && (e === 0 || e === 6) && now) { let g = now.m; while (g > 52) g -= 12; vGeoK(bus, t, g, beat * 1.8, 0.42, i); }
-  if ((k === 'gut2' || k === 'cho2') && e % 3 === 0) { const pv = melAtK(b - 1); if (pv && hashK(i, 13) < 0.7) vLineK(bus, t + beat * 0.05, pv.m + 12 > 90 ? pv.m : pv.m + 12, beat * (hashK(i, 14) < 0.5 ? 0.95 : 1.9), 0.17, 'dae', i, { orn: pv.orn }); }
+  if (k === 'cho2' && e % 3 === 0) { const pv = melAtK(b - 1); if (pv && hashK(i, 13) < 0.7) vLineK(bus, t + beat * 0.05, pv.m + 12 > 90 ? pv.m : pv.m + 12, beat * (hashK(i, 14) < 0.5 ? 0.95 : 1.9), 0.11, 'dae', i, { orn: pv.orn }); }
   // intro: the gayageum's open strings answer the daegeum
   if (k === 'intro' && e % 3 === 0 && lb >= 4 && lb < 14 && Math.floor(lb) % 2 === 0) vGayaK(bus, t, [57, 64, 69, 64][Math.floor(lb / 2) % 4], beat * 1.5, 0.22, i, { wet: 0.6 });
   // eotmori: the geomungo on each bar, the daegeum answering on the last accent
@@ -364,20 +384,21 @@ function playStepK(bus, i, t) {
 // the player's notes: the instrument that carries the tune there
 function voice9(t, m, dur, v, b) {
   const bus = mus.voice || mus.bus, i = Math.round(b * SUBK), n = MELK.get(i), d = Math.min(2.2, dur * 1.03), o = { orn: n ? n.orn : ornOf(m, null), from: n ? n.from : null, tight: true };
+  if (v === 'sam9') { vKkwK(bus, t, 0.5, true, true, i); vDrK(bus, t, 'kung', 0.35, i, 0.1); return; }   // the lead gong's stroke
   if (v === 'gaya9') vGayaK(bus, t, m, d, 0.55, i, { orn: o.orn, bend: true });
   else if (v === 'dae9') vLineK(bus, t, m, d, 0.55, 'dae', i, o);
-  else if (v === 'tae9') { vLineK(bus, t, m, d, 0.44, 'tae', i, o); vLineK(bus, t, m - 12, d, 0.2, 'hae', i + 0.5, o); }
+  else if (v === 'tae9') { const q = segK(b).k === 'cho2' ? 0.6 : 1; vLineK(bus, t, m, d, 0.44 * q, 'tae', i, o); vLineK(bus, t, m - 12, d, 0.2 * q, 'hae', i + 0.5, o); }
   else vLineK(bus, t, m, d, 0.46, 'hae', i, o);
 }
 
-const SKY_HUEK = [[0, 350], [16, 345], [80, 355], [96, 5], [128, 340], [148, 5], [180, 15], [ENDK, 350]];
-const PLANET_HUEK = [[0, 350], [16, 15], [96, 0], [128, 330], [148, 10], [196, 45]];
+const SKY_HUEK = [[0, 350], [16, 345], [80, 355], [96, 5], [128, 25], [152, 340], [172, 5], [204, 15], [ENDK, 350]];
+const PLANET_HUEK = [[0, 350], [16, 15], [96, 0], [128, 40], [152, 330], [172, 10], [220, 45]];
 const SECTIONSK = SEGK.map(s => ({ at: s.at, name: s.k, hue: 350, ph: 350 }));
 const SONG9 = {
   ver: 3, key: 9, sub: SUBK, drum: i => drumAtK(i), step: (bus, i, t) => playStepK(bus, i, t), melody: () => melodyK(),
   chordAt: () => DRONEK.voicing,
-  voice: b => { const k = segK(b).k; return k === 'intro' || k === 'outro' ? 'dae9' : k === 'eot' ? 'gaya9' : k === 'cho1' || k === 'cho2' || k === 'hwi' ? 'tae9' : 'hae9'; },
+  voice: b => { const k = segK(b).k; return k === 'intro' || k === 'outro' ? 'dae9' : k === 'sam' ? 'sam9' : k === 'cho2' || k === 'hwi' ? 'tae9' : 'gaya9'; },
   voiceFn: voice9,
-  bd: { aurora: [0, 16], dust: [16, 80], streak: [96, 128], drop: [148, 196], dawn: [ENDK - 8, ENDK + 20] }, spin: 1, dropHue: 350,
+  bd: { aurora: [0, 16], dust: [16, 80], streak: [96, 152], drop: [172, 220], dawn: [ENDK - 8, ENDK + 20] }, spin: 1, dropHue: 350,
   sections: SECTIONSK, sky: SKY_HUEK, planet: PLANET_HUEK, hint: HINT_STAGE,
 };
