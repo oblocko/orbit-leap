@@ -109,12 +109,14 @@ function outK(bus) {
 }
 // play a buffer; rate/curve bend it (the strings' nonghyeon), wet sends it to the hall
 function playK(bus, t, buf, v, o = {}) {
+  // a note placed a hair before the song's start (a line breathed in early) starts at 0, that much into its buffer
+  const skip = Math.max(0, -t); t = Math.max(0, t);
   const s = AC.createBufferSource(); s.buffer = buf; const g = AC.createGain(); v *= 1.55; g.gain.value = v;
   if (o.curve) s.playbackRate.setValueCurveAtTime(o.curve, t, o.curveDur); else if (o.rate) s.playbackRate.value = o.rate;
   s.connect(g); g.connect(outK(bus));
   if (o.wet) { const w = AC.createGain(); w.gain.value = o.wet; g.connect(w); w.connect(revK(bus)); }
-  if (o.stop) { g.gain.setValueAtTime(v, t + o.stop); g.gain.exponentialRampToValueAtTime(0.0001, t + o.stop + 0.08); s.start(t); s.stop(t + o.stop + 0.1); }
-  else s.start(t);
+  if (o.stop) { g.gain.setValueAtTime(v, t + o.stop); g.gain.exponentialRampToValueAtTime(0.0001, t + o.stop + 0.08); s.start(t, skip); s.stop(t + o.stop + 0.1); }
+  else s.start(t, skip);
   return s;
 }
 // a two-pole resonator in place (bandpass), for noise colouring
@@ -256,7 +258,7 @@ function vJingK(bus, t, v, i, wet) {
   g.gain.value = v * 1.4 * (0.94 + 0.12 * hashK(i, 42));
   s.connect(lp); lp.connect(g); g.connect(outK(bus));
   if (wet) { const w = AC.createGain(); w.gain.value = wet; g.connect(w); w.connect(revK(bus)); }
-  s.start(t + (hashK(i, 43) - 0.5) * 0.006, JING_SMP.on || 0);
+  s.start(Math.max(0, t + (hashK(i, 43) - 0.5) * 0.006), JING_SMP.on || 0);
 }
 // the buk: harder strokes are brighter and a touch higher; each stroke a little different
 function vBukK(bus, t, v, i, wet) {
@@ -267,7 +269,7 @@ function vBukK(bus, t, v, i, wet) {
   g.gain.value = v * 1.25 * (0.92 + 0.16 * hashK(i, 45));
   s.connect(lp); lp.connect(g); g.connect(outK(bus));
   if (wet) { const w = AC.createGain(); w.gain.value = wet; g.connect(w); w.connect(revK(bus)); }
-  s.start(t + (hashK(i, 46) - 0.5) * 0.006, BUK_SMP.on || 0);
+  s.start(Math.max(0, t + (hashK(i, 46) - 0.5) * 0.006), BUK_SMP.on || 0);
 }
 // the chaepyeon: a softer stroke is darker and a hair lower (the stick barely lifted)
 function vDeokK(bus, t, v, i, wet) {
@@ -278,7 +280,7 @@ function vDeokK(bus, t, v, i, wet) {
   g.gain.value = v * 1.3 * (0.9 + 0.2 * hashK(i, 48));
   s.connect(lp); lp.connect(g); g.connect(outK(bus));
   if (wet) { const w = AC.createGain(); w.gain.value = wet; g.connect(w); w.connect(revK(bus)); }
-  s.start(t + (hashK(i, 49) - 0.5) * 0.005, DEOK_SMP.on || 0);
+  s.start(Math.max(0, t + (hashK(i, 49) - 0.5) * 0.005), DEOK_SMP.on || 0);
 }
 // the bukpyeon (the left, deep skin)
 function vKungK(bus, t, v, i, wet) {
@@ -289,7 +291,7 @@ function vKungK(bus, t, v, i, wet) {
   g.gain.value = v * 1.2 * (0.9 + 0.2 * hashK(i, 51));
   s.connect(lp); lp.connect(g); g.connect(outK(bus));
   if (wet) { const w = AC.createGain(); w.gain.value = wet * 0.6; g.connect(w); w.connect(revK(bus)); }   // the recording has its own hall
-  s.start(t + (hashK(i, 52) - 0.5) * 0.006, KUNG_SMP.on || 0);
+  s.start(Math.max(0, t + (hashK(i, 52) - 0.5) * 0.006), KUNG_SMP.on || 0);
 }
 const lvlK = (kind, v) => { const r = v / (DRBASE[kind] || 1); return r > 0.78 ? 2 : r > 0.45 ? 1 : 0; };
 const vDrK = (bus, t, kind, v, i, wet) => playK(bus, t + (hashK(i, 31) - 0.5) * 0.008, drumBufK(kind, Math.floor(hashK(i, kind.length) * 3), lvlK(kind, v)), v * (0.92 + 0.16 * hashK(i, 9)), { wet });
