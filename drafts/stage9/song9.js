@@ -205,11 +205,13 @@ function drumBufK(kind, varn, lvl = 1) {
         M.push({ f: f0 * r + bt, a: a * up * 0.55, dec: dec * lg * j1(), gl, rise: r === 1 ? 0.24 : 0.004, ph: rnd() * 6 });
       }
       // the splash of the strike
-      for (let k = 0; k < 160; k++) { const f = 300 + Math.pow(rnd(), 1.5) * 5000; M.push({ f, a: 0.11 * hard * (0.4 + rnd()) * Math.pow(500 / f, 0.25), dec: (0.05 + 0.25 * rnd()) * Math.pow(800 / f, 0.4), rise: 0.0015, ph: rnd() * 6 }); }
+      // fewer, distinct modes ringing a little longer: a clear "jing" rather than a crash
+      for (let k = 0; k < 28; k++) { const f = f0 * (3.6 + k * 0.97 + rnd() * 0.5); M.push({ f, a: 0.2 * hard * (0.6 + 0.4 * rnd()) * Math.pow(900 / f, 0.3), dec: (0.18 + 0.2 * rnd()) * Math.pow(1200 / f, 0.35), rise: 0.002, ph: rnd() * 6 }); }
+      for (let k = 0; k < 40; k++) { const f = 500 + Math.pow(rnd(), 1.4) * 4500; M.push({ f, a: 0.035 * hard * (0.4 + rnd()), dec: 0.04 + 0.08 * rnd(), rise: 0.0015, ph: rnd() * 6 }); }
       // a smooth, quiet shimmer that blooms after it
       for (let k = 0; k < 40; k++) { const f = f0 * (8 + k * 0.53 + rnd() * 0.4); M.push({ f, a: 0.03 * hard * Math.pow(1400 / f, 0.6), dec: 0.6 + 0.5 * rnd(), rise: 0.15 + 0.1 * rnd(), ph: rnd() * 6 }); }
       gongK(d, sr, n, M, rnd);
-      const nz = noiseK(n, varn + lvl + 41), th = resoK(nz, sr, 160, 1.2), sp = resoK(nz, sr, 900, 0.6); for (let j = 0; j < n; j++) { const tt = j / sr; d[j] += th[j] * 1.0 * Math.exp(-tt / 0.025) + sp[j] * 0.5 * hard * Math.exp(-tt / 0.012); }
+      const nz = noiseK(n, varn + lvl + 41), th = resoK(nz, sr, 160, 1.2), sp = resoK(nz, sr, 900, 0.6); for (let j = 0; j < n; j++) { const tt = j / sr; d[j] += th[j] * 0.7 * Math.exp(-tt / 0.02) + sp[j] * 0.2 * hard * Math.exp(-tt / 0.008); }
     } else {   // kkwaenggwari: a small brass gong, a hard wooden mallet; 'kkwC' is damped by the fingers inside
       const open = kind === 'kkwO', lead = varn < 3, sc = lead ? 1 : 0.87, rk = mkRngK(lead ? 101 : 202), M = [];
       // the gong's own strong modes (the same gong every stroke), then the dense shimmer
