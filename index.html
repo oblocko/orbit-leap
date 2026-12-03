@@ -1292,7 +1292,7 @@ const EN = {
 "연이 높이 난다": "High Flies the Kite",
 "연날리기에서 완벽 10번": "10 Perfect Kite Releases",
 "연줄을 너무 일찍 놓았어요": "You let go of the kite too early",
-"연날리기: 상모가 도는 행성에 있는 동안 누르고 있다가, 그 행성의 박에 손을 떼면 출발해요": "Kite flying: on a planet with a spinning ribbon, hold while you are on it and let go on its beat to leap",
+"연날리기: 칠보 무늬가 도는 행성에 있는 동안 누르고 있다가, 그 행성의 박에 손을 떼면 출발해요": "Kite flying: on a planet ringed with the turning chilbo pattern, hold while you are on it and let go on its beat to leap",
 "누르기": "Press",
 "누른 채로": "Hold",
 "놓기": "Let go",
@@ -4609,7 +4609,7 @@ const playRate = () => STG && STG.practice && mode === 'stage' ? PRACTICE.rate :
 const HINT_STAGE = T('링이 목표 고리에 겹칠 때 탭하세요. 음악의 박자에 맞춰져 있어요');
 const HINT_REV = T('이 행성은 한 박자 뒤에 방향이 뒤집혀요. 뒤집힌 다음 화살표에서 탭하세요');
 const HINT_SWING = T('블랙홀은 한 박자 뒤에 두 배로 빨라져요. 빨라진 다음 화살표에서 탭하세요');
-const HINT_KITE = T('연날리기: 상모가 도는 행성에 있는 동안 누르고 있다가, 그 행성의 박에 손을 떼면 출발해요');
+const HINT_KITE = T('연날리기: 칠보 무늬가 도는 행성에 있는 동안 누르고 있다가, 그 행성의 박에 손을 떼면 출발해요');
 const HINT_REPEAT = T('도돌이표를 지나면 1절 처음으로 돌아가요. 같은 길을 거울에 비친 모습으로 한 번 더 달려요');
 const HINT_WARP = T('빛의 고리로 들어가면 짝이 되는 고리에서 나와요. 출구의 화살표가 다음 행성을 가리켜요');
 const HINT_ENDLESS = $('hint').textContent;
@@ -8764,57 +8764,35 @@ function drawKites() {
   uprightText(() => { ctx.font = '600 13px Orbit, "IBM Plex Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = `rgba(255,240,210,${near || !h ? 1 : 0.7})`; ctx.fillText(lbl, 0, 0); }, B.x, B.y + B.R + 24);
   ctx.restore();
 }
-// The pan's planets (and the kite planets): a sangmo sits on top of each, a little black felt hat with a red tassel
-// knob, and its long white paper ribbon whirls round once a beat, seen a little from above so the circle is an ellipse.
-// The ribbon is a smooth band that trails behind its turning end, folds as it twists (narrower where it turns edge on),
-// leaves a faint ring where it sweeps, and points straight up the screen on the beat.
+// The pan's planets (and the kite planets) wear a ring of chilbo, the Korean pattern of overlapping circles (the
+// petals they make between them are filled in dancheong red and blue), gilt edged, with a gold dot in each circle.
+// The ring steps on by one circle on every beat, easing into place, and glows brighter as the beat lands.
 function drawSangmo(front) {
-  const b = songTime() / SBEAT, tm = G.time, lite = gfx().bd < 2;
-  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if (!front) return;
+  const b = songTime() / SBEAT, fb = b - Math.floor(b), N = 10;
+  const step = Math.floor(b) + (fb < 0.22 ? 0.5 - 0.5 * Math.cos(fb / 0.22 * Math.PI) : 1), pulse = Math.max(0, 1 - fb / 0.3);
+  ctx.save();
   for (const p of G.planets) {
     if (!p.sangmo && !p.kite) continue;
     if (Math.abs(p.y - (G.camY + VH / 2)) > VH) continue;
-    const al = p.visited ? 0.32 : 0.95, L = clamp(Math.min(p.R * 1.1, p.r * 3.4), 30, 70), sq = 0.42, z = clamp(p.r / 12, 0.85, 1.35);
-    const hx = p.x, hy = p.y - p.r * 0.86, px = hx, py = hy - 7 * z;   // the hat sits on the body (p.r), inside the orbit (p.R)
-    const ph = b * TAU, N = lite ? 16 : 30;
-    // the ribbon: its points trail behind the turning end, each at its own distance and later angle
-    const L2 = [], R2 = [], fr = [];
-    for (let k = 0; k <= N; k++) {
-      const f = k / N, an = ph - Math.PI / 2 - f * 1.5 - f * f * 0.6, rr = L * (0.1 + 0.9 * f);
-      const x = px + Math.cos(an) * rr, y = py + Math.sin(an) * rr * sq - Math.sin(f * 7 - tm * 9) * 2.2 * f;
-      // width: the paper turns edge on as its face swings side on to the viewer
-      const tw = 0.35 + 0.65 * Math.abs(Math.cos(an + f * 2.2)), w = (2.2 + 4 * (1 - f * 0.55)) * tw * z;
-      const tx = -Math.sin(an), ty = Math.cos(an) * sq, tl = Math.hypot(tx, ty) || 1, nx = -ty / tl, ny = tx / tl;
-      L2.push([x + nx * w / 2, y + ny * w / 2]); R2.push([x - nx * w / 2, y - ny * w / 2]); fr.push(Math.sin(an) > -0.05);
+    const al = p.visited ? 0.3 : 0.9, rr = p.r + clamp(p.r * 0.5, 7, 12), cr = rr * Math.sin(Math.PI / N) * 1.42, rot = step * TAU / N - Math.PI / 2;
+    const C = []; for (let k = 0; k < N; k++) { const a = rot + k * TAU / N; C.push([p.x + Math.cos(a) * rr, p.y + Math.sin(a) * rr]); }
+    // the petals: where two neighbouring circles overlap
+    for (let k = 0; k < N; k++) {
+      const [x1, y1] = C[k], [x2, y2] = C[(k + 1) % N];
+      ctx.save(); ctx.beginPath(); ctx.arc(x1, y1, cr, 0, TAU); ctx.clip();
+      ctx.fillStyle = k % 2 ? `rgba(46,104,170,${0.75 * al})` : `rgba(196,52,48,${0.75 * al})`;
+      ctx.beginPath(); ctx.arc(x2, y2, cr, 0, TAU); ctx.fill(); ctx.restore();
     }
-    const band = (a, c) => { ctx.beginPath(); ctx.moveTo(L2[a][0], L2[a][1]); for (let k = a; k <= c; k++) ctx.lineTo(L2[k][0], L2[k][1]); for (let k = c; k >= a; k--) ctx.lineTo(R2[k][0], R2[k][1]); ctx.closePath(); };
-    const end = ph - Math.PI / 2 - 1.2, gx = ctx.createLinearGradient(px, py, px + Math.cos(end) * L, py + Math.sin(end) * L * sq);
-    gx.addColorStop(0, `rgba(255,255,252,${al})`); gx.addColorStop(0.7, `rgba(250,246,236,${0.88 * al})`); gx.addColorStop(1, `rgba(240,234,222,${0.3 * al})`);
-    const paint = (a, c) => {
-      if (c <= a) return;
-      if (!lite) { ctx.save(); ctx.shadowColor = `rgba(255,248,230,${0.55 * al})`; ctx.shadowBlur = 8; ctx.fillStyle = gx; band(a, c); ctx.fill(); ctx.restore(); }
-      else { ctx.fillStyle = gx; band(a, c); ctx.fill(); }
-      ctx.strokeStyle = `rgba(190,178,160,${0.4 * al})`; ctx.lineWidth = 0.7; ctx.beginPath();   // a crease down the paper
-      for (let k = a; k <= c; k++) { const x = (L2[k][0] + R2[k][0]) / 2, y = (L2[k][1] + R2[k][1]) / 2; k > a ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
-    };
-    if (!front) {   // behind the planet: the faint sweep and the whole ribbon (the planet then covers what is behind it)
-      ctx.strokeStyle = `rgba(255,250,240,${0.12 * al})`; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.ellipse(px, py, L, L * sq, 0, 0, TAU); ctx.stroke();
-      paint(0, N); continue;
-    }
-    // in front of the planet: the stretches of ribbon on the near side, then the hat
-    for (let a = 0; a <= N;) { if (!fr[a]) { a++; continue; } let c = a; while (c < N && fr[c + 1]) c++; paint(Math.max(0, a - 1), c); a = c + 1; }
-    ctx.save(); ctx.translate(hx, hy); ctx.scale(z, z);
-    const ga = Math.min(1, al + 0.05);
-    ctx.fillStyle = `rgba(18,16,24,${ga})`;
-    ctx.beginPath(); ctx.ellipse(0, 0, 9.5, 2.8, 0, 0, TAU); ctx.fill();                 // brim
-    ctx.beginPath(); ctx.ellipse(0, -0.8, 5.6, 5.4, 0, Math.PI, TAU); ctx.fill();        // dome
-    ctx.strokeStyle = `rgba(255,255,255,${0.3 * al})`; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.ellipse(0, -0.8, 5.6, 5.4, 0, Math.PI * 1.15, Math.PI * 1.5); ctx.stroke();
-    ctx.strokeStyle = `rgba(200,160,80,${0.7 * al})`; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.ellipse(0, 0, 9.5, 2.8, 0, 0, Math.PI); ctx.stroke();   // a thin gilt edge
-    ctx.fillStyle = `rgba(206,44,52,${al})`; ctx.beginPath(); ctx.arc(0, -6.6, 2.5, 0, TAU); ctx.fill();   // the red tassel knob
-    ctx.fillStyle = `rgba(255,200,190,${0.6 * al})`; ctx.beginPath(); ctx.arc(-0.8, -7.3, 0.8, 0, TAU); ctx.fill();
-    ctx.restore();
-    ctx.strokeStyle = `rgba(232,200,120,${al})`; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(hx, hy - 6.6 * z); ctx.lineTo(px, py); ctx.stroke();
+    // the circles, gilt, and a dot in each
+    ctx.strokeStyle = `rgba(236,198,108,${al * (0.75 + 0.25 * pulse)})`; ctx.lineWidth = 1.3 + pulse;
+    for (const [x, y] of C) { ctx.beginPath(); ctx.arc(x, y, cr, 0, TAU); ctx.stroke(); }
+    ctx.fillStyle = `rgba(255,226,150,${al})`;
+    for (const [x, y] of C) { ctx.beginPath(); ctx.arc(x, y, 1.3 + 0.6 * pulse, 0, TAU); ctx.fill(); }
+    // the outer and inner gilt rings that hold the pattern, brightest on the beat
+    ctx.strokeStyle = `rgba(236,198,108,${al * (0.45 + 0.45 * pulse)})`; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(p.x, p.y, rr + cr + 2, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(p.r + 1, rr - cr - 2), 0, TAU); ctx.stroke();
   }
   ctx.restore();
 }
