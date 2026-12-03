@@ -100,6 +100,16 @@ The eighth stage (160 BPM), unlocked by finishing Stage 7. A big-band swing tune
 - **Call and response:** in the trades the trumpet plays a rhythm first while the planets of your answer light up in that rhythm. Then you play it back.
 - **Every part leaps differently:** the head limps in a two-step (a big sideways step, a quick hop onto a small planet), changing shape each time it returns; the bridge swings wide between big planets; the shout chorus crosses the screen in an X.
 
+## Stage 9 · Gugak Moonlight (국악명월, 國樂明月)
+
+The ninth stage (100 BPM, 12/8), unlocked by finishing Stage 8. Korean traditional music: a samulnori quartet (kkwaenggwari, jing, janggu, buk) with daegeum, taepyeongso and gayageum. It starts under a full moon over a Joseon palace, and the Taegukgi rises at the finale.
+
+- **Pangut:** the drums and gongs alone, driving hard. A white sangmo ribbon whirls round each planet, one turn a beat, pointing up on every beat.
+- **The rhythm cycles change:** gutgeori, jajinmori, eotmori in 10/8 (3+2+2+3), and a hwimori finale with runs of three.
+- **Every part leaps differently:** a crane's S-curves, a sideways walk along the eaves, a tightening spiral, the ring dance of the pan, the limping eotmori step, a whirlwind climbing up.
+
+Some sound effects: casper.tw/sound-effects
+
 ### Practice mode
 
 Turn it on in the stage select screen. It works on every stage.

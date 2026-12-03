@@ -9,7 +9,7 @@ function makeTestPage() {
   s = s.replace(clock, 'let __fakeT = null;\nfunction songTime() {\n  if (__fakeT !== null) return __fakeT;\n');
   const boot = 'refreshBest();\nenterMenu();';
   if (!s.includes(boot)) throw new Error('harness: boot not found');
-  s = s.replace(boot, boot + '\nwindow.__S={get G(){return G},update,stagePress,startStage,get SB(){return SB},setT:t=>{__fakeT=t},get mode(){return mode},stats:()=>stats1,STATS,WORLDS,refreshMenu};');
+  s = s.replace(boot, boot + '\nwindow.__S={get G(){return G},update,stagePress,startStage,get SB(){return SB},setT:t=>{__fakeT=t},get mode(){return mode},stats:()=>stats1,STATS,WORLDS,refreshMenu,SBUILD};');
   const out = path.join(__dirname, '.out'); fs.mkdirSync(out, { recursive: true });
   const f = path.join(out, 'test.html'); fs.writeFileSync(f, s); return f;
 }
