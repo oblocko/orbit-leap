@@ -192,19 +192,24 @@ function drumBufK(kind, varn, lvl = 1) {
       for (let j = 0; j < n; j++) { const tt = j / sr; d[j] += sl[j] * 2.2 * hard * Math.exp(-tt / 0.014) + wd[j] * 1.6 * Math.exp(-tt / 0.012); }
       const shell = resoK(d, sr, 200, 2), boom = resoK(d, sr, 85, 3); for (let j = 0; j < n; j++) d[j] += shell[j] * 0.6 + boom[j] * 0.8;
     } else if (kind === 'jing') {   // the big gong under a padded mallet: a low hum that wavers and swells, shimmer above it
-      // the gong's own modes, each a close pair that beats slowly (the jing's "crying"), the low ones sliding up a
-      // little as the metal settles, the upper ones blooming after the strike; then a smooth, quiet shimmer
-      const f0 = 138 * j1(), M = [];
-      const PART = [[1, 1, 5, 0.014, 0], [1.5, 0.45, 3.4, 0.01, 0.05], [2.01, 0.42, 3, 0.008, 0.08], [2.41, 0.3, 2.6, 0.004, 0.12], [2.93, 0.26, 2.2, 0, 0.15], [3.44, 0.2, 1.9, 0, 0.18],
-        [4.07, 0.16, 1.6, 0, 0.2], [4.82, 0.12, 1.3, 0, 0.22], [5.63, 0.09, 1.1, 0, 0.24], [6.5, 0.07, 0.9, 0, 0.25], [7.6, 0.05, 0.75, 0, 0.25], [8.9, 0.035, 0.6, 0, 0.25]];
-      for (const [r, a, dec, gl, rise] of PART) {
-        const bt = 0.4 + rnd() * 0.9;   // beating rate, Hz
-        M.push({ f: f0 * r, a: a * (r > 1.2 ? 0.7 + 0.3 * hard : 1), dec: dec * j1(), gl, rise: r === 1 ? 0.09 : rise, ph: rnd() * 6, wob: r === 1 ? 0.08 : 0, wobR: 0.7 });
-        M.push({ f: f0 * r + bt, a: a * 0.7, dec: dec * j1(), gl, rise: r === 1 ? 0.12 : rise, ph: rnd() * 6 });
+      // a padded mallet on a big, thin, bossless gong. The strike first: a splash of the metal's many inharmonic modes
+      // (the "jing" of it) over the mallet's thud, gone within a fraction of a second; under it the gong's own modes,
+      // spaced unevenly like a plate's (not a horn's harmonics), each a close pair that beats slowly (the gong's
+      // "crying"); the lowest swells after the strike and its pitch lifts a little as the metal settles
+      const f0 = 150 * j1(), M = [];
+      const PART = [[1, 1, 5, 0.018], [1.43, 0.5, 3.2, 0.012], [1.87, 0.55, 2.8, 0.008], [2.34, 0.45, 2.4, 0.005], [2.79, 0.4, 2, 0.004], [3.31, 0.32, 1.7, 0],
+        [3.86, 0.26, 1.4, 0], [4.47, 0.2, 1.2, 0], [5.12, 0.16, 1, 0], [5.83, 0.12, 0.85, 0], [6.61, 0.09, 0.7, 0], [7.42, 0.07, 0.6, 0]];
+      for (const [r, a, dec, gl] of PART) {
+        const bt = 0.5 + rnd() * 1.2, up = r > 1.2 ? 0.75 + 0.35 * hard : 1;
+        M.push({ f: f0 * r * (1 + (rnd() - 0.5) * 0.01), a: a * up, dec: dec * j1(), gl, rise: r === 1 ? 0.18 : 0.004, ph: rnd() * 6, wob: r === 1 ? 0.1 : 0, wobR: 0.6 });
+        M.push({ f: f0 * r + bt, a: a * up * 0.65, dec: dec * j1(), gl, rise: r === 1 ? 0.24 : 0.004, ph: rnd() * 6 });
       }
-      for (let k = 0; k < 40; k++) { const f = f0 * (9 + k * 0.55 + rnd() * 0.4); M.push({ f, a: 0.022 * hard * Math.pow(1400 / f, 0.6), dec: 0.5 + 0.4 * rnd(), rise: 0.2 + 0.1 * rnd(), ph: rnd() * 6 }); }
+      // the splash of the strike
+      for (let k = 0; k < 160; k++) { const f = 260 + Math.pow(rnd(), 1.6) * 4200; M.push({ f, a: 0.11 * hard * (0.4 + rnd()) * Math.pow(500 / f, 0.25), dec: (0.05 + 0.25 * rnd()) * Math.pow(800 / f, 0.4), rise: 0.0015, ph: rnd() * 6 }); }
+      // a smooth, quiet shimmer that blooms after it
+      for (let k = 0; k < 40; k++) { const f = f0 * (8 + k * 0.53 + rnd() * 0.4); M.push({ f, a: 0.02 * hard * Math.pow(1400 / f, 0.6), dec: 0.5 + 0.4 * rnd(), rise: 0.15 + 0.1 * rnd(), ph: rnd() * 6 }); }
       gongK(d, sr, n, M, rnd);
-      const nz = resoK(noiseK(n, varn + lvl + 41), sr, 220, 0.8); for (let j = 0; j < n; j++) d[j] += nz[j] * 0.8 * Math.exp(-j / sr / 0.02);
+      const nz = noiseK(n, varn + lvl + 41), th = resoK(nz, sr, 160, 1.2), sp = resoK(nz, sr, 900, 0.6); for (let j = 0; j < n; j++) { const tt = j / sr; d[j] += th[j] * 1.6 * Math.exp(-tt / 0.03) + sp[j] * 0.5 * hard * Math.exp(-tt / 0.012); }
     } else {   // kkwaenggwari: a small brass gong, a hard wooden mallet; 'kkwC' is damped by the fingers inside
       const open = kind === 'kkwO', lead = varn < 3, sc = lead ? 1 : 0.87, rk = mkRngK(lead ? 101 : 202), M = [];
       // the gong's own strong modes (the same gong every stroke), then the dense shimmer
