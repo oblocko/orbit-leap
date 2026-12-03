@@ -128,11 +128,11 @@ function drumBufK(kind, varn) {
       const nz = noiseK(n, varn + 21), a = resoK(nz, sr, 3200, 1.1), b = resoK(nz, sr, 1400, 2);
       for (let j = 0; j < n; j++) { const tt = j / sr; d[j] += a[j] * 2.6 * Math.exp(-tt / 0.006) + b[j] * 1.2 * Math.exp(-tt / 0.02); }
     } else if (kind === 'buk') {   // the barrel drum: a big low boom, the stick's slap on the skin
-      const f0 = 64 * jit(); modalK(d, sr, n, MEMK.map((m, j) => [f0 * m * jit(), [1, 0.4, 0.28, 0.2, 0.12, 0.08, 0.06, 0.04][j], [0.42, 0.2, 0.14, 0.1, 0.08, 0.06, 0.05, 0.04][j], r() * 6]), 0.5, 0.02);
+      const f0 = 82 * jit(); modalK(d, sr, n, MEMK.map((m, j) => [f0 * m * jit(), [1, 0.55, 0.42, 0.32, 0.2, 0.14, 0.1, 0.07][j], [0.42, 0.2, 0.14, 0.1, 0.08, 0.06, 0.05, 0.04][j], r() * 6]), 0.5, 0.02);
       const nz = noiseK(n, varn + 31), a = resoK(nz, sr, 900, 0.9), b = resoK(nz, sr, 180, 1);
-      for (let j = 0; j < n; j++) { const tt = j / sr; d[j] += a[j] * 1.4 * Math.exp(-tt / 0.008) + b[j] * 0.9 * Math.exp(-tt / 0.03); }
+      for (let j = 0; j < n; j++) { const tt = j / sr; d[j] += a[j] * 2.4 * Math.exp(-tt / 0.01) + b[j] * 1.2 * Math.exp(-tt / 0.03); }
     } else if (kind === 'jing') {   // the big gong: a low hum that wavers, swells after the strike and slides up a little
-      const f0 = 132 * jit(), M = [[1, 1, 3.2], [1.0045, 0.8, 3.0], [1.505, 0.3, 1.6], [1.513, 0.25, 1.5], [2.02, 0.25, 1.4], [2.42, 0.16, 1], [2.83, 0.12, 0.8], [3.32, 0.08, 0.6], [4.1, 0.05, 0.4]];
+      const f0 = 132 * jit(), M = [[1, 1, 3.2], [1.0045, 0.8, 3.0], [1.505, 0.3, 1.6], [1.513, 0.25, 1.5], [2.02, 0.4, 1.8], [2.42, 0.3, 1.4], [2.83, 0.24, 1.1], [3.32, 0.16, 0.8], [4.1, 0.1, 0.6], [5.2, 0.06, 0.4]];
       for (const [m, a, dec] of M) { let ph = r() * 6; const k = 2 * Math.PI / sr;
         for (let j = 0; j < n; j++) { const tt = j / sr, sw = m < 1.1 ? Math.min(1, 0.35 + tt / 0.35) : 1; ph += k * f0 * m * (1 - 0.018 * Math.exp(-tt / 0.5)); d[j] += a * sw * Math.exp(-tt / dec) * Math.sin(ph); } }
       const nz = resoK(noiseK(n, varn + 41), sr, 300, 0.7); for (let j = 0; j < n; j++) d[j] += nz[j] * 0.5 * Math.exp(-j / sr / 0.03);
@@ -309,25 +309,25 @@ function drumAtK(i) {
 }
 
 // who carries the tune in each section, and how loud
-const LEADK = { intro: ['dae', 0.5], gut1: ['hae', 0.42], gut2: ['hae', 0.42], build: ['hae', 0.45], cho1: ['tae', 0.42], cho2: ['tae', 0.42], hwi: ['tae', 0.46] };
+const LEADK = { intro: ['dae', 0.45], gut1: ['hae', 0.34], gut2: ['hae', 0.34], build: ['hae', 0.36], cho1: ['tae', 0.33], cho2: ['tae', 0.33], hwi: ['tae', 0.36] };
 function playStepK(bus, i, t) {
   const b = i / SUBK; if (b >= SB.def.endBeat) return;
   const P = posK(i), { k, lb, e, f, sb } = P, d = drumAtK(i), beat = SBEAT / mus.rate;
   const cho = k === 'cho1' || k === 'cho2', hwi = k === 'hwi', gut = k === 'gut1' || k === 'gut2', fin = hwi && lb >= 12;
   // samulnori: janggu (deong = both heads, gi-deok = a grace note then the crack), buk, jing, the two kkwaenggwari
-  if (d.deong) { vDrK(bus, t, 'kung', 0.34 * d.deong, i, 0.15); vDrK(bus, t + 0.004, 'deok', 0.2 * d.deong, i, 0.15); }
-  if (d.deok) { vDrK(bus, t - 0.04, 'deok', 0.07 * d.deok, i + 0.5, 0.1); vDrK(bus, t, 'deok', 0.22 * d.deok, i, 0.15); }
-  if (d.kung) vDrK(bus, t, 'kung', 0.3 * d.kung, i, 0.15);
-  if (d.roll) for (let j = 0; j < 4; j++) vDrK(bus, t + j * beat / 6, 'deok', (0.13 - j * 0.022) * d.roll, i + j * 0.1, 0.1);   // deo-reo-reo-reo
-  if (d.jing) vDrK(bus, t, 'jing', 0.3 * d.jing, i, 0.45);
-  if (d.buk) vDrK(bus, t, 'buk', 0.5 * d.buk, i, 0.2);
-  if (d.kkw) vKkwK(bus, t, Math.min(0.34, d.kkw * 2.4), d.kkwOpen, d.kkwLead !== false, i);
-  if (d.kkw2) vKkwK(bus, t + 0.006, Math.min(0.2, d.kkw2 * 2.2), false, false, i + 0.3);
+  if (d.deong) { vDrK(bus, t, 'kung', 0.6 * d.deong, i, 0.15); vDrK(bus, t + 0.004, 'deok', 0.34 * d.deong, i, 0.15); }
+  if (d.deok) { vDrK(bus, t - 0.04, 'deok', 0.12 * d.deok, i + 0.5, 0.1); vDrK(bus, t, 'deok', 0.38 * d.deok, i, 0.15); }
+  if (d.kung) vDrK(bus, t, 'kung', 0.55 * d.kung, i, 0.15);
+  if (d.roll) for (let j = 0; j < 4; j++) vDrK(bus, t + j * beat / 6, 'deok', (0.24 - j * 0.04) * d.roll, i + j * 0.1, 0.1);   // deo-reo-reo-reo
+  if (d.jing) vDrK(bus, t, 'jing', 0.85 * d.jing, i, 0.45);
+  if (d.buk) vDrK(bus, t, 'buk', 1.1 * d.buk, i, 0.2);
+  if (d.kkw) vKkwK(bus, t, Math.min(0.5, d.kkw * 3.6), d.kkwOpen, d.kkwLead !== false, i);
+  if (d.kkw2) vKkwK(bus, t + 0.006, Math.min(0.32, d.kkw2 * 3.4), false, false, i + 0.3);
   if (f !== 0) return;
   // the ajaeng's drone on la and mi, a long bow every bar (the eotmori bar is shorter)
   const barLen = k === 'eot' ? EOT : 4;
   if (e === 0 && k !== 'outro' && !fin && !(k === 'intro' && lb > 0)) {
-    const L = k === 'intro' ? 14 : barLen, lv = cho || hwi ? 0.16 : 0.12;
+    const L = k === 'intro' ? 14 : barLen, lv = cho || hwi ? 0.11 : 0.09;
     vLineK(bus, t, 45, L * beat, lv, 'aja', i, { wet: 0.4 }); vLineK(bus, t + 0.05, 52, L * beat, lv * 0.55, 'aja', i + 0.5, { wet: 0.4 });
   }
   // the tune itself (the player's taps play it where they fall)
@@ -342,7 +342,7 @@ function playStepK(bus, i, t) {
   // the daegeum wanders round it an octave up in the second verse and the second chorus
   const now = melAtK(b), nxt = melAtK(b + 1 / 3 + 1e-3);
   const low = m => { let x = m; while (x > 72) x -= 12; return x; };
-  if ((gut || k === 'build' || cho || (hwi && !fin)) && e % 3 === 0 && now) vGayaK(bus, t, low(now.m), beat * 0.9, cho || hwi ? 0.3 : 0.26, i, { orn: now.orn, bend: hashK(i, 11) < 0.3 });
+  if ((gut || k === 'build' || cho || (hwi && !fin)) && e % 3 === 0 && now) vGayaK(bus, t, low(now.m), beat * 0.9, cho || hwi ? 0.24 : 0.22, i, { orn: now.orn, bend: hashK(i, 11) < 0.3 });
   if ((gut || cho) && e % 3 === 2 && nxt && hashK(i, 12) < 0.55) vGayaK(bus, t, low(nxt.m), beat * 0.3, 0.16, i, {});
   if ((gut || k === 'build' || cho || (hwi && !fin)) && (e === 0 || e === 6) && now) { let g = now.m; while (g > 52) g -= 12; vGeoK(bus, t, g, beat * 1.8, 0.42, i); }
   if ((k === 'gut2' || k === 'cho2') && e % 3 === 0) { const pv = melAtK(b - 1); if (pv && hashK(i, 13) < 0.7) vLineK(bus, t + beat * 0.05, pv.m + 12 > 90 ? pv.m : pv.m + 12, beat * (hashK(i, 14) < 0.5 ? 0.95 : 1.9), 0.17, 'dae', i, { orn: pv.orn }); }
