@@ -12,6 +12,7 @@ let inject = '';
 if (draft) inject += fs.readFileSync(draft, 'utf8') + `\nSBUILD.DEFS[${n}] = STAGE${n}; SONGS[${n}] = SONG${n};\n`;
 const FROM = +(process.env.FROM || 0), LEN = process.env.LEN ? +process.env.LEN : null;
 inject += `window.__render = async (n) => {
+  if (window.__ready) await window.__ready;
   useStage(n); const sr = 44100, from = ${FROM}, LB = ${LEN} || (SB.def.endBeat - from), len = (LB + (${LEN} ? 1.5 : 4)) * SBEAT;
   AC = new OfflineAudioContext(2, Math.ceil(sr * len), sr); noiseBuf = null; uiBus = null;
   master = outputChain(AC, MASTER_GAIN); musicBus = voiceBus = sfxBus = null;
