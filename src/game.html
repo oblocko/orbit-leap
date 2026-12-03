@@ -1285,6 +1285,7 @@ const EN = {
 "연줄을 너무 일찍 놓았어요": "You let go of the kite too early",
 "연날리기: 삼태극이 도는 행성에 있는 동안 누르고 있다가, 그 행성의 박에 손을 떼면 출발해요": "Kite flying: on a planet with a turning samtaegeuk, hold while you are on it and let go on its beat to leap",
 "누르기": "Press",
+"연을 너무 늦게 잡았어요": "You took hold of the kite too late",
 "누른 채로": "Hold",
 "놓기": "Let go",
 "{0}의 기록을 지울까요? 플레이어 목록과 순위표에서 빠져요. 그 기기가 다시 열면 새로 올라와요": "Remove the records of {0}? They leave the player list and the leaderboard. If that device opens the game again, it comes back.",
@@ -3614,6 +3615,8 @@ cv.addEventListener('pointerdown', e => { e.preventDefault(); DOWN.add(e.pointer
 const DOWN = new Set();
 let KEYS_DOWN = 0;
 const holding = () => DOWN.size > 0 || KEYS_DOWN > 0;
+const KITE_HOLD = 0.7, KITE_GRACE = 0.03;   // share of the stay on a kite planet that must be held, and a little grace
+const kiteGrabBy = (p, land) => land + (1 - KITE_HOLD) * Math.max(0, p.tRel - land) + KITE_GRACE;
 const kitePlay = () => mode === 'stage' && G && G.stage && !G.stage.cleared && !G.stage.cd && !(botOn && devMode);
 // a press on a kite planet takes hold of the string instead of leaving: the leap is the release, on the beat
 function kiteGrab() {
@@ -7178,6 +7181,7 @@ function stageCapture(tgt, d, t) {
   if (tgt.revT && !STG.revHinted) { STG.revHinted = true; $('hint').textContent = HINT_REV; $('hint').hidden = false; s.revHint = true; }
   if (tgt.swT && !STG.swHinted) { STG.swHinted = true; $('hint').textContent = HINT_SWING; $('hint').hidden = false; s.revHint = true; }
   if (tgt.warp && !tgt.warp.repeat && !STG.warpHinted) { STG.warpHinted = true; $('hint').textContent = HINT_WARP; $('hint').hidden = false; s.revHint = true; }
+  s.kiteLand = tgt.kite ? t : null;
   if (tgt.kite && holding() && kitePlay()) s.hold = { t0: t, p: tgt };   // still holding from the leap in: the string is already in hand
   if ((tgt.kite || (G.planets[s.k + 1] || {}).kite) && !STG.kiteHinted) { STG.kiteHinted = true; $('hint').textContent = HINT_KITE; $('hint').hidden = false; s.revHint = true; }
   if (tgt.warp && tgt.warp.repeat && !STG.repeatHinted) { STG.repeatHinted = true; $('hint').textContent = HINT_REPEAT; $('hint').hidden = false; s.revHint = true; }
@@ -7220,7 +7224,7 @@ function stageDie(cause) {
   burst(P.x, P.y, 60, 38); G.shake = reduceMotion ? 0 : 14; play('die'); buzz([40, 30, 60]);
   musicStop(false);
   const pct = Math.floor(s.prog * 100);
-  const msg = cause === 'kite' ? T('연줄을 너무 일찍 놓았어요') : cause === 'late' ? T('박자를 놓쳤어요') : cause === 'early' ? T`너무 빨랐어요 (−${Math.round(-s.delta * 1000)}ms)` : s.delta < 0 ? T`${Math.round(-s.delta * 1000)}ms 빨랐어요` : T`${Math.round(s.delta * 1000)}ms 늦었어요`;
+  const msg = cause === 'kite' ? T('연줄을 너무 일찍 놓았어요') : cause === 'kiteLate' ? T('연을 너무 늦게 잡았어요') : cause === 'late' ? T('박자를 놓쳤어요') : cause === 'early' ? T`너무 빨랐어요 (−${Math.round(-s.delta * 1000)}ms)` : s.delta < 0 ? T`${Math.round(-s.delta * 1000)}ms 빨랐어요` : T`${Math.round(s.delta * 1000)}ms 늦었어요`;
   addText(P.x, P.y - 28, msg, '#ff6f91', 17);
   if (STG.practice) stats1.bestPractice = Math.max(stats1.bestPractice || 0, pct);
   else { stats1.best = Math.max(stats1.best, pct); stats1.hist.push(pct); if (stats1.hist.length > 400) stats1.hist.shift(); }
@@ -7876,6 +7880,8 @@ function updateStage(dt) {
     stagePlace(t);
     const p = P.p;
     if (!p.goal && t > p.tRel + tolLate()) stageDie('late');
+    // a kite planet must be held for at least 70% of the stay: not taking hold by the first 30% loses the kite
+    else if (p.kite && kitePlay() && s.kiteLand != null && !(s.hold && s.hold.p === p) && t > kiteGrabBy(p, s.kiteLand)) { s.kiteLand = null; stageDie('kiteLate'); }
   } else if (P.state === 'fly') {
     // Flight follows the song clock; it bends gently toward the target (gravity guide) so near-misses still land.
     const tgt = G.planets[s.k + 1], wp = s.warp;
@@ -8751,6 +8757,10 @@ function drawKites() {
   ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(B.x, B.y, B.R + 8, 0, TAU); ctx.stroke();
   if (h) { ctx.strokeStyle = near ? 'rgba(255,236,170,1)' : 'rgba(255,206,120,0.9)'; ctx.lineWidth = near ? 6 : 4;
     ctx.beginPath(); ctx.arc(B.x, B.y, B.R + 8, -Math.PI / 2, -Math.PI / 2 + f * TAU); ctx.stroke(); }
+  else if (s.kiteLand != null) {   // not held yet: the time left to take hold runs out round the ring
+    const by = kiteGrabBy(B, s.kiteLand), left = clamp((by - t) / Math.max(0.05, by - s.kiteLand), 0, 1);
+    ctx.strokeStyle = `rgba(255,120,130,${0.5 + 0.5 * (1 - left)})`; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(B.x, B.y, B.R + 8, -Math.PI / 2, -Math.PI / 2 + left * TAU); ctx.stroke(); }
   const lbl = h ? (f > 0.82 ? T('놓기') : T('누른 채로')) : T('누르기');
   uprightText(() => { ctx.font = '600 13px Orbit, "IBM Plex Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = `rgba(255,240,210,${near || !h ? 1 : 0.7})`; ctx.fillText(lbl, 0, 0); }, B.x, B.y + B.R + 24);
   ctx.restore();

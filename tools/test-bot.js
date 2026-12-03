@@ -18,6 +18,7 @@ const N = +process.argv[2] || 20;
         if (P.state === 'dead') return { clear: false, prog: G.stage.prog };
         if (G.stage.cleared) return { clear: true, judge: G.stage.judge.slice() };
         if (G.stage.k !== kOff) { kOff = G.stage.k; o = off(); }   // one timing error per planet
+        if (P.state === 'orbit' && P.p.kite && !G.stage.hold) S.kiteGrab();   // kite planets: take hold on landing (a player holds the press)
         if (P.state === 'orbit' && !P.p.goal && G.stage.k !== k && t >= P.p.tRel + o) { k = G.stage.k; S.stagePress(); }
       }
       return { clear: false, prog: -1 };
