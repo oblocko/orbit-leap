@@ -101,7 +101,7 @@ function revK(bus) {
 }
 // play a buffer; rate/curve bend it (the strings' nonghyeon), wet sends it to the hall
 function playK(bus, t, buf, v, o = {}) {
-  const s = AC.createBufferSource(); s.buffer = buf; const g = AC.createGain(); g.gain.value = v;
+  const s = AC.createBufferSource(); s.buffer = buf; const g = AC.createGain(); v *= 0.92; g.gain.value = v;
   if (o.curve) s.playbackRate.setValueCurveAtTime(o.curve, t, o.curveDur); else if (o.rate) s.playbackRate.value = o.rate;
   s.connect(g); g.connect(bus);
   if (o.wet) { const w = AC.createGain(); w.gain.value = o.wet; g.connect(w); w.connect(revK(bus)); }
@@ -167,15 +167,15 @@ function gongK(d, sr, n, modes, rnd) {
   }
 }
 // strength buckets: a harder stroke is a shorter, brighter contact, not just a louder one
-const DRBASE = { kung: 0.6, deok: 0.38, buk: 1.1, jing: 0.85 };
+const DRBASE = { kung: 0.95, deok: 0.38, buk: 1.6, jing: 0.85 };
 function drumBufK(kind, varn, lvl = 1) {
-  const sec = kind === 'jing' ? 6 : kind === 'buk' ? 1.1 : kind === 'kung' ? 0.9 : kind === 'deok' ? 0.45 : kind === 'kkwO' ? 1.4 : 0.3;
+  const sec = kind === 'jing' ? 6 : kind === 'buk' ? 1.5 : kind === 'kung' ? 1.2 : kind === 'deok' ? 0.45 : kind === 'kkwO' ? 1.4 : 0.3;
   return bufK('dr2' + kind + varn + 'L' + lvl, sec, (d, sr, n) => {
     const rnd = mkRngK(kind.length * 131 + varn * 17 + lvl * 5 + 3), j1 = () => 1 + (rnd() - 0.5) * 0.04, hard = [0.75, 1, 1.35][lvl];
     if (kind === 'kung') {   // the janggu's left skin under the gungchae: a round wooden ball, a deep boom with the skin's colour
-      const x = memK({ N: 66, srs: 16000, sec, l2: 0.3 * j1(), sigma: 9, kap: 0.006, tm: 0.12 * hard, dur: 0.0014 / hard, hitR: 0.35 + rnd() * 0.15, hitW: 2, mono: 1, point: 1.2, air: 0 }, rnd);
+      const x = memK({ N: 76, srs: 16000, sec, l2: 0.3 * j1(), sigma: 4.5, kap: 0.005, tm: 0.16 * hard, dur: 0.0014 / hard, hitR: 0.35 + rnd() * 0.15, hitW: 2, mono: 1, point: 1.2, air: 0 }, rnd);
       intoK(d, sr, n, normK(x), 16000, 1);
-      const body = resoK(d, sr, 190, 3), b2 = resoK(d, sr, 560, 4); for (let j = 0; j < n; j++) d[j] += body[j] * 0.5 + b2[j] * 0.25;
+      const body = resoK(d, sr, 150, 2.5), b2 = resoK(d, sr, 480, 3); for (let j = 0; j < n; j++) d[j] += body[j] * 0.9 + b2[j] * 0.35;
       const nz = resoK(noiseK(n, varn * 3 + lvl + 11), sr, 900, 0.45); for (let j = 0; j < n; j++) d[j] += nz[j] * 0.9 * hard * Math.exp(-j / sr / 0.018);
     } else if (kind === 'deok') {   // the right skin, thin and tight, under the bamboo yeolchae: a crack and a short, high ring
       const x = memK({ N: 44, srs: 32000, sec, l2: 0.3 * j1(), sigma: 22, kap: 0.012, tm: 0.06 * hard, dur: 0.0006 / hard, hitR: 0.55 + rnd() * 0.2, hitW: 1.5, mono: 0.5, point: 1, air: 0 }, rnd);
@@ -184,11 +184,11 @@ function drumBufK(kind, varn, lvl = 1) {
       for (let j = 0; j < n; j++) { const tt = j / sr; d[j] += cr[j] * 3 * hard * Math.exp(-tt / 0.009) + st[j] * 3 * Math.exp(-tt / 0.02); }
       const body = resoK(d, sr, 640, 4); for (let j = 0; j < n; j++) d[j] += body[j] * 0.25;
     } else if (kind === 'buk') {   // the barrel drum: two thick skins joined by the air in the barrel, struck with a stick
-      const x = memK({ N: 60, srs: 12000, sec, heads: 2, l2: 0.3 * j1(), l2b: 0.27 * j1(), sigma: 7, kap: 0.006, tm: 0.2 * hard, dur: 0.0009 / hard, hitR: 0.3 + rnd() * 0.2, hitW: 1.5, mono: 1, point: 1.2, air: 0.08 }, rnd);
+      const x = memK({ N: 70, srs: 12000, sec, heads: 2, l2: 0.3 * j1(), l2b: 0.27 * j1(), sigma: 3.5, kap: 0.005, tm: 0.26 * hard, dur: 0.0009 / hard, hitR: 0.3 + rnd() * 0.2, hitW: 1.5, mono: 1, point: 1.2, air: 0.08 }, rnd);
       intoK(d, sr, n, normK(x), 12000, 1);
       const nz = noiseK(n, varn * 3 + lvl + 31), sl = resoK(nz, sr, 1500, 0.45), wd = resoK(nz, sr, 2600 * j1(), 5);
       for (let j = 0; j < n; j++) { const tt = j / sr; d[j] += sl[j] * 2.2 * hard * Math.exp(-tt / 0.014) + wd[j] * 1.6 * Math.exp(-tt / 0.012); }
-      const shell = resoK(d, sr, 240, 2.5); for (let j = 0; j < n; j++) d[j] += shell[j] * 0.4;
+      const shell = resoK(d, sr, 200, 2), boom = resoK(d, sr, 85, 3); for (let j = 0; j < n; j++) d[j] += shell[j] * 0.6 + boom[j] * 0.8;
     } else if (kind === 'jing') {   // the big gong under a padded mallet: a low hum that wavers and swells, shimmer above it
       const f0 = 138 * j1(), M = [];
       for (const [r, a, dec, gl] of [[1, 1, 4, 0.012], [1.0042, 0.85, 3.8, 0.012], [1.497, 0.4, 2.6, 0.008], [1.509, 0.3, 2.4, 0.008], [2.012, 0.35, 2.2, 0.006], [2.43, 0.25, 1.8, 0], [2.86, 0.2, 1.5, 0]]) M.push({ f: f0 * r, a, dec: dec * j1(), gl, rise: r < 1.1 ? 0.12 : 0.03, ph: rnd() * 6 });
@@ -393,12 +393,12 @@ function playStepK(bus, i, t) {
   const P = posK(i), { k, lb, e, f, sb } = P, d = drumAtK(i), beat = SBEAT / mus.rate;
   const cho = k === 'cho1' || k === 'cho2', hwi = k === 'hwi', gut = k === 'gut1' || k === 'gut2', fin = hwi && lb >= 12;
   // samulnori: janggu (deong = both heads, gi-deok = a grace note then the crack), buk, jing, the two kkwaenggwari
-  if (d.deong) { vDrK(bus, t, 'kung', 0.6 * d.deong, i, 0.15); vDrK(bus, t + 0.004, 'deok', 0.34 * d.deong, i, 0.15); }
+  if (d.deong) { vDrK(bus, t, 'kung', 0.95 * d.deong, i, 0.15); vDrK(bus, t + 0.004, 'deok', 0.34 * d.deong, i, 0.15); }
   if (d.deok) { vDrK(bus, t - 0.04, 'deok', 0.12 * d.deok, i + 0.5, 0.1); vDrK(bus, t, 'deok', 0.38 * d.deok, i, 0.15); }
-  if (d.kung) vDrK(bus, t, 'kung', 0.55 * d.kung, i, 0.15);
+  if (d.kung) vDrK(bus, t, 'kung', 0.9 * d.kung, i, 0.15);
   if (d.roll) for (let j = 0; j < 4; j++) vDrK(bus, t + j * beat / 6, 'deok', (0.24 - j * 0.04) * d.roll, i + j * 0.1, 0.1);   // deo-reo-reo-reo
   if (d.jing) vDrK(bus, t, 'jing', 0.85 * d.jing, i, 0.45);
-  if (d.buk) vDrK(bus, t, 'buk', 1.1 * d.buk, i, 0.2);
+  if (d.buk) vDrK(bus, t, 'buk', 1.6 * d.buk, i, 0.2);
   if (d.kkw) vKkwK(bus, t, Math.min(0.5, d.kkw * 3.6), d.kkwOpen, d.kkwLead !== false, i);
   if (d.kkw2) vKkwK(bus, t + 0.006, Math.min(0.32, d.kkw2 * 3.4), false, false, i + 0.3);
   if (f !== 0) return;
@@ -445,7 +445,7 @@ function playStepK(bus, i, t) {
 // the player's notes: the instrument that carries the tune there
 function voice9(t, m, dur, v, b) {
   const bus = mus.voice || mus.bus, i = Math.round(b * SUBK), n = MELK.get(i), d = Math.min(2.2, dur * 1.03), o = { orn: n ? n.orn : ornOf(m, null), from: n ? n.from : null, tight: true };
-  if (v === 'sam9') { vKkwK(bus, t, 0.5, true, true, i); vDrK(bus, t, 'kung', 0.35, i, 0.1); return; }   // the lead gong's stroke
+  if (v === 'sam9') { vKkwK(bus, t, 0.5, true, true, i); vDrK(bus, t, 'kung', 0.55, i, 0.1); return; }   // the lead gong's stroke
   if (v === 'gaya9') vGayaK(bus, t, m, d, 0.55, i, { orn: o.orn, bend: true });
   else if (v === 'dae9') vLineK(bus, t, m, d, 0.55, 'dae', i, o);
   else if (v === 'tae9') { const q = segK(b).k === 'cho2' ? 0.6 : 1; vLineK(bus, t, m, d, 0.44 * q, 'tae', i, o); vLineK(bus, t, m - 12, d, 0.2 * q, 'hae', i + 0.5, o); }
