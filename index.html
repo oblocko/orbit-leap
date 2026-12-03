@@ -1289,6 +1289,12 @@ const EN = {
 "국악명월을 완주하기": "Finish Gugak Moonlight",
 "판이 벌어졌다": "The Pan Is On",
 "판굿에서 완벽 10번": "10 Perfects in the Pangut",
+"연이 높이 난다": "High Flies the Kite",
+"연날리기에서 완벽 10번": "10 Perfect Kite Releases",
+"연줄을 너무 일찍 놓았어요": "You let go of the kite too early",
+"연날리기: 누른 채로 연을 띄우고, 긴 소리가 끝나는 박에 손을 떼면 다음 행성에서 출발해요": "Kite flying: hold to fly the kite, and let go on the beat the long note ends to leave the next planet",
+"누른 채로": "Hold",
+"놓기": "Let go",
 "{0}의 기록을 지울까요? 플레이어 목록과 순위표에서 빠져요. 그 기기가 다시 열면 새로 올라와요": "Remove the records of {0}? They leave the player list and the leaderboard. If that device opens the game again, it comes back.",
 "지우지 못했어요": "Could not remove it",
 "지우기": "Remove",
@@ -2671,6 +2677,7 @@ const ACH = [
   { id: 'rest10', b: 'grit', name: T('침묵을 세는 혜성'), desc: T('쉼표 속에서 완벽 10번'), p: () => [achC('rest'), 10] },
   { id: 'call10', b: 'grit', name: T('주고받는 사이'), desc: T('주고받기에서 완벽 10번'), p: () => [achC('call'), 10] },
   { id: 'sam10', b: 'grit', name: T('판이 벌어졌다'), desc: T('판굿에서 완벽 10번'), p: () => [achC('sam'), 10] },
+  { id: 'kite10', b: 'grit', name: T('연이 높이 난다'), desc: T('연날리기에서 완벽 10번'), p: () => [achC('kite'), 10] },
   { id: 'tries50', b: 'grit', name: T('포기하지 않는 혜성'), desc: T('스테이지에 50번 도전하기'), p: () => [Math.min(50, totalTries()), 50] },
   { id: 'practice', b: 'grit', name: T('연습의 별'), desc: T('연습 모드로 완주하기'), p: () => [anyStage(st => st.bestPractice >= 100) ? 1 : 0, 1] },
 ];
@@ -3517,6 +3524,7 @@ function draw() {
   for (const r of G.rocks) drawRock(r);
   if (G.stage) drawStageGuides(); else drawAim();
   drawPlayer();
+  if (G.stage && SB.def.kites && SB.def.kites.length) drawKites();
   if (G.fx && G.fx.length) { G.fx = G.fx.filter(f => G.time - f.t0 < f.life); for (const f of G.fx) drawFx(ctx, f, G.time - f.t0); }
   ctx.globalCompositeOperation = 'lighter';
   for (const q of G.parts) {
@@ -3607,7 +3615,19 @@ function press() {
   else if (mode === 'over') { if (performance.now() - overAt > 700) start(); }
   else if (mode === 'title') { if (!sheetOpen() && (menuTab === 'home' || menuTab === 'stages')) startSelected(); }
 }
-cv.addEventListener('pointerdown', e => { e.preventDefault(); press(); });
+cv.addEventListener('pointerdown', e => { e.preventDefault(); DOWN.add(e.pointerId); press(); });
+// kite flying needs the release too: the last finger up (or the key up) lets go of the string
+const DOWN = new Set();
+function inputUp() {
+  if (mode !== 'stage' || !G.stage) return;
+  const s = G.stage, P = G.player;
+  if (!s.hold || s.cleared || P.state === 'dead' || (botOn && devMode)) return;
+  if (P.state === 'orbit' && P.p.kite) stagePress();      // let go on the kite planet: that is its tap
+  else if (P.state === 'fly') { s.hold = null; stageDie('kite'); }   // let go in the air: the string snaps
+}
+addEventListener('pointerup', e => { if (DOWN.delete(e.pointerId) && !DOWN.size) inputUp(); });
+addEventListener('pointercancel', e => { if (DOWN.delete(e.pointerId) && !DOWN.size) inputUp(); });
+addEventListener('keyup', e => { if (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowUp') inputUp(); });
 $('startBtn').addEventListener('click', () => { if (mode !== 'play') start(); });
 $('retryBtn').addEventListener('click', () => { if (mode === 'over' && performance.now() - overAt > 300) start(); });
 $('mute').addEventListener('click', e => { e.stopPropagation(); initAudio(); setMuted(!muted); });
@@ -3834,6 +3854,7 @@ function buildStage(def) {
   ch.forEach((b, k) => { if (k > 0 && has('ghost', b)) ps[k].ghostT = ps[k - 1].tRel; });
   (def.calls || []).forEach(([c0, c1, r0], ci) => ch.forEach((b, k) => { if (b >= r0 && b < r0 + (c1 - c0)) ps[k].answer = { ci, callB: b - (r0 - c0) }; }));   // call and response (stage 8)   // phantom planets: unseen until the release before them (Ultimate Challenge)
   if (def.sangmo) ch.forEach((b, k) => { if (def.sangmo.includes(b)) ps[k].sangmo = true; });   // the pan's planets (stage 9)
+  if (def.kites) for (const b of def.kites) { const k = ch.indexOf(b); if (k < 0 || k >= n - 1) throw new Error('kite off the chart ' + b); ps[k].kiteFrom = true; ps[k + 1].kite = { b0: b }; }   // kite flying (stage 9)
   if (def.rests) ch.forEach((b, k) => { if (def.rests.some(([a, z]) => b >= a && b < z)) ps[k].rest = true; });   // taps inside a rest (stage 7)
   (def.trios || []).forEach((g, gi) => g.forEach((b, i) => { const k = ch.indexOf(b); if (k >= 0) ps[k].trio = { g: gi, i }; }));   // triple stars (stage 6)
   let repeatT = null;
@@ -4468,6 +4489,10 @@ for (const sg of SEGK) {
 }
 // the gems: the last tap of the second verse's eave line, the last run of three in the pan, the last run in the finale
 STAGE9.gems = [SEGK[2].at + 28, SEGK[5].at + 21 + E2, SEGK[8].at + 10 + E2];
+// kite flying (연날리기): on a long wind note the press leaves the planet and is held; the comet flies on a kite string
+// and has to let go on the beat the note ends, which is the next planet's tap. The daegeum's last note of the intro and
+// of the first verse, and the taepyeongso's four long notes in the second chorus.
+STAGE9.kites = [SEGK[0].at + 12, SEGK[1].at + 28, ...[6, 14, 22, 28].map(o => SEGK[7].at + o)];
 
 // stages still in the making: shown locked in the menu
 const PLANNED = [];
@@ -4567,6 +4592,7 @@ const playRate = () => STG && STG.practice && mode === 'stage' ? PRACTICE.rate :
 const HINT_STAGE = T('링이 목표 고리에 겹칠 때 탭하세요. 음악의 박자에 맞춰져 있어요');
 const HINT_REV = T('이 행성은 한 박자 뒤에 방향이 뒤집혀요. 뒤집힌 다음 화살표에서 탭하세요');
 const HINT_SWING = T('블랙홀은 한 박자 뒤에 두 배로 빨라져요. 빨라진 다음 화살표에서 탭하세요');
+const HINT_KITE = T('연날리기: 누른 채로 연을 띄우고, 긴 소리가 끝나는 박에 손을 떼면 다음 행성에서 출발해요');
 const HINT_REPEAT = T('도돌이표를 지나면 1절 처음으로 돌아가요. 같은 길을 거울에 비친 모습으로 한 번 더 달려요');
 const HINT_WARP = T('빛의 고리로 들어가면 짝이 되는 고리에서 나와요. 출구의 화살표가 다음 행성을 가리켜요');
 const HINT_ENDLESS = $('hint').textContent;
@@ -6511,7 +6537,7 @@ const SECTIONSK = SEGK.map(s => ({ at: s.at, name: { intro: T('다스름'), gut1
 const SONG9 = {
   ver: 3, key: 9, sub: SUBK, drum: i => drumAtK(i), step: (bus, i, t) => playStepK(bus, i, t), melody: () => melodyK(),
   chordAt: () => DRONEK.voicing,
-  voice: b => { const k = segK(b).k; return k === 'intro' || k === 'outro' ? 'dae9' : k === 'sam' ? 'sam9' : k === 'cho2' || k === 'hwi' ? 'tae9' : 'gaya9'; },
+  voice: b => { const k = segK(b).k; if (STAGE9.kites.some(x => Math.abs(x - b) < 1e-6) && k !== 'cho2') return 'dae9'; return k === 'intro' || k === 'outro' ? 'dae9' : k === 'sam' ? 'sam9' : k === 'cho2' || k === 'hwi' ? 'tae9' : 'gaya9'; },
   voiceFn: voice9, ready: JING_READY, prewarm: () => prewarm9(),
   bd: { aurora: [0, 16], dust: [16, 80], drop: [172, 220], dawn: [ENDK - 8, ENDK + 20] }, spin: 1, dropHue: 350, joseon: true, kit: { giant: false, galaxy: false, aurora: false, streak: false, shafts: false },
   sections: SECTIONSK, sky: SKY_HUEK, planet: PLANET_HUEK, hint: HINT_STAGE,
@@ -7095,6 +7121,7 @@ function stagePress(forcedDelta) {
     }
   }
   P.state = 'fly'; P.last = p;
+  s.hold = p.kiteFrom && !s.voidShot ? { t0: t, land: null } : null;   // kite flying: from here the press is held until the next planet's beat
   const ad = Math.abs(s.delta);
   s.rings.push({ x: P.x, y: P.y, r: 6, grow: 140, life: 0.4, max: 0.4, col: s.voidShot ? '255,111,145' : ad <= 0.05 ? '255,196,107' : '127,227,255', w: 3 });
   if (s.hint || s.revHint) { s.hint = false; s.revHint = false; $('hint').hidden = true; }
@@ -7112,7 +7139,7 @@ function stageCapture(tgt, d, t) {
   s.combo = q <= 1 ? s.combo + 1 : 0;
   if (q === 0) {   // achievement counters: perfects, and perfect leaps out of reversals and swings
     achAdd('perfect'); const left = G.planets[s.k - 1];
-    if (left && left.revT) achAdd('rev'); if (left && left.swT) achAdd('swing'); if (left && left.warp && !left.warp.repeat) achAdd('warp'); if (left && left.warp && left.warp.repeat) achAdd('repeat'); if (left && left.trio) achAdd('trio'); if (left && left.rest) achAdd('rest'); if (left && left.answer) achAdd('call'); if (left && left.sangmo) achAdd('sam');
+    if (left && left.revT) achAdd('rev'); if (left && left.swT) achAdd('swing'); if (left && left.warp && !left.warp.repeat) achAdd('warp'); if (left && left.warp && left.warp.repeat) achAdd('repeat'); if (left && left.trio) achAdd('trio'); if (left && left.rest) achAdd('rest'); if (left && left.answer) achAdd('call'); if (left && left.sangmo) achAdd('sam'); if (left && left.kite) achAdd('kite');
     if ((s.pst || 0) + 1 > achC('pstMax')) ACHS.c.pstMax = (s.pst || 0) + 1;
   }
   // fever: a long run of perfects lifts the whole stage until the first non-perfect
@@ -7138,6 +7165,8 @@ function stageCapture(tgt, d, t) {
   if (tgt.revT && !STG.revHinted) { STG.revHinted = true; $('hint').textContent = HINT_REV; $('hint').hidden = false; s.revHint = true; }
   if (tgt.swT && !STG.swHinted) { STG.swHinted = true; $('hint').textContent = HINT_SWING; $('hint').hidden = false; s.revHint = true; }
   if (tgt.warp && !tgt.warp.repeat && !STG.warpHinted) { STG.warpHinted = true; $('hint').textContent = HINT_WARP; $('hint').hidden = false; s.revHint = true; }
+  if (tgt.kite && s.hold) s.hold.land = t;
+  if (tgt.kiteFrom && !STG.kiteHinted) { STG.kiteHinted = true; $('hint').textContent = HINT_KITE; $('hint').hidden = false; s.revHint = true; }
   if (tgt.warp && tgt.warp.repeat && !STG.repeatHinted) { STG.repeatHinted = true; $('hint').textContent = HINT_REPEAT; $('hint').hidden = false; s.revHint = true; }
   const cb = SB.def.chart[s.k];
   if (STG.practice && PRACTICE_CPS.includes(cb) && STG.cpBeat !== cb) { STG.cpBeat = cb; addText(tgt.x, tgt.y - tgt.R - 16, T('체크포인트'), '#7fe3ff', 15); }
@@ -7178,7 +7207,7 @@ function stageDie(cause) {
   burst(P.x, P.y, 60, 38); G.shake = reduceMotion ? 0 : 14; play('die'); buzz([40, 30, 60]);
   musicStop(false);
   const pct = Math.floor(s.prog * 100);
-  const msg = cause === 'late' ? T('박자를 놓쳤어요') : cause === 'early' ? T`너무 빨랐어요 (−${Math.round(-s.delta * 1000)}ms)` : s.delta < 0 ? T`${Math.round(-s.delta * 1000)}ms 빨랐어요` : T`${Math.round(s.delta * 1000)}ms 늦었어요`;
+  const msg = cause === 'kite' ? T('연줄을 너무 일찍 놓았어요') : cause === 'late' ? T('박자를 놓쳤어요') : cause === 'early' ? T`너무 빨랐어요 (−${Math.round(-s.delta * 1000)}ms)` : s.delta < 0 ? T`${Math.round(-s.delta * 1000)}ms 빨랐어요` : T`${Math.round(s.delta * 1000)}ms 늦었어요`;
   addText(P.x, P.y - 28, msg, '#ff6f91', 17);
   if (STG.practice) stats1.bestPractice = Math.max(stats1.bestPractice || 0, pct);
   else { stats1.best = Math.max(stats1.best, pct); stats1.hist.push(pct); if (stats1.hist.length > 400) stats1.hist.shift(); }
@@ -8676,6 +8705,50 @@ function drawJoseonBackdrop(b, beatEase, fr) {
     }
     ctx.drawImage(TGK.w, Math.round(fx), fy - pad);
     ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+}
+// Kite flying: a bangpae kite (white, the round hole in its middle, a red cap, bamboo struts) waits above each kite
+// planet, tied by a dotted string to the planet before it. While the press is held the kite flies above the comet on
+// a sagging string and a gold ring round the planet fills toward the beat to let go on. Drawn after the comet, so
+// the planets never cover the kite.
+function kiteShape(x, y, z, sway, al) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(sway); ctx.globalAlpha *= al;
+  ctx.fillStyle = 'rgba(255,252,244,0.95)'; ctx.fillRect(-z * 0.8, -z, z * 1.6, z * 2);
+  ctx.strokeStyle = 'rgba(120,90,60,0.7)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(-z * 0.8, -z); ctx.lineTo(z * 0.8, z); ctx.moveTo(z * 0.8, -z); ctx.lineTo(-z * 0.8, z); ctx.moveTo(0, -z); ctx.lineTo(0, z); ctx.stroke();
+  ctx.fillStyle = '#c63a34'; ctx.beginPath(); ctx.arc(0, -z, z * 0.45, 0, Math.PI); ctx.fill();
+  ctx.fillStyle = 'rgba(20,24,48,0.9)'; ctx.beginPath(); ctx.arc(0, z * 0.05, z * 0.36, 0, TAU); ctx.fill();
+  ctx.strokeStyle = '#2f5fb0'; ctx.lineWidth = 1.6; ctx.strokeRect(-z * 0.8, -z, z * 1.6, z * 2);
+  ctx.strokeStyle = 'rgba(255,252,244,0.8)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(0, z);
+  for (let i = 1; i <= 6; i++) ctx.lineTo(Math.sin(G.time * 4 + i) * z * 0.25, z + i * z * 0.35); ctx.stroke();   // a short tail ribbon
+  ctx.restore();
+}
+function drawKites() {
+  const s = G.stage, P = G.player, t = songTime(), tm = G.time;
+  ctx.save();
+  for (let k = 0; k < G.planets.length - 1; k++) {
+    const A = G.planets[k], B = G.planets[k + 1];
+    if (!A.kiteFrom) continue;
+    const live = s.hold && (P.last === A || P.p === B) && (P.state === 'fly' || P.p === B);
+    if (B.visited && !live) continue;
+    if (!live) {   // waiting: a kite over the planet to fly to, tied to the planet to leave from
+      const kx = B.x + Math.sin(tm * 1.3 + k) * 6, ky = B.y - B.R - 40;
+      ctx.strokeStyle = 'rgba(255,240,220,0.35)'; ctx.lineWidth = 1; ctx.setLineDash([2, 6]);
+      ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.quadraticCurveTo((A.x + kx) / 2 + 20, (A.y + ky) / 2 + 30, kx, ky + 12); ctx.stroke(); ctx.setLineDash([]);
+      kiteShape(kx, ky, 12, Math.sin(tm * 1.7 + k) * 0.15, 0.9);
+      continue;
+    }
+    // flying: the kite above the comet, the string sagging, the ring filling toward the beat to let go
+    const kx = P.x + 40 + Math.sin(tm * 1.6) * 14, ky = P.y - 120 + Math.cos(tm * 1.2) * 8;
+    ctx.strokeStyle = 'rgba(255,244,226,0.75)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(P.x, P.y); ctx.quadraticCurveTo(P.x + 46, P.y - 30, kx, ky + 16); ctx.stroke();
+    kiteShape(kx, ky, 15, Math.sin(tm * 2.1) * 0.22, 1);
+    const t0 = s.hold.t0, f = clamp((t - t0) / Math.max(0.1, B.tRel - t0), 0, 1), near = Math.abs(t - B.tRel) < 0.12;
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(B.x, B.y, B.R + 8, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = near ? 'rgba(255,236,170,1)' : 'rgba(255,206,120,0.9)'; ctx.lineWidth = near ? 6 : 4;
+    ctx.beginPath(); ctx.arc(B.x, B.y, B.R + 8, -Math.PI / 2, -Math.PI / 2 + f * TAU); ctx.stroke();
+    uprightText(() => { ctx.font = '600 13px Orbit, "IBM Plex Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = `rgba(255,240,210,${near ? 1 : 0.7})`; ctx.fillText(f > 0.82 ? T('놓기') : T('누른 채로'), 0, 0); }, B.x, B.y + B.R + 24);
   }
   ctx.restore();
 }
