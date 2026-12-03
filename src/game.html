@@ -1283,7 +1283,7 @@ const EN = {
 "연이 높이 난다": "High Flies the Kite",
 "연날리기에서 완벽 10번": "10 Perfect Kite Releases",
 "연줄을 너무 일찍 놓았어요": "You let go of the kite too early",
-"연날리기: 칠보 무늬가 도는 행성에 있는 동안 누르고 있다가, 그 행성의 박에 손을 떼면 출발해요": "Kite flying: on a planet ringed with the turning chilbo pattern, hold while you are on it and let go on its beat to leap",
+"연날리기: 삼태극이 도는 행성에 있는 동안 누르고 있다가, 그 행성의 박에 손을 떼면 출발해요": "Kite flying: on a planet with a turning samtaegeuk, hold while you are on it and let go on its beat to leap",
 "누르기": "Press",
 "누른 채로": "Hold",
 "놓기": "Let go",
@@ -4600,7 +4600,7 @@ const playRate = () => STG && STG.practice && mode === 'stage' ? PRACTICE.rate :
 const HINT_STAGE = T('링이 목표 고리에 겹칠 때 탭하세요. 음악의 박자에 맞춰져 있어요');
 const HINT_REV = T('이 행성은 한 박자 뒤에 방향이 뒤집혀요. 뒤집힌 다음 화살표에서 탭하세요');
 const HINT_SWING = T('블랙홀은 한 박자 뒤에 두 배로 빨라져요. 빨라진 다음 화살표에서 탭하세요');
-const HINT_KITE = T('연날리기: 칠보 무늬가 도는 행성에 있는 동안 누르고 있다가, 그 행성의 박에 손을 떼면 출발해요');
+const HINT_KITE = T('연날리기: 삼태극이 도는 행성에 있는 동안 누르고 있다가, 그 행성의 박에 손을 떼면 출발해요');
 const HINT_REPEAT = T('도돌이표를 지나면 1절 처음으로 돌아가요. 같은 길을 거울에 비친 모습으로 한 번 더 달려요');
 const HINT_WARP = T('빛의 고리로 들어가면 짝이 되는 고리에서 나와요. 출구의 화살표가 다음 행성을 가리켜요');
 const HINT_ENDLESS = $('hint').textContent;
@@ -8755,35 +8755,55 @@ function drawKites() {
   uprightText(() => { ctx.font = '600 13px Orbit, "IBM Plex Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = `rgba(255,240,210,${near || !h ? 1 : 0.7})`; ctx.fillText(lbl, 0, 0); }, B.x, B.y + B.R + 24);
   ctx.restore();
 }
-// The pan's planets (and the kite planets) wear a ring of chilbo, the Korean pattern of overlapping circles (the
-// petals they make between them are filled in dancheong red and blue), gilt edged, with a gold dot in each circle.
-// The ring steps on by one circle on every beat, easing into place, and glows brighter as the beat lands.
+// The pan's planets (and the kite planets) are drums: a samtaegeuk on the face, in its turning-right form (harmony),
+// red, yellow and blue, and round it the eight trigrams in the earlier-heaven order (geon at the top, gon at the
+// bottom, ri on the left, gam on the right), each drawn with its first line nearest the centre. On every beat the
+// samtaegeuk turns a third of a turn to the right, easing into place, and the trigrams brighten.
+const TRIGRAMS = [0b111, 0b110, 0b101, 0b100, 0b000, 0b001, 0b010, 0b011];   // from the top, round to the left; bit 2 = first line
+function samtaegeuk(cx, cy, R, rot, al) {
+  const cols = ['#c8202f', '#f4b400', '#1f3f86'];   // red, yellow, blue
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot); ctx.scale(-1, 1);   // mirrored: the commas turn to the right
+  for (let k = 0; k < 3; k++) {
+    const a = k * TAU / 3, b = a + TAU / 3, h = R / 2;
+    ctx.beginPath(); ctx.moveTo(Math.cos(a) * R, Math.sin(a) * R);
+    ctx.arc(0, 0, R, a, b);
+    ctx.arc(Math.cos(b) * h, Math.sin(b) * h, h, b, b + Math.PI, true);
+    ctx.arc(Math.cos(a) * h, Math.sin(a) * h, h, a + Math.PI, a + TAU);
+    ctx.closePath(); ctx.globalAlpha = al; ctx.fillStyle = cols[k]; ctx.fill();
+  }
+  ctx.restore();
+}
 function drawSangmo(front) {
   if (!front) return;
-  const b = songTime() / SBEAT, fb = b - Math.floor(b), N = 10;
-  const step = Math.floor(b) + (fb < 0.22 ? 0.5 - 0.5 * Math.cos(fb / 0.22 * Math.PI) : 1), pulse = Math.max(0, 1 - fb / 0.3);
+  const b = songTime() / SBEAT, fb = b - Math.floor(b);
+  const step = Math.floor(b) + (fb < 0.25 ? 0.5 - 0.5 * Math.cos(fb / 0.25 * Math.PI) : 1), pulse = Math.max(0, 1 - fb / 0.3);
   ctx.save();
   for (const p of G.planets) {
     if (!p.sangmo && !p.kite) continue;
     if (Math.abs(p.y - (G.camY + VH / 2)) > VH) continue;
-    const al = p.visited ? 0.3 : 0.9, rr = p.r + clamp(p.r * 0.5, 7, 12), cr = rr * Math.sin(Math.PI / N) * 1.42, rot = step * TAU / N - Math.PI / 2;
-    const C = []; for (let k = 0; k < N; k++) { const a = rot + k * TAU / N; C.push([p.x + Math.cos(a) * rr, p.y + Math.sin(a) * rr]); }
-    // the petals: where two neighbouring circles overlap
-    for (let k = 0; k < N; k++) {
-      const [x1, y1] = C[k], [x2, y2] = C[(k + 1) % N];
-      ctx.save(); ctx.beginPath(); ctx.arc(x1, y1, cr, 0, TAU); ctx.clip();
-      ctx.fillStyle = k % 2 ? `rgba(46,104,170,${0.75 * al})` : `rgba(196,52,48,${0.75 * al})`;
-      ctx.beginPath(); ctx.arc(x2, y2, cr, 0, TAU); ctx.fill(); ctx.restore();
+    const al = p.visited ? 0.35 : 1, R = p.r * 0.96;
+    // the drum face
+    samtaegeuk(p.x, p.y, R, step * TAU / 3, 0.92 * al);
+    const sh = ctx.createRadialGradient(p.x - R * 0.35, p.y - R * 0.4, R * 0.1, p.x, p.y, R);   // keep it a sphere
+    sh.addColorStop(0, `rgba(255,255,255,${0.28 * al})`); sh.addColorStop(0.55, 'rgba(255,255,255,0)'); sh.addColorStop(1, `rgba(0,0,0,${0.3 * al})`);
+    ctx.globalAlpha = 1; ctx.fillStyle = sh; ctx.beginPath(); ctx.arc(p.x, p.y, R, 0, TAU); ctx.fill();
+    ctx.strokeStyle = `rgba(236,204,130,${0.8 * al})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(p.x, p.y, R, 0, TAU); ctx.stroke();
+    // the eight trigrams
+    const z = clamp(p.r / 14, 0.7, 1.3), rr = p.r + 9 * z, lw = 5.2 * z, th = 1.7 * z, gap = 2.9 * z, brk = 1.3 * z;
+    ctx.fillStyle = `rgba(246,232,200,${al * (0.72 + 0.28 * pulse)})`;
+    for (let g = 0; g < 8; g++) {
+      const an = -Math.PI / 2 - g * TAU / 8, ux = Math.cos(an), uy = Math.sin(an), vx = -uy, vy = ux;
+      for (let l = 0; l < 3; l++) {
+        const solid = (TRIGRAMS[g] >> (2 - l)) & 1, d = rr + l * gap, cx = p.x + ux * d, cy = p.y + uy * d;
+        const segs = solid ? [[-lw, lw]] : [[-lw, -brk], [brk, lw]];
+        for (const [s0, s1] of segs) {
+          ctx.beginPath();
+          ctx.moveTo(cx + vx * s0 - ux * th / 2, cy + vy * s0 - uy * th / 2); ctx.lineTo(cx + vx * s1 - ux * th / 2, cy + vy * s1 - uy * th / 2);
+          ctx.lineTo(cx + vx * s1 + ux * th / 2, cy + vy * s1 + uy * th / 2); ctx.lineTo(cx + vx * s0 + ux * th / 2, cy + vy * s0 + uy * th / 2);
+          ctx.closePath(); ctx.fill();
+        }
+      }
     }
-    // the circles, gilt, and a dot in each
-    ctx.strokeStyle = `rgba(236,198,108,${al * (0.75 + 0.25 * pulse)})`; ctx.lineWidth = 1.3 + pulse;
-    for (const [x, y] of C) { ctx.beginPath(); ctx.arc(x, y, cr, 0, TAU); ctx.stroke(); }
-    ctx.fillStyle = `rgba(255,226,150,${al})`;
-    for (const [x, y] of C) { ctx.beginPath(); ctx.arc(x, y, 1.3 + 0.6 * pulse, 0, TAU); ctx.fill(); }
-    // the outer and inner gilt rings that hold the pattern, brightest on the beat
-    ctx.strokeStyle = `rgba(236,198,108,${al * (0.45 + 0.45 * pulse)})`; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.arc(p.x, p.y, rr + cr + 2, 0, TAU); ctx.stroke();
-    ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(p.r + 1, rr - cr - 2), 0, TAU); ctx.stroke();
   }
   ctx.restore();
 }
