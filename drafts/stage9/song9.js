@@ -114,43 +114,104 @@ function resoK(x, sr, f, q) { const w = 2 * Math.PI * f / sr, al = Math.sin(w) /
   let x1 = 0, x2 = 0, y1 = 0, y2 = 0; const y = new Float32Array(x.length); for (let j = 0; j < x.length; j++) { const v = b0 * x[j] - b0 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x[j]; y2 = y1; y1 = v; y[j] = v; } return y; }
 const noiseK = (n, seed) => { const r = mkRngK(seed), a = new Float32Array(n); for (let j = 0; j < n; j++) a[j] = r() * 2 - 1; return a; };
 
-// drums and gongs: a sum of decaying modes whose pitch drops just after the strike, plus the stick's noise
-function modalK(d, sr, n, modes, glide, glTau) {
-  for (const [f, a, dec, ph0] of modes) { let ph = ph0 || 0; const k = 2 * Math.PI / sr;
-    for (let j = 0; j < n; j++) { const tt = j / sr; ph += k * f * (1 + glide * Math.exp(-tt / glTau)); d[j] += a * Math.exp(-tt / dec) * Math.sin(ph); } }
-}
-const MEMK = [1, 1.59, 2.14, 2.30, 2.65, 2.92, 3.16, 3.5];
-function drumBufK(kind, varn) {
-  return bufK('dr' + kind + varn, kind === 'jing' ? 5.5 : kind === 'buk' ? 0.9 : kind === 'kung' ? 0.7 : 0.35, (d, sr, n) => {
-    const r = mkRngK(kind.length * 31 + varn * 7 + 3), jit = () => 1 + (r() - 0.5) * 0.03;
-    if (kind === 'kung') {   // the janggu's left head under the palm-mallet: deep, round, a soft boom
-      const f0 = 84 * jit(); modalK(d, sr, n, MEMK.map((m, j) => [f0 * m * jit(), [1, 0.45, 0.3, 0.22, 0.14, 0.1, 0.07, 0.05][j], [0.32, 0.14, 0.1, 0.08, 0.06, 0.05, 0.04, 0.03][j], r() * 6]), 0.35, 0.025);
-      const nz = resoK(noiseK(n, varn + 11), sr, 260, 0.8); for (let j = 0; j < n; j++) d[j] += nz[j] * 0.6 * Math.exp(-j / sr / 0.012);
-    } else if (kind === 'deok') {   // the right head under the thin bamboo stick: a sharp, papery crack, tight and high
-      const f0 = 330 * jit(); modalK(d, sr, n, MEMK.slice(0, 6).map((m, j) => [f0 * m * jit(), [0.7, 0.5, 0.4, 0.35, 0.25, 0.2][j], [0.09, 0.05, 0.04, 0.03, 0.025, 0.02][j], r() * 6]), 0.12, 0.01);
-      const nz = noiseK(n, varn + 21), a = resoK(nz, sr, 3200, 1.1), b = resoK(nz, sr, 1400, 2);
-      for (let j = 0; j < n; j++) { const tt = j / sr; d[j] += a[j] * 2.6 * Math.exp(-tt / 0.006) + b[j] * 1.2 * Math.exp(-tt / 0.02); }
-    } else if (kind === 'buk') {   // the barrel drum: a big low boom, the stick's slap on the skin
-      const f0 = 82 * jit(); modalK(d, sr, n, MEMK.map((m, j) => [f0 * m * jit(), [1, 0.55, 0.42, 0.32, 0.2, 0.14, 0.1, 0.07][j], [0.42, 0.2, 0.14, 0.1, 0.08, 0.06, 0.05, 0.04][j], r() * 6]), 0.5, 0.02);
-      const nz = noiseK(n, varn + 31), a = resoK(nz, sr, 900, 0.9), b = resoK(nz, sr, 180, 1);
-      for (let j = 0; j < n; j++) { const tt = j / sr; d[j] += a[j] * 2.4 * Math.exp(-tt / 0.01) + b[j] * 1.2 * Math.exp(-tt / 0.03); }
-    } else if (kind === 'jing') {   // the big gong: a low hum that wavers, swells after the strike and slides up a little
-      const f0 = 132 * jit(), M = [[1, 1, 3.2], [1.0045, 0.8, 3.0], [1.505, 0.3, 1.6], [1.513, 0.25, 1.5], [2.02, 0.4, 1.8], [2.42, 0.3, 1.4], [2.83, 0.24, 1.1], [3.32, 0.16, 0.8], [4.1, 0.1, 0.6], [5.2, 0.06, 0.4]];
-      for (const [m, a, dec] of M) { let ph = r() * 6; const k = 2 * Math.PI / sr;
-        for (let j = 0; j < n; j++) { const tt = j / sr, sw = m < 1.1 ? Math.min(1, 0.35 + tt / 0.35) : 1; ph += k * f0 * m * (1 - 0.018 * Math.exp(-tt / 0.5)); d[j] += a * sw * Math.exp(-tt / dec) * Math.sin(ph); } }
-      const nz = resoK(noiseK(n, varn + 41), sr, 300, 0.7); for (let j = 0; j < n; j++) d[j] += nz[j] * 0.5 * Math.exp(-j / sr / 0.03);
-    } else {   // kkwaenggwari ('kkwO' open, 'kkwC' damped by the fingers inside): a hard wooden mallet on a small brass gong
-      const open = kind === 'kkwO', rk = mkRngK(5 + varn);   // varn 0-2 lead, 3-5 second (tuned lower)
-      const sc = varn >= 3 ? 0.86 : 1, P = [];
-      for (let j = 0; j < 26; j++) { const f = (700 + Math.pow(rk(), 1.3) * 7800) * sc, cl = Math.abs(f / sc - 2600) < 900 ? 1.6 : 1; P.push([f, cl * (0.4 + rk()) / (1 + f / 4000), (open ? 0.35 : 0.05) * (0.4 + rk()) * Math.pow(2000 / f, 0.5), rk() * 6]); P.push([f * 1.0035, P[P.length - 1][1] * 0.5, P[P.length - 1][2], rk() * 6]); }
-      modalK(d, sr, n, P, 0, 1);
-      const nz = resoK(noiseK(n, varn + 51), sr, 5000, 0.8); for (let j = 0; j < n; j++) d[j] += nz[j] * 1.5 * Math.exp(-j / sr / 0.003);
+/* drums: the skin itself is simulated. A grid of points on a round membrane obeys the wave equation, losing its
+   high frequencies faster than its low ones; the mallet or stick presses it for a moment at a spot off the centre;
+   the harder the skin is pushed the tighter it is, so the pitch sinks as the stroke dies away. The buk has two
+   skins joined by the air inside the barrel. What is heard is the skin's movement as a whole (the boom) and at one
+   point (the colour), then the shell's wood and the stick's own click are added. */
+function memK(o, rnd) {
+  const N = o.N, srs = o.srs, n = Math.ceil(o.sec * srs), R = (N - 1) / 2, NN = N * N, I = [];
+  for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) { const dx = x - R, dy = y - R; if (dx * dx + dy * dy < (R - 1) * (R - 1)) I.push(y * N + x); }
+  const II = Int32Array.from(I), cnt = II.length, heads = [];
+  for (let h = 0; h < (o.heads || 1); h++) heads.push({ a: new Float32Array(NN), b: new Float32Array(NN), c: new Float32Array(NN), l2: h ? o.l2b : o.l2, V: 0, Vp: 0 });
+  const ang = rnd() * 6.28, hr = o.hitR * (R - 1), hx = R + hr * Math.cos(ang), hy = R + hr * Math.sin(ang), hit = [];
+  for (const k of II) { const x = k % N, y = (k - x) / N, dd = Math.hypot(x - hx, y - hy); if (dd < o.hitW) hit.push([k, 0.5 + 0.5 * Math.cos(Math.PI * dd / o.hitW)]); }
+  const pa = ang + 2.2, pk = Math.round(R + 0.45 * (R - 1) * Math.sin(pa)) * N + Math.round(R + 0.45 * (R - 1) * Math.cos(pa));
+  const s = o.sigma / srs, kap = o.kap, out = new Float32Array(n);
+  let p = 0, env = 0, envPk = 1e-12, l2s = 1 + o.tm, ppv = 0;
+  for (let j = 0; j < n; j++) {
+    const tt = j / srs, F = tt < o.dur ? Math.pow(Math.sin(Math.PI * tt / o.dur), 1.5) * 1e-3 : 0;
+    for (let h = 0; h < heads.length; h++) {
+      const H = heads[h], u0 = H.a, u1 = H.b, u2 = H.c, l2 = H.l2 * l2s, inv = 1 / (1 + s), dmp = 1 - s; let V = 0;
+      for (let q = 0; q < cnt; q++) { const k = II[q], L1 = u1[k - 1] + u1[k + 1] + u1[k - N] + u1[k + N] - 4 * u1[k], L0 = u0[k - 1] + u0[k + 1] + u0[k - N] + u0[k + N] - 4 * u0[k];
+        const v = (2 * u1[k] - dmp * u0[k] + l2 * L1 + kap * (L1 - L0) + p) * inv; u2[k] = v; V += v; }
+      if (h === 0 && F) for (const [k, w] of hit) u2[k] += F * w;
+      H.a = u1; H.b = u2; H.c = u0; H.Vp = H.V; H.V = V;
     }
-    for (let j = 0; j < 64 && j < n; j++) d[j] *= j / 64;
+    let Vs = 0; for (const H of heads) Vs += H.V; p = o.air ? -o.air * Vs / cnt : 0;
+    const H0 = heads[0], pv = H0.b[pk] - H0.a[pk];
+    out[j] = (H0.V - H0.Vp) / cnt * o.mono + pv * o.point + (heads[1] ? (heads[1].V - heads[1].Vp) / cnt * o.mono * 0.6 : 0);
+    // the tension follows how far the skin swings
+    const a = Math.abs(H0.b[pk]); env = Math.max(a, env * 0.9995); if (env > envPk) envPk = env;
+    if ((j & 15) === 0) l2s = 1 + o.tm * Math.min(1, env / envPk) * (tt < o.dur * 2 ? 1 : 1);
+  }
+  return out;
+}
+// resample from the simulation's rate into d (linear), with a gentle low-pass against the steps
+function intoK(d, sr, n, x, srs, g) { const r = srs / sr; let lp = 0; const k = Math.min(1, srs / sr * 2.2);
+  for (let j = 0; j < n; j++) { const q = j * r, i0 = Math.floor(q); if (i0 + 1 >= x.length) break; const v = x[i0] + (x[i0 + 1] - x[i0]) * (q - i0); lp += (v - lp) * k; d[j] += lp * g; } }
+const normK = x => { let pk = 0; for (const v of x) pk = Math.max(pk, Math.abs(v)); if (pk > 0) for (let j = 0; j < x.length; j++) x[j] /= pk; return x; };
+
+/* gongs: hundreds of the brass's modes, the strong low ones beating against their near twins, the high ones
+   blooming a moment after the strike (the energy spreading upward through the metal) and dying sooner */
+function gongK(d, sr, n, modes, rnd) {
+  const B = 32, kk = 2 * Math.PI / sr;
+  for (const m of modes) {
+    let x = Math.cos(m.ph), y = Math.sin(m.ph);
+    for (let s0 = 0; s0 < n; s0 += B) {
+      const tt = s0 / sr, a = m.a * Math.exp(-tt / m.dec) * (m.rise ? 1 - Math.exp(-(tt + 1e-4) / m.rise) : 1); if (tt > 6 * m.dec) break;
+      const f = m.f * (1 + (m.gl || 0) * (1 - Math.exp(-tt / 0.6))), w = kk * f, c = Math.cos(w), sn = Math.sin(w), s1 = Math.min(n, s0 + B);
+      for (let j = s0; j < s1; j++) { const nx = x * c - y * sn; y = x * sn + y * c; x = nx; d[j] += a * y; }
+      const mg = 1 / Math.hypot(x, y); x *= mg; y *= mg;
+    }
+  }
+}
+// strength buckets: a harder stroke is a shorter, brighter contact, not just a louder one
+const DRBASE = { kung: 0.6, deok: 0.38, buk: 1.1, jing: 0.85 };
+function drumBufK(kind, varn, lvl = 1) {
+  const sec = kind === 'jing' ? 6 : kind === 'buk' ? 1.1 : kind === 'kung' ? 0.9 : kind === 'deok' ? 0.45 : kind === 'kkwO' ? 1.4 : 0.3;
+  return bufK('dr2' + kind + varn + 'L' + lvl, sec, (d, sr, n) => {
+    const rnd = mkRngK(kind.length * 131 + varn * 17 + lvl * 5 + 3), j1 = () => 1 + (rnd() - 0.5) * 0.04, hard = [0.75, 1, 1.35][lvl];
+    if (kind === 'kung') {   // the janggu's left skin under the gungchae: a round wooden ball, a deep boom with the skin's colour
+      const x = memK({ N: 66, srs: 16000, sec, l2: 0.3 * j1(), sigma: 9, kap: 0.006, tm: 0.12 * hard, dur: 0.0014 / hard, hitR: 0.35 + rnd() * 0.15, hitW: 2, mono: 1, point: 1.2, air: 0 }, rnd);
+      intoK(d, sr, n, normK(x), 16000, 1);
+      const body = resoK(d, sr, 190, 3), b2 = resoK(d, sr, 560, 4); for (let j = 0; j < n; j++) d[j] += body[j] * 0.5 + b2[j] * 0.25;
+      const nz = resoK(noiseK(n, varn * 3 + lvl + 11), sr, 900, 0.45); for (let j = 0; j < n; j++) d[j] += nz[j] * 0.9 * hard * Math.exp(-j / sr / 0.018);
+    } else if (kind === 'deok') {   // the right skin, thin and tight, under the bamboo yeolchae: a crack and a short, high ring
+      const x = memK({ N: 44, srs: 32000, sec, l2: 0.3 * j1(), sigma: 22, kap: 0.012, tm: 0.06 * hard, dur: 0.0006 / hard, hitR: 0.55 + rnd() * 0.2, hitW: 1.5, mono: 0.5, point: 1, air: 0 }, rnd);
+      intoK(d, sr, n, normK(x), 32000, 1);
+      const nz = noiseK(n, varn * 3 + lvl + 21), cr = resoK(nz, sr, 3800, 0.5), st = resoK(nz, sr, 1900 * j1(), 6);   // the stick on skin, the bamboo's own knock
+      for (let j = 0; j < n; j++) { const tt = j / sr; d[j] += cr[j] * 3 * hard * Math.exp(-tt / 0.009) + st[j] * 3 * Math.exp(-tt / 0.02); }
+      const body = resoK(d, sr, 640, 4); for (let j = 0; j < n; j++) d[j] += body[j] * 0.25;
+    } else if (kind === 'buk') {   // the barrel drum: two thick skins joined by the air in the barrel, struck with a stick
+      const x = memK({ N: 60, srs: 12000, sec, heads: 2, l2: 0.3 * j1(), l2b: 0.27 * j1(), sigma: 7, kap: 0.006, tm: 0.2 * hard, dur: 0.0009 / hard, hitR: 0.3 + rnd() * 0.2, hitW: 1.5, mono: 1, point: 1.2, air: 0.08 }, rnd);
+      intoK(d, sr, n, normK(x), 12000, 1);
+      const nz = noiseK(n, varn * 3 + lvl + 31), sl = resoK(nz, sr, 1500, 0.45), wd = resoK(nz, sr, 2600 * j1(), 5);
+      for (let j = 0; j < n; j++) { const tt = j / sr; d[j] += sl[j] * 2.2 * hard * Math.exp(-tt / 0.014) + wd[j] * 1.6 * Math.exp(-tt / 0.012); }
+      const shell = resoK(d, sr, 240, 2.5); for (let j = 0; j < n; j++) d[j] += shell[j] * 0.4;
+    } else if (kind === 'jing') {   // the big gong under a padded mallet: a low hum that wavers and swells, shimmer above it
+      const f0 = 138 * j1(), M = [];
+      for (const [r, a, dec, gl] of [[1, 1, 4, 0.012], [1.0042, 0.85, 3.8, 0.012], [1.497, 0.4, 2.6, 0.008], [1.509, 0.3, 2.4, 0.008], [2.012, 0.35, 2.2, 0.006], [2.43, 0.25, 1.8, 0], [2.86, 0.2, 1.5, 0]]) M.push({ f: f0 * r, a, dec: dec * j1(), gl, rise: r < 1.1 ? 0.12 : 0.03, ph: rnd() * 6 });
+      for (let k = 0; k < 150; k++) { const f = f0 * (3 + Math.pow(rnd(), 1.4) * 32); M.push({ f, a: 0.08 * hard * (0.3 + rnd()) * Math.pow(400 / f, 0.35), dec: 0.4 + 1.6 * rnd() * Math.pow(600 / f, 0.5), rise: 0.06 + 0.35 * rnd(), ph: rnd() * 6 }); }
+      gongK(d, sr, n, M, rnd);
+      const nz = resoK(noiseK(n, varn + lvl + 41), sr, 220, 0.8); for (let j = 0; j < n; j++) d[j] += nz[j] * 0.8 * Math.exp(-j / sr / 0.02);
+    } else {   // kkwaenggwari: a small brass gong, a hard wooden mallet; 'kkwC' is damped by the fingers inside
+      const open = kind === 'kkwO', lead = varn < 3, sc = lead ? 1 : 0.87, rk = mkRngK(lead ? 101 : 202), M = [];
+      // the gong's own strong modes (the same gong every stroke), then the dense shimmer
+      for (const [r, a] of [[1, 0.5], [1.62, 1], [1.634, 0.7], [2.21, 0.8], [2.86, 0.6], [2.885, 0.45], [3.61, 0.4], [4.4, 0.3]]) M.push({ f: 1150 * sc * r * (1 + (rk() - 0.5) * 0.01), a, dec: (open ? 0.9 : 0.05) * Math.pow(1800 / (1150 * r), 0.6), rise: 0, ph: rnd() * 6 });
+      for (let k = 0; k < 140; k++) { const f = (1400 + Math.pow(rk(), 1.2) * 11000) * sc; M.push({ f, a: 0.13 * hard * (0.3 + rk()) * Math.pow(2500 / f, 0.4), dec: (open ? 0.5 : 0.035) * (0.4 + rk()) * Math.pow(2500 / f, 0.6), rise: open ? 0.004 + 0.03 * rk() : 0.002, ph: rnd() * 6 }); }
+      gongK(d, sr, n, M, rnd);
+      const nz = noiseK(n, varn + lvl + 51), ck = resoK(nz, sr, 6000, 0.7), wd = resoK(nz, sr, 1250, 4);   // the mallet's click
+      for (let j = 0; j < n; j++) { const tt = j / sr; d[j] += ck[j] * 1.6 * hard * Math.exp(-tt / 0.0025) + wd[j] * 1.2 * Math.exp(-tt / 0.006); }
+      if (!open) { const th = resoK(noiseK(n, varn + 61), sr, 900, 1.5); for (let j = 0; j < n; j++) d[j] += th[j] * 0.5 * Math.exp(-j / sr / 0.03); }   // the muffled thunk of the hand
+    }
+    for (let j = 0; j < 24 && j < n; j++) d[j] *= j / 24;
+    const tail = Math.min(n, Math.round(sr * 0.05)); for (let j = 0; j < tail; j++) d[n - 1 - j] *= j / tail;
   });
 }
-const vDrK = (bus, t, kind, v, i, wet) => playK(bus, t, drumBufK(kind, Math.floor(hashK(i, kind.length) * (kind.startsWith('kkw') ? 3 : 4))), v * (0.92 + 0.16 * hashK(i, 9)), { wet });
-const vKkwK = (bus, t, v, open, lead, i) => playK(bus, t, drumBufK(open ? 'kkwO' : 'kkwC', (lead ? 0 : 3) + Math.floor(hashK(i, 4) * 3)), v * (0.9 + 0.2 * hashK(i, 8)), { wet: open ? 0.5 : 0.25 });
+const lvlK = (kind, v) => { const r = v / (DRBASE[kind] || 1); return r > 0.78 ? 2 : r > 0.45 ? 1 : 0; };
+const vDrK = (bus, t, kind, v, i, wet) => playK(bus, t + (hashK(i, 31) - 0.5) * 0.008, drumBufK(kind, Math.floor(hashK(i, kind.length) * 3), lvlK(kind, v)), v * (0.92 + 0.16 * hashK(i, 9)), { wet });
+const vKkwK = (bus, t, v, open, lead, i) => playK(bus, t + (hashK(i, 32) - 0.5) * 0.006, drumBufK(open ? 'kkwO' : 'kkwC', (lead ? 0 : 3) + Math.floor(hashK(i, 4) * 3), v > 0.3 ? 2 : v > 0.15 ? 1 : 0), v * (0.9 + 0.2 * hashK(i, 8)), { wet: open ? 0.5 : 0.25 });
 
 // plucked strings by Karplus-Strong: gayageum (silk, soft and round) and geomungo (struck with a stick: a knock and a buzzing low tone)
 function ksBufK(kind, m) {
