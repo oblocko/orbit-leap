@@ -206,8 +206,8 @@ function drumBufK(kind, varn, lvl = 1) {
       }
       // the splash of the strike
       // fewer, distinct modes ringing a little longer: a clear "jing" rather than a crash
-      for (let k = 0; k < 28; k++) { const f = f0 * (3.6 + k * 0.97 + rnd() * 0.5); M.push({ f, a: 0.2 * hard * (0.6 + 0.4 * rnd()) * Math.pow(900 / f, 0.3), dec: (0.18 + 0.2 * rnd()) * Math.pow(1200 / f, 0.35), rise: 0.002, ph: rnd() * 6 }); }
-      for (let k = 0; k < 40; k++) { const f = 500 + Math.pow(rnd(), 1.4) * 4500; M.push({ f, a: 0.035 * hard * (0.4 + rnd()), dec: 0.04 + 0.08 * rnd(), rise: 0.0015, ph: rnd() * 6 }); }
+      for (let k = 0; k < 28; k++) { const f = f0 * (3.6 + k * 0.97 + rnd() * 0.5); M.push({ f, a: 0.85 * hard * (0.6 + 0.4 * rnd()) * Math.pow(900 / f, 0.15), dec: (0.2 + 0.22 * rnd()) * Math.pow(1200 / f, 0.35), rise: 0.002, ph: rnd() * 6 }); }
+      for (let k = 0; k < 40; k++) { const f = 500 + Math.pow(rnd(), 1.4) * 4500; M.push({ f, a: 0.08 * hard * (0.4 + rnd()), dec: 0.04 + 0.08 * rnd(), rise: 0.0015, ph: rnd() * 6 }); }
       // a smooth, quiet shimmer that blooms after it
       for (let k = 0; k < 40; k++) { const f = f0 * (8 + k * 0.53 + rnd() * 0.4); M.push({ f, a: 0.03 * hard * Math.pow(1400 / f, 0.6), dec: 0.6 + 0.5 * rnd(), rise: 0.15 + 0.1 * rnd(), ph: rnd() * 6 }); }
       gongK(d, sr, n, M, rnd);
