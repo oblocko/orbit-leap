@@ -8792,8 +8792,9 @@ function drawSangmo(front) {
     if (Math.abs(p.y - (G.camY + VH / 2)) > VH) continue;
     const al = p.visited ? 0.35 : 1, R = p.r * 0.96;
     // the drum face
-    samtaegeuk(p.x, p.y, R, step * TAU / 3, 0.92 * al);
+    samtaegeuk(p.x, p.y, R, step * TAU / 3, 1);   // opaque: none of the planet's own shine shows through
     ctx.globalAlpha = 1;
+    if (p.visited) { ctx.fillStyle = 'rgba(14,14,26,0.55)'; ctx.beginPath(); ctx.arc(p.x, p.y, R + 0.5, 0, TAU); ctx.fill(); }   // passed: dimmed flat
     ctx.strokeStyle = `rgba(236,204,130,${0.8 * al})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(p.x, p.y, R, 0, TAU); ctx.stroke();
     // the eight trigrams
     const z = clamp(p.r / 14, 0.85, 1.5), rr = p.r + 11 * z, lw = 7.6 * z, th = 2.4 * z, gap = 4.1 * z, brk = 1.8 * z;
