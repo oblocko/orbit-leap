@@ -159,9 +159,11 @@ function gongK(d, sr, n, modes, rnd) {
   for (const m of modes) {
     let x = Math.cos(m.ph), y = Math.sin(m.ph);
     for (let s0 = 0; s0 < n; s0 += B) {
-      const tt = s0 / sr, a = m.a * Math.exp(-tt / m.dec) * (m.rise ? 1 - Math.exp(-(tt + 1e-4) / m.rise) : 1); if (tt > 6 * m.dec) break;
-      const f = m.f * (1 + (m.gl || 0) * (1 - Math.exp(-tt / 0.6))), w = kk * f, c = Math.cos(w), sn = Math.sin(w), s1 = Math.min(n, s0 + B);
-      for (let j = s0; j < s1; j++) { const nx = x * c - y * sn; y = x * sn + y * c; x = nx; d[j] += a * y; }
+      const tt = s0 / sr, s1 = Math.min(n, s0 + B), te = s1 / sr; if (tt > 7 * m.dec) break;
+      const env = u => m.a * Math.exp(-u / m.dec) * (m.rise ? 1 - Math.exp(-u / m.rise) : 1) * (m.wob ? 1 + m.wob * Math.sin(u * m.wobR * 6.283 + m.ph) : 1);
+      const a0 = env(tt), da = (env(te) - a0) / (s1 - s0);   // the level glides sample by sample, no steps
+      const f = m.f * (1 + (m.gl || 0) * (1 - Math.exp(-tt / 0.6))), w = kk * f, c = Math.cos(w), sn = Math.sin(w);
+      let a = a0; for (let j = s0; j < s1; j++) { const nx = x * c - y * sn; y = x * sn + y * c; x = nx; d[j] += a * y; a += da; }
       const mg = 1 / Math.hypot(x, y); x *= mg; y *= mg;
     }
   }
@@ -169,7 +171,7 @@ function gongK(d, sr, n, modes, rnd) {
 // strength buckets: a harder stroke is a shorter, brighter contact, not just a louder one
 const DRBASE = { kung: 0.95, deok: 0.38, buk: 1.6, jing: 0.85 };
 function drumBufK(kind, varn, lvl = 1) {
-  const sec = kind === 'jing' ? 6 : kind === 'buk' ? 1.5 : kind === 'kung' ? 1.2 : kind === 'deok' ? 0.45 : kind === 'kkwO' ? 1.4 : 0.3;
+  const sec = kind === 'jing' ? 7 : kind === 'buk' ? 1.5 : kind === 'kung' ? 1.2 : kind === 'deok' ? 0.45 : kind === 'kkwO' ? 1.4 : 0.3;
   return bufK('dr2' + kind + varn + 'L' + lvl, sec, (d, sr, n) => {
     const rnd = mkRngK(kind.length * 131 + varn * 17 + lvl * 5 + 3), j1 = () => 1 + (rnd() - 0.5) * 0.04, hard = [0.75, 1, 1.35][lvl];
     if (kind === 'kung') {   // the janggu's left skin under the gungchae: a round wooden ball, a deep boom with the skin's colour
@@ -190,9 +192,17 @@ function drumBufK(kind, varn, lvl = 1) {
       for (let j = 0; j < n; j++) { const tt = j / sr; d[j] += sl[j] * 2.2 * hard * Math.exp(-tt / 0.014) + wd[j] * 1.6 * Math.exp(-tt / 0.012); }
       const shell = resoK(d, sr, 200, 2), boom = resoK(d, sr, 85, 3); for (let j = 0; j < n; j++) d[j] += shell[j] * 0.6 + boom[j] * 0.8;
     } else if (kind === 'jing') {   // the big gong under a padded mallet: a low hum that wavers and swells, shimmer above it
+      // the gong's own modes, each a close pair that beats slowly (the jing's "crying"), the low ones sliding up a
+      // little as the metal settles, the upper ones blooming after the strike; then a smooth, quiet shimmer
       const f0 = 138 * j1(), M = [];
-      for (const [r, a, dec, gl] of [[1, 1, 4, 0.012], [1.0042, 0.85, 3.8, 0.012], [1.497, 0.4, 2.6, 0.008], [1.509, 0.3, 2.4, 0.008], [2.012, 0.35, 2.2, 0.006], [2.43, 0.25, 1.8, 0], [2.86, 0.2, 1.5, 0]]) M.push({ f: f0 * r, a, dec: dec * j1(), gl, rise: r < 1.1 ? 0.12 : 0.03, ph: rnd() * 6 });
-      for (let k = 0; k < 150; k++) { const f = f0 * (3 + Math.pow(rnd(), 1.4) * 32); M.push({ f, a: 0.08 * hard * (0.3 + rnd()) * Math.pow(400 / f, 0.35), dec: 0.4 + 1.6 * rnd() * Math.pow(600 / f, 0.5), rise: 0.06 + 0.35 * rnd(), ph: rnd() * 6 }); }
+      const PART = [[1, 1, 5, 0.014, 0], [1.5, 0.45, 3.4, 0.01, 0.05], [2.01, 0.42, 3, 0.008, 0.08], [2.41, 0.3, 2.6, 0.004, 0.12], [2.93, 0.26, 2.2, 0, 0.15], [3.44, 0.2, 1.9, 0, 0.18],
+        [4.07, 0.16, 1.6, 0, 0.2], [4.82, 0.12, 1.3, 0, 0.22], [5.63, 0.09, 1.1, 0, 0.24], [6.5, 0.07, 0.9, 0, 0.25], [7.6, 0.05, 0.75, 0, 0.25], [8.9, 0.035, 0.6, 0, 0.25]];
+      for (const [r, a, dec, gl, rise] of PART) {
+        const bt = 0.4 + rnd() * 0.9;   // beating rate, Hz
+        M.push({ f: f0 * r, a: a * (r > 1.2 ? 0.7 + 0.3 * hard : 1), dec: dec * j1(), gl, rise: r === 1 ? 0.09 : rise, ph: rnd() * 6, wob: r === 1 ? 0.08 : 0, wobR: 0.7 });
+        M.push({ f: f0 * r + bt, a: a * 0.7, dec: dec * j1(), gl, rise: r === 1 ? 0.12 : rise, ph: rnd() * 6 });
+      }
+      for (let k = 0; k < 40; k++) { const f = f0 * (9 + k * 0.55 + rnd() * 0.4); M.push({ f, a: 0.022 * hard * Math.pow(1400 / f, 0.6), dec: 0.5 + 0.4 * rnd(), rise: 0.2 + 0.1 * rnd(), ph: rnd() * 6 }); }
       gongK(d, sr, n, M, rnd);
       const nz = resoK(noiseK(n, varn + lvl + 41), sr, 220, 0.8); for (let j = 0; j < n; j++) d[j] += nz[j] * 0.8 * Math.exp(-j / sr / 0.02);
     } else {   // kkwaenggwari: a small brass gong, a hard wooden mallet; 'kkwC' is damped by the fingers inside
