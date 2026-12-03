@@ -8796,7 +8796,7 @@ function drawSangmo(front) {
     ctx.globalAlpha = 1;
     ctx.strokeStyle = `rgba(236,204,130,${0.8 * al})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(p.x, p.y, R, 0, TAU); ctx.stroke();
     // the eight trigrams
-    const z = clamp(p.r / 14, 0.7, 1.3), rr = p.r + 9 * z, lw = 5.2 * z, th = 1.7 * z, gap = 2.9 * z, brk = 1.3 * z;
+    const z = clamp(p.r / 14, 0.85, 1.5), rr = p.r + 11 * z, lw = 7.6 * z, th = 2.4 * z, gap = 4.1 * z, brk = 1.8 * z;
     ctx.fillStyle = `rgba(246,232,200,${al * (0.72 + 0.28 * pulse)})`;
     for (let g = 0; g < 8; g++) {
       const an = -Math.PI / 2 - g * TAU / 8, ux = Math.cos(an), uy = Math.sin(an), vx = -uy, vy = ux;
