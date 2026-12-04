@@ -369,6 +369,19 @@ body.ult .w-sub{color:#ffd9b0}
 .dev-pl{list-style:none;margin:8px 0 0;padding:0;max-height:380px;overflow:auto}
 .dev-pl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.07)}
 .dev-pl b{color:#fff;font-weight:600}.dev-pl small{grid-column:1;color:#8d96ab;font-family:var(--f-num)}
+.dev-pl b.pl-name{cursor:pointer;text-decoration:underline;text-decoration-color:rgba(255,255,255,.25);text-underline-offset:3px}
+.pl-sheet{z-index:31;align-items:center}
+.pl-card{gap:12px;font-size:13px;color:#c3cad8}
+.pl-head{display:flex;align-items:center;gap:10px}.pl-head h3{flex:1;min-width:0;word-break:break-all}
+.pl-x{appearance:none;flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+.pl-tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.pl-tags span{padding:2px 8px;border-radius:999px;font-size:11px;background:rgba(255,255,255,.08);color:#dfe4ee}
+.pl-tags .blk{background:rgba(255,120,150,.18);color:#ffb4c2}.pl-tags .dv{background:rgba(255,210,122,.16);color:#ffd27a}
+.pl-kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;margin:0}.pl-kv dt{color:#8d96ab}.pl-kv dd{margin:0;color:#fff;font-family:var(--f-num);word-break:break-all}
+.pl-uid{display:flex;gap:8px;align-items:center}.pl-uid code{flex:1;min-width:0;font-family:var(--f-num);font-size:11px;color:#fff;user-select:all;word-break:break-all}
+.pl-tbl{width:100%;border-collapse:collapse;margin-top:12px;font-family:var(--f-num);font-size:12px}
+.pl-tbl th{font-family:var(--f-body);font-weight:400;color:#8d96ab;text-align:right;padding:4px 4px;border-bottom:1px solid rgba(255,255,255,.1)}
+.pl-tbl th:first-child,.pl-tbl td:first-child{text-align:left}.pl-tbl td{text-align:right;padding:5px 4px;color:#fff;border-bottom:1px solid rgba(255,255,255,.05)}
+.pl-tbl td:first-child{color:#c3cad8;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl-tbl tr.none td{color:#5d6578}
 .dev-pl .blk{color:#ff9fb2}.dev-pl .dv{color:#ffd27a}
 .dev-pl input,.dev-search{width:100%;box-sizing:border-box;margin-top:8px;font:inherit;font-size:12px;color:#fff;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 8px}
 .dev-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 11px}
@@ -772,6 +785,12 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
     <h3 id="pushTitle">업데이트 알림을 켤까요?</h3>
     <p class="sdesc" id="pushAskTxt">새 스테이지와 업데이트 소식을 휴대폰 알림으로 알려 드려요. 나중에 설정에서 언제든 바꿀 수 있어요.</p>
     <div class="share-act"><button class="sbtn primary" id="pushYes" type="button">알림 켜기</button><button class="sbtn" id="pushNo" type="button">나중에</button></div>
+  </div>
+</div>
+<div class="sheet pl-sheet" id="plSheet" hidden>
+  <div class="sheet-card pl-card" role="dialog" aria-modal="true" aria-labelledby="plTitle">
+    <div class="pl-head"><h3 id="plTitle"></h3><button class="pl-x" id="plClose" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="plBody"></div>
   </div>
 </div>
 <div class="sheet" id="shareSheet" hidden>
@@ -1455,7 +1474,25 @@ const EN = {
 "혜성 · 착지 효과": "Comets · landings",
 "잠금 바꾸기": "Change locks",
 "혜성 · 착지 효과 잠금": "Comet and landing locks",
-"모두 원래대로": "Reset all"
+"모두 원래대로": "Reset all",
+"정보 보기": "Details",
+"방금": "just now",
+"컴퓨터": "Computer",
+"기기 모름": "Unknown device",
+"처음 들어온 때": "First seen",
+"마지막 접속": "Last seen",
+"무한 모드 최고": "Endless best",
+"전체 시도": "Total tries",
+"완주한 스테이지": "Stages cleared",
+"관리자가 바꾼 이름": "Name set by admin",
+"차단한 때": "Blocked",
+"복사했어요": "Copied",
+"등급": "Grade",
+"완주": "Clears",
+"시도": "Tries",
+"스테이지 기록이 아직 없어요": "No stage records yet",
+"{0}회": "{0}",
+"{0}개": "{0}",
 };
 function T(s, ...v) {
   if (typeof s === 'string') return LANG === 'en' && EN[s] != null ? EN[s] : s;
@@ -3025,7 +3062,10 @@ async function devPlayers() {
     for (const pl of players) {
       if (f && !(String(pl.name || '').toLowerCase().includes(f) || pl.uid.toLowerCase().includes(f))) continue;
       const li = document.createElement('li');
-      const b = document.createElement('b'); b.textContent = pl.name || T('(이름 없음)');
+      const b = document.createElement('b'); b.className = 'pl-name'; b.textContent = pl.name || T('(이름 없음)');
+      b.setAttribute('role', 'button'); b.tabIndex = 0; b.title = T('정보 보기');
+      b.addEventListener('click', () => plInfo(pl, pl.uid === me.uid || mine.includes(pl.uid)));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); plInfo(pl, pl.uid === me.uid || mine.includes(pl.uid)); } });
       if (pl.blocked) { const t = document.createElement('span'); t.className = 'blk'; t.textContent = ' · ' + T('차단됨'); b.appendChild(t); }
       if (pl.dev) { const t = document.createElement('span'); t.className = 'dv'; t.textContent = ' · ' + T('개발자 모드'); b.appendChild(t); }
       if (pl.uid === me.uid || mine.includes(pl.uid)) { const t = document.createElement('span'); t.className = 'dv'; t.textContent = ' · ' + T('이 기기'); b.appendChild(t); }
@@ -3054,6 +3094,55 @@ async function devPlayers() {
   q.addEventListener('input', draw); draw();
 }
 $('devPlayersOpen').addEventListener('click', devPlayers);
+// one player's whole record, from the player list (tap a name)
+function plInfo(pl, here) {
+  const ms = v => !v ? 0 : typeof v === 'number' ? v : v.toMillis ? v.toMillis() : v.seconds ? v.seconds * 1000 : 0;
+  const when = v => { const t = ms(v); if (!t) return '-'; const d = new Date(t), m = Math.round((Date.now() - t) / 60000);
+    const rel = m < 1 ? T('방금') : m < 60 ? T`${m}분 전` : m < 1440 ? T`${Math.round(m / 60)}시간 전` : T`${Math.round(m / 1440)}일 전`;
+    return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} · ${rel}`; };
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  $('plTitle').textContent = pl.name || T('(이름 없음)');
+  const body = $('plBody'); body.textContent = '';
+  const tags = el('div', 'pl-tags');
+  if (pl.blocked) tags.appendChild(el('span', 'blk', T('차단됨')));
+  if (pl.dev) tags.appendChild(el('span', 'dv', T('개발자 모드')));
+  if (here) tags.appendChild(el('span', 'dv', T('이 기기')));
+  tags.appendChild(el('span', '', { ios: 'iOS', android: 'Android', desktop: T('컴퓨터') }[pl.platform] || T('기기 모름')));
+  tags.appendChild(el('span', '', pl.lang === 'en' ? 'English' : pl.lang === 'ko' ? '한국어' : '?'));
+  if (tags.children.length) body.appendChild(tags);
+  const kv = el('dl', 'pl-kv');
+  const row = (k, v) => { kv.append(el('dt', '', k), el('dd', '', v)); };
+  const sts = Object.entries(pl.stages || {}).map(([k, v]) => [+k.slice(1), v || {}]).filter(([n]) => n > 0).sort((a, b) => a[0] - b[0]);
+  const clearedN = sts.filter(([, v]) => v.clears > 0).length;
+  row(T('처음 들어온 때'), when(pl.created));
+  row(T('마지막 접속'), when(pl.lastSeen));
+  row(T('모은 별'), `★ ${pl.stars | 0}`);
+  row(T('결정'), `◆ ${pl.gems | 0}`);
+  row(T('무한 모드 최고'), `∞ ${pl.endless | 0}`);
+  row(T('전체 시도'), T`${pl.tries | 0}회`);
+  row(T('완주한 스테이지'), T`${clearedN}개`);
+  if (pl.forced && pl.forced.name) row(T('관리자가 바꾼 이름'), `${pl.forced.name} · ${when(pl.forced.at)}`);
+  if (pl.blocked) row(T('차단한 때'), when(pl.blocked.at) + (pl.blocked.reason ? ` · ${pl.blocked.reason}` : ''));
+  body.appendChild(kv);
+  const uid = el('div', 'pl-uid'); uid.style.marginTop = '10px';
+  const cp = el('button', 'dev-btn', T('UID 복사')); cp.type = 'button';
+  cp.addEventListener('click', () => { navigator.clipboard && navigator.clipboard.writeText(pl.uid); cp.textContent = T('복사했어요'); });
+  uid.append(el('code', '', pl.uid), cp); body.appendChild(uid);
+  if (sts.length) {
+    const tb = el('table', 'pl-tbl'), hr = el('tr');
+    [T('스테이지'), T('최고'), T('등급'), T('완주'), T('시도'), '◆'].forEach(h => hr.appendChild(el('th', '', h)));
+    const th = el('thead'); th.appendChild(hr); tb.appendChild(th); const tbd = el('tbody'); tb.appendChild(tbd);
+    for (const [n, v] of sts) {
+      const tr = el('tr', v.tries ? '' : 'none'), d = STAGE_DEFS[n];
+      [`${n} ${d && !d.ultimate ? d.name : ''}`, v.tries ? `${v.best | 0}%` : '–', v.grade || '–', v.clears | 0, v.tries | 0, v.gems | 0].forEach(c => tr.appendChild(el('td', '', String(c))));
+      tbd.appendChild(tr);
+    }
+    body.appendChild(tb);
+  } else body.appendChild(el('p', '', T('스테이지 기록이 아직 없어요')));
+  $('plSheet').hidden = false; $('plClose').focus();
+}
+$('plClose').addEventListener('click', () => { $('plSheet').hidden = true; });
+$('plSheet').addEventListener('click', e => { if (e.target === $('plSheet')) $('plSheet').hidden = true; });
 $('devSkinsFold').addEventListener('click', () => { const open = $('devSkins').hidden; $('devSkins').hidden = !open; $('devSkinsFold').setAttribute('aria-expanded', String(open)); if (open) renderDevSkins(); });
 // the developer's comet and landing locks: the same cards as the comets page; a tap opens or locks one
 function renderDevSkins() {
