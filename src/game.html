@@ -7504,10 +7504,13 @@ function ultFanfare() {   // A major (the key the song ends in): a taiko roll, t
   vChoir5(bus, T1 + 0.2, [57, 61, 64], 5, 0.034, 'a', send);
   vTone(bus, T1, 33, 5.5, 'sine', 0.2, null, 0.02); vTone(bus, T1, 45, 5, 'sine', 0.08, null, 0.03);
   [57, 61, 64, 69, 73, 76, 81, 85, 88].forEach((m, i) => vTone(bus, t0 + 3.3 + i * 0.08, m + 12, 1.6, 'triangle', 0.05, null, 0.004, send));
-  const T2 = t0 + 4.6;   // the last wave
-  vImpact5(bus, T2, 0.6); vTaiko(bus, T2, 0.65, send); vTaiko(bus, T2 + 0.3, 0.45, send); vCrash(bus, T2, 0.28);
-  [57, 64, 69, 73].forEach(m => vBrass5(bus, T2, m + 12, 3.5, 0.024, send));
-  vChoir5(bus, T2, [64, 69, 73], 4.2, 0.028, 'o', send); vTone(bus, T2, 33, 4.2, 'sine', 0.18, null, 0.02);
+  // the last word: no more hits, an "amen" instead: the choir and strings swell on D major, then settle on A major,
+  // with bells falling softly over it and the low A under everything
+  const T2 = t0 + 4.4, T3 = T2 + 1.5;
+  [50, 57, 62, 66, 69].forEach(m => vStr5(bus, T2, m + 12, 1.7, 0.016, send)); vChoir5(bus, T2, [62, 66, 69], 1.7, 0.03, 'o', send);
+  [57, 61, 64, 69, 73].forEach(m => { vStr5(bus, T3, m + 12, 4.5, 0.018, send); vBrass5(bus, T3, m, 3.8, 0.012, send); }); vChoir5(bus, T3, [61, 64, 69], 4.5, 0.032, 'a', send);
+  vTone(bus, T2, 38, 1.6, 'sine', 0.14, null, 0.2); vTone(bus, T3, 33, 4.5, 'sine', 0.17, null, 0.3);
+  [93, 88, 85, 81, 76].forEach((m, i) => vTone(bus, T3 + 0.25 + i * 0.22, m, 2.2, 'sine', 0.035, null, 0.004, send));
 }
 function clearFanfare() {
   if (!AC || !mus || mus.noAudio) return;
