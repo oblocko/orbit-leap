@@ -2938,14 +2938,14 @@ async function devPlayers() {
     const c = p(me.uid); c.style.cssText = 'font-family:var(--f-num);color:#fff;user-select:all;word-break:break-all';
     btn(T('UID 복사'), () => navigator.clipboard && navigator.clipboard.writeText(me.uid)); btn(T('다시 확인'), devPlayers);
     if (me.anon) btn(T('Google로 로그인'), async () => {
-      try { await window.orbitOnline.adminSignIn(); devPlayers(); }
+      try { await window.orbitOnline.adminSignIn(); onlineSync(true); devPlayers(); }
       catch (e) { const why = String(e && e.code || ''); p(/popup|cancel/.test(why) ? T('Google 로그인 창이 막혔어요. 휴대폰에서는 자주 그래요. 위의 UID를 등록하는 방법을 쓰면 돼요') : /unauthorized-domain/.test(why) ? T('승인된 도메인에 oblocko.github.io가 없어서 로그인할 수 없어요') : T`로그인하지 못했어요 (${why || '?'}). 위의 UID를 등록하는 방법을 쓰면 돼요`).style.color = '#ffb4c2'; }
     });
-    else btn(T('로그아웃'), async () => { await window.orbitOnline.adminSignOut(); devPlayers(); });
+    else btn(T('로그아웃'), async () => { await window.orbitOnline.adminSignOut(); onlineSync(true); devPlayers(); });
     p(T('브라우저 데이터를 지우면 이 기기의 UID가 바뀌어요. 그때는 새 UID로 다시 등록하세요')).style.opacity = '.7';
     return;
   }
-  p(me.email ? T`관리자 · ${me.email}` : T('관리자 · 이 기기')); if (!me.anon) btn(T('로그아웃'), async () => { await window.orbitOnline.adminSignOut(); devPlayers(); }); btn(T('새로고침'), devPlayers);
+  p(me.email ? T`관리자 · ${me.email}` : T('관리자 · 이 기기')); if (!me.anon) btn(T('로그아웃'), async () => { await window.orbitOnline.adminSignOut(); onlineSync(true); devPlayers(); }); btn(T('새로고침'), devPlayers);
   const mine = window.orbitOnline.deviceUids ? window.orbitOnline.deviceUids() : [];
   let players = []; try { players = await window.orbitOnline.players(); } catch (e) { p(T('목록을 불러오지 못했어요')); return; }
   const q = document.createElement('input'); q.className = 'dev-search'; q.placeholder = T`이름이나 UID로 찾기 · ${players.length}명`; box.appendChild(q);
@@ -10595,7 +10595,7 @@ window.orbitOnline = {
     } catch (e) {}
     // the developer's Google account is listed under its own uid; the anonymous account this device used before
     // (orbit.joined) stops being updated, so its entries are removed (admins may delete them) and the device shows once
-    const joinKey = u.isAnonymous ? 'orbit.joined' : 'orbit.joinedG';
+    const joinKey = u.isAnonymous ? 'orbit.joined' : 'orbit.joinedG', prevAnon = localStorage.getItem('orbit.joined');
     // no nickname yet: a default one from the account, so every player shows on the board unless they turn it off
     const name = clean(d.name) || (d.lang === 'en' ? 'Traveler ' : '여행자 ') + u.uid.slice(-4).toUpperCase();
     await fs.setDoc(fs.doc(db, 'players', u.uid), {
@@ -10605,6 +10605,10 @@ window.orbitOnline = {
     }, { merge: true });
     localStorage.setItem(joinKey, u.uid);
     const old = localStorage.getItem('orbit.joined');
+    if (u.isAnonymous && prevAnon && prevAnon !== u.uid) {   // this device signed in anew: its old account goes (allowed for admins; otherwise the rules refuse and it stays)
+      await fs.deleteDoc(fs.doc(db, 'board', prevAnon)).catch(() => {});
+      await fs.deleteDoc(fs.doc(db, 'players', prevAnon)).catch(() => {});
+    }
     if (!u.isAnonymous && old && old !== u.uid) {
       await fs.deleteDoc(fs.doc(db, 'board', old)).catch(() => {});
       await fs.deleteDoc(fs.doc(db, 'players', old)).catch(() => {});
@@ -10628,7 +10632,15 @@ window.orbitOnline = {
     await auth.signInWithPopup(a, p);
     userP = null; return this.admin();
   },
-  async adminSignOut() { const { auth, a } = await load(); await auth.signOut(a); userP = null; await user(); },
+  async adminSignOut() {   // one account per device: the Google account's entries go with it, and the device carries on anonymously
+    const { auth, a, fs, db } = await load(), u = await user();
+    if (u && !u.isAnonymous) {
+      await fs.deleteDoc(fs.doc(db, 'board', u.uid)).catch(() => {});
+      await fs.deleteDoc(fs.doc(db, 'players', u.uid)).catch(() => {});
+      localStorage.removeItem('orbit.joinedG');
+    }
+    await auth.signOut(a); userP = null; await user();
+  },
   async admin() {   // { uid, email, isAdmin }
     const u = await user(), { fs, db } = fb;
     let isAdmin = false; try { isAdmin = (await fs.getDoc(fs.doc(db, 'admins', u.uid))).exists(); } catch (e) {}   // this device's own account (anonymous or Google) listed in admins

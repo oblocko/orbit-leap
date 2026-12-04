@@ -46,7 +46,7 @@ window.orbitOnline = {
     } catch (e) {}
     // the developer's Google account is listed under its own uid; the anonymous account this device used before
     // (orbit.joined) stops being updated, so its entries are removed (admins may delete them) and the device shows once
-    const joinKey = u.isAnonymous ? 'orbit.joined' : 'orbit.joinedG';
+    const joinKey = u.isAnonymous ? 'orbit.joined' : 'orbit.joinedG', prevAnon = localStorage.getItem('orbit.joined');
     // no nickname yet: a default one from the account, so every player shows on the board unless they turn it off
     const name = clean(d.name) || (d.lang === 'en' ? 'Traveler ' : '여행자 ') + u.uid.slice(-4).toUpperCase();
     await fs.setDoc(fs.doc(db, 'players', u.uid), {
@@ -56,6 +56,10 @@ window.orbitOnline = {
     }, { merge: true });
     localStorage.setItem(joinKey, u.uid);
     const old = localStorage.getItem('orbit.joined');
+    if (u.isAnonymous && prevAnon && prevAnon !== u.uid) {   // this device signed in anew: its old account goes (allowed for admins; otherwise the rules refuse and it stays)
+      await fs.deleteDoc(fs.doc(db, 'board', prevAnon)).catch(() => {});
+      await fs.deleteDoc(fs.doc(db, 'players', prevAnon)).catch(() => {});
+    }
     if (!u.isAnonymous && old && old !== u.uid) {
       await fs.deleteDoc(fs.doc(db, 'board', old)).catch(() => {});
       await fs.deleteDoc(fs.doc(db, 'players', old)).catch(() => {});
@@ -79,7 +83,15 @@ window.orbitOnline = {
     await auth.signInWithPopup(a, p);
     userP = null; return this.admin();
   },
-  async adminSignOut() { const { auth, a } = await load(); await auth.signOut(a); userP = null; await user(); },
+  async adminSignOut() {   // one account per device: the Google account's entries go with it, and the device carries on anonymously
+    const { auth, a, fs, db } = await load(), u = await user();
+    if (u && !u.isAnonymous) {
+      await fs.deleteDoc(fs.doc(db, 'board', u.uid)).catch(() => {});
+      await fs.deleteDoc(fs.doc(db, 'players', u.uid)).catch(() => {});
+      localStorage.removeItem('orbit.joinedG');
+    }
+    await auth.signOut(a); userP = null; await user();
+  },
   async admin() {   // { uid, email, isAdmin }
     const u = await user(), { fs, db } = fb;
     let isAdmin = false; try { isAdmin = (await fs.getDoc(fs.doc(db, 'admins', u.uid))).exists(); } catch (e) {}   // this device's own account (anonymous or Google) listed in admins
