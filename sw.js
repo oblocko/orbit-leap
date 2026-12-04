@@ -16,7 +16,7 @@ self.addEventListener('notificationclick', e => {
 
 // Service worker for 궤도 도약: after the first visit the game opens without a connection.
 // Built by tools/build.js from tools/sw.template.js; the version changes with every build.
-const CACHE = 'orbit-leap-39ddb21a9e';
+const CACHE = 'orbit-leap-5a62ee6a3e';
 const LOCAL = ['./', './index.html', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 const REMOTE = ['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
 self.addEventListener('install', e => {
