@@ -32,6 +32,7 @@ function user() {
 const clean = s => Array.from(String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim()).slice(0, 12).join('');
 window.orbitOnline = {
   async uid() { return (await user()).uid; },
+  deviceUids() { return [localStorage.getItem('orbit.joined'), localStorage.getItem('orbit.joinedG')].filter(Boolean); },   // the accounts this device has used
   async blocked() { const u = await user(), { fs, db } = fb; try { return (await fs.getDoc(fs.doc(db, 'blocks', u.uid))).exists(); } catch (e) { return false; } },
   // the player's records: the private document always, the public board entry only with a name and when allowed
   async sync(d) {
@@ -43,15 +44,22 @@ window.orbitOnline = {
       const at = f && f.at && f.at.toMillis ? String(f.at.toMillis()) : null;
       if (f && at && localStorage.getItem('orbit.nameAck') !== at) { renamed = clean(f.name); localStorage.setItem('orbit.nameAck', at); d.name = renamed; }
     } catch (e) {}
-    if (!u.isAnonymous) return { renamed };   // the developer's Google account: the device is already listed under its anonymous account
+    // the developer's Google account is listed under its own uid; the anonymous account this device used before
+    // (orbit.joined) stops being updated, so its entries are removed (admins may delete them) and the device shows once
+    const joinKey = u.isAnonymous ? 'orbit.joined' : 'orbit.joinedG';
     // no nickname yet: a default one from the account, so every player shows on the board unless they turn it off
     const name = clean(d.name) || (d.lang === 'en' ? 'Traveler ' : '여행자 ') + u.uid.slice(-4).toUpperCase();
     await fs.setDoc(fs.doc(db, 'players', u.uid), {
       name, lang: d.lang, platform: d.platform, dev: !!d.dev, stars: d.stars | 0, gems: d.gems | 0, endless: d.endless | 0,
       tries: d.tries | 0, stages: d.stages || {}, lastSeen: fs.serverTimestamp(),
-      ...(localStorage.getItem('orbit.joined') === u.uid ? {} : { created: fs.serverTimestamp() }),   // when this player first appeared
+      ...(localStorage.getItem(joinKey) === u.uid ? {} : { created: fs.serverTimestamp() }),   // when this player first appeared
     }, { merge: true });
-    localStorage.setItem('orbit.joined', u.uid);
+    localStorage.setItem(joinKey, u.uid);
+    const old = localStorage.getItem('orbit.joined');
+    if (!u.isAnonymous && old && old !== u.uid) {
+      await fs.deleteDoc(fs.doc(db, 'board', old)).catch(() => {});
+      await fs.deleteDoc(fs.doc(db, 'players', old)).catch(() => {});
+    }
     if (name && d.board) await fs.setDoc(fs.doc(db, 'board', u.uid), { name, stars: d.stars | 0, endless: d.endless | 0, updated: fs.serverTimestamp() });
     else await fs.deleteDoc(fs.doc(db, 'board', u.uid)).catch(() => {});
     return { renamed };

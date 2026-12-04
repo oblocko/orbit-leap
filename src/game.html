@@ -1285,6 +1285,7 @@ const EN = {
 "연줄을 너무 일찍 놓았어요": "You let go of the kite too early",
 "연날리기: 삼태극이 도는 행성에 있는 동안 누르고 있다가, 그 행성의 박에 손을 떼면 출발해요": "Kite flying: on a planet with a turning samtaegeuk, hold while you are on it and let go on its beat to leap",
 "누르기": "Press",
+"이 기기": "This device",
 "연을 너무 늦게 잡았어요": "You took hold of the kite too late",
 "누른 채로": "Hold",
 "놓기": "Let go",
@@ -2936,6 +2937,7 @@ async function devPlayers() {
     return;
   }
   p(me.email ? T`관리자 · ${me.email}` : T('관리자 · 이 기기')); if (!me.anon) btn(T('로그아웃'), async () => { await window.orbitOnline.adminSignOut(); devPlayers(); }); btn(T('새로고침'), devPlayers);
+  const mine = window.orbitOnline.deviceUids ? window.orbitOnline.deviceUids() : [];
   let players = []; try { players = await window.orbitOnline.players(); } catch (e) { p(T('목록을 불러오지 못했어요')); return; }
   const q = document.createElement('input'); q.className = 'dev-search'; q.placeholder = T`이름이나 UID로 찾기 · ${players.length}명`; box.appendChild(q);
   const ul = document.createElement('ul'); ul.className = 'dev-pl'; box.appendChild(ul);
@@ -2948,6 +2950,7 @@ async function devPlayers() {
       const b = document.createElement('b'); b.textContent = pl.name || T('(이름 없음)');
       if (pl.blocked) { const t = document.createElement('span'); t.className = 'blk'; t.textContent = ' · ' + T('차단됨'); b.appendChild(t); }
       if (pl.dev) { const t = document.createElement('span'); t.className = 'dv'; t.textContent = ' · ' + T('개발자 모드'); b.appendChild(t); }
+      if (pl.uid === me.uid || mine.includes(pl.uid)) { const t = document.createElement('span'); t.className = 'dv'; t.textContent = ' · ' + T('이 기기'); b.appendChild(t); }
       const act = document.createElement('button'); act.type = 'button'; act.className = 'dev-btn' + (pl.blocked ? '' : ' warn'); act.textContent = pl.blocked ? T('해제') : T('차단');
       act.addEventListener('click', async () => {
         if (!pl.blocked) { if (!confirm(T`${pl.name || pl.uid}을(를) 차단할까요? 순위표에서 빠지고 기록을 더 올릴 수 없어요`)) return; await window.orbitOnline.block(pl.uid, ''); pl.blocked = { at: Date.now() }; }
