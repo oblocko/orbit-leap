@@ -15,7 +15,10 @@ function makeTestPage() {
 }
 // three.js comes from a CDN in the game; tests serve the npm copy (cd tools && npm install) when it is there.
 async function newContext(browser, opts = {}) {
-  const ctx = await browser.newContext(opts);
+  const { fresh, ...o } = opts;
+  const ctx = await browser.newContext(o);
+  // tests skip the first-visit account card unless they ask for a fresh player
+  if (!fresh) await ctx.addInitScript(() => { try { if (!localStorage.getItem('orbit.acct')) localStorage.setItem('orbit.acct', 'true'); } catch (e) {} });
   let three = null; try { three = fs.readFileSync(require.resolve('three/build/three.min.js', { paths: [__dirname] }), 'utf8'); } catch (e) {}
   if (three) await ctx.route('https://cdnjs.cloudflare.com/**', r => r.fulfill({ contentType: 'application/javascript', body: three }));
   await ctx.route('https://fonts.*/**', r => r.abort());

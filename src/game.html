@@ -412,6 +412,20 @@ body:has(#title:not([hidden])) #mute{background:rgba(18,40,64,.22);border-color:
 .sheet-card{width:min(440px,100%);box-sizing:border-box;max-height:100%;overflow-y:auto;background:#0d1024;border:1px solid var(--line);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:16px;text-align:left;animation:cardUp .35s cubic-bezier(.2,.9,.3,1) both}
 .skin.secret{border-color:#ffb070!important;box-shadow:0 0 16px rgba(255,120,60,.45)}
 .devb{display:inline-flex;vertical-align:-3px;margin-left:7px;padding:1px 4px;border-radius:6px;color:#ffd24a;background:rgba(255,210,74,.16);filter:drop-shadow(0 0 4px rgba(255,210,74,.5))}
+.acct-sheet{z-index:30;align-items:center;background:radial-gradient(ellipse at 50% 30%,rgba(40,60,110,.75),rgba(3,4,10,.9) 70%)}
+.acct-card{gap:14px}.acct-card .sdesc{margin:0}
+.acct-badge{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#ffd987;background:rgba(255,217,135,.12);box-shadow:0 0 18px rgba(255,217,135,.25)}
+.acct-badge svg{width:30px;height:30px}
+.acct-field{display:flex;flex-direction:column;gap:6px}.acct-field b{font-size:14px}
+.lang-seg{grid-template-columns:repeat(2,1fr)}
+.acct-name{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700;margin:0}
+.acct-in{display:flex;gap:8px;align-items:center}
+.acct-in input{flex:1;min-width:0;font:inherit;font-size:16px;font-weight:700;color:#fff;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.55);border-radius:12px;padding:9px 12px;outline:none}
+.acct-in input:focus{border-color:#fff;box-shadow:0 0 10px rgba(255,255,255,.4)}
+.acct-dice{appearance:none;flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;border:1.5px solid rgba(255,255,255,.45);background:rgba(255,255,255,.08);color:#fff;cursor:pointer}
+.acct-save{appearance:none;flex:none;font:inherit;font-weight:700;color:#1a2440;background:#fff;border:0;border-radius:12px;height:42px;padding:0 14px;cursor:pointer}
+.acct-msg{font-weight:400;font-size:12px;opacity:.75}.acct-msg:empty{display:none}.acct-msg.bad{color:#ff9aa8;opacity:1}
+#acctGo:disabled{opacity:.45;cursor:default}
 .push-card{align-items:center;text-align:center}.push-card .push-bell{color:#ffd987;filter:drop-shadow(0 0 10px rgba(255,217,135,.5))}
 .sheet-card h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:24px;letter-spacing:.04em}
 #pause{justify-content:center;z-index:9;background:radial-gradient(ellipse at center,rgba(5,6,14,.7),rgba(5,6,14,.45) 70%)}
@@ -635,6 +649,11 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
   <div class="pane" id="paneSettings" hidden>
     <h2 class="pane-title">설정</h2>
     <div class="mlist">
+      <section class="sset" aria-labelledby="hAcct">
+        <h3 class="sset-h" id="hAcct"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4" fill="currentColor"/><path d="M4 20.5c1.2-4 4.3-6 8-6s6.8 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>계정</h3>
+        <form class="acct-name" id="acctForm"><label for="acctName">닉네임</label><div class="acct-in"><input id="acctName" autocomplete="off" spellcheck="false" maxlength="40"><button type="button" class="acct-dice" id="acctDice" aria-label="다른 이름 추천"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.6" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg></button><button type="submit" class="acct-save" id="acctSave">저장</button></div><small class="acct-msg" id="acctMsg"></small></form>
+        <div class="strow" id="boardRow" hidden><div class="stxt"><b>순위표에 올리기</b><small>닉네임과 무한 모드 최고 점수, 모은 별을 순위표에 올려요. 기록은 서버에 저장돼요</small></div><button id="setBoard" class="toggle" type="button" aria-pressed="true"><span class="knob" aria-hidden="true"></span>켜짐</button></div>
+      </section>
       <section class="dev-card" id="devCard" hidden aria-labelledby="devTitle">
         <header class="dev-head">
           <span class="dev-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M5.5 4 2 8l3.5 4M10.5 4 14 8l-3.5 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
@@ -704,7 +723,6 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
       <section class="sset" aria-labelledby="hEtc">
         <h3 class="sset-h" id="hEtc"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="18.5" cy="12" r="2" fill="currentColor"/></svg>기타</h3>
         <div class="strow" id="pushRow" hidden><div class="stxt"><b>업데이트 알림</b><small id="pushTxt">새 스테이지와 업데이트 소식을 휴대폰 알림으로 받아요</small></div><button id="setPush" class="toggle" type="button" aria-pressed="false"><span class="knob" aria-hidden="true"></span>꺼짐</button></div>
-        <div class="strow" id="boardRow" hidden><div class="stxt"><b>순위표에 올리기</b><small>닉네임과 무한 모드 최고 점수, 모은 별을 순위표에 올려요. 기록은 서버에 저장돼요</small></div><button id="setBoard" class="toggle" type="button" aria-pressed="true"><span class="knob" aria-hidden="true"></span>켜짐</button></div>
         <button class="sbtn wide" id="setHow" type="button">플레이 방법 보기</button>
         <button class="sbtn wide danger" id="resetRec" type="button">기록 초기화</button>
         <p class="scredit">효과음 일부: casper.tw/sound-effects</p>
@@ -732,6 +750,17 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
   </div>
 </div>
 <div id="fpsMeter" hidden aria-hidden="true">– FPS</div>
+<div class="sheet acct-sheet" id="acctSheet" hidden>
+  <form class="sheet-card acct-card" id="acctSetup" role="dialog" aria-modal="true" aria-labelledby="acctTitle">
+    <span class="acct-badge" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4" fill="currentColor"/><path d="M4 20.5c1.2-4 4.3-6 8-6s6.8 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+    <h3 id="acctTitle">계정 만들기</h3>
+    <p class="sdesc">궤도 도약에 오신 걸 환영해요. 시작하기 전에 몇 가지만 정해 주세요. 모두 나중에 설정에서 바꿀 수 있어요.</p>
+    <div class="acct-field"><b>Language</b><div class="sseg lang-seg" id="acctLang" role="radiogroup" aria-label="Language"><button type="button" role="radio" data-v="ko" lang="ko">한국어</button><button type="button" role="radio" data-v="en" lang="en">English</button></div></div>
+    <div class="acct-field"><label for="acctNew"><b>닉네임</b></label><div class="acct-in"><input id="acctNew" autocomplete="off" spellcheck="false" maxlength="40" required><button type="button" class="acct-dice" id="acctNewDice" aria-label="다른 이름 추천"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.6" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg></button></div><small class="acct-msg" id="acctNewMsg">12자까지, 순위표와 결과 카드에 보여요</small></div>
+    <div class="strow" id="acctBoardRow" hidden><div class="stxt"><b>순위표에 올리기</b><small>닉네임과 무한 모드 최고 점수, 모은 별을 순위표에 올려요</small></div><button id="acctBoard" class="toggle" type="button" aria-pressed="true"><span class="knob" aria-hidden="true"></span>켜짐</button></div>
+    <button class="sbtn primary wide" id="acctGo" type="submit" disabled>시작하기</button>
+  </form>
+</div>
 <div class="sheet" id="pushSheet" hidden>
   <div class="sheet-card push-card" role="dialog" aria-modal="true" aria-labelledby="pushTitle">
     <svg class="push-bell" viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 7 2 7H4s2-2 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
@@ -1285,6 +1314,17 @@ const EN = {
 "연줄을 너무 일찍 놓았어요": "You let go of the kite too early",
 "연날리기: 삼태극이 도는 행성에 있는 동안 누르고 있다가, 그 행성의 박에 손을 떼면 출발해요": "Kite flying: on a planet with a turning samtaegeuk, hold while you are on it and let go on its beat to leap",
 "누르기": "Press",
+"계정": "Account",
+"닉네임": "Nickname",
+"다른 이름 추천": "Suggest another name",
+"계정 만들기": "Create your account",
+"궤도 도약에 오신 걸 환영해요. 시작하기 전에 몇 가지만 정해 주세요. 모두 나중에 설정에서 바꿀 수 있어요.": "Welcome to Orbit Leap. Set a few things before you start. You can change all of them later in Settings.",
+"12자까지, 순위표와 결과 카드에 보여요": "Up to 12 characters, shown on the leaderboard and result cards",
+"닉네임과 무한 모드 최고 점수, 모은 별을 순위표에 올려요": "Puts your nickname, endless best and stars on the leaderboard",
+"시작하기": "Start",
+"닉네임을 입력해 주세요": "Please enter a nickname",
+"12자까지만 쓸 수 있어요": "Up to 12 characters only",
+"저장했어요": "Saved",
 "이 기기": "This device",
 "연을 너무 늦게 잡았어요": "You took hold of the kite too late",
 "누른 채로": "Hold",
@@ -2876,7 +2916,7 @@ function onlineSync(now) {
       if (!onlineOk) { onlineOk = true; if (mode === 'title') refreshMenu(); }
       if (onlineBlocked) return;
       const r = await window.orbitOnline.sync(onlineData());
-      if (r && r.renamed) { myName = r.renamed; store.set('orbit.name', myName); toast(T`닉네임이 ${myName}(으)로 바뀌었어요`); if (mode === 'title') refreshMenu(); if (!$('rankView').hidden) { $('rankName').value = myName; rankRender(); } }
+      if (r && r.renamed) { myName = r.renamed; store.set('orbit.name', myName); $('acctName').value = myName; toast(T`닉네임이 ${myName}(으)로 바뀌었어요`); if (mode === 'title') refreshMenu(); if (!$('rankView').hidden) { $('rankName').value = myName; rankRender(); } }
     } catch (e) {}
   }, now ? 0 : 3000);
 }
@@ -2908,11 +2948,51 @@ $('rankName').addEventListener('input', e => { const ch = Array.from(e.target.va
 for (const b of document.querySelectorAll('.rank-tab')) b.addEventListener('click', () => { rankKind = b.dataset.kind; rankRender(); });
 $('rankForm').addEventListener('submit', e => {
   e.preventDefault();
-  const v = Array.from($('rankName').value.replace(/[\u0000-\u001f<>]/g, '').trim()).slice(0, 12).join('') || $('rankName').placeholder;   // 12 visible characters
-  myName = v; store.set('orbit.name', v); $('rankName').value = v; $('rankName').blur();
-  onlineSync(true); setTimeout(rankRender, 1200);
+  setName(cleanName($('rankName').value) || $('rankName').placeholder); $('rankName').blur();
+  setTimeout(rankRender, 1200);
 });
-function syncBoardRow() { const b = $('setBoard'), on = boardOn(); $('boardRow').hidden = !window.orbitOnline; b.setAttribute('aria-pressed', String(on)); b.lastChild.textContent = on ? T('켜짐') : T('꺼짐'); }
+function syncBoardRow() {
+  const on = boardOn(); $('boardRow').hidden = $('acctBoardRow').hidden = !window.orbitOnline;
+  for (const b of [$('setBoard'), $('acctBoard')]) { b.setAttribute('aria-pressed', String(on)); b.lastChild.textContent = on ? T('켜짐') : T('꺼짐'); }
+}
+/* ---- the account: a nickname (and whether it goes on the leaderboard), set on the first visit and at the top of the
+   settings. The first visit cannot go on until a nickname is chosen. ---- */
+const cleanName = v => Array.from(String(v || '').replace(/[\u0000-\u001f<>]/g, '').trim()).slice(0, 12).join('');   // 12 visible characters
+const randName = () => T('혜성') + String(1000 + Math.floor(Math.random() * 9000));
+function setName(v) {
+  const n = cleanName(v); if (!n) return false;
+  myName = n; store.set('orbit.name', n); $('acctName').value = n; if ($('rankName')) $('rankName').value = n;
+  onlineSync(true); if (mode === 'title') refreshMenu();
+  return true;
+}
+const nameMsg = (el, v) => { const n = cleanName(v), bad = !n; el.classList.toggle('bad', bad); el.textContent = bad ? T('닉네임을 입력해 주세요') : Array.from(String(v).trim()).length > 12 ? T('12자까지만 쓸 수 있어요') : T('12자까지, 순위표와 결과 카드에 보여요'); return !bad; };
+$('acctName').value = myName;
+$('acctName').addEventListener('input', () => nameMsg($('acctMsg'), $('acctName').value));
+$('acctDice').addEventListener('click', () => { $('acctName').value = randName(); nameMsg($('acctMsg'), $('acctName').value); });
+$('acctForm').addEventListener('submit', e => { e.preventDefault(); if (!nameMsg($('acctMsg'), $('acctName').value)) return; setName($('acctName').value); $('acctMsg').textContent = T('저장했어요'); $('acctName').blur(); });
+$('acctBoard').addEventListener('click', () => { store.set('orbit.board', !boardOn()); syncBoardRow(); });
+const acctDone = () => !!store.get('orbit.acct', false) || !!myName;   // a player who already picked a name has set up
+const acctOpen = () => !$('acctSheet').hidden;
+function acctShow() {
+  $('acctSheet').hidden = false;
+  $('acctNew').value = myName || ''; $('acctNew').placeholder = randName();
+  for (const b of $('acctLang').children) b.setAttribute('aria-checked', String(b.dataset.v === LANG));
+  syncBoardRow(); acctCheck();
+}
+function acctCheck() { const ok = !!cleanName($('acctNew').value); $('acctGo').disabled = !ok; if ($('acctNew').value) nameMsg($('acctNewMsg'), $('acctNew').value); return ok; }
+$('acctNew').addEventListener('input', acctCheck);
+$('acctNewDice').addEventListener('click', () => { $('acctNew').value = randName(); acctCheck(); });
+for (const b of $('acctLang').children) b.addEventListener('click', async () => {
+  if (b.dataset.v === LANG) return;
+  if (cleanName($('acctNew').value)) store.set('orbit.acctDraft', $('acctNew').value);   // keep what was typed across the reload
+  SET.lang = b.dataset.v; saveSet(); if (window.orbitPush) await window.orbitPush.setLang(SET.lang); location.reload();
+});
+$('acctSetup').addEventListener('submit', e => {
+  e.preventDefault(); if (!acctCheck()) return;
+  setName($('acctNew').value); store.set('orbit.acct', true); store.set('orbit.acctDraft', null);
+  $('acctSheet').hidden = true; uiSfx('on'); setTimeout(askPushOnce, 600);
+});
+if (!acctDone()) { acctShow(); const dr = store.get('orbit.acctDraft', null); if (dr) { $('acctNew').value = dr; acctCheck(); } }
 $('setBoard').addEventListener('click', () => { store.set('orbit.board', !boardOn()); syncBoardRow(); onlineSync(true); });
 // the developer's player list: only for an admin account (Google sign-in, listed in the admins collection)
 async function devPlayers() {
@@ -3644,6 +3724,8 @@ $('startBtn').addEventListener('click', () => { if (mode !== 'play') start(); })
 $('retryBtn').addEventListener('click', () => { if (mode === 'over' && performance.now() - overAt > 300) start(); });
 $('mute').addEventListener('click', e => { e.stopPropagation(); initAudio(); setMuted(!muted); });
 addEventListener('keydown', e => {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;   // typing a nickname
+  if (acctOpen()) return;   // the first-visit account card must be filled in first
   if (e.code === 'Escape' && (mode === 'stage' || mode === 'play')) { pauseGame(); return; }
   if (e.code === 'Escape' && mode === 'paused') { if (!$('pause').hidden) resumeGame(); return; }
   if (mode === 'paused') return;
@@ -7773,7 +7855,7 @@ $('setPush').addEventListener('click', async () => {
 // browser only shows its own permission prompt after a tap, so this card comes first; "알림 켜기" asks at once.
 function askPushOnce() {
   const P = window.orbitPush;
-  if (!P || !P.supported || P.isOn() || store.get('orbit.pushAsked', false)) return;
+  if (!P || !P.supported || P.isOn() || store.get('orbit.pushAsked', false) || acctOpen()) return;
   if (typeof Notification !== 'undefined' && Notification.permission === 'denied') return;
   store.set('orbit.pushAsked', true);
   $('pushSheet').hidden = false;
@@ -9510,7 +9592,7 @@ function enterMenu() {
   mode = 'title';
   setTab(menuTab);
 }
-const sheetOpen = () => !$('howSheet').hidden || !$('syncSheet').hidden || !$('shareSheet').hidden;
+const sheetOpen = () => acctOpen() || !$('howSheet').hidden || !$('syncSheet').hidden || !$('shareSheet').hidden;
 /* ---- custom scroll bars for the menu lists and the sheets (the browser's own bars are hidden) ---- */
 const SBARS = [];
 function customScroll(el) {
