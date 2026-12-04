@@ -15,7 +15,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Orbit&family=Hahmlet:wght@300;800&family=IBM+Plex+Sans+KR:wght@300;400;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Orbit&family=Song+Myung&family=Cinzel:wght@400;800&family=IBM+Plex+Sans+KR:wght@300;400;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
 /* Layout: one full-bleed canvas; HUD pinned to the top; title header up top and rules card at the bottom so the live demo shows through the middle */
 :root{
@@ -75,8 +75,8 @@ html,body{height:100%;margin:0;background:var(--void);color:var(--ink);overflow:
 .w-bar i{position:absolute;top:0;bottom:0;left:0;width:0;background:linear-gradient(90deg,rgba(95,180,250,.75),rgba(150,215,255,.8));box-shadow:0 0 12px rgba(170,220,255,.6);transition:width .5s}
 .w-bar span{position:relative;display:block;text-align:center;font-family:var(--f-num);font-weight:600;font-size:13px;line-height:19px;letter-spacing:.04em;color:#fff;text-shadow:0 1px 4px rgba(20,40,110,.55)}
 #paneStages{isolation:isolate}
-.w-tag.hj{font-family:"Noto Serif KR","Hahmlet",serif;font-weight:400;font-size:14px;letter-spacing:.7em;padding-left:.7em;color:rgba(255,246,230,.85);text-shadow:0 0 10px rgba(255,220,180,.45);line-height:20px;height:20px;margin:-.6vh 0 calc(.6vh - 20px);position:relative}
-.w-tag{margin:2.6vh 0 -2vh;font-family:"Hahmlet",var(--f-body);font-weight:300;font-size:13px;letter-spacing:.55em;padding-left:.55em;color:#ffd9a0;text-shadow:0 0 12px rgba(255,140,60,.7)}
+.w-tag.hj{font-family:"Noto Serif KR","Song Myung",serif;font-weight:400;font-size:14px;letter-spacing:.7em;padding-left:.7em;color:rgba(255,246,230,.85);text-shadow:0 0 10px rgba(255,220,180,.45);line-height:20px;height:20px;margin:-.6vh 0 calc(.6vh - 20px);position:relative}
+.w-tag{margin:2.6vh 0 -2vh;font-family:"Cinzel","Song Myung",var(--f-body);font-synthesis:none;font-weight:300;font-size:13px;letter-spacing:.55em;padding-left:.55em;color:#ffd9a0;text-shadow:0 0 12px rgba(255,140,60,.7)}
 .ult-fx{display:none;position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 body.ult .ult-fx{display:block}
 .ult-fx::before{content:"";position:absolute;left:50%;top:44%;width:150vmin;height:150vmin;margin:-75vmin 0 0 -75vmin;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 34px,rgba(255,190,120,.09) 35px 36px);-webkit-mask:radial-gradient(circle,#000 10%,transparent 62%);mask:radial-gradient(circle,#000 10%,transparent 62%);animation:ultRings 7s ease-in-out infinite}
@@ -86,7 +86,7 @@ body.ult .ult-fx{display:block}
 @keyframes ultSpin{to{transform:rotate(360deg)}}
 @keyframes ultBreath{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
 @keyframes ultEmber{from{transform:translateY(20%);opacity:0}15%{opacity:.9}to{transform:translateY(-60%);opacity:0}}
-body.ult .w-name{font-family:"Hahmlet",var(--f-body);font-weight:800;letter-spacing:.06em;background:linear-gradient(180deg,#fff7de 0%,#ffd36e 42%,#f0782e 70%,#9c1c24 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 16px rgba(255,110,50,.55)) drop-shadow(0 2px 0 rgba(60,0,10,.7));animation:ultTitle 3.2s ease-in-out infinite}
+body.ult .w-name{font-family:"Cinzel","Song Myung",var(--f-body);font-synthesis:none;font-weight:800;letter-spacing:.06em;background:linear-gradient(180deg,#fff7de 0%,#ffd36e 42%,#f0782e 70%,#9c1c24 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 16px rgba(255,110,50,.55)) drop-shadow(0 2px 0 rgba(60,0,10,.7));animation:ultTitle 3.2s ease-in-out infinite}
 @keyframes ultTitle{0%,100%{filter:drop-shadow(0 0 12px rgba(255,110,50,.45)) drop-shadow(0 2px 0 rgba(60,0,10,.7))}50%{filter:drop-shadow(0 0 26px rgba(255,130,60,.85)) drop-shadow(0 2px 0 rgba(60,0,10,.7))}}
 body.ult .w-bar{border-color:rgba(255,200,120,.9);background:rgba(120,20,30,.3);box-shadow:0 0 18px rgba(255,100,50,.35),inset 0 0 10px rgba(255,150,80,.15)}
 body.ult .w-bar i{background:linear-gradient(90deg,#b8202e,#ff8a3c,#ffd36e);box-shadow:0 0 12px rgba(255,140,60,.7)}
@@ -555,13 +555,13 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
 @keyframes urIn{0%{opacity:0}10%{opacity:1}88%{opacity:1}100%{opacity:0}}
 #ultReveal .ur-rays{position:absolute;left:50%;top:45%;width:140vmin;height:140vmin;margin:-70vmin 0 0 -70vmin;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 28px,rgba(255,215,140,.16) 29px 31px);-webkit-mask:radial-gradient(circle,#000 6%,transparent 60%);mask:radial-gradient(circle,#000 6%,transparent 60%);animation:urRings 2.4s ease-out infinite}
 @keyframes urRings{from{transform:scale(.6);opacity:1}to{transform:scale(1.3);opacity:0}}
-#ultReveal .ur-eye{position:relative;margin:0;font-family:"Hahmlet",var(--f-body);font-weight:300;font-size:14px;letter-spacing:.6em;padding-left:.6em;color:#ffe0a8;text-shadow:0 0 14px rgba(255,150,60,.8)}
-#ultReveal .ur-main{position:relative;margin:0 16px;white-space:nowrap;font-family:"Hahmlet",var(--f-body);font-weight:800;font-size:clamp(26px,8vw,52px);letter-spacing:.04em;background:linear-gradient(180deg,#fffbe8,#ffd36e 45%,#f07a30 80%,#a8202a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(255,140,60,.8));animation:urScale 1.2s cubic-bezier(.2,1.4,.3,1) both .2s}
+#ultReveal .ur-eye{position:relative;margin:0;font-family:"Cinzel","Song Myung",var(--f-body);font-synthesis:none;font-weight:300;font-size:14px;letter-spacing:.6em;padding-left:.6em;color:#ffe0a8;text-shadow:0 0 14px rgba(255,150,60,.8)}
+#ultReveal .ur-main{position:relative;margin:0 16px;white-space:nowrap;font-family:"Cinzel","Song Myung",var(--f-body);font-synthesis:none;font-weight:800;font-size:clamp(26px,8vw,52px);letter-spacing:.04em;background:linear-gradient(180deg,#fffbe8,#ffd36e 45%,#f07a30 80%,#a8202a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(255,140,60,.8));animation:urScale 1.2s cubic-bezier(.2,1.4,.3,1) both .2s}
 @keyframes urScale{from{transform:scale(1.6);opacity:0;letter-spacing:.4em}to{transform:none;opacity:1}}
 #ultReveal .ur-gifts{position:relative;display:flex;flex-direction:column;gap:8px;margin-top:14px}
 #ultReveal .ur-gift{display:flex;flex-direction:column;align-items:center;padding:8px 22px;border:1.5px solid rgba(255,210,130,.85);border-radius:14px;background:rgba(60,8,16,.55);box-shadow:0 0 18px rgba(255,120,60,.45);opacity:0;animation:urGift .6s ease forwards}
 #ultReveal .ur-gift small{font-size:11px;letter-spacing:.2em;color:#ffcf9a}
-#ultReveal .ur-gift b{font-family:"Hahmlet",var(--f-body);font-weight:800;font-size:20px;color:#fff3d6}
+#ultReveal .ur-gift b{font-family:"Cinzel","Song Myung",var(--f-body);font-synthesis:none;font-weight:800;font-size:20px;color:#fff3d6}
 @keyframes urGift{from{opacity:0;transform:translateY(14px) scale(.9)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#ultReveal .ur-rays,#ultReveal .ur-main,#ultReveal .ur-gift{animation:none;opacity:1}}
 @keyframes ctIn{0%{opacity:0;transform:scale(1.5);letter-spacing:.5em}14%{opacity:1;transform:none;letter-spacing:.08em}82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-24px)}}
@@ -9011,7 +9011,7 @@ function drawKites() {
     ctx.strokeStyle = ecl ? `rgba(196,120,255,${0.5 + 0.5 * (1 - left)})` : `rgba(255,120,130,${0.5 + 0.5 * (1 - left)})`; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(B.x, B.y, B.R + 8, -Math.PI / 2, -Math.PI / 2 + left * TAU); ctx.stroke(); }
   const lbl = h ? (f > 0.82 ? T('놓기') : T('누른 채로')) : T('누르기');
-  uprightText(() => { ctx.font = ecl ? '700 13px Hahmlet, "IBM Plex Sans KR", serif' : '600 13px Orbit, "IBM Plex Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = ecl ? `rgba(255,214,140,${near || !h ? 1 : 0.7})` : `rgba(255,240,210,${near || !h ? 1 : 0.7})`; ctx.fillText(lbl, 0, 0); }, B.x, B.y + B.R + 24);
+  uprightText(() => { ctx.font = ecl ? '700 13px Cinzel, "Song Myung", "IBM Plex Sans KR", serif' : '600 13px Orbit, "IBM Plex Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = ecl ? `rgba(255,214,140,${near || !h ? 1 : 0.7})` : `rgba(255,240,210,${near || !h ? 1 : 0.7})`; ctx.fillText(lbl, 0, 0); }, B.x, B.y + B.R + 24);
   ctx.restore();
 }
 // The pan's planets (and the kite planets) are drums: a samtaegeuk on the face, in its turning-right form (harmony),
