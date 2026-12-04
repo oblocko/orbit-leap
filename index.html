@@ -4650,7 +4650,7 @@ STAGE9.kiteStyle = 'joseon';   // each stage that flies kites gives them its own
 // stages still in the making: shown locked in the menu
 const PLANNED = [];
 return { buildStage, DEFS: [null, STAGE1, STAGE2, STAGE3, STAGE4, STAGE5, STAGE6, STAGE7, STAGE8, STAGE9, STAGEU], PLANNED, STAGE1, STAGE2, STAGE3, STAGE4, STAGE5, STAGE6, NOTE5, CH5, RT5, PH5, SEG5, seg5,
-  SUB6, NOTE6, CH6, RT6, PH6, SEG6, END6, seg6, chordAtBeat6, STAGE7, NOTE7, CH7, RT7, PH7, SEG7, END7, seg7, RESTS7, restAt7, chordAt7, STAGE8, SUB8, NOTE8, chord8, PH8, SEG8, END8, seg8, chordAt8, callAt8, STAGE9, SUBK, E1, E2, NOTEK, PHK, SEGK, ENDK, segK, EOT, DRONEK, chordAtK, STAGEU, SUBU, NOTEU, CHU, RTU, PHU, SEGU, ENDU, segU, barOfU, chordAtU, RESTSU, angDiff, flightBeats, warpThrough, warpBack, WARP_GATE };
+  SUB6, NOTE6, CH6, RT6, PH6, SEG6, END6, seg6, chordAtBeat6, STAGE7, NOTE7, CH7, RT7, PH7, SEG7, END7, seg7, RESTS7, restAt7, chordAt7, STAGE8, SUB8, NOTE8, chord8, PH8, SEG8, END8, seg8, chordAt8, callAt8, STAGE9, SUBK, E1, E2, NOTEK, PHK, SEGK, ENDK, segK, EOT, DRONEK, chordAtK, STAGEU, SUBU, NOTEU, CHU, RTU, PHU, SEGU, ENDU, segU, barOfU, chordAtU, RESTSU, CALLU, CALLU2, angDiff, flightBeats, warpThrough, warpBack, WARP_GATE };
 })();
 
 /* ================= STAGE MODE: a designed level synced to music ================= */
@@ -6697,7 +6697,7 @@ const SONG9 = {
 };
 
 /* ---- The Ultimate Challenge song: "얼티밋 챌린지", F# minor -> G minor, 190 BPM, 12 grid steps a beat ---- */
-const { SUBU, NOTEU, CHU, RTU, PHU, SEGU, ENDU, segU, barOfU, chordAtU, RESTSU } = SBUILD;
+const { SUBU, NOTEU, CHU, RTU, PHU, SEGU, ENDU, segU, barOfU, chordAtU, RESTSU, CALLU, CALLU2 } = SBUILD;
 const MELU = (() => { const M = new Map(); for (const s of SEGU) for (const [o, n, d] of s.ph.mel) M.set(Math.round((s.at + o) * SUBU), { m: (typeof n === 'number' ? n : NOTEU(n)) + s.tr, dur: d }); return M; })();
 function melodyU() {
   const M = new Map(), ch = SB.def.chart;
@@ -7163,13 +7163,19 @@ async function packMake(n, onP) {
     const CH = 16 * sub;   // steps per chunk: sixteen beats
     const fill = () => inOff(() => { const until = Math.min(steps, next + CH); for (; next < until; next++) SONGS[n].step(M.bus, next, next * step); });
     fill(); fill();
+    let fail = null, failed;
+    const failP = new Promise((_, rej) => { failed = rej; });
     if (typeof off.suspend === 'function') {
       for (let c = 1; c * CH < steps; c++) {
         const at = Math.floor(Math.max(0.01, c * CH * step - 0.5) * sr / 128) * 128 / sr;
-        off.suspend(at).then(() => { fill(); st.p = Math.min(0.97, at / len); onP && onP(st.p); off.resume(); });
+        off.suspend(at).then(() => {
+          if (fail) return;
+          try { fill(); } catch (e) { fail = e; failed(e); return; }   // a broken song stops the download instead of hanging it
+          st.p = Math.min(0.97, at / len); onP && onP(st.p); off.resume();
+        });
       }
     } else { while (next < steps) fill(); }
-    const out = await off.startRendering(), d = out.getChannelData(0);
+    const out = await Promise.race([off.startRendering(), failP]), d = out.getChannelData(0);
     let pk = 0; for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (a > pk) pk = a; }
     const scale = Math.max(1, pk), pcm = new Int16Array(d.length), k = 32767 / scale;
     for (let i = 0; i < d.length; i++) pcm[i] = Math.round(d[i] * k);
