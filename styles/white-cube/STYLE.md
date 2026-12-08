@@ -20,7 +20,7 @@
 | 제목 글자 | `#3b3733` |
 | 보조 글자 | `#8d857c` |
 | 링크·강조(필요할 때만) | `#8a6f55` (따뜻한 갈색) |
-| 웹 페이지 배경 | `#e9e5e0` |
+| 웹 페이지 배경 | `#efeeed` (배너 맨 아래 색, 배경 무늬 바탕도 이 색) |
 
 ## 모양
 
@@ -54,3 +54,4 @@
 - `banner.html`: 배너 장면 원본, 기본(three.js 0.128, `tools/node_modules` 사용). `banner-v2.*`: 그림자가 진한 변형.
 - `render.js`: `node styles/white-cube/render.js 출력.png`로 1920×480 PNG를 만듦(서버 없이 Playwright가 파일을 직접 넘김).
 - `banner.png`: 완성된 배너.
+- 배경 무늬(itch.io Background): `pattern.html`(위에서 비스듬히 본 직교 카메라, 작은 큐브 9개, 가장자리 여백이라 이어 붙여도 안 잘림) → `node styles/white-cube/render.js raw.png pattern.html 1200 1200` → `python3 make-pattern.py raw.png pattern.png [세기 0.55]`(대비를 줄여 `#efeeed` 바탕에 얹음). 결과 `pattern.png` 1200×1200, 반복해서 깔아도 이음새가 없음.

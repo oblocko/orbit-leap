@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;width:1200px;height:1200px;overflow:hidden;background:#efeeed}canvas{display:block}</style></head><body>
+<script type="importmap">{"imports":{"three":"/tools/node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+// Seamless background tile: small white cubes scattered on the floor, seen from above at an angle (orthographic).
+// render.js pattern.html pattern-raw.png 1200 1200, then make-pattern.py fades it onto the banner's bottom colour.
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from '/tools/node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js';
+const W=1200,H=1200,T=16; // tile = 16 x 16 world units on screen
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+r.setSize(W,H);r.setPixelRatio(1);r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
+r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.05;
+document.body.prepend(r.domElement);
+const sc=new THREE.Scene();sc.background=new THREE.Color('#efeeed');
+// look down at 55 degrees; ortho frustum sized so the floor square fills the frame
+const tilt=55*Math.PI/180;
+const cam=new THREE.OrthographicCamera(-T/2,T/2,T/2,-T/2,0.1,200);
+cam.position.set(0,Math.sin(tilt)*50,Math.cos(tilt)*50);cam.lookAt(0,0,0);
+const sy=1/Math.sin(tilt); // floor is foreshortened vertically; scatter in screen space
+sc.add(new THREE.HemisphereLight('#fffaf3','#b9b0a6',0.75));
+const sun=new THREE.DirectionalLight('#fff4e6',1.25);sun.position.set(-14,20,10);sun.castShadow=true;
+sun.shadow.mapSize.set(4096,4096);sun.shadow.radius=6;sun.shadow.bias=-0.0004;
+Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20,near:1,far:80});sc.add(sun);
+const fill=new THREE.DirectionalLight('#e9eefc',0.25);fill.position.set(12,6,8);sc.add(fill);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(300,300),new THREE.MeshStandardMaterial({color:'#e7e2dc',roughness:1}));
+floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;sc.add(floor);
+const mat=new THREE.MeshStandardMaterial({color:'#f3f1ee',roughness:0.55,metalness:0});
+function block(s,x,z,rot){const g=new THREE.Group(),h=s/2,gap=s*0.035,b=new RoundedBoxGeometry(h-gap,h-gap,h-gap,4,s*0.03);
+ for(const i of[-1,1])for(const j of[-1,1])for(const k of[-1,1]){const m=new THREE.Mesh(b,mat);m.position.set(i*h/2,j*h/2+h,k*h/2);m.castShadow=m.receiveShadow=true;g.add(m);}
+ g.position.set(x,0,z);g.rotation.y=rot;sc.add(g);}
+// hand-placed, sparse; kept 1.6 units away from the tile edges so the tile repeats without cut cubes
+const P=[[-5.2,-4.6,0.9,20],[1.4,-5.6,0.6,-30],[5.0,-2.2,1.1,35],[-1.6,-1.0,0.5,10],[-5.6,1.6,0.7,-15],
+ [2.2,2.0,0.8,25],[-2.4,4.8,1.0,-38],[5.2,5.2,0.55,5],[0.8,6.0,0.45,40]];
+for(const [x,y,s,a] of P) block(s,x,y*sy,a*Math.PI/180);
+r.render(sc,cam);window.done=true;
+</script></body></html>
