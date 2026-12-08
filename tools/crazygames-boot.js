@@ -3,6 +3,8 @@
 // module into localStorage, then runs the game. The game keeps using localStorage as everywhere else; every write to
 // an orbit.* key is mirrored back to the data module as one JSON blob (the module has no key listing, and the SDK
 // syncs it to the player's CrazyGames account when they are logged in).
+// It also passes on the game's signals (window events from game.html, see portalSay): 'orbit-gameplay' -> gameplayStart/Stop,
+// 'orbit-loading' (a song download) -> loadingStart/Stop, and CrazyGames' mute setting -> 'orbit-mute'.
 // If the SDK cannot load or start (blocked, or the page is not on CrazyGames) the game starts anyway after a timeout.
 (() => {
   const KEY = 'orbit-save', PREFIX = 'orbit.', WAIT = 8000;
@@ -18,10 +20,18 @@
   Storage.prototype.setItem = function (k, v) { set.call(this, k, v); if (this === localStorage && String(k).startsWith(PREFIX)) later(); };
   Storage.prototype.removeItem = function (k) { del.call(this, k); if (this === localStorage && String(k).startsWith(PREFIX)) later(); };
   addEventListener('pagehide', () => { if (timer) { clearTimeout(timer); push(); } });
+  const call = f => { if (sdk) try { f(sdk.game); } catch (e) {} };
+  addEventListener('orbit-gameplay', e => call(g => e.detail ? g.gameplayStart() : g.gameplayStop()));
+  addEventListener('orbit-loading', e => call(g => e.detail ? g.loadingStart() : g.loadingStop()));
+  const mute = st => dispatchEvent(new CustomEvent('orbit-mute', { detail: !!(st && st.muteAudio) }));
   function start() {
     if (started) return; started = true;
     const main = document.getElementById('orbitMain'), s = document.createElement('script');
     s.textContent = main.textContent; main.remove(); document.body.appendChild(s);
+    if (sdk) {
+      call(g => { mute(g.settings); g.addSettingsChangeListener(mute); });
+      requestAnimationFrame(() => requestAnimationFrame(() => call(g => g.loadingStop())));   // the menu has drawn
+    }
   }
   function restore() {
     let saved = null;
@@ -39,7 +49,7 @@
     try {
       const S = window.CrazyGames && window.CrazyGames.SDK; if (!S) throw new Error('no SDK');
       await S.init();
-      if (!started && S.environment !== 'disabled') { sdk = S; restore(); }
+      if (!started && S.environment !== 'disabled') { sdk = S; call(g => g.loadingStart()); restore(); }
     } catch (e) {}
     start();
   };

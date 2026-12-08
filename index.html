@@ -1650,17 +1650,21 @@ const volCurve = v => Math.pow(Math.max(0, Math.min(100, v)) / 100, 1.6);
 function applyVolumes() {
   if (!AC || !master) return;
   const t = AC.currentTime;
-  master.gain.setTargetAtTime(muted ? 0 : MASTER_GAIN * volCurve(SET.vol.master), t, 0.02);
+  master.gain.setTargetAtTime(muted || portalMuted ? 0 : MASTER_GAIN * volCurve(SET.vol.master), t, 0.02);
   if (musicBus) { musicBus.gain.setTargetAtTime(volCurve(SET.vol.music), t, 0.02); voiceBus.gain.setTargetAtTime(volCurve(SET.vol.voice), t, 0.02); sfxBus.gain.setTargetAtTime(volCurve(SET.vol.sfx), t, 0.02); }
 }
-let muted = store.get('orbit.muted', false);
+let muted = store.get('orbit.muted', false), portalMuted = false;   // portalMuted: the game portal's own mute (CrazyGames)
+// Game portal builds (window.ORBIT_PORTAL, see tools/itch.js) hear from the game through window events:
+// 'orbit-gameplay' (true while a run is being played), 'orbit-loading' (a song download), and send 'orbit-mute'.
+const portalSay = (type, v) => { if (window.ORBIT_PORTAL) try { dispatchEvent(new CustomEvent(type, { detail: v })); } catch (e) {} };
+addEventListener('orbit-mute', e => { portalMuted = !!e.detail; applyVolumes(); });
 function initAudio() {
   // On iPhone the ring/silent switch mutes web audio unless the page asks to be treated as media playback
   try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {}
   if (AC) { if (AC.state !== 'running') AC.resume().catch(() => {}); return; }
   try {
     AC = new (window.AudioContext || window.webkitAudioContext)();
-    master = outputChain(AC, muted ? 0 : MASTER_GAIN);
+    master = outputChain(AC, muted || portalMuted ? 0 : MASTER_GAIN);
     musicBus = AC.createGain(); voiceBus = AC.createGain(); sfxBus = AC.createGain();
     for (const b of [musicBus, voiceBus, sfxBus]) b.connect(master);
     applyVolumes();
@@ -10187,8 +10191,9 @@ function syncPackBtn() {
   else b.removeAttribute('aria-label');
 }
 function packDownload(n) {
-  uiSfx('play');
+  uiSfx('play'); portalSay('orbit-loading', true);
   packMake(n, p => {
+    if (p < 0 || p >= 1) portalSay('orbit-loading', false);
     if (p < 0) { toast(T('곡을 받지 못했어요. 다시 눌러 주세요')); syncPackBtn(); return; }
     if (WORLDS[menuSel] && WORLDS[menuSel].n === n) {
       syncPackBtn();
@@ -11107,6 +11112,7 @@ function adaptResolution(ms, dt) {
   if (dynSlow > 0.5 && DYN > 0.55) { DYN = Math.max(0.55, DYN * 0.85); dynSlow = 0; frameEma = target; resize(); }
   else if (dynFast > 3 && DYN < 1) { DYN = Math.min(1, DYN / 0.85); dynFast = 0; resize(); }
 }
+let portalPlaying = false;
 function frame(t) {
   requestAnimationFrame(frame);
   if (SET.fps && t - lastDraw < 1000 / SET.fps - 2) return;   // frame limit: skip until the next slot
@@ -11115,6 +11121,7 @@ function frame(t) {
   adaptResolution(ms, dt);
   update(dt); draw(); chromeTick(dt);
   { const bt = botOn && devMode && (mode === 'stage' || mode === 'play' || mode === 'paused'); if ($('botTag').hidden === bt) $('botTag').hidden = !bt; }
+  if (window.ORBIT_PORTAL) { const pl = (mode === 'stage' || mode === 'play') && !!G && !!G.player && G.player.state !== 'dead' && !(G.stage && G.stage.cleared); if (pl !== portalPlaying) { portalPlaying = pl; portalSay('orbit-gameplay', pl); } }
   fpsN++; if (t - fpsT >= 500) { fpsVal = Math.round(fpsN * 1000 / (t - fpsT)); fpsN = 0; fpsT = t; showFps(); }
   if (mode === 'title' && menuTab === 'settings') drawSettingsPreviews(dt);
   if (mode === 'title' && menuTab === 'skins') drawLandPreviews(dt);
