@@ -78,6 +78,11 @@ node render-song.js 3 out.wav       # 스테이지 곡을 오프라인으로 뽑
 - 마지막 탭은 6박 동안 쥐는 연이고, 놓는 순간 곡이 장조 화음으로 끝납니다. 클리어하면 `ultOutro`/`ultFanfare`(A장조: 북 연타, 금관 동기, 전체 화음, 종, 끝은 타격 없이 D→A 「아멘」 화음과 내려오는 종소리, 약 9초)/`#ultReveal`로 웅장한 연출 뒤 일반 완주 화면. 처음이면 숨김 보상 셋이 나타납니다: 업적 「한계 너머」(`ACHS.got.ultimate`, `ACH`에 없음, 업적 지도 맨 위에 따로, "모든 업적"에 안 들어감), 「일식 혜성」, 「코로나」 착지 효과(`hidden: true`: 얻기 전에는 목록에 안 보임).
 - 봇 기준(20회, 2026-12 연장 뒤): 완벽 클리어, ±40ms 약 3/20, ±60ms 0/20(연장 전은 ±40ms 12~17/20).
 
+## 하얀 큐브 스타일 (다른 작업용)
+
+- 사용자가 "하얀 큐브 스타일", "프로필 배너 같은 느낌"으로 해 달라고 하면 `styles/white-cube/STYLE.md`를 따릅니다(따뜻한 회백색, 십자 홈 하얀 큐브, 부드러운 오후 그림자, Inter Light). 궤도 도약 자체의 스타일(DESIGN.md)과는 별개입니다.
+- 배너 원본: `styles/white-cube/banner.html`, 다시 그리기: `node styles/white-cube/render.js out.png`.
+
 ## itch.io
 
 - `node tools/itch.js 폴더` → `orbit-leap-itch.zip`(src/game.html을 index.html로). 아티팩트처럼 혼자 도는 판이라 순위표·알림·오프라인 저장은 없음. itch.io 설정: HTML, 브라우저에서 실행, 480×854, Mobile friendly(세로), 전체 화면 버튼.
