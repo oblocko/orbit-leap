@@ -86,6 +86,8 @@ node render-song.js 3 out.wav       # 스테이지 곡을 오프라인으로 뽑
 ## itch.io
 
 - `node tools/itch.js 폴더` → `orbit-leap-itch.zip`(src/game.html을 index.html로). 아티팩트처럼 혼자 도는 판이라 순위표·알림·오프라인 저장은 없음. itch.io 설정: HTML, 브라우저에서 실행, 480×854, Mobile friendly(세로), 전체 화면 버튼.
+- **CrazyGames:** `node tools/itch.js 폴더 --portal crazygames` → `orbit-leap-crazygames.zip`. `window.ORBIT_PORTAL`이 들어가서 처음 들어올 때 계정 카드 없이 무작위 닉네임(`randName`, 설정에서 바꿈)으로 바로 시작합니다(첫 몇 분이 평가 기준이라). Basic Launch는 SDK 없이 되고, Full Launch에 초대되면 CrazyGames SDK를 넣어야 합니다. 표지 3장(1920×1080, 800×1200, 800×800)에는 제목 말고 글자 금지.
+- 순위표가 없는 판(itch·CrazyGames·아티팩트)에서는 닉네임 안내가 「12자까지, 결과 카드에 보여요」(`nameHint`).
 
 ## 곡 다운로드 (스테이지 4부터)
 

@@ -1373,6 +1373,7 @@ const EN = {
 "계정 만들기": "Create your account",
 "궤도 도약에 오신 걸 환영해요. 시작하기 전에 몇 가지만 정해 주세요. 모두 나중에 설정에서 바꿀 수 있어요.": "Welcome to Orbit Leap. Set a few things before you start. You can change all of them later in Settings.",
 "12자까지, 순위표와 결과 카드에 보여요": "Up to 12 characters, shown on the leaderboard and result cards",
+"12자까지, 결과 카드에 보여요": "Up to 12 characters, shown on result cards",
 "닉네임과 무한 모드 최고 점수, 모은 별을 순위표에 올려요": "Puts your nickname, endless best and stars on the leaderboard",
 "시작하기": "Start",
 "닉네임을 입력해 주세요": "Please enter a nickname",
@@ -3060,14 +3061,15 @@ function syncBoardRow() {
 /* ---- the account: a nickname (and whether it goes on the leaderboard), set on the first visit and at the top of the
    settings. The first visit cannot go on until a nickname is chosen. ---- */
 const cleanName = v => Array.from(String(v || '').replace(/[\u0000-\u001f<>]/g, '').trim()).slice(0, 12).join('');   // 12 visible characters
-const randName = () => T('혜성') + String(1000 + Math.floor(Math.random() * 9000));
+const randName = () => (LANG === 'en' ? 'Comet' : '혜성') + String(1000 + Math.floor(Math.random() * 9000));   // T('혜성') is the tab name 'Comets'
 function setName(v) {
   const n = cleanName(v); if (!n) return false;
   myName = n; store.set('orbit.name', n); $('acctName').value = n; 
   onlineSync(true); if (mode === 'title') refreshMenu();
   return true;
 }
-const nameMsg = (el, v) => { const n = cleanName(v), bad = !n; el.classList.toggle('bad', bad); el.textContent = bad ? T('닉네임을 입력해 주세요') : Array.from(String(v).trim()).length > 12 ? T('12자까지만 쓸 수 있어요') : T('12자까지, 순위표와 결과 카드에 보여요'); return !bad; };
+const nameMsg = (el, v) => { const n = cleanName(v), bad = !n; el.classList.toggle('bad', bad); el.textContent = bad ? T('닉네임을 입력해 주세요') : Array.from(String(v).trim()).length > 12 ? T('12자까지만 쓸 수 있어요') : nameHint(); return !bad; };
+const nameHint = () => window.orbitOnline ? T('12자까지, 순위표와 결과 카드에 보여요') : T('12자까지, 결과 카드에 보여요');   // only the GitHub build has a leaderboard
 $('acctName').value = myName;
 $('acctName').addEventListener('input', () => nameMsg($('acctMsg'), $('acctName').value));
 $('acctDice').addEventListener('click', () => { $('acctName').value = randName(); nameMsg($('acctMsg'), $('acctName').value); });
@@ -3076,7 +3078,7 @@ $('acctBoard').addEventListener('click', () => { store.set('orbit.board', !board
 const acctDone = () => !!store.get('orbit.acct', false) || !!myName;   // a player who already picked a name has set up
 const acctOpen = () => !$('acctSheet').hidden;
 function acctShow() {
-  $('acctSheet').hidden = false;
+  $('acctSheet').hidden = false; $('acctNewMsg').textContent = nameHint();
   $('acctNew').value = myName || ''; $('acctNew').placeholder = randName();
   for (const b of $('acctLang').children) b.setAttribute('aria-checked', String(b.dataset.v === LANG));
   syncBoardRow(); acctCheck();
@@ -3094,6 +3096,9 @@ $('acctSetup').addEventListener('submit', e => {
   setName($('acctNew').value); store.set('orbit.acct', true); store.set('orbit.acctDraft', null);
   $('acctSheet').hidden = true; uiSfx('on'); setTimeout(askPushOnce, 600);
 });
+// a game portal build (tools/itch.js --portal, window.ORBIT_PORTAL) skips the sheet: players go straight in with a random nickname,
+// which they can change at the top of the settings
+if (!acctDone() && window.ORBIT_PORTAL) { myName = randName(); store.set('orbit.name', myName); $('acctName').value = myName; store.set('orbit.acct', true); }   // not setName: the menu is not built yet
 if (!acctDone()) { acctShow(); const dr = store.get('orbit.acctDraft', null); if (dr) { $('acctNew').value = dr; acctCheck(); } }
 $('setBoard').addEventListener('click', () => { store.set('orbit.board', !boardOn()); syncBoardRow(); onlineSync(true); });
 // the developer's player list: only for an admin account (Google sign-in, listed in the admins collection)
@@ -3240,7 +3245,7 @@ function renderDevSkins() {
   box.appendChild(rs);
 }
 // the online module loads after the game: when it arrives, show what it offers and send the records once
-function onlineReady() { syncBoardRow(); if (mode === 'title') refreshMenu(); onlineSync(true); }
+function onlineReady() { syncBoardRow(); if (acctOpen() && !$('acctNewMsg').classList.contains('bad')) $('acctNewMsg').textContent = nameHint(); if (mode === 'title') refreshMenu(); onlineSync(true); }
 if (window.orbitOnline) setTimeout(onlineReady, 0); else window.addEventListener('orbit-online', onlineReady);
 $('achDClose').addEventListener('click', () => { $('achDetail').hidden = true; });
 /* ---- landing effects: each comet has a matching one, earned through achievements (comets tab → 착지 효과) ---- */
