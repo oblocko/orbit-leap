@@ -831,7 +831,7 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
       <dt>워프</dt><dd>스테이지 4의 빛의 고리로 들어가면 같은 색의 출구 고리로 나와요. 출구의 화살표가 다음 행성을 가리켜요</dd>
       <dt>역회전</dt><dd>스테이지 2의 분홍 화살표가 감긴 행성은 착지 후 한 박자 뒤에 방향이 뒤집혀요. 뒤집힌 다음 화살표에서 누르세요</dd>
       <dt>실패하면</dt><dd>바로 처음부터 다시. 연습 모드는 체크포인트에서 다시 시작해요</dd>
-      <dt>무한 모드</dt><dd>음악 없이 끝없이 이어지는 궤도. 표면 가까이 붙잡히면 완벽 콤보가 쌓여요</dd>
+      <dt>무한 모드</dt><dd>끝없이 이어지는 궤도. 새 구역에 들어설 때마다 음악에 악기가 하나씩 더해지고, 갈수록 빨라져요. 표면 가까이 붙잡히면 완벽 콤보가 쌓여요</dd>
     </dl>
     <button class="btn ghost" type="button" data-close>닫기</button>
   </div>
@@ -1068,7 +1068,7 @@ const EN = {
 "스테이지 {0} 잠금": "Stage {0} lock",
 "자동": "Auto",
 "최고 {0}점": "Best {0} pts",
-"음악 없이 끝없이 이어지는 궤도 · 표면 가까이 붙잡히면 콤보": "Endless orbits with their own music · land close to the surface for combos",
+"끝없이 이어지는 궤도 · 멀리 갈수록 음악이 쌓여요": "Orbits without end · the music builds as you go",
 "다음 업데이트에서 열려요": "Opens in a later update",
 "시도 {0}회": "{0} tries",
 "첫 도전": "First try",
@@ -1152,7 +1152,7 @@ const EN = {
 "완벽 판정이나 실패 때 화면이 흔들려요": "The screen shakes on perfects and fails",
 "완주 결과 카드": "Clear result card",
 "우주로 흘러갔습니다.": "You drifted into space.",
-"음악 없이 끝없이 이어지는 궤도. 표면 가까이 붙잡히면 완벽 콤보가 쌓여요": "Endless orbits. Land close to the surface to build perfect combos",
+"끝없이 이어지는 궤도. 새 구역에 들어설 때마다 음악에 악기가 하나씩 더해지고, 갈수록 빨라져요. 표면 가까이 붙잡히면 완벽 콤보가 쌓여요": "Orbits without end. Each new zone adds an instrument to the music, and the pace picks up. Land close to the surface to build perfect combos",
 "이미지 저장": "Save image",
 "이어하기": "Resume",
 "이전 스테이지": "Previous stage",
@@ -3777,7 +3777,11 @@ const DOWN = new Set();
 let KEYS_DOWN = 0;
 const holding = () => DOWN.size > 0 || KEYS_DOWN > 0;
 const KITE_HOLD = 0.7, KITE_GRACE = 0.03;   // share of the stay on a kite planet that must be held, and a little grace
-const kiteGrabBy = (p, land) => land + (1 - KITE_HOLD) * Math.max(0, p.tRel - land) + KITE_GRACE;
+// the string must be in hand by this time: 30% into the stay, but never sooner than 0.45 s after landing. On a short stay
+// (the pan-gut run: 0.1-0.3 s) that is the beat itself, so a press just before the beat and a release on it is enough.
+const KITE_GRAB_MIN = 0.45;
+const kiteGrabBy = (p, land) => { const stay = Math.max(0, p.tRel - land), by = land + Math.max((1 - KITE_HOLD) * stay, Math.min(stay, KITE_GRAB_MIN)) + KITE_GRACE;
+  return by >= p.tRel ? p.tRel + tolLate() : by; };
 const kitePlay = () => mode === 'stage' && G && G.stage && !G.stage.cleared && !G.stage.cd && !(botOn && devMode);
 // a press on a kite planet takes hold of the string instead of leaving: the leap is the release, on the beat
 function kiteGrab() {
@@ -9737,7 +9741,7 @@ function refreshMenu() {
   if (w.kind === 'stage' && w.open && STATS[w.n]) label += `  ${STATS[w.n].gems.map(g => g ? '◆' : '◇').join('')}`;
   $('worldFill').style.width = `${pct * 100}%`; $('worldPct').textContent = label;
   $('gemCount').textContent = `${totalGems()}`;
-  $('worldSub').textContent = w.kind === 'endless' ? T('음악 없이 끝없이 이어지는 궤도 · 표면 가까이 붙잡히면 콤보')
+  $('worldSub').textContent = w.kind === 'endless' ? T('끝없이 이어지는 궤도 · 멀리 갈수록 음악이 쌓여요')
     : !w.open ? (w.needs || T('다음 업데이트에서 열려요'))
     : `${STAGE_DEFS[w.n].bpm} BPM · ${fmtLen(built(w.n).total)} · ${STATS[w.n].tries ? T`시도 ${STATS[w.n].tries}회` : T('첫 도전')}` + (w.ultimate ? T(' · 개발자 전용') : '');
   $('playBtn').setAttribute('aria-disabled', String(!w.open)); $('playBtn').classList.toggle('locked', !w.open); $('launch').classList.toggle('locked', !w.open); $('playLbl').textContent = w.open ? T('출발') : T('잠김');
