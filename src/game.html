@@ -1975,7 +1975,7 @@ function die(cause) {
   for (let i = 0; i < 20; i++) { const a = rand(0, TAU), s = rand(20, 90); addPart(P.x, P.y, Math.cos(a) * s, Math.sin(a) * s, rand(1, 2), 200, rand(1, 2)); }
   G.shake = reduceMotion ? 0 : 18;
   play('die');
-  if (!G.auto && G.score > best) { best = G.score; store.set('orbit.best', best); G.newBest = true; onlineSync(); }
+  if (!G.auto && G.score > best) { if (best > 0) portalSay('orbit-happy'); best = G.score; store.set('orbit.best', best); G.newBest = true; onlineSync(); }
   if (!G.auto) G.duration = (performance.now() - G.startedAt) / 1000;
 }
 
@@ -8009,6 +8009,7 @@ function showStageClear() {
   if (newBest) { stats1.bestAcc = acc; stats1.bestGrade = grade; saveStats1(); }
   if (!STG.practice && j[1] === 0 && j[2] === 0) { ACHS.c.allPerfect = 1; achSave(); }
   const achNew = achCheck(true);   // after the rank is saved, so an S counts at once
+  if (!STG.practice && !STG.botUsed && (s.firstClearNow || j[1] === 0 && j[2] === 0)) portalSay('orbit-happy');   // first clear or all perfect
   $('cTitle').textContent = T`${SB.def.name} 완주`;
   { const w = nextWorld(); $('clearNext').hidden = !w; if (w) $('clearNextLbl').textContent = T`다음 스테이지 · ${w.name}`; }
   $('cGrade').textContent = grade; $('cGrade').dataset.g = grade; $('cGrade').classList.remove('slam');

@@ -4,7 +4,7 @@
 // an orbit.* key is mirrored back to the data module as one JSON blob (the module has no key listing, and the SDK
 // syncs it to the player's CrazyGames account when they are logged in).
 // It also passes on the game's signals (window events from game.html, see portalSay): 'orbit-gameplay' -> gameplayStart/Stop,
-// 'orbit-loading' (a song download) -> loadingStart/Stop, and CrazyGames' mute setting -> 'orbit-mute'.
+// 'orbit-loading' (a song download) -> loadingStart/Stop, 'orbit-happy' -> happytime, and CrazyGames' mute setting -> 'orbit-mute'.
 // If the SDK cannot load or start (blocked, or the page is not on CrazyGames) the game starts anyway after a timeout.
 (() => {
   const KEY = 'orbit-save', PREFIX = 'orbit.', WAIT = 8000;
@@ -23,6 +23,7 @@
   const call = f => { if (sdk) try { f(sdk.game); } catch (e) {} };
   addEventListener('orbit-gameplay', e => call(g => e.detail ? g.gameplayStart() : g.gameplayStop()));
   addEventListener('orbit-loading', e => call(g => e.detail ? g.loadingStart() : g.loadingStop()));
+  addEventListener('orbit-happy', () => call(g => g.happytime()));   // first clear, all perfect, a new endless best
   const mute = st => dispatchEvent(new CustomEvent('orbit-mute', { detail: !!(st && st.muteAudio) }));
   function start() {
     if (started) return; started = true;
