@@ -1585,8 +1585,10 @@ function T(s, ...v) {
   if (typeof s === 'string') return LANG === 'en' && EN[s] != null ? EN[s] : s;
   let key = ''; s.forEach((q, i) => { key += q + (i < v.length ? `{${i}}` : ''); });
   const out = LANG === 'en' && EN[key] != null ? EN[key] : key;
-  return out.replace(/\{(\d+)\}/g, (m, i) => v[+i]);
+  const r = out.replace(/\{(\d+)\}/g, (m, i) => v[+i]);
+  return LANG === 'en' ? r.replace(/(^|[^\d.,])1 (tries|clears|runs|stars|crystals|players|pts)\b/g, (m, p, w) => `${p}1 ${EN1[w]}`) : r;   // "1 tries" -> "1 try"
 }
+const EN1 = { tries: 'try', clears: 'clear', runs: 'run', stars: 'star', crystals: 'crystal', players: 'player', pts: 'pt' };
 // the page's own text: swap every Korean text node and label the dictionary knows
 function applyLang() {
   document.documentElement.lang = LANG; document.title = T('궤도 도약');
