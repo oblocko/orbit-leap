@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset="utf-8">
 <style>
-html,body{margin:0;width:1920px;height:480px;overflow:hidden;background:#ddd6ce}
+html,body{margin:0;width:1920px;height:480px;overflow:hidden;background:#e7e2dc}
 canvas{display:block}
 #t{position:absolute;left:150px;top:0;height:480px;display:flex;flex-direction:column;justify-content:center;font-family:'Inter Display';color:#3b3733}
 #t h1{margin:0;font-weight:300;font-size:118px;letter-spacing:-2px;line-height:1}
@@ -14,27 +14,31 @@ import { RoundedBoxGeometry } from '/tools/node_modules/three/examples/jsm/geome
 const W=1920,H=480;
 const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
 r.setSize(W,H);r.setPixelRatio(1);r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
-r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=0.95;
+r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.05;
 document.body.prepend(r.domElement);
-const sc=new THREE.Scene();const bg=new THREE.Color('#ddd6ce');sc.background=bg;sc.fog=new THREE.Fog(bg,30,70);
-const cam=new THREE.PerspectiveCamera(22,W/H,1,200);cam.position.set(5,11,29);cam.lookAt(7.5,1.4,0);
-sc.add(new THREE.HemisphereLight('#fffaf3','#a79d92',0.45));
-const sun=new THREE.DirectionalLight('#fff1df',2.0);sun.position.set(-16,14,9);sun.castShadow=true;
+const sc=new THREE.Scene();const bg=new THREE.Color('#e7e2dc');sc.background=bg;sc.fog=new THREE.Fog(bg,26,60);
+const cam=new THREE.PerspectiveCamera(22,W/H,1,200);cam.position.set(4,13,30);cam.lookAt(4,1.2,0);
+sc.add(new THREE.HemisphereLight('#fffaf3','#b9b0a6',0.75));
+const sun=new THREE.DirectionalLight('#fff4e6',1.25);sun.position.set(-14,20,10);sun.castShadow=true;
 sun.shadow.mapSize.set(4096,4096);sun.shadow.radius=6;sun.shadow.bias=-0.0004;
 Object.assign(sun.shadow.camera,{left:-25,right:25,top:15,bottom:-15,near:1,far:80});sc.add(sun);
 const fill=new THREE.DirectionalLight('#e9eefc',0.25);fill.position.set(12,6,8);sc.add(fill);
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(300,300),new THREE.MeshStandardMaterial({color:'#ddd5cc',roughness:1}));
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(300,300),new THREE.MeshStandardMaterial({color:'#e7e2dc',roughness:1}));
 floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;sc.add(floor);
-const mat=new THREE.MeshStandardMaterial({color:'#ecebe8',roughness:0.5,metalness:0});
-function block(s,x,z,rot,y=0){const g=new THREE.Group(),h=s/2,gap=s*0.05,b=new RoundedBoxGeometry(h-gap,h-gap,h-gap,4,s*0.03);
+const mat=new THREE.MeshStandardMaterial({color:'#f3f1ee',roughness:0.55,metalness:0});
+function block(s,x,z,rot,y=0){const g=new THREE.Group(),h=s/2,gap=s*0.035,b=new RoundedBoxGeometry(h-gap,h-gap,h-gap,4,s*0.03);
  for(const i of[-1,1])for(const j of[-1,1])for(const k of[-1,1]){const m=new THREE.Mesh(b,mat);m.position.set(i*h/2,j*h/2+h,k*h/2);m.castShadow=m.receiveShadow=true;g.add(m);}
  g.position.set(x,y,z);g.rotation.y=rot;sc.add(g);return g;}
 const R=(a)=>a*Math.PI/180;
-block(3.4,8.6,-0.4,R(30));
-block(1.8,13.4,4.0,R(-16));
-block(4.2,16.6,-3.6,R(12));
-block(1.7,16.4,-3.4,R(-25),4.2);
-block(1.1,5.4,4.6,R(40));
-block(2.5,21.6,1.2,R(-35));
+block(2.6,3.2,0.4,R(28));
+block(1.5,6.1,1.9,R(-14));
+block(1.9,8.6,-1.2,R(40));
+block(1.1,7.4,3.6,R(12));
+block(3.2,12.2,-0.6,R(-22));
+block(1.4,12.0,-0.4,R(10),3.2);
+block(0.8,9.9,3.2,R(35));
+block(2.2,16.3,1.0,R(18));
+block(1.2,15.0,4.0,R(-30));
+block(2.8,20.0,-3.0,R(5));
 r.render(sc,cam);window.done=true;
 </script></body></html>
