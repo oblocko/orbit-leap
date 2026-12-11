@@ -8231,12 +8231,15 @@ function stageCleared() {
 let memPlays = store.get('orbit.memPlays', 0), memBest = store.get('orbit.memBest', 0);
 const MEM_SOUL = { out: 0.45, mend: 1.1, go: 0.85, arrive: 2.05, respawn: 2.2, end: 1.5 };
 // lives drawn as planet fragments in the menu's sky colours; a lost one cracks and bursts apart
-const MEM_FRAG = ['M2.5 15 A12.5 12.5 0 0 1 15 2.5 L21 9 L24 17 L16 21 L10 24 L5 21 Z', 'M3 9 A13 13 0 0 1 21 5 L23.5 14 L18 22.5 L11 23 L4 18 L6 13 Z', 'M4 19 A12 12 0 0 1 8 4 L16 2.5 L22 8 L20 15 L23.5 21 L13 23.5 Z'];   // a piece broken off a round planet: one curved face
+const MEM_FRAG = [   // broken shards: angular, mostly convex with one notch and a sharp tip, one fracture line across
+  ['M4 23 L6 9 L12 1.5 L17 6 L16 9.5 L22 13 L13 24 Z', 'M6 9 L16 9.5'],
+  ['M2.5 9 L15 2 L24.5 6 L21 13.5 L23 18 L9 23.5 Z', 'M15 2 L14 22'],
+  ['M8 1.5 L19 4 L24 16 L16 24.5 L14 19.5 L3 17 Z', 'M3 17 L19 4']];
 function memLivesRender() {
   const box = $('memLives'); box.textContent = '';
   for (let i = 0; i < MEM.max; i++) {
-    const d = MEM_FRAG[i % 3], id = 'mf' + i;
-    const g = `<path d="${d}" fill="rgba(150,212,255,.32)"/><path d="${d}" fill="none" stroke="#eaf8ff" stroke-width="1.5" stroke-linejoin="round"/>`;   // one flat see-through blue and a bright rim, glowing: the achievement window's look (no shading)
+    const [d, f] = MEM_FRAG[i % 3], id = 'mf' + i;
+    const g = `<path d="${d}" fill="rgba(150,212,255,.32)"/><path d="${f}" fill="none" stroke="rgba(234,248,255,.55)" stroke-width="1" stroke-linejoin="miter"/><path d="${d}" fill="none" stroke="#eaf8ff" stroke-width="1.5" stroke-linejoin="miter" stroke-miterlimit="8"/>`;   // one flat see-through blue and a bright rim, glowing: the achievement window's look (no shading)
     const el = document.createElement('span'); el.className = 'mlife'; el.setAttribute('aria-hidden', 'true');
     el.innerHTML = `<svg viewBox="0 0 26 26"><defs>`
       + `<clipPath id="${id}l"><path d="M0 0 H13.5 L11 9 L15 14 L12 26 H0 Z"/></clipPath><clipPath id="${id}r"><path d="M13.5 0 H26 V26 H12 L15 14 L11 9 Z"/></clipPath></defs>`
