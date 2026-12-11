@@ -1,12 +1,12 @@
 {
-  "id": "2026-12-03-stage9-gugak",
+  "id": "2026-12-11-tutorial-levels",
   "url": "https://oblocko.github.io/orbit-leap/",
   "ko": {
-    "title": "궤도 도약 · 제9장 국악명월(國樂明月)",
-    "body": "보름달 아래 판이 벌어졌소. 징과 북이 울리고 상모가 돌아가니, 장단을 타고 별 사이를 건너 보시오. 끝까지 이르는 이에게는 태극기가 떠오르리다."
+    "title": "궤도 도약 · 기믹 연습 레벨",
+    "body": "튜토리얼에 스테이지마다 다른 기믹을 30초씩 익히는 레벨 8개가 생겼어요. 역회전부터 연날리기까지, 막혔던 스테이지가 있다면 여기서 먼저 손에 익혀 보세요."
   },
   "en": {
-    "title": "Orbit Leap · Stage 9: Gugak Moonlight",
-    "body": "Under a full moon the drums and gongs of samulnori begin. Ride the changing rhythms between the stars, and reach the end to see the Taegukgi rise."
+    "title": "Orbit Leap · Practice levels for every twist",
+    "body": "The tutorial now has eight short levels, one for each stage's twist, from reversing planets to kite flying. Stuck on a stage? Get the feel of it here first."
   }
 }
