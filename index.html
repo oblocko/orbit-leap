@@ -2345,7 +2345,16 @@ function drawEdges() {
   }
 }
 
-function drawHole(H) {
+// draw fn (in world coordinates) around the world point (x, y) but level with the screen: on a wide screen the
+// world is turned 90°, so a tilted disk or a light streak meant to lie across the screen would stand on end
+function levelAt(x, y, fn) {
+  const m = ctx.getTransform(), k = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c));
+  if (Math.abs(m.b) < 1e-6 && Math.abs(m.c) < 1e-6 && m.a > 0 && m.d > 0) { fn(); return; }
+  ctx.save(); ctx.setTransform(k, 0, 0, k, m.a * x + m.c * y + m.e - k * x, m.b * x + m.d * y + m.f - k * y);
+  try { fn(); } finally { ctx.restore(); }
+}
+function drawHole(H) { levelAt(H.x, H.y, () => drawHole0(H)); }
+function drawHole0(H) {
   ctx.save();
   ctx.setLineDash([3, 9]); ctx.lineDashOffset = G.time * 30;
   ctx.strokeStyle = 'rgba(200,150,255,0.18)'; ctx.lineWidth = 1;
@@ -2418,7 +2427,7 @@ function drawPlanet(p) {
     ctx.fillStyle = `hsla(${hue},100%,72%,0.075)`;
     ctx.beginPath(); ctx.arc(px, py, p.r + 24, 0, TAU); ctx.arc(px, py, p.r, 0, TAU, true); ctx.fill();
   }
-  if (p.swT) { drawBlackHolePlanet(p, px, py); return; }
+  if (p.swT) { levelAt(px, py, () => drawBlackHolePlanet(p, px, py)); return; }
   // glow
   const gl = ctx.createRadialGradient(px, py, p.r * 0.8, px, py, p.r * 2.3);
   gl.addColorStop(0, `hsla(${hue},90%,60%,0.28)`); gl.addColorStop(1, `hsla(${hue},90%,60%,0)`);
@@ -3904,7 +3913,7 @@ function draw() {
   if (G.stage) drawStageGuides(); else drawAim();
   drawPlayer();
   if (G.stage && SB.def.kites && SB.def.kites.length) drawKites();
-  if (G.fx && G.fx.length) { G.fx = G.fx.filter(f => G.time - f.t0 < f.life); for (const f of G.fx) drawFx(ctx, f, G.time - f.t0); }
+  if (G.fx && G.fx.length) { G.fx = G.fx.filter(f => G.time - f.t0 < f.life); for (const f of G.fx) levelAt(f.x, f.y, () => drawFx(ctx, f, G.time - f.t0)); }
   ctx.globalCompositeOperation = 'lighter';
   for (const q of G.parts) {
     const k = q.life / q.max;
@@ -9866,9 +9875,11 @@ function drawStageGuides() {
       ctx.beginPath(); ctx.arc(goal.x, goal.y, rr, 0, TAU); ctx.stroke();
     }
     const sw = goal.R * (3 + 2 * ig), sh = 5 + 3 * ig;
-    const lg = ctx.createLinearGradient(goal.x - sw, 0, goal.x + sw, 0);
-    lg.addColorStop(0, 'rgba(255,230,180,0)'); lg.addColorStop(0.5, `rgba(255,240,210,${0.45 * ig})`); lg.addColorStop(1, 'rgba(255,230,180,0)');
-    ctx.fillStyle = lg; ctx.beginPath(); ctx.ellipse(goal.x, goal.y, sw, sh, 0, 0, TAU); ctx.fill();
+    levelAt(goal.x, goal.y, () => {   // the lens streak lies across the screen
+      const lg = ctx.createLinearGradient(goal.x - sw, 0, goal.x + sw, 0);
+      lg.addColorStop(0, 'rgba(255,230,180,0)'); lg.addColorStop(0.5, `rgba(255,240,210,${0.45 * ig})`); lg.addColorStop(1, 'rgba(255,230,180,0)');
+      ctx.fillStyle = lg; ctx.beginPath(); ctx.ellipse(goal.x, goal.y, sw, sh, 0, 0, TAU); ctx.fill();
+    });
     for (let i = 0; i < 10; i++) {
       const a = G.time * (0.5 + (i % 3) * 0.15) + i * 0.63, rr = goal.R * (1.4 + (i % 4) * 0.35);
       ctx.fillStyle = `rgba(255,236,190,${0.6 * ig})`;
