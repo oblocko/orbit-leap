@@ -8227,9 +8227,9 @@ function memLivesRender() {
   const box = $('memLives'); box.textContent = '';
   for (let i = 0; i < MEM.max; i++) {
     const d = MEM_FRAG[i % 3], id = 'mf' + i;
-    const g = `<path d="${d}" fill="url(#${id}g)"/><path d="${d}" fill="none" stroke="#eaf8ff" stroke-width="1.5" stroke-linejoin="round"/>`;   // glass lit from inside, a bright rim: the achievement window's glow, in blue
+    const g = `<path d="${d}" fill="rgba(150,212,255,.32)"/><path d="${d}" fill="none" stroke="#eaf8ff" stroke-width="1.5" stroke-linejoin="round"/>`;   // one flat see-through blue and a bright rim, glowing: the achievement window's look (no shading)
     const el = document.createElement('span'); el.className = 'mlife'; el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = `<svg viewBox="0 0 26 26"><defs><radialGradient id="${id}g" cx=".45" cy=".42" r=".62"><stop offset="0" stop-color="rgba(225,246,255,.75)"/><stop offset=".55" stop-color="rgba(140,205,255,.38)"/><stop offset="1" stop-color="rgba(90,160,240,.14)"/></radialGradient>`
+    el.innerHTML = `<svg viewBox="0 0 26 26"><defs>`
       + `<clipPath id="${id}l"><path d="M0 0 H13.5 L11 9 L15 14 L12 26 H0 Z"/></clipPath><clipPath id="${id}r"><path d="M13.5 0 H26 V26 H12 L15 14 L11 9 Z"/></clipPath></defs>`
       + `<g class="wh">${g}</g><g class="h1"><g clip-path="url(#${id}l)">${g}</g></g><g class="h2"><g clip-path="url(#${id}r)">${g}</g></g>`
       + `<path class="ck" d="M13.5 1 L11 9 L15 14 L12 25"/><circle class="fl" cx="13" cy="13" r="6"/>`
