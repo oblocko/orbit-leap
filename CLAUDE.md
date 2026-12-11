@@ -116,6 +116,17 @@ node render-song.js 3 out.wav       # 스테이지 곡을 오프라인으로 뽑
 
 스테이지 1을 한 번도 완주하지 않았으면 처음 4번의 탭에 금색 원, 똑·똑 박자 소리, 넉넉한 판정이 붙습니다(`LEARN`). 일찍 누른 탭은 기억했다가 박자에 맞춰 출발합니다.
 
+## 메모리 모드 (주고받기 기믹으로 만든 기억 게임)
+
+- 홈 화면 왼쪽, 무한 모드 아래 「메모리 모드」(`#memBtn`). 스테이지 8을 완주하면 열림(`memOpen`, 개발자 모드는 항상). 시작은 `startMemory()`.
+- 판마다 새로 만듦(`memNew` → `memPlan(seed)` → `SBUILD.buildStage`, 안에서는 0번 스테이지지만 `MEM`이 있으면 `useStage(0)`이 메모리 판과 곡 `SONGM`을 씀, `STG.mem`). 24라운드(`MEM_ROUNDS`), 100 BPM. 자리가 안 맞는 씨앗은 `maxNodes`(3만)에서 빨리 포기하고 다른 씨앗으로.
+- 라운드: 트럼펫과 유리종이 리듬을 부는 동안 그 행성들에 차례로 불이 켜지고(`calls`, `drawCalls`), 두 박쯤 뒤 그 리듬으로 대답. 라운드마다 한 음씩 늘고(3음부터), 6라운드마다 새 리듬(한 음 더 길고 간격이 더 어려움: 1·2박 → 반 박·1.5박). 라운드마다 점프 모양도 바뀜(climb, spiral, stairs, zig, wide, hop). 점수는 버틴 라운드 수(`orbit.memBest`, `orbit.memPlays`).
+- 대답하는 동안(`memQuiet`: 콜이 끝난 뒤부터 마지막 대답까지) 길잡이(앞 행성 미리보기, 박자 점, 도화선, 타이밍 고리, 박마다 행성 깜빡임, 콜 불빛)가 꺼지고, 출발 화살표만 아주 연하게(`memArrowA`: 25%에서 10라운드까지 10%).
+- 목숨 `memLives()`(숨은 레벨 15 이하 5개, 넘으면 3개). 메뉴 하늘색 행성 조각 모양(`memLivesRender`, `MEM_FRAG`), 잃으면 금이 가며 두 쪽으로 터짐(`memLifeBreak`, CSS `.mlife.gone`).
+- 틀리면(`memDie`): 그 행성이 조각나 흩어졌다가 다시 모이고, 혜성의 혼이 부드러운 호를 그리며 돌아감(`memDeadStep`, `drawMemFx`, 시간표 `MEM_SOUL`). 돌아가는 곳은 틀린 행성, 그 행성에 머무는 시간이 1.75박보다 짧으면 그 앞, 또 그 앞(`memBack`). 듣는 행성으로 돌아가면 콜이 다시 나옴. 목숨이 다 떨어지면 `memEnd` → `#memOver` 카드(창은 튜토리얼 섬, 메뉴 하늘색).
+- 곡 「기억의 방」(`memStep`, `memDrum`): D단조(Dm–B♭maj7–Gm–Asus) 시계 똑딱(대답할 때 조금 크게: 길잡이 대신 박자), 패드, 2라운드부터 서브 베이스, 3 킥, 5 림·하이햇, 7 유리 아르페지오(콜 동안 쉼), 10 네 박 킥·톱니 베이스, 13 라이저. 콜 전 숨 들이쉬는 소리, 대답 두 박 전 종 두 번. 플레이어 음색은 `'mem'`(유리종).
+- 숨은 레벨에 `skillRun({ kind: 'memory', rounds })`. 시험: `node tools/.out/mem.js 폴더 [W H]`(LOC=en-US), `node tools/.out/memfull.js`(24라운드 끝까지, ±30ms), `node tools/.out/memlives.js 폴더`(목숨 깨짐), `node tools/.out/membuild.js N`(씨앗별 길 만들기), `node tools/.out/memaudio.js`(실시간 곡).
+
 ## 숨은 레벨 (플레이어에게 안 보임)
 
 - 난이도·도움을 정하려는 플레이어 실력 값(`SKILL`, `orbit.skill`, `skillRun`). 화면에는 안 나오고 개발자 패널 「숨은 레벨」에만 보입니다. 0에서 시작, 최대 없음.

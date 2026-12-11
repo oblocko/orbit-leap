@@ -67,7 +67,28 @@ html,body{height:100%;margin:0;background:var(--void);color:var(--ink);overflow:
 .home-sub{margin:1.2vh 0 0;font-size:13px;letter-spacing:.08em;opacity:.85;position:relative;z-index:2}
 #heroCv{position:absolute;left:0;bottom:calc(env(safe-area-inset-bottom,0px) + 72px);width:100%;height:56%;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent 100%);mask-image:linear-gradient(180deg,#000 62%,transparent 100%)}
 .side-btn{position:absolute;top:45%;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;appearance:none;border:0;background:none;color:#fff;font:inherit;font-size:13px;cursor:pointer;padding:6px;filter:drop-shadow(0 0 6px rgba(255,255,255,.4))}
-.side-btn.l{left:max(8px,env(safe-area-inset-left,0px))}.side-btn.r{right:max(8px,env(safe-area-inset-right,0px))}
+.side-btn.l{left:max(8px,env(safe-area-inset-left,0px))}
+#startBtn{top:36%}#memBtn.nudge{animation:memNudge .32s}@keyframes memNudge{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}#memBtn{top:53%}#memBtn.locked{opacity:.6}.mem-lock{font-size:10.5px;opacity:.85;max-width:84px;line-height:1.25;text-align:center;margin-top:-2px}
+#stageHud.mem .pbar,#stageHud.mem .pmeta{display:none}
+#memHud{display:flex;align-items:center;gap:12px;padding:6px 14px 6px 10px;border-radius:999px;background:rgba(32,44,74,.62);border:1.5px solid rgba(255,255,255,.4)}
+#memHud[hidden]{display:none}
+.mlives{display:flex;gap:5px}
+.mround{color:#fff;font-weight:700;font-size:14px;letter-spacing:.02em;white-space:nowrap}
+.mlife{display:block;width:24px;height:24px}.mlife svg{width:100%;height:100%;overflow:visible;display:block}
+.mlife .h1,.mlife .h2,.mlife .bit,.mlife .fl{transform-box:fill-box;transform-origin:center}
+.mlife .ck{fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30;opacity:0}
+.mlife .fl{fill:rgba(220,245,255,.9);opacity:0}.mlife .bit{fill:#cfeaf2;opacity:0}.mlife .h1,.mlife .h2{opacity:0}.mlife.gone .wh{opacity:0;transition:opacity 0s .13s}
+.mlife.gone .ck{animation:mlCk .45s ease-out forwards}
+.mlife.gone .h1{animation:mlL .6s .13s cubic-bezier(.2,.7,.3,1) forwards}.mlife.gone .h2{animation:mlR .6s .13s cubic-bezier(.2,.7,.3,1) forwards}
+.mlife.gone .fl{animation:mlFl .4s .12s ease-out forwards}
+.mlife.gone .bit{animation:mlB .55s .14s ease-out forwards}
+.mlife.gone .b0{--bx:-14px;--by:-10px}.mlife.gone .b1{--bx:13px;--by:-12px}.mlife.gone .b2{--bx:16px;--by:9px}.mlife.gone .b3{--bx:-12px;--by:12px}.mlife.gone .b4{--bx:1px;--by:-17px}
+@keyframes mlCk{0%{opacity:1}30%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes mlL{0%{opacity:1}100%{transform:translate(-7px,5px) rotate(-28deg);opacity:0}}@keyframes mlR{0%{opacity:1}100%{transform:translate(7px,6px) rotate(24deg);opacity:0}}
+@keyframes mlFl{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(2.6)}}
+@keyframes mlB{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--bx),var(--by))}}
+@media (prefers-reduced-motion:reduce){.mlife.gone .h1,.mlife.gone .h2,.mlife.gone .bit{animation-duration:.01s}}
+.bigscore .bs-u{font-size:.32em;font-weight:600;margin-left:6px;opacity:.8}.side-btn.r{right:max(8px,env(safe-area-inset-right,0px))}
 .w-name{margin:3vh 0 0;font-family:var(--f-title);font-weight:400;font-size:clamp(36px,11vw,56px);letter-spacing:.1em;color:#fff;text-align:center;line-height:1.1;text-shadow:0 0 24px rgba(255,255,255,.35),0 1px 8px rgba(20,40,110,.25)}
 .w-name.swap,.w-bar.swap,.w-sub.swap{animation:swapIn .4s cubic-bezier(.2,.9,.3,1)}
 @keyframes swapIn{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
@@ -669,6 +690,7 @@ body.land #clearCard>.grade-row,body.land #clearCard>.cgems,body.land #clearCard
 <div id="stageHud" hidden>
   <div class="pbar"><i id="pFill"></i><b id="pPct">0%</b></div>
   <div class="pmeta"><span id="pTry">시도 1</span><span id="pCombo" class="pcombo"></span><span id="pGems" class="pgems"></span></div>
+  <div id="memHud" hidden><div class="mlives" id="memLives" role="img"></div><span class="mround" id="memRound">라운드 1</span></div>
 </div>
 <button id="menuBtn" type="button" hidden aria-label="일시정지" title="일시정지 (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.4" fill="currentColor"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.4" fill="currentColor"/></svg><span>일시정지</span></button>
 <button id="tutSkip" type="button" hidden>튜토리얼 건너뛰기</button>
@@ -697,6 +719,7 @@ body.land #clearCard>.grade-row,body.land #clearCard>.cgems,body.land #clearCard
     <p class="tap-start">터치하여 시작</p>
     <p class="home-sub" id="homeSub">스테이지 1 · 첫 공전</p>
     <button class="side-btn l" id="startBtn" type="button"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M7 8.5c-2 0-3.5 1.6-3.5 3.5S5 15.5 7 15.5c3.5 0 6.5-7 10-7 2 0 3.5 1.6 3.5 3.5S19 15.5 17 15.5c-3.5 0-6.5-7-10-7z"/></svg>무한 모드</button>
+    <button class="side-btn l mem" id="memBtn" type="button"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="8.5" r="1.9" fill="currentColor"/><circle cx="12" cy="8.5" r="1.9" fill="currentColor"/><circle cx="18" cy="8.5" r="1.9" fill="currentColor"/><circle cx="6" cy="15.5" r="2.3"/><circle cx="12" cy="15.5" r="2.3"/><circle cx="18" cy="15.5" r="2.3"/></svg>메모리 모드<small class="mem-lock" id="memLock" hidden></small></button>
     <button class="side-btn r" id="homeHow" type="button"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.4"/><circle cx="12" cy="17" r=".7" fill="currentColor"/></svg>플레이 방법</button>
     <canvas id="heroCv" aria-hidden="true"></canvas>
   </div>
@@ -988,6 +1011,21 @@ body.land #clearCard>.grade-row,body.land #clearCard>.cgems,body.land #clearCard
   </div>
 </section>
 
+<section id="memOver" class="screen" hidden>
+  <div class="card wc">
+    <div class="win" id="moWin"><i class="isl" aria-hidden="true"></i><div class="wt"><p class="eyebrow">Call · Response</p><h2>메모리 모드</h2></div></div>
+    <p id="moCause">목숨을 모두 썼어요</p>
+    <div class="bigscore"><span id="moScore">0</span><small class="bs-u" id="moUnit">라운드</small></div>
+    <div class="bestline" id="moBest"></div>
+    <dl class="stats">
+      <div><dt>가장 긴 리듬</dt><dd id="moLong">-</dd></div>
+      <div><dt>완벽</dt><dd id="moPerf">0</dd></div>
+      <div><dt>대답한 음</dt><dd id="moNotes">0</dd></div>
+    </dl>
+    <button id="moRetry" class="btn" type="button">다시 하기</button>
+    <button id="moMenu" class="btn ghost" type="button">메뉴로</button>
+  </div>
+</section>
 <div id="ultReveal" hidden aria-live="polite"><div class="ur-rays" aria-hidden="true"></div><p class="ur-eye">ULTIMATE CHALLENGE</p><h2 class="ur-main">모든 한계를 넘어서</h2><div class="ur-gifts" id="urGifts"></div></div>
 <div id="clearTitle" aria-hidden="true"><span class="ct-eye">Stage clear</span><span class="ct-main">첫 공전</span></div>
 
@@ -1023,6 +1061,22 @@ body.land #clearCard>.grade-row,body.land #clearCard>.cgems,body.land #clearCard
    EN maps the Korean text to English; anything missing stays Korean. Changing the language reloads. ---- */
 const LANG = (() => { try { const v = JSON.parse(localStorage.getItem('orbit.settings')); if (v && (v.lang === 'ko' || v.lang === 'en')) return v.lang; } catch (e) {} return /^ko/i.test(navigator.language || 'ko') ? 'ko' : 'en'; })();
 const EN = {
+"메모리": "Memory",
+"메모리 모드": "Memory mode",
+"들은 리듬 그대로": "Play back what you heard",
+"트럼펫이 부는 리듬을 기억했다가, 불빛이 꺼지면 같은 리듬으로 대답하세요": "Remember the rhythm the trumpet plays, then answer with the same rhythm once the lights go out",
+"목숨 {0}": "Lives {0}",
+"{0} 라운드 성공": "Round {0} cleared",
+"모든 라운드를 기억했어요": "You remembered every round",
+"목숨을 모두 썼어요": "Out of lives",
+"최고 기록 {0}라운드": "Best {0} rounds",
+"{0}음": "{0} notes",
+"라운드 {0}": "Round {0}",
+"{0}라운드": "{0} rounds",
+"라운드": "rounds",
+"스테이지 {0} 완주 후": "After stage {0}",
+"가장 긴 리듬": "Longest rhythm",
+"대답한 음": "Notes answered",
 "낮음": "Low",
 "보통": "Medium",
 "높음": "High",
@@ -1711,9 +1765,9 @@ function T(s, ...v) {
   let key = ''; s.forEach((q, i) => { key += q + (i < v.length ? `{${i}}` : ''); });
   const out = LANG === 'en' && EN[key] != null ? EN[key] : key;
   const r = out.replace(/\{(\d+)\}/g, (m, i) => v[+i]);
-  return LANG === 'en' ? r.replace(/(^|[^\d.,])1 (tries|clears|runs|stars|crystals|players|pts)\b/g, (m, p, w) => `${p}1 ${EN1[w]}`) : r;   // "1 tries" -> "1 try"
+  return LANG === 'en' ? r.replace(/(^|[^\d.,])1 (tries|clears|runs|stars|crystals|players|pts|rounds|notes)\b/g, (m, p, w) => `${p}1 ${EN1[w]}`) : r;   // "1 tries" -> "1 try"
 }
-const EN1 = { tries: 'try', clears: 'clear', runs: 'run', stars: 'star', crystals: 'crystal', players: 'player', pts: 'pt' };
+const EN1 = { tries: 'try', clears: 'clear', runs: 'run', stars: 'star', crystals: 'crystal', players: 'player', pts: 'pt', rounds: 'round', notes: 'note' };
 // the page's own text: swap every Korean text node and label the dictionary knows
 function applyLang() {
   document.documentElement.lang = LANG; document.title = T('궤도 도약');
@@ -3949,6 +4003,7 @@ function draw() {
     if (G.stage) drawDecoys(tt);
     for (const p of G.planets) {
       if (G.stage && ((p.hideAt != null && tt >= p.hideAt) || (p.showAt != null && tt < p.showAt))) continue;
+      if (G.stage && p.memHide) continue;   // memory mode: broken, until it mends
       if (G.stage && p.ghostT != null) {   // a phantom: nothing until the comet lets go of the planet before, then it shimmers in
         const a = clamp((tt - p.ghostT) / 0.12, 0, 1); if (a <= 0) continue;
         if (a < 1) { ctx.save(); ctx.globalAlpha = a; drawPlanet(p); ctx.restore(); ctx.strokeStyle = `rgba(235,240,255,${1 - a})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x, p.y, p.R * (1.6 - a * 0.6), 0, TAU); ctx.stroke(); continue; }
@@ -4049,6 +4104,7 @@ function press() {
   if (mode === 'stageClear') return;
   if (mode === 'play') { if (G.player.state === 'orbit' && G.readyT <= 0) release(); }
   else if (mode === 'over') { if (performance.now() - overAt > 700) start(); }
+  else if (mode === 'memOver') { if (performance.now() - overAt > 700) startMemory(); }
   else if (mode === 'title') { if (!sheetOpen() && (menuTab === 'home' || menuTab === 'stages')) startSelected(); }
 }
 // only the main button leaps: a right (or middle) click does nothing, and opens no menu over the game
@@ -4086,6 +4142,7 @@ addEventListener('pointerup', e => { if (DOWN.delete(e.pointerId) && !DOWN.size)
 addEventListener('pointercancel', e => { if (DOWN.delete(e.pointerId) && !DOWN.size) inputUp(); });
 addEventListener('keyup', e => { if (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowUp') { KEYS_DOWN = Math.max(0, KEYS_DOWN - 1); if (!holding()) inputUp(); } });
 $('startBtn').addEventListener('click', () => { if (mode !== 'play') start(); });
+$('memBtn').addEventListener('click', () => { if (mode === 'stage') return; if (!memOpen()) { uiSfx('locked'); const b = $('memBtn'); b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); return; } startMemory(); });
 $('retryBtn').addEventListener('click', () => { if (mode === 'over' && performance.now() - overAt > 300) start(); });
 $('mute').addEventListener('click', e => { e.stopPropagation(); initAudio(); setMuted(!muted); });
 addEventListener('keydown', e => {
@@ -4351,7 +4408,7 @@ function buildStage(def) {
   function dfs(k, heading) {
     if (k === n) return true;
     if (k > deep) deep = k;
-    if (++nodes > 400000) return false;
+    if (++nodes > (def.maxNodes || 400000)) return false;
     if (RP && k >= kTo && k + 1 < kUntil) {   // inside the repeat: the next planet is the first pass's, again
       const src = ps[k + 1 - M], p = mk(src.x, src.y, src.rho, src.dir);
       Object.assign(p, { omega: src.omega, thIn: src.thIn, thRel: src.thRel, tc: (ch[k] + ps[k].f) * beat, tRel: ch[k + 1] * beat, copyOf: k + 1 - M }, hop(k + 1));
@@ -5348,6 +5405,11 @@ function voiceNote(t, m, dur, v, b) {
     vTone(bus, t, m + 12, d * 0.45, 'sine', 0.035, null, 0.003);
     vTone(bus, t, m + 19, d * 0.2, 'sine', 0.012, null, 0.003);
     vTone(bus, t, m - 12, d * 0.7, 'triangle', 0.045, 1400, 0.008);
+  } else if (v === 'mem') {   // memory mode: a glass bell over a soft sine, the call's own notes sung back
+    const d = Math.min(1.2, dur + 0.35);
+    vFM(bus, t, m, d, 0.075, 3.5, 1.1, mus.send);
+    vTone(bus, t, m, d * 0.8, 'sine', 0.09, null, 0.004);
+    vTone(bus, t, m - 12, d * 0.6, 'triangle', 0.04, 1200, 0.008);
   } else {   // 'lead' / 'leadEcho'
     const d = Math.min(0.9, dur), echo = v === 'leadEcho' ? mus.send : null;
     vTone(bus, t, m - 0.09, d, 'sawtooth', 0.04, 2400, 0.008);
@@ -7520,10 +7582,130 @@ const SONGS = [SONGT, {
   bd: { aurora: [16, 48], dust: [176, 208], streak: [48, 64], drop: [64, 96], dawn: [248, 290] }, spin: 1, dropHue: 330, higher: true, kit: { galaxy: false, streak: false, shafts: false },
   sections: SECTIONS5, sky: SKY_HUE5, planet: PLANET_HUE5, hint: HINT_STAGE,
 }, SONG6, SONG7, SONG8, SONG9, SONGU];
+/* ---- Memory mode (메모리 모드): call and response as a memory game ----
+   A round: a brass and glass-bell call plays a rhythm while the planets it belongs to light up, one per note; then the
+   player answers it from memory, with the guides dark and only a faint release arrow. Each round adds one note to the
+   phrase; every six rounds a new phrase starts, a note longer and with harder gaps. Lives (memLives) instead of retries:
+   a miss costs one, the broken planet mends and the comet's soul drifts back to the last planet with room to breathe.
+   Its own song ("기억의 방"): D minor, a clock that keeps the beat when the guides go dark, layers that grow with the rounds. */
+const MEM_BPM = 100, MEM_ROUNDS = 24;
+let MEM = null;   // the run: { plan, sb, lives, max, score }; true for a moment while a run is being asked for
+const memOpen = () => devMode || !!(STATS[8] && STATS[8].clears > 0);
+function memPlan(seed, plain) {
+  let s = (seed >>> 0) || 1; const rnd = () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const SC = [57, 60, 62, 64, 65, 67, 69, 72, 74, 76, 77, 79, 81];   // D minor without its flat sixth: no sour note over the loop
+  const SHAPES = ['climb', 'spiral', 'stairs', 'zig', 'wide', 'hop'];
+  const st = { big: [], small: [], short: [], side: [], sweep: [], up: [], flip: [], long: [] };
+  const chart = [], calls = [], rounds = [], notes = new Map(), callNotes = new Map();
+  let aPrev = 0, gaps = [], idx = [], shape = pick(SHAPES);
+  for (let r = 1; r <= MEM_ROUNDS; r++) {
+    const cyc = Math.floor((r - 1) / 6), inC = (r - 1) % 6, m = Math.min(10, 3 + cyc + inC);
+    const pool = cyc === 0 ? (inC < 2 ? [1, 1, 2] : [1, 1, 2, 0.5]) : cyc === 1 ? [1, 0.5, 2, 1.5, 1] : [0.5, 1, 1.5, 0.5, 2, 1];
+    if (inC === 0) { gaps = []; idx = [5 + Math.floor(rnd() * 3)]; }   // a new phrase
+    while (idx.length < m) {   // the phrase grows by one note (several when a new phrase starts)
+      let g = pick(pool); const n = gaps.length;
+      if (g === 0.5 && n >= 2 && gaps[n - 1] === 0.5 && gaps[n - 2] === 0.5) g = 1;   // never more than two quick notes in a row
+      if (gaps.reduce((a, b) => a + b, 0) + g > 11) g = 0.5;
+      gaps.push(g);
+      idx.push(clamp(idx[idx.length - 1] + pick([-2, -1, 1, 2, 1, -1, 3, -3]), 1, SC.length - 2));
+    }
+    const off = [0]; for (const g of gaps) off.push(off[off.length - 1] + g);
+    const D = off[off.length - 1];
+    const c0 = r === 1 ? 4 : Math.ceil((aPrev + 3) / 4) * 4, r0 = c0 + Math.ceil((D + 2) / 2) * 2;   // the call on a bar, the answer two beats or more after it
+    const k0 = chart.length;
+    if (inC === 0 || r % 2 === 1) { let nx = pick(SHAPES); while (nx === shape) nx = pick(SHAPES); shape = nx; }   // a new jump shape every round or two
+    off.forEach((o, i) => {
+      const b = r0 + o, g = i < off.length - 1 ? off[i + 1] - o : 4;
+      chart.push(b);
+      notes.set(Math.round(b * 4), { m: SC[idx[i]], dur: Math.min(g, 1.5) * (60 / MEM_BPM) * 0.85 });
+      callNotes.set(Math.round((c0 + o) * 4), SC[idx[i]]);
+      if (i === 0) { st.big.push(b); return; }   // the listening planet: big and roomy
+      if (g <= 0.5) { st.small.push(b); st.short.push(b); }
+      if (plain) return;
+      if (shape === 'climb') st.up.push(b);
+      else if (shape === 'spiral') st.sweep.push(b);
+      else if (shape === 'stairs') { st.side.push(b); if (i % 2) st.flip.push(b); }
+      else if (shape === 'zig') st.flip.push(b);
+      else if (shape === 'wide') { st.side.push(b); if (i % 2 === 0 && g > 0.5) st.long.push(b); }
+      else if (shape === 'hop' && g > 0.5) st.short.push(b);
+    });
+    if (r % 3 === 0) st.long.push(r0 + D);   // now and then a long flight to the next listening planet
+    calls.push([c0, c0 + D + 0.01, r0]);
+    rounds.push({ r, c0, c1: c0 + D, r0, end: r0 + D, k0, k1: chart.length - 1, m });
+    aPrev = r0 + D;
+  }
+  const def = { name: T('메모리'), en: 'Memory', bpm: MEM_BPM, endBeat: aPrev + 6, minTw: 0.12, memory: true, maxNodes: 30000,
+    world: { art: 'tutorial', hue: 200, sky: HOME_SKY0 }, chart, calls, styles: st, gems: [] };
+  return { def, rounds, notes, callNotes, seed };
+}
+const HOME_SKY0 = ['#a6dad6', '#79acc6', '#3c5b8c'];   // the menu's sky: memory mode's colours (its lives too)
+function memNew() {
+  for (let tries = 0; ; tries++) {
+    const seed = (Math.random() * 4294967296) >>> 0;
+    try { const plan = memPlan(seed, tries >= 4); return { plan, sb: SBUILD.buildStage(plan.def), lives: memLives(), max: memLives(), score: 0 }; }
+    catch (e) { if (tries >= 9) throw e; }
+  }
+}
+const memRoundAt = b => { if (!MEM || !MEM.plan) return null; let R = MEM.plan.rounds[0]; for (const x of MEM.plan.rounds) if (b >= x.c0 - 3) R = x; else break; return R; };
+// the answer: from the end of the call to the last answer note, the guides go dark
+const memQuiet = b => !!(STG && STG.mem && MEM && MEM.plan) && MEM.plan.rounds.some(R => b >= R.c1 + 0.25 && b < R.end + 0.3);
+// the release arrow while answering: faint, and fainter round by round (a quarter at first, a tenth by round ten)
+const memArrowA = () => 0.25 - 0.15 * clamp(((MEM && MEM.score) || 0) / 9, 0, 1);
+// the song: a clock, a pad, a sub bass; a kick from round 3, rim and hats from 5, a glass arpeggio from 7, a drive from 10
+const MEM_CH = [[62, 65, 69, 76], [58, 62, 65, 69], [55, 58, 62, 69], [57, 62, 64, 69]], MEM_RT = [38, 34, 31, 33];
+function memDrum(i) {
+  const out = { kick: 0, clap: 0, hat: 0, rim: 0, crash: 0, snare: 0 };
+  if (!MEM || !MEM.plan) return out;
+  const b = i / 4, pos = i % 16, R = memRoundAt(b), L = R ? R.r : 1, ans = b >= R.r0 && b < R.end + 1;
+  if (b === R.c0 && R.r > 1) out.crash = 0.1;
+  if (L >= 3 && (pos === 0 || pos === 8 || (L >= 10 && pos % 4 === 0))) out.kick = L >= 10 ? 0.8 : 0.6;
+  if (L >= 5 && (pos === 4 || pos === 12)) out.rim = ans ? 0.7 : 1;
+  if (L >= 5 && pos % 4 === 2) out.hat = 0.05;
+  if (L >= 10 && pos % 2 === 1) out.hat = 0.022;
+  return out;
+}
+function memStep(bus, i, t) {
+  if (!MEM || !MEM.plan) return;
+  const P = MEM.plan, b = i / 4, bar = Math.floor(b / 4), pos = i % 16, R = memRoundAt(b), L = R ? R.r : 1, beat = SBEAT / mus.rate;
+  const calling = b >= R.c0 - 0.01 && b <= R.c1 + 0.5, ans = b >= R.r0 - 0.01 && b < R.end + 1, ch = MEM_CH[bar % 4], root = MEM_RT[bar % 4], d = memDrum(i);
+  // the clock: tick and tock on every beat, a little louder while you answer (it is all you have then)
+  if (pos % 4 === 0) {
+    const hi = pos % 8 === 0, v = ans ? 0.06 : 0.04;
+    vTone(bus, t, hi ? 98 : 91, 0.035, 'sine', v, null, 0.002);
+    vNoise(bus, t, 0.025, 'bandpass', hi ? 3400 : 2600, v * 0.8, 4);
+  }
+  // the count-in to the answer: two soft bells on the last two beats before it
+  if ((b === R.r0 - 2 || b === R.r0 - 1) && b > R.c1 + 0.4) vFM(bus, t, b === R.r0 - 1 ? 86 : 81, 0.25, 0.035, 3.5, 1.2, null);
+  if (b === R.c0 - 1) vNoiseSwell(bus, t, beat, 0.06, 500, 6000);   // a breath in before the call
+  if (pos === 0) ch.forEach(m => vTone(bus, t, m, beat * 4, 'triangle', ans ? 0.018 : 0.028, 1600, 0.35, mus.send));
+  if (L >= 2 && (pos === 0 || pos === 8)) vTone(bus, t, root, beat * 1.7, 'sine', 0.13, null, 0.01);
+  if (d.kick) vKick(bus, t, d.kick);
+  if (d.rim) vNoise(bus, t, 0.05, 'bandpass', 1900, 0.09 * d.rim, 3);
+  if (d.hat) vNoise(bus, t, 0.03, 'highpass', 8200, d.hat);
+  if (d.crash) vCrash(bus, t, d.crash);
+  // the glass arpeggio: rests during the call so the call stands alone
+  if (L >= 7 && !calling && pos % 2 === 0) { const arp = [ch[0] + 12, ch[2], ch[1] + 12, ch[3], ch[2] + 12, ch[1]]; vFM(bus, t, arp[(i >> 1) % 6], 0.4, 0.016, 3.5, 1.4, pos % 4 === 0 ? mus.send : null); }
+  if (L >= 10 && (pos === 0 || pos === 3 || pos === 6 || pos === 10) && !calling) vTone(bus, t, root + 12, 0.18, 'sawtooth', 0.05, 700);
+  if (L >= 13 && bar % 4 === 3 && pos === 0) vRiser(bus, t, beat * 4);
+  // the call itself
+  const m = P.callNotes.get(i);
+  if (m != null) { vBrass5(bus, t, m, beat * 0.6, 0.05, mus.send); vFM(bus, t, m + 12, 0.6, 0.03, 3.5, 1.5, mus.send); }
+}
+const SONGM = {
+  key: 2, drum: i => memDrum(i), step: (bus, i, t) => memStep(bus, i, t), melody: () => MEM && MEM.plan ? MEM.plan.notes : new Map(),
+  chordAt: bar => MEM_CH[((bar % 4) + 4) % 4], voice: () => 'mem', spin: 1, kit: { giant: false, galaxy: false, shafts: false }, hint: HINT_STAGE,
+  sections: [{ at: 0, name: T('메모리'), hue: 205, ph: 196 }], sky: [[0, 205], [400, 290], [900, 380]], planet: [[0, 190], [400, 270], [900, 360]], dropHue: 200,
+  bd: { aurora: [0, 1e6], dust: [16, 1e6], streak: [1e7, 1e7], drop: [1e7, 1e7], dawn: [1e7, 1e7] },
+};
+function startMemory() {
+  if (!memOpen()) return;
+  MEM = true; TUT_LV = 0; startStage(false, 0);
+}
 let SONG = SONGS[1];
 function useStage(n) {
-  const lv = n === 0 ? TUT_LV : 0;
-  STAGE_N = n; SB = lv ? builtDrill(lv) : built(n); SBEAT = SB.beat; SUB = SB.def.sub || 4; STEP = SBEAT / SUB; SONG = lv ? SONGD : SONGS[n];
+  const mem = n === 0 && MEM && MEM.plan, lv = n === 0 && !mem ? TUT_LV : 0;
+  STAGE_N = n; SB = mem ? MEM.sb : lv ? builtDrill(lv) : built(n); SBEAT = SB.beat; SUB = SB.def.sub || 4; STEP = SBEAT / SUB; SONG = mem ? SONGM : lv ? SONGD : SONGS[n];
   if (lv) {   // the level's own colours over the tutorial band
     const d = SB.def, h = d.hue, e = d.endBeat;
     Object.assign(SONGD, { sections: [{ at: 0, name: d.name, hue: h, ph: h - 10 }], sky: [[0, h], [e, h + 24]], planet: [[0, h - 10], [e, h + 14]], dropHue: h,
@@ -7820,7 +8002,8 @@ const designAngle = (p, t) => p.goal ? p.thIn + p.dir * p.omega * (t - p.tc)
   : p.thRel - p.dir * p.omega * (p.tRel - t);
 const spinDir = (p, t) => p.revT && t < p.revT ? -p.dir : p.dir;
 function startStage(practice, n = STAGE_N) {
-  if (n !== 0) TUT_LV = 0;
+  if (n !== 0) { TUT_LV = 0; MEM = null; }
+  if (n === 0 && MEM) { MEM = memNew(); TUT_LV = 0; }   // memory mode: a fresh run, its own path and song, every time
   useStage(n);
   initAudio(); stopClearTimers(); $('stageHud').classList.remove('done'); $('clearTitle').classList.remove('show');
   mode = 'stage';
@@ -7829,7 +8012,9 @@ function startStage(practice, n = STAGE_N) {
   $('banner').classList.remove('show');
   if (n === 0) practice = false;
   $('tutDone').hidden = true;
-  STG = { practice: !!practice, attempts: 0, cpBeat: 0, n, revHinted: false, learn: n === 1 && !practice && !STATS[1].clears, tut: n === 0, tutSeen: [] };
+  STG = { practice: !!practice, attempts: 0, cpBeat: 0, n, revHinted: false, learn: n === 1 && !practice && !STATS[1].clears, tut: n === 0 && !MEM, mem: !!MEM, tutSeen: [] };
+  $('stageHud').classList.toggle('mem', !!MEM); $('memHud').hidden = !MEM; $('memOver').hidden = true;
+  if (MEM) memLivesRender();
   if (botOn && devMode) botMark();
   stageRestart(true);
 }
@@ -7840,7 +8025,7 @@ function stageRestart(count, opt = {}) {
   tutHide();
   const planets = stagePlanets(), decoys = stageDecoys(planets);
   // a retry skips most of the intro: the song picks up four beats before the first tap
-  const startBeat = k ? Math.max(ch[k] - (STG.tut ? 4 : 2), planets[k].tc / SBEAT + 0.05) : STG.attempts > 1 && opt.resumeK == null ? Math.max(0, ch[0] - 4) : 0;
+  const startBeat = opt.at != null ? opt.at : k ? Math.max(ch[k] - (STG.tut ? 4 : 2), planets[k].tc / SBEAT + 0.05) : STG.attempts > 1 && opt.resumeK == null && !STG.mem ? Math.max(0, ch[0] - 4) : 0;
   for (let i = 0; i <= k; i++) planets[i].visited = true;
   const p = planets[k];
   G = {
@@ -7866,6 +8051,9 @@ function stageRestart(count, opt = {}) {
     if (c) { $('hint').textContent = c === 'early' ? T('조금 일렀어요. 금색 원이 화살표에 닿을 때까지 기다렸다 누르세요')
       : c === 'late' ? T('조금 늦었어요. 링이 목표 고리에 겹치는 순간 바로 누르세요')
       : T('박자가 조금 어긋났어요. 소리를 듣고 다음 박에 누르세요'); $('hint').hidden = false; G.stage.hint = true; }
+  } else if (STG.mem) {
+    if (!opt.keep) showBannerText(T('메모리 모드'), T('들은 리듬 그대로'));
+    G.stage.hint = !opt.keep && memPlays < 3; $('hint').textContent = T('트럼펫이 부는 리듬을 기억했다가, 불빛이 꺼지면 같은 리듬으로 대답하세요'); $('hint').hidden = !G.stage.hint;
   } else if (STG.attempts === 1) showBannerText(STG.practice ? T`Stage ${STAGE_N} · 연습` : `Stage ${STAGE_N}`, SB.def.name);
   updateStageHud();
 }
@@ -7884,7 +8072,7 @@ function stagePress(forcedDelta) {
   const s = G.stage, P = G.player;
   if (s.cd) return;
   if (s.tutCard != null) { tutCardClose(); return; }   // a tap (or the space key) closes the lesson card
-  if (P.state === 'dead') { if (s.deadT > 0.12) stageRestart(true); return; }   // a tap retries at once
+  if (P.state === 'dead') { if (s.deadT > 0.12 && !STG.mem) stageRestart(true); return; }   // a tap retries at once (memory mode waits for the soul)
   if (P.state !== 'orbit' || P.p.goal || s.guard > 0 || (s.pending != null && forcedDelta == null)) return;
   const t = songTime(), p = P.p;
   let tutGo = false;
@@ -7967,6 +8155,7 @@ function stageCapture(tgt, d, t) {
   if (tgt.kite && holding() && kitePlay()) s.hold = { t0: t, p: tgt };   // still holding from the leap in: the string is already in hand
   if ((tgt.kite || (G.planets[s.k + 1] || {}).kite) && !STG.kiteHinted) { STG.kiteHinted = true; $('hint').textContent = HINT_KITE; $('hint').hidden = false; s.revHint = true; }
   if (tgt.warp && tgt.warp.repeat && !STG.repeatHinted) { STG.repeatHinted = true; $('hint').textContent = HINT_REPEAT; $('hint').hidden = false; s.revHint = true; }
+  if (STG.mem) memLanded(tgt);
   const cb = SB.def.chart[s.k];
   if (STG.practice && PRACTICE_CPS.includes(cb) && STG.cpBeat !== cb) { STG.cpBeat = cb; addText(tgt.x, tgt.y - tgt.R - 16, T('체크포인트'), '#7fe3ff', 15); }
   if (tgt.goal) stageCleared();
@@ -8009,6 +8198,7 @@ function stageDie(cause) {
   const pct = Math.floor(s.prog * 100);
   const msg = cause === 'kite' ? T('연줄을 너무 일찍 놓았어요') : cause === 'kiteLate' ? T('연을 너무 늦게 잡았어요') : cause === 'late' ? T('박자를 놓쳤어요') : cause === 'early' ? T`너무 빨랐어요 (−${Math.round(-s.delta * 1000)}ms)` : s.delta < 0 ? T`${Math.round(-s.delta * 1000)}ms 빨랐어요` : T`${Math.round(s.delta * 1000)}ms 늦었어요`;
   addText(P.x, P.y - 28, msg, '#ff6f91', 17);
+  if (STG.mem) { memDie(); return; }
   skillRun({ kind: 'stage', n: STAGE_N, prog: s.prog, practice: STG.practice, bot: STG.botUsed, tut: STG.tut });
   if (STG.practice) stats1.bestPractice = Math.max(stats1.bestPractice || 0, pct);
   else { stats1.best = Math.max(stats1.best, pct); stats1.hist.push(pct); if (stats1.hist.length > 400) stats1.hist.shift(); }
@@ -8017,6 +8207,7 @@ function stageDie(cause) {
 }
 function stageCleared() {
   const s = G.stage, P = G.player; s.cleared = true; s.prog = 1;
+  if (STG.mem) { MEM.score = MEM.plan.rounds.length; s.memClearT = 0; addText(P.x, P.y - 44, T('모든 라운드를 기억했어요'), '#cfeeff', 17); return; }
   s.firstClearNow = !STG.practice && !stats1.firstClear;
   const nextW = worldOf(STAGE_N + 1), wasOpen = nextW ? nextW.open : true;
   if (STG.tut && !TUT_LV) store.set('orbit.tutDone', Date.now());
@@ -8036,6 +8227,139 @@ function stageCleared() {
   $('hint').hidden = true;
   const ct = $('clearTitle'); ct.querySelector('.ct-main').textContent = SB.def.name; ct.classList.remove('show'); void ct.offsetWidth; if (!isU(STAGE_N)) ct.classList.add('show');
 }
+/* ---- memory mode: lives, the mending planet and the soul that drifts back, the end of a run ---- */
+let memPlays = store.get('orbit.memPlays', 0), memBest = store.get('orbit.memBest', 0);
+const MEM_SOUL = { out: 0.45, mend: 1.1, go: 0.85, arrive: 2.05, respawn: 2.2, end: 1.5 };
+// lives drawn as planet fragments in the menu's sky colours; a lost one cracks and bursts apart
+const MEM_FRAG = ['M2.5 15 A12.5 12.5 0 0 1 15 2.5 L21 9 L24 17 L16 21 L10 24 L5 21 Z', 'M3 9 A13 13 0 0 1 21 5 L23.5 14 L18 22.5 L11 23 L4 18 L6 13 Z', 'M4 19 A12 12 0 0 1 8 4 L16 2.5 L22 8 L20 15 L23.5 21 L13 23.5 Z'];   // a piece broken off a round planet: one curved face
+function memLivesRender() {
+  const box = $('memLives'); box.textContent = '';
+  for (let i = 0; i < MEM.max; i++) {
+    const d = MEM_FRAG[i % 3], id = 'mf' + i;
+    const g = `<path d="${d}" fill="url(#${id}g)"/><path d="${d}" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="1.4" stroke-linejoin="round"/><circle cx="${9 + (i % 3) * 2}" cy="${15 - (i % 2) * 3}" r="2.2" fill="rgba(30,50,90,.28)"/><circle cx="${16 - (i % 2)}" cy="9" r="1.3" fill="rgba(30,50,90,.22)"/>`;
+    const el = document.createElement('span'); el.className = 'mlife'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = `<svg viewBox="0 0 26 26"><defs><linearGradient id="${id}g" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#a6dad6"/><stop offset=".52" stop-color="#79acc6"/><stop offset="1" stop-color="#3c5b8c"/></linearGradient>`
+      + `<clipPath id="${id}l"><path d="M0 0 H13.5 L11 9 L15 14 L12 26 H0 Z"/></clipPath><clipPath id="${id}r"><path d="M13.5 0 H26 V26 H12 L15 14 L11 9 Z"/></clipPath></defs>`
+      + `<g class="wh">${g}</g><g class="h1"><g clip-path="url(#${id}l)">${g}</g></g><g class="h2"><g clip-path="url(#${id}r)">${g}</g></g>`
+      + `<path class="ck" d="M13.5 1 L11 9 L15 14 L12 25"/><circle class="fl" cx="13" cy="13" r="6"/>`
+      + [0, 1, 2, 3, 4].map(k => `<circle class="bit b${k}" cx="13" cy="13" r="${1.2 + (k % 2) * 0.6}"/>`).join('') + '</svg>';
+    box.appendChild(el);
+  }
+  $('memLives').setAttribute('aria-label', T`목숨 ${MEM.lives}`);
+}
+function memLifeBreak(i) {
+  const el = $('memLives').children[i]; if (!el) return;
+  el.classList.add('gone'); $('memLives').setAttribute('aria-label', T`목숨 ${MEM.lives}`);
+}
+// where the soul goes back to: the planet the miss was on, or an earlier one if that stay is too short to find the beat
+function memBack(k) {
+  const ps = G.planets, ch = SB.def.chart;
+  for (let j = k; j > 0; j--) if (ch[j] - ps[j].tc / SBEAT >= 1.75) return j;
+  return 0;
+}
+function memDie() {
+  const s = G.stage, P = G.player, ps = G.planets, p = ps[s.k];
+  MEM.lives = Math.max(0, MEM.lives - 1); memLifeBreak(MEM.lives);
+  if (p && !p.goal) {   // the planet the miss was on breaks into pieces
+    s.mp = p; p.memHide = true; s.mshards = [];
+    for (let i = 0; i < 14; i++) s.mshards.push({ a: i / 14 * TAU + rand(-0.2, 0.2), d: p.R * rand(0.9, 1.9), r0: p.r * rand(0.2, 0.6), sz: rand(5, 11), rot: rand(-4, 4), sp: rand(0, TAU) });
+  }
+  if (MEM.lives > 0) {
+    const kb = memBack(s.k), pb = ps[kb], at = kb ? pb.tc / SBEAT + 0.05 : 0, th = designAngle(pb, at * SBEAT);
+    s.soul = { x0: P.x, y0: P.y, x: P.x, y: P.y, kb, at, x1: pb.x + Math.cos(th) * pb.rho, y1: pb.y + Math.sin(th) * pb.rho, trail: [] };
+  }
+  updateStageHud();
+}
+function memDeadStep(dt) {
+  const s = G.stage, t = s.deadT, S = s.soul;
+  if (s.mp && t >= MEM_SOUL.mend && s.mp.memHide) {   // mended: the planet is whole again, with a soft flash
+    const p = s.mp; p.memHide = false; p.pulse = 1;
+    s.rings.push({ x: p.x, y: p.y, r: p.R, grow: 50, life: 0.5, max: 0.5, col: '200,235,255', w: 2.5 });
+    if (AC && S) bell(74, 0, 0.035, 0.6);
+  }
+  if (!S) { if (t >= MEM_SOUL.end && !s.memEnded) { s.memEnded = true; memEnd(false); } return; }
+  const u = clamp((t - MEM_SOUL.go) / (MEM_SOUL.arrive - MEM_SOUL.go), 0, 1), e = u * u * (3 - 2 * u);
+  const mx = (S.x0 + S.x1) / 2 + (S.y1 - S.y0) * 0.15, my = Math.min(S.y0, S.y1) - 50 - Math.abs(S.x1 - S.x0) * 0.1;
+  S.x = (1 - e) * (1 - e) * S.x0 + 2 * (1 - e) * e * mx + e * e * S.x1; S.y = (1 - e) * (1 - e) * S.y0 + 2 * (1 - e) * e * my + e * e * S.y1;
+  if (u > 0) { S.trail.push(S.x, S.y); if (S.trail.length > 40) S.trail.splice(0, 2); }
+  G.camY += (S.y - VH * 0.62 - G.camY) * Math.min(1, dt * 2.6);
+  if (t >= MEM_SOUL.respawn) memRespawn();
+}
+function memRespawn() {
+  const s = G.stage, S = s.soul;
+  stageRestart(false, { resumeK: S.kb, at: S.at, keep: { judge: s.judge, prog: s.prog, gemsRun: s.gemsRun, combo: 0, pst: 0, fever: false }, mem: true });
+  const P = G.player, p = P.p;
+  G.stage.rings.push({ x: P.x, y: P.y, r: 8, grow: 110, life: 0.6, max: 0.6, col: '210,240,255', w: 3 });
+  for (let i = 0; i < 16; i++) { const a = rand(0, TAU), sp = rand(30, 90); addPart(P.x, P.y, Math.cos(a) * sp, Math.sin(a) * sp, rand(0.4, 0.8), 200, rand(1.2, 2.4)); }
+  p.pulse = 1;
+  if (AC) { bell(81, 0, 0.04, 0.6); bell(88, 0.08, 0.035, 0.8); }
+}
+// the soul: a soft light drifting back along a gentle arc; the broken planet's pieces fly out and come home
+function drawMemFx() {
+  const s = G.stage;
+  if (s.mshards && s.mp) {
+    const t = s.deadT, p = s.mp, back = !!s.soul;
+    const out = clamp(t / MEM_SOUL.out, 0, 1), eo = 1 - (1 - out) * (1 - out);
+    const ret = back ? clamp((t - MEM_SOUL.out - 0.05) / (MEM_SOUL.mend - MEM_SOUL.out - 0.05), 0, 1) : 0, er = ret * ret * (3 - 2 * ret);
+    const k = eo * (1 - er), fade = back ? 1 : 1 - clamp((t - 0.5) / 0.9, 0, 1);
+    if (p.memHide && fade > 0) {
+      ctx.save();
+      for (const q of s.mshards) {
+        const d = q.r0 + (q.d - q.r0) * k, x = p.x + Math.cos(q.a) * d, y = p.y + Math.sin(q.a) * d;
+        ctx.save(); ctx.translate(x, y); ctx.rotate(q.sp + q.rot * k);
+        ctx.globalAlpha = fade * (0.55 + 0.45 * (1 - er * 0.5));
+        ctx.fillStyle = `hsl(${p.hue},55%,${58 + 10 * (1 - k)}%)`; ctx.strokeStyle = 'rgba(235,245,255,0.7)'; ctx.lineWidth = 1;
+        const z = q.sz; ctx.beginPath(); ctx.moveTo(-z, -z * 0.4); ctx.lineTo(z * 0.2, -z * 0.8); ctx.lineTo(z, z * 0.1); ctx.lineTo(-z * 0.1, z * 0.7); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      if (back && ret > 0) {   // the light that pulls them home
+        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.R * 1.3); g.addColorStop(0, `rgba(210,238,255,${0.35 * er})`); g.addColorStop(1, 'rgba(210,238,255,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.R * 1.3, 0, TAU); ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+  const S = s.soul;
+  if (S && s.deadT >= MEM_SOUL.go - 0.25) {
+    const a = clamp((s.deadT - MEM_SOUL.go + 0.25) / 0.35, 0, 1), br = 0.8 + 0.2 * Math.sin(G.time * 7);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (let i = 2; i < S.trail.length; i += 2) {   // a fading wisp behind it
+      const f = i / S.trail.length; ctx.strokeStyle = `rgba(190,225,255,${0.28 * f * a})`; ctx.lineWidth = 1 + 5 * f; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(S.trail[i - 2], S.trail[i - 1]); ctx.lineTo(S.trail[i], S.trail[i + 1]); ctx.stroke();
+    }
+    const g = ctx.createRadialGradient(S.x, S.y, 0, S.x, S.y, 26); g.addColorStop(0, `rgba(240,250,255,${0.85 * a * br})`); g.addColorStop(0.35, `rgba(180,220,255,${0.35 * a})`); g.addColorStop(1, 'rgba(160,200,255,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(S.x, S.y, 26, 0, TAU); ctx.fill();
+    ctx.fillStyle = `rgba(255,255,255,${0.9 * a})`; ctx.beginPath(); ctx.arc(S.x, S.y, 3.2, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+}
+function memLanded() {
+  const s = G.stage, done = MEM.plan.rounds.filter(R => R.k1 < s.k).length;
+  if (done <= MEM.score) return;
+  MEM.score = done; const P = G.player;
+  addText(P.x, P.y - 44, T`${done} 라운드 성공`, '#cfeeff', 17);
+  for (let i = 0; i < 3; i++) s.rings.push({ x: P.x, y: P.y, r: 10, grow: 150 + i * 70, life: 0.55, max: 0.55, col: '190,230,255', w: 3 - i });
+  if (AC) { bell(86, 0, 0.045, 0.5); bell(89, 0.09, 0.04, 0.5); bell(93, 0.18, 0.045, 0.8); }
+  updateStageHud();
+}
+function memEnd(cleared) {
+  if (!MEM || !MEM.plan) return;
+  mode = 'memOver'; overAt = performance.now();
+  const sc = MEM.score, was = memBest;
+  if (sc > memBest) { memBest = sc; store.set('orbit.memBest', sc); }
+  memPlays++; store.set('orbit.memPlays', memPlays);
+  skillRun({ kind: 'memory', rounds: sc, bot: STG.botUsed });
+  const j = G.stage.judge, R = MEM.plan.rounds[sc - 1];
+  $('moCause').textContent = cleared ? T('모든 라운드를 기억했어요') : T('목숨을 모두 썼어요');
+  $('moScore').textContent = sc; $('moUnit').textContent = LANG === 'en' && sc === 1 ? 'round' : T('라운드');
+  $('moBest').innerHTML = sc > was && sc > 0 ? T('<span class="new">신기록</span>') : T`최고 기록 ${memBest}라운드`;
+  $('moLong').textContent = R ? T`${R.m}음` : '–'; $('moPerf').textContent = j[0]; $('moNotes').textContent = j[0] + j[1] + j[2];
+  $('hint').hidden = true; achCheck();
+  cardWin('moWin'); $('stageHud').hidden = true; $('memOver').hidden = false;
+  setTimeout(() => { if (mode === 'memOver') $('moRetry').focus({ preventScroll: true }); }, 50);
+}
+$('moRetry').addEventListener('click', () => startMemory());
+$('moMenu').addEventListener('click', () => toMenu());
 /* ---- tutorial: lesson cards, the wait on the release point, the finish ---- */
 const TUT_CARDS = [
   { t: T('탭으로 날아가기'), b: [T('화살표가 다음 행성을 가리킬 때 누르면 날아가요. 처음 한 번은 시간이 멈추고 기다려 줘요.')], fig: 'tap', keys: true },
@@ -8128,7 +8452,7 @@ function tutFinish() {
   $('tutMenu').hidden = !!TUT_LV && !DRILLS[TUT_LV];
   cardWin('tdWin'); box.hidden = false; $('tutGo').focus({ preventScroll: true });
 }
-function startTut(lv) { TUT_LV = lv || 0; startStage(false, 0); }
+function startTut(lv) { MEM = null; TUT_LV = lv || 0; startStage(false, 0); }
 $('tutCard').addEventListener('pointerdown', e => { e.preventDefault(); if (mode === 'stage' && mainBtn(e)) tutCardClose(); });
 $('tutCard').addEventListener('contextmenu', e => e.preventDefault());
 // skip: straight into stage 1 (which still has its own first-steps help), and the tutorial counts as seen
@@ -8448,7 +8772,7 @@ function startCountdown(done) {
 function stopCountdown() { cdTimers.forEach(clearTimeout); cdTimers = []; $('countdown').hidden = true; if (G && G.stage) G.stage.cd = false; }
 $('pResume').addEventListener('click', resumeGame);
 $('pBot').addEventListener('click', () => { botOn = !botOn; if (botOn) botMark(); syncBotUI(); });
-$('pRestart').addEventListener('click', () => { const from = pausedFrom; $('pause').hidden = true; pausedFrom = null; if (from === 'stage') startStage(STG.practice, STAGE_N); else start(); });
+$('pRestart').addEventListener('click', () => { const from = pausedFrom; $('pause').hidden = true; pausedFrom = null; if (from === 'stage') { if (STG.mem) startMemory(); else startStage(STG.practice, STAGE_N); } else start(); });
 $('pMenu').addEventListener('click', () => { $('pause').hidden = true; toMenu(); });
 function toMenu() {
   stopCountdown(); $('pause').hidden = true;
@@ -8458,7 +8782,8 @@ function toMenu() {
   pausedFrom = null;
   endlessMusicStop(false); musicStop(true); stopClearTimers(); $('stageHud').classList.remove('done'); tutHide(); $('tutDone').hidden = true;
   mode = 'title';
-  for (const id of ['stageHud', 'menuBtn', 'clear', 'over', 'hint', 'hud', 'bestHud']) $(id).hidden = true;
+  for (const id of ['stageHud', 'menuBtn', 'clear', 'over', 'memOver', 'hint', 'hud', 'bestHud']) $(id).hidden = true;
+  MEM = null;
   $('title').hidden = false; $('banner').classList.remove('show');
   refreshStageTitle();
   enterMenu();
@@ -8700,6 +9025,7 @@ function showBannerText(eye, name) {
 }
 function updateStageHud() {
   if (!G || !G.stage) return;
+  if (STG && STG.mem && MEM && MEM.plan) { const r = T`라운드 ${Math.min(MEM.score + 1, MEM.plan.rounds.length)}`; if ($('memRound').textContent !== r) $('memRound').textContent = r; return; }
   const pct = Math.floor(G.stage.prog * 100);
   $('pFill').style.width = `${G.stage.prog * 100}%`;
   $('pPct').textContent = `${pct}%`;
@@ -8725,7 +9051,7 @@ function updateStage(dt) {
   const bi = Math.floor(b);
   if (bi !== s.lastBeat && P.state !== 'dead') {
     s.lastBeat = bi;
-    const tgt = G.planets[s.k + 1]; if (tgt) tgt.pulse = Math.max(tgt.pulse, 0.45);
+    const tgt = G.planets[s.k + 1]; if (tgt && !memQuiet(b)) tgt.pulse = Math.max(tgt.pulse, 0.45);
   }
   s.flash = Math.max(0, s.flash - dt * 4);
   s.blink = Math.max(0, (s.blink || 0) - dt / 0.22);   // a blink lasts 0.22 s: black at once, then quickly back
@@ -8785,7 +9111,8 @@ function updateStage(dt) {
       s.tutWait = true; s.frozenT = p.tRel; musicStop(false); stagePlace(p.tRel); if (touchFirst()) $('tutPrompt').textContent = T('지금 탭하세요'); else { const [m, k] = KEYS_INLINE(); $('tutPrompt').innerHTML = T`지금 ${m} 또는 ${k}`; } $('tutPrompt').hidden = false;
     }
   }
-  if (s.cleared) stageOutro(dt);
+  if (s.cleared && s.outro) stageOutro(dt);
+  if (s.cleared && STG.mem && !s.memEnded && (s.memClearT += dt) > 1.2) { s.memEnded = true; musicStop(false); memEnd(true); }
   else if (P.state === 'orbit') {
     stagePlace(t);
     const p = P.p;
@@ -8837,7 +9164,7 @@ function updateStage(dt) {
   }
   G.shake = Math.max(0, G.shake - dt * 40);
   G.hue += (keyLerp(SKY_HUE, b) - G.hue) * Math.min(1, dt * 3);
-  if (P.state === 'dead') { s.deadT += dt; if (s.deadT > 0.6) stageRestart(true); }
+  if (P.state === 'dead') { s.deadT += dt; if (STG.mem) memDeadStep(dt); else if (s.deadT > 0.6) stageRestart(true); }
   updateStageHud();
 }
 /* ---- section backdrops: each part of the song gets its own sky, and it moves with the drums ---- */
@@ -9524,6 +9851,7 @@ function drawCalls() {
     const A = p.answer; if (!A) continue;
     const [c0, c1, r0] = calls[A.ci], r1 = r0 + (c1 - c0);
     if (b < c0 || b > r1 + 1 || b < A.callB) continue;
+    if (SB.def.memory && b > c1 + 0.6) continue;   // memory mode: the lights go out once the call ends
     const flash = Math.max(0, 1 - (b - A.callB) / 0.6), done = p.visited, al = done ? 0.12 : 0.3 + 0.7 * flash;
     ctx.strokeStyle = `rgba(255,214,130,${al})`; ctx.lineWidth = 2 + 3 * flash;
     ctx.beginPath(); ctx.arc(p.x, p.y, p.R + 4 + flash * 12, 0, TAU); ctx.stroke();
@@ -9895,8 +10223,9 @@ const gemPos = q => { const a = q.thRel, d = q.rho + 26; return { x: q.x + Math.
 // a rest (stage 7): the band is silent and the guides go dark
 const inRestB = b => !!SB.def.rests && SB.def.rests.some(([a, z]) => b >= a && b < z);
 function drawStageGuides() {
-  const s = G.stage, P = G.player, t = songTime(), ch = SB.def.chart, quiet = inRestB(t / SBEAT);
+  const s = G.stage, P = G.player, t = songTime(), ch = SB.def.chart, mq = memQuiet(t / SBEAT), quiet = inRestB(t / SBEAT) || mq;
   if (!s.cleared) drawWarpGates();
+  if (STG && STG.mem) drawMemFx();
   if (STG && STG.practice) for (const cb of PRACTICE_CPS) {
     const p = G.planets[ch.indexOf(cb)]; if (!p) continue;
     const y = p.y - p.R - 12, on = STG.cpBeat >= cb;
@@ -10074,12 +10403,12 @@ function drawStageGuides() {
   // release gate: an arrow at the release point, pointing where the comet will fly
   {
     const gx = p.x + Math.cos(relA) * p.rho, gy = p.y + Math.sin(relA) * p.rho, hd = relA + p.dir * Math.PI / 2;
-    const sc = 1.3 + 0.3 * s.bump + 0.6 * near * near;
+    const sc = mq ? 1.15 : 1.3 + 0.3 * s.bump + 0.6 * near * near, ma = mq ? memArrowA() : 1;   // memory mode: faint while you answer
     const glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, 26 * sc);
-    glow.addColorStop(0, `rgba(127,227,255,${0.25 + 0.45 * near})`); glow.addColorStop(1, 'rgba(127,227,255,0)');
+    glow.addColorStop(0, `rgba(127,227,255,${mq ? ma * 0.25 : 0.25 + 0.45 * near})`); glow.addColorStop(1, 'rgba(127,227,255,0)');
     ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(gx, gy, 26 * sc, 0, TAU); ctx.fill();
     ctx.save(); ctx.translate(gx, gy); ctx.rotate(hd); ctx.scale(sc, sc);
-    ctx.fillStyle = `rgba(127,227,255,${0.6 + 0.4 * near})`;
+    ctx.fillStyle = `rgba(127,227,255,${mq ? ma : 0.6 + 0.4 * near})`;
     ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(-5, -8); ctx.lineTo(-1, 0); ctx.lineTo(-5, 8); ctx.closePath(); ctx.fill();
     ctx.restore();
   }
@@ -10102,7 +10431,7 @@ function drawStageGuides() {
     ctx.restore();
   }
   // approach ring: closes onto the target ring exactly on the release beat
-  if (tgt && lead >= -0.15 && lead <= 2) {
+  if (tgt && lead >= -0.15 && lead <= 2 && !mq) {
     const k = Math.max(0, lead) / 2, rr = tgt.R + k * 80;
     ctx.strokeStyle = `rgba(127,227,255,${0.1 + 0.25 * (1 - k)})`; ctx.lineWidth = 9;
     ctx.beginPath(); ctx.arc(tgt.x, tgt.y, rr, 0, TAU); ctx.stroke();
@@ -10236,8 +10565,10 @@ function worldShot(w) {
 const curWorld = () => mode === 'play' || (mode === 'paused' && pausedFrom === 'play') || mode === 'over' ? WORLDS[WORLDS.length - 1]
   : worldOf(STAGE_N) || { ...STAGE_DEFS[STAGE_N].world, kind: 'stage', n: STAGE_N, open: true, name: STAGE_DEFS[STAGE_N].name };
 function cardWin(id) {
-  const el = $(id), w = curWorld(); if (!el || !w) return;
-  el.style.setProperty('--w1', w.sky[0]); el.style.setProperty('--w2', w.sky[1]);
+  const mem = STG && STG.mem && mode !== 'play' && mode !== 'over' && !(mode === 'paused' && pausedFrom === 'play');
+  const el = $(id), w = mem ? worldOf(0) : curWorld(); if (!el || !w) return;
+  const sky = mem ? HOME_SKY0 : w.sky;   // memory mode: the dial island under the menu's sky
+  el.style.setProperty('--w1', sky[0]); el.style.setProperty('--w2', sky[1]);
   const u = worldShot(w); el.querySelector('.isl').style.backgroundImage = u ? `url(${u})` : 'none';
 }
 let tutPick = clamp(+store.get('orbit.tutLv', 0) || 0, 0, DRILLS.length);   // the tutorial level chosen under the start button (0: the basics)
@@ -10394,6 +10725,7 @@ function setTab(name) {
   refreshMenu();
 }
 function refreshMenu() {
+  { const op = memOpen(); $('memBtn').classList.toggle('locked', !op); $('memLock').hidden = op; if (!op) $('memLock').textContent = T`스테이지 ${8} 완주 후`; }
   if (M3 && M3.sync) M3.sync();
   $('starCount').textContent = totalStars();
   $('bestTitle').textContent = bestShown();
@@ -10493,6 +10825,7 @@ function refreshMenu() {
       : [W.open ? T('아직 도전 전이에요') : (W.needs || T('잠겨 있어요'))]);
   }
   card(T('무한 궤도'), T`${bestShown()}점`, [T`플레이 ${endlessPlays}판`]);
+  card(T('메모리 모드'), memBest ? T`${memBest}라운드` : '–', [memOpen() ? T`플레이 ${memPlays}판` : T`스테이지 ${8}을 완주하면 열려요`]);
   card(T('모은 별'), `${totalStars()} / ${STAGE_COUNT * 3}`, [T('스테이지 등급에 따라 별을 모아요. S 등급이면 별 3개')]);
 }
 function refreshStageTitle() { refreshMenu(); }

@@ -1,0 +1,13 @@
+const { chromium } = require('playwright'); const { makeTestPage, newContext } = require('../harness.js');
+const DIR = process.argv[2];
+(async () => { const b = await chromium.launch(), ctx = await newContext(b, { viewport: { width: 390, height: 780 }, locale: 'ko-KR', deviceScaleFactor: 3 }), pg = await ctx.newPage();
+  await ctx.addInitScript(() => { localStorage.setItem('orbit.tutDone', '1'); localStorage.setItem('orbit.stage8', JSON.stringify({ tries: 3, clears: 1, best: 100, hist: [], gems: [false, false, false] })); });
+  await pg.goto('file://' + makeTestPage()); await pg.waitForTimeout(900);
+  await pg.evaluate(() => { __S.setT(0); __S.startMemory(); });
+  const L = pg.locator('#memHud');
+  await L.screenshot({ path: DIR + '/l0.png' });
+  await pg.evaluate(() => { __S.MEM.lives = 4; document.getElementById('memLives').children[4].classList.add('gone'); });
+  await pg.waitForTimeout(220); await L.screenshot({ path: DIR + '/l1.png', animations: 'allow' });
+  await pg.waitForTimeout(400); await L.screenshot({ path: DIR + '/l2.png', animations: 'allow' });
+  await pg.waitForTimeout(800); await L.screenshot({ path: DIR + '/l3.png', animations: 'allow' });
+  await b.close(); })();
