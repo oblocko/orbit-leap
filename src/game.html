@@ -742,6 +742,8 @@ body.land #clearCard>.grade-row,body.land #clearCard>.cgems,body.land #clearCard
         <div class="dev-body" id="devBody"><div class="dev-inner">
           <h4 class="dev-sec">스테이지 잠금</h4>
           <ul class="dev-list" id="devList"></ul>
+          <h4 class="dev-sec">숨은 레벨</h4>
+          <p class="dev-foot" id="devSkill"></p>
           <h4 class="dev-sec">기록 바꾸기</h4>
           <ul class="dev-list" id="devRecList"></ul>
           <button type="button" class="dev-sec dev-fold-sec" id="devSkinsFold" aria-expanded="false" aria-controls="devSkins">혜성 · 착지 효과 잠금<span aria-hidden="true">›</span></button>
@@ -1636,6 +1638,8 @@ const EN = {
 "지금 클릭 · Space": "Click or Space now",
 "클릭 또는 Space로 계속": "Click or press Space to continue",
 "{0} 또는 {1}로 계속": "{0} or {1} to continue",
+"숨은 레벨": "Hidden level",
+"레벨 {0} · 최고 {1} · 깎이는 기준 {2} · 최근 2주 {3}판 · 메모리 목숨 {4}": "Level {0} · peak {1} · drop bar {2} · last 2 weeks {3} runs · memory lives {4}",
 "지금 {0} 또는 {1}": "Now {0} or {1}",
 "레벨 · {0}": "Level · {0}",
 "다섯 수업": "Five lessons",
@@ -2102,7 +2106,7 @@ function die(cause) {
   G.shake = reduceMotion ? 0 : 18;
   play('die');
   if (!G.auto && G.score > best) { if (best > 0) portalSay('orbit-happy'); best = G.score; store.set('orbit.best', best); G.newBest = true; onlineSync(); }
-  if (!G.auto) G.duration = (performance.now() - G.startedAt) / 1000;
+  if (!G.auto) { G.duration = (performance.now() - G.startedAt) / 1000; skillRun({ kind: 'endless', planets: G.score, bot: !!G.botUsed }); }
 }
 
 function predict(T) {
@@ -5083,6 +5087,45 @@ return { buildStage, STAGET, DRILLS, DEFS: [STAGET, STAGE1, STAGE2, STAGE3, STAG
 const STAGE_DEFS = SBUILD.DEFS;
 // the Ultimate Challenge sits at the end of the list, after every normal stage; it counts toward nothing else
 const isU = n => !!(STAGE_DEFS[n] && STAGE_DEFS[n].ultimate);
+/* ---- the hidden player level (never shown to the player; the developer panel shows it). The game's own idea of how
+   well this player plays, to set difficulty and help: memory mode gives 5 lives up to level 15, then 3 (memLives).
+   It starts at 0 and has no top. Every run is a piece of evidence on one scale: a stage is worth 5 per stage number
+   (the Ultimate 60), a clear 60–100% of that by accuracy (+3 all perfect, less after many tries, half in practice), a
+   death that worth times how far it got times 0.7; endless gives planets / 10, memory rounds × 3.
+   Up: better evidence pulls the level toward it at once (12% of the gap), so it climbs with no ceiling.
+   Down: only slowly. When the last two weeks hold at least 12 runs on 3 different days (deaths on stages well above
+   the level do not count), and their median stays under the bar, it drops a little, at most once a day, never below
+   half its peak. The bar is 45% of the level at first and rises toward 80% as the level grows: the higher you are,
+   the stricter. Not having played does not lower it. Stored in orbit.skill. ---- */
+const SKILL_DAY = 864e5;
+let SKILL = (() => { const v = store.get('orbit.skill', null); return v && typeof v.lv === 'number' && Array.isArray(v.hist) ? v : { lv: 0, peak: 0, hist: [], drop: '' }; })();
+const skillLevel = () => SKILL.lv;
+const memLives = () => SKILL.lv <= 15 ? 5 : 3;
+const skillBar = lv => lv * (0.45 + 0.35 * (1 - Math.exp(-lv / 40)));
+function skillRun(r) {
+  if (r.bot || r.tut) return null;
+  let e, hard = false;
+  if (r.kind === 'stage') {
+    const L = isU(r.n) ? 60 : r.n * 5;
+    if (r.clear) e = (L * (0.6 + 0.4 * clamp((r.acc - 0.5) / 0.5, 0, 1)) + (r.allPerfect ? 3 : 0)) * Math.max(0.7, 1 / (1 + 0.04 * Math.max(0, (r.attempts || 1) - 1)));
+    else { e = L * clamp(r.prog, 0, 1) * 0.7; hard = L > SKILL.lv + 8; }   // dying on something far above you says little against you
+    if (r.practice) e *= 0.5;
+  } else if (r.kind === 'endless') e = Math.max(0, r.planets) / 10;
+  else if (r.kind === 'memory') e = Math.max(0, r.rounds) * 3;
+  else return null;
+  const now = Date.now(), S = SKILL;
+  if (e > S.lv) S.lv += (e - S.lv) * 0.12;
+  S.peak = Math.max(S.peak, S.lv);
+  S.hist.push({ t: now, e: Math.round(e * 100) / 100, h: hard ? 1 : 0 });
+  S.hist = S.hist.filter(x => now - x.t < 30 * SKILL_DAY).slice(-240);
+  const win = S.hist.filter(x => now - x.t < 14 * SKILL_DAY && !x.h), today = new Date(now).toDateString();
+  if (win.length >= 12 && new Set(win.map(x => new Date(x.t).toDateString())).size >= 3 && S.drop !== today && S.lv > 0) {
+    const v = win.map(x => x.e).sort((a, b) => a - b), med = v.length % 2 ? v[v.length >> 1] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2, bar = skillBar(S.lv);
+    if (med < bar) { S.lv = Math.max(S.peak * 0.5, S.lv - Math.min(1 + S.lv * 0.02, (bar - med) * 0.08)); S.drop = today; }
+  }
+  store.set('orbit.skill', S);
+  return S.lv;
+}
 const STAGE_U = STAGE_DEFS.findIndex(d => d && d.ultimate), STAGE_COUNT = STAGE_DEFS.filter((d, n) => n && !d.ultimate).length;
 const stageKey = n => isU(n) ? 'orbit.stageU' : 'orbit.stage' + n;   // its record keeps its name whatever its number becomes
 const BUILT = [];
@@ -7957,6 +8000,7 @@ function stageDie(cause) {
   const pct = Math.floor(s.prog * 100);
   const msg = cause === 'kite' ? T('연줄을 너무 일찍 놓았어요') : cause === 'kiteLate' ? T('연을 너무 늦게 잡았어요') : cause === 'late' ? T('박자를 놓쳤어요') : cause === 'early' ? T`너무 빨랐어요 (−${Math.round(-s.delta * 1000)}ms)` : s.delta < 0 ? T`${Math.round(-s.delta * 1000)}ms 빨랐어요` : T`${Math.round(s.delta * 1000)}ms 늦었어요`;
   addText(P.x, P.y - 28, msg, '#ff6f91', 17);
+  skillRun({ kind: 'stage', n: STAGE_N, prog: s.prog, practice: STG.practice, bot: STG.botUsed, tut: STG.tut });
   if (STG.practice) stats1.bestPractice = Math.max(stats1.bestPractice || 0, pct);
   else { stats1.best = Math.max(stats1.best, pct); stats1.hist.push(pct); if (stats1.hist.length > 400) stats1.hist.shift(); }
   saveStats1();
@@ -7968,6 +8012,7 @@ function stageCleared() {
   const nextW = worldOf(STAGE_N + 1), wasOpen = nextW ? nextW.open : true;
   if (STG.tut && !TUT_LV) store.set('orbit.tutDone', Date.now());
   if (STG.tut && TUT_LV) { const dn = store.get('orbit.tutLvDone', {}); dn[SB.def.key] = Date.now(); store.set('orbit.tutLvDone', dn); }
+  { const j = s.judge, tot = j[0] + j[1] + j[2] || 1; skillRun({ kind: 'stage', n: STAGE_N, clear: true, acc: (j[0] + 0.7 * j[1] + 0.4 * j[2]) / tot, allPerfect: j[1] === 0 && j[2] === 0, attempts: STG.attempts, practice: STG.practice, bot: STG.botUsed, tut: STG.tut }); }
   s.gemsNew = 0;
   if (!STG.practice) s.gemsRun.forEach((g, i) => { if (g && !stats1.gems[i]) { stats1.gems[i] = true; s.gemsNew++; } });
   if (!STG.practice) { stats1.clears++; if (!stats1.firstClear) stats1.firstClear = stats1.tries; stats1.best = 100; stats1.hist.push(100); }
@@ -8527,7 +8572,7 @@ $('resetRec').addEventListener('click', () => {
   const b = $('resetRec');
   if (performance.now() - resetArm > 3000) { resetArm = performance.now(); b.classList.add('armed'); b.textContent = T('한 번 더 누르면 모든 기록이 지워져요');
     setTimeout(() => { if (performance.now() - resetArm >= 2900) { b.classList.remove('armed'); b.textContent = T('기록 초기화'); } }, 3000); return; }
-  for (const k of [...STAGE_DEFS.slice(1).map((d, i) => stageKey(i + 1)), 'orbit.best', 'orbit.plays', 'orbit.tutDone']) { try { localStorage.removeItem(k); } catch (e) {} }
+  for (const k of [...STAGE_DEFS.slice(1).map((d, i) => stageKey(i + 1)), 'orbit.best', 'orbit.plays', 'orbit.tutDone', 'orbit.skill']) { try { localStorage.removeItem(k); } catch (e) {} }
   location.reload();
 });
 /* ---- sync calibration ----
@@ -10240,6 +10285,7 @@ const devLock = n => devMode && (devLocks[n] === 'open' || devLocks[n] === 'lock
 // the developer panel: one row per stage, a three-way switch (자동 / 열림 / 잠김) for the ones that can change
 function renderDev() {
   renderDevRecords();
+  { const S = SKILL, now = Date.now(), w = S.hist.filter(x => now - x.t < 14 * SKILL_DAY && !x.h); $('devSkill').textContent = T`레벨 ${S.lv.toFixed(1)} · 최고 ${S.peak.toFixed(1)} · 깎이는 기준 ${skillBar(S.lv).toFixed(1)} · 최근 2주 ${w.length}판 · 메모리 목숨 ${memLives()}`; }
   const list = $('devList'); list.textContent = '';
   for (const W of WORLDS) {
     if (W.kind !== 'stage') continue;
