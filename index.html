@@ -3994,7 +3994,10 @@ function press() {
   else if (mode === 'over') { if (performance.now() - overAt > 700) start(); }
   else if (mode === 'title') { if (!sheetOpen() && (menuTab === 'home' || menuTab === 'stages')) startSelected(); }
 }
-cv.addEventListener('pointerdown', e => { e.preventDefault(); DOWN.add(e.pointerId); press(); });
+// only the main button leaps: a right (or middle) click does nothing, and opens no menu over the game
+const mainBtn = e => e.pointerType !== 'mouse' || e.button === 0;
+cv.addEventListener('pointerdown', e => { e.preventDefault(); if (!mainBtn(e)) return; DOWN.add(e.pointerId); press(); });
+cv.addEventListener('contextmenu', e => e.preventDefault());
 // kite flying needs the release too: the last finger up (or the key up) lets go of the string
 const DOWN = new Set();
 let KEYS_DOWN = 0;
@@ -8026,7 +8029,8 @@ function tutFinish() {
   box.hidden = false; $('tutGo').focus({ preventScroll: true });
 }
 function startTut(lv) { TUT_LV = lv || 0; startStage(false, 0); }
-$('tutCard').addEventListener('pointerdown', e => { e.preventDefault(); if (mode === 'stage') tutCardClose(); });
+$('tutCard').addEventListener('pointerdown', e => { e.preventDefault(); if (mode === 'stage' && mainBtn(e)) tutCardClose(); });
+$('tutCard').addEventListener('contextmenu', e => e.preventDefault());
 // skip: straight into stage 1 (which still has its own first-steps help), and the tutorial counts as seen
 function tutSkip() { store.set('orbit.tutDone', Date.now()); tutHide(); uiSfx('play'); startStage(false, 1); }
 $('tutSkip').addEventListener('click', tutSkip);
