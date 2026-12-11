@@ -455,7 +455,6 @@ body:has(#title:not([hidden])) #mute{background:rgba(18,40,64,.22);border-color:
 .sheet-card h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:24px;letter-spacing:.04em}
 #pause{justify-content:center;z-index:9;background:radial-gradient(ellipse at center,rgba(5,6,14,.7),rgba(5,6,14,.45) 70%)}
 .pause-card{text-align:center;display:flex;flex-direction:column;gap:12px}
-.pause-card h2{margin:0;font-family:var(--f-display);font-weight:400;font-size:34px;letter-spacing:.06em}
 .pause-where{margin:0;font-size:14px;opacity:.85}
 .pause-bar{height:8px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;margin-bottom:6px}
 .pause-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fe3ff,#ffc46b)}
@@ -471,16 +470,16 @@ body:has(#title:not([hidden])) #mute{background:rgba(18,40,64,.22);border-color:
 #tutCard[hidden],#tutPrompt[hidden]{display:none!important}
 body.land #tutCard{align-items:center;justify-content:flex-end;padding-right:max(40px,5vw);background:linear-gradient(90deg,rgba(5,7,18,0) 40%,rgba(5,7,18,.55) 75%)}
 body.land #tutPrompt{left:38%}
-.tut-card{width:min(420px,100%);box-sizing:border-box;background:rgba(13,16,36,.92);border:1px solid var(--line);border-radius:20px;padding:18px 20px 16px;color:#dfe5f1;text-align:left;animation:cardUp .35s cubic-bezier(.2,.9,.3,1) both;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.tut-card small{font-size:11px;letter-spacing:.14em;color:#8fd8ff}
-.tut-card h3{margin:4px 0 10px;font-family:var(--f-display);font-weight:400;font-size:22px;letter-spacing:.03em;color:#fff}
+.tut-card{width:min(420px,100%);box-sizing:border-box;background:linear-gradient(180deg,#263456,#1b2541);border:2px solid rgba(255,255,255,.62);border-radius:28px;padding:10px 10px 16px;color:#e6ebf7;text-align:left;box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.25);animation:cardUp .35s cubic-bezier(.2,.9,.3,1) both}
+.tut-card>:not(.win){margin-inline:10px}
+.tut-card .win{margin-bottom:12px}
 .tut-fig svg{display:block;width:100%;max-width:300px;height:auto;margin:0 auto 6px}
 .tut-fig text{font-family:var(--f-body)}
 .tut-body p{margin:0 0 8px;font-size:14px;line-height:1.6}
-.tut-go{display:block;margin-top:6px;font-size:12px;letter-spacing:.1em;color:#9aa6bf;text-align:right;animation:breathe 2.2s ease-in-out infinite}
+.tut-go{display:block;margin-top:10px;border-radius:999px;background:var(--comet);color:var(--comet-ink);font-weight:700;font-size:16px;padding:12px 20px;text-align:center;box-shadow:0 0 30px rgba(255,196,107,.35)}
 #tutPrompt{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18%);transform:translateX(-50%);z-index:8;pointer-events:none;padding:8px 18px;border-radius:999px;border:1.5px solid rgba(255,214,140,.9);background:rgba(30,22,8,.45);color:#ffe2a8;font-weight:700;font-size:15px;letter-spacing:.06em;animation:breathe 1.2s ease-in-out infinite}
 .tut-done-sheet{z-index:14;align-items:center}
-.tut-done{align-items:stretch;gap:14px}.tut-done small{font-size:11px;letter-spacing:.14em;color:#8fd8ff}.tut-done h3{margin-top:-8px}
+.tut-done{align-items:stretch;gap:14px;background:linear-gradient(180deg,#263456,#1b2541);border:2px solid rgba(255,255,255,.62);border-radius:28px;padding:10px 10px 18px}.tut-done>:not(.win){margin-inline:10px}
 .tut-recap{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .tut-recap li{display:grid;grid-template-columns:76px 1fr;gap:10px;font-size:13px;line-height:1.5;color:#c9d0de}.tut-recap b{color:#fff;font-weight:700}
 .tut-done #tutGo{height:48px;font-size:16px}
@@ -505,6 +504,18 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
 .tag{margin:.7em 0 0;color:var(--dim);font-size:15px}
 
 .card{width:min(370px,100%);box-sizing:border-box;background:var(--panel);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:20px;padding:22px 22px 18px;display:flex;flex-direction:column;gap:16px}
+/* in-game cards in the menu's language: a navy panel with a white rim and, on top, a window onto this world's menu island */
+.card.wc{background:linear-gradient(180deg,#263456,#1b2541);border:2px solid rgba(255,255,255,.62);border-radius:28px;padding:10px 10px 18px;gap:14px;box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.25);-webkit-backdrop-filter:none;backdrop-filter:none}
+.card.wc>:not(.win){margin-inline:10px}
+.card.wc>*{flex-shrink:0}
+.win{position:relative;flex:none;height:128px;border-radius:20px;overflow:hidden;text-align:left;background:linear-gradient(180deg,var(--w1,#a6dad6),var(--w2,#79acc6));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+.win::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,30,60,.4),rgba(20,30,60,.12) 55%,rgba(20,30,60,0));pointer-events:none}
+.win .isl{position:absolute;right:0;top:0;bottom:0;width:48%;background:center/contain no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%);mask-image:linear-gradient(90deg,transparent,#000 30%)}
+.win .wt{position:absolute;left:16px;bottom:12px;z-index:1;max-width:72%}
+.win small,.win .eyebrow{display:block;margin:0;font:700 12px var(--f-body);color:#fff;opacity:.92;letter-spacing:.06em;text-transform:none;text-shadow:0 1px 4px rgba(10,20,40,.6)}
+.win h2,.win h3{margin:1px 0 0;font-family:var(--f-display);font-weight:400;font-size:28px;line-height:1.15;letter-spacing:.03em;color:#fff;word-break:keep-all;text-shadow:0 2px 0 rgba(26,36,64,.55),0 2px 12px rgba(10,20,40,.4)}
+.brow{display:flex;gap:8px}.brow .btn{flex:1}
+@media (max-height:700px){.win{height:100px}.win h2,.win h3{font-size:24px}}
 .rules{display:grid;grid-template-columns:auto 1fr;gap:9px 14px;margin:0;text-align:left;align-items:baseline}
 .rules dt{font-weight:700;font-size:13px;color:var(--comet);white-space:nowrap}
 .rules dd{margin:0;color:var(--ink);opacity:.82;font-size:14px;line-height:1.45;min-width:0}
@@ -513,14 +524,13 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
 .small{margin:0;font-size:12.5px;color:var(--dim)}
 .small b{font-family:var(--f-num);color:var(--ink);font-variant-numeric:tabular-nums}
 
-#over h2{margin:0;font-family:var(--f-display);font-weight:400;font-size:34px;letter-spacing:.06em}
 #cause{margin:-6px 0 0;color:var(--dim);font-size:14px;line-height:1.5}
 .bigscore{font-family:var(--f-num);font-weight:700;font-size:64px;line-height:1;font-variant-numeric:tabular-nums}
 .bestline{margin-top:-8px;font-size:13px;color:var(--dim);min-height:1.4em}
 .bestline .new{display:inline-block;background:var(--rose);color:#1a0610;font-weight:700;border-radius:999px;padding:2px 10px;letter-spacing:.06em}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0}
-.stats div{border:1px solid var(--line);border-radius:12px;padding:10px 6px;display:flex;flex-direction:column;gap:4px;min-width:0}
-.stats dt{font-size:11px;color:var(--dim);letter-spacing:.06em}
+.stats div{border:1.5px solid rgba(255,255,255,.4);background:rgba(255,255,255,.07);border-radius:16px;padding:9px 6px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.stats dt{font-size:11px;color:#c3cbe3;letter-spacing:.06em}
 .stats dd{margin:0;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none;font-size:15px;padding:10px 18px}
@@ -559,7 +569,6 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
 .mode-row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);cursor:pointer}
 .chk input{width:18px;height:18px;margin:0;accent-color:var(--comet)}
-#clear h2{margin:0;font-family:var(--f-display);font-weight:400;font-size:34px;letter-spacing:.06em}
 .grade-row{display:flex;align-items:center;justify-content:center;gap:18px}
 .grade{font-family:var(--f-display);font-size:76px;line-height:1;color:var(--comet);text-shadow:0 0 30px rgba(255,196,107,.45);opacity:0}
 .grade.slam{animation:slam .5s cubic-bezier(.2,1.5,.4,1) both}
@@ -573,11 +582,16 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
 .badge.cool{background:#7fe3ff;color:#06222b}
 .badge.soft{background:transparent;color:var(--ink);border:1px solid var(--line)}
 @keyframes pop{0%{opacity:0;transform:scale(.4)}100%{opacity:1;transform:none}}
-#clearCard{animation:cardUp .6s cubic-bezier(.2,.9,.3,1) both}
+#clearCard{max-height:100%;overflow-y:auto;scrollbar-width:none;animation:cardUp .6s cubic-bezier(.2,.9,.3,1) both}
 #clearCard.shake{animation:cardUp .6s cubic-bezier(.2,.9,.3,1) both,shake .35s ease 1}
 @keyframes cardUp{0%{opacity:0;transform:translateY(40px)}100%{opacity:1;transform:none}}
 @keyframes shake{0%,100%{translate:0 0}25%{translate:-5px 2px}50%{translate:4px -2px}75%{translate:-2px 1px}}
-.clear-actions{display:flex;flex-direction:column;gap:10px;transition:opacity .4s ease}
+.clear-actions{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;transition:opacity .4s ease}
+.clear-actions>.btn{grid-column:span 3;min-width:0;white-space:nowrap}
+.clear-actions>#clearNext,.clear-actions>#clearAgain{grid-column:1/-1}
+.clear-actions>#clearNext:not([hidden])~.btn{grid-column:span 2;padding-inline:8px}
+.clear-actions>#clearNext:not([hidden])~#clearAgain{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none;font-size:15px;padding-block:10px}
+.clear-actions>[hidden]{display:none}
 .clear-actions.wait{opacity:0;pointer-events:none}
 .btn.share{display:flex;align-items:center;justify-content:center;gap:6px}
 .btn.share svg{width:18px;height:18px}
@@ -589,7 +603,7 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
 .btn.next{display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(180deg,#ffe2a6,#ffb340);box-shadow:inset 0 -4px 0 #e0861b,0 0 22px rgba(255,196,107,.45)}
 .btn.next svg{width:20px;height:20px}
 .btn.next[hidden]{display:none}
-.btn.next + #clearAgain{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none;font-size:15px;padding:10px 18px}
+.btn.next:not([hidden]) + #clearAgain{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none;font-size:15px;padding:10px 18px}
 #clearTitle{position:fixed;left:0;right:0;top:20%;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:4;opacity:0}
 #clearTitle .ct-eye{font-family:var(--f-num);font-size:12px;letter-spacing:.4em;color:var(--comet);text-transform:uppercase}
 #clearTitle .ct-main{font-family:var(--f-display);font-size:clamp(44px,13vw,72px);letter-spacing:.08em;background:linear-gradient(180deg,#fff8e6,#ffc46b 60%,#ff9f5a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(255,196,107,.5))}
@@ -870,8 +884,7 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
 </div>
 <div id="tutCard" hidden>
   <div class="tut-card" role="dialog" aria-modal="true" aria-labelledby="tutTitle">
-    <small id="tutStep"></small>
-    <h3 id="tutTitle"></h3>
+    <div class="win" id="tWin"><i class="isl" aria-hidden="true"></i><div class="wt"><small id="tutStep"></small><h3 id="tutTitle"></h3></div></div>
     <div class="tut-fig" id="tutFig"></div>
     <div class="tut-body" id="tutBody"></div>
     <span class="tut-go" id="tutGoTxt">탭해서 계속</span>
@@ -880,8 +893,7 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
 <div id="tutPrompt" hidden aria-live="polite">지금 탭하세요</div>
 <div class="sheet tut-done-sheet" id="tutDone" hidden>
   <div class="sheet-card tut-done" role="dialog" aria-modal="true" aria-labelledby="tutDoneTitle">
-    <small>튜토리얼</small>
-    <h3 id="tutDoneTitle">준비가 끝났어요</h3>
+    <div class="win" id="tdWin"><i class="isl" aria-hidden="true"></i><div class="wt"><small>튜토리얼</small><h3 id="tutDoneTitle">준비가 끝났어요</h3></div></div>
     <ul class="tut-recap">
       <li><b>탭</b><span>화살표가 다음 행성을 가리킬 때</span></li>
       <li><b>박에 맞춰</b><span>탭할 순간은 언제나 음악의 박자 위</span></li>
@@ -914,14 +926,12 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
 </div>
 
 <section id="pause" class="screen" hidden>
-  <div class="card pause-card" role="dialog" aria-modal="true" aria-labelledby="pTitle">
-    <p class="eyebrow">Paused</p>
-    <h2 id="pTitle">일시정지</h2>
+  <div class="card wc pause-card" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+    <div class="win" id="pWin"><i class="isl" aria-hidden="true"></i><div class="wt"><p class="eyebrow">Paused</p><h2 id="pTitle">일시정지</h2></div></div>
     <p class="pause-where" id="pWhere"></p>
     <div class="pause-bar" aria-hidden="true"><i id="pBar"></i></div>
     <button id="pResume" class="btn" type="button">이어하기</button>
-    <button id="pRestart" class="btn ghost" type="button">처음부터</button>
-    <button id="pMenu" class="btn ghost" type="button">메뉴로</button>
+    <div class="brow"><button id="pRestart" class="btn ghost" type="button">처음부터</button><button id="pMenu" class="btn ghost" type="button">메뉴로</button></div>
     <button id="pBot" class="btn bot" type="button" hidden aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4.5V8M9.5 13h.01M14.5 13h.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M3 12.5v3M21 12.5v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="pBotLbl">봇 켜기</span></button>
     <p class="small" id="pNote">이어하기를 누르면 3 · 2 · 1 뒤에 지금 행성에서 다시 시작해요</p>
   </div>
@@ -929,9 +939,8 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
 <div id="botTag" hidden>BOT</div>
 <div id="countdown" aria-live="assertive" hidden><b id="cdNum">3</b></div>
 <section id="over" class="screen" hidden>
-  <div class="card">
-    <p class="eyebrow">Signal lost</p>
-    <h2>궤도 이탈</h2>
+  <div class="card wc">
+    <div class="win" id="oWin"><i class="isl" aria-hidden="true"></i><div class="wt"><p class="eyebrow">Signal lost</p><h2>궤도 이탈</h2></div></div>
     <p id="cause">우주로 흘러갔습니다.</p>
     <div class="bigscore" id="finalScore">0</div>
     <div class="bestline" id="bestLine"></div>
@@ -950,9 +959,8 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
 <div id="clearTitle" aria-hidden="true"><span class="ct-eye">Stage clear</span><span class="ct-main">첫 공전</span></div>
 
 <section id="clear" class="screen" hidden>
-  <div class="card" id="clearCard">
-    <p class="eyebrow">Stage clear</p>
-    <h2 id="cTitle">첫 공전 완주</h2>
+  <div class="card wc" id="clearCard">
+    <div class="win" id="cWin"><i class="isl" aria-hidden="true"></i><div class="wt"><p class="eyebrow">Stage clear</p><h2 id="cTitle">첫 공전 완주</h2></div></div>
     <div class="grade-row">
       <div class="grade" id="cGrade" data-g="S">S</div>
       <div class="acc"><b id="cAccNum">0.0%</b><span id="cAccLabel">정확도</span></div>
@@ -3991,7 +3999,7 @@ function showOver() {
   $('stStars').textContent = G.starsGot;
   refreshBest();
   endlessPlays++; store.set('orbit.plays', endlessPlays);
-  $('over').hidden = false;
+  cardWin('oWin'); $('over').hidden = false;
   setTimeout(() => { if (mode === 'over') $('retryBtn').focus({ preventScroll: true }); }, 50);
 }
 
@@ -8002,7 +8010,7 @@ function tutCardOpen(li, t) {
   $('tutFig').innerHTML = (c.keys ? keysFig() : '') + fig; $('tutBody').textContent = '';
   $('tutGoTxt').textContent = touchFirst() ? T('탭해서 계속') : T('클릭 또는 Space로 계속');
   for (const para of c.b) { const e = document.createElement('p'); e.textContent = para; $('tutBody').appendChild(e); }
-  $('tutCard').hidden = false; $('hint').hidden = true;
+  cardWin('tWin'); $('tutCard').hidden = false; $('hint').hidden = true;
 }
 function tutCardClose() {
   const s = G.stage; if (s.tutCard == null) return;
@@ -8035,7 +8043,7 @@ function tutFinish() {
     $('tutGo').textContent = nx ? T`다음 · ${nx.name}` : T('메뉴로');
   } else { $('tutDoneTitle').textContent = tutDoneHTML.title; rc.innerHTML = tutDoneHTML.recap; $('tutGo').textContent = tutDoneHTML.go; }
   $('tutMenu').hidden = !!TUT_LV && !DRILLS[TUT_LV];
-  box.hidden = false; $('tutGo').focus({ preventScroll: true });
+  cardWin('tdWin'); box.hidden = false; $('tutGo').focus({ preventScroll: true });
 }
 function startTut(lv) { TUT_LV = lv || 0; startStage(false, 0); }
 $('tutCard').addEventListener('pointerdown', e => { e.preventDefault(); if (mode === 'stage' && mainBtn(e)) tutCardClose(); });
@@ -8263,7 +8271,7 @@ function showStageClear() {
     : s.firstClearNow ? T`첫 완주예요. 총 ${stats1.tries}번의 시도 끝에 해냈어요.` : T`이번 세션 ${STG.attempts}번째 시도에서 완주했어요.`;
   $('cActions').classList.add('wait');
   const card = $('clearCard'); card.classList.remove('shake'); void card.offsetWidth;
-  $('clear').hidden = false;
+  cardWin('cWin'); $('clear').hidden = false;
   const instant = reduceMotion;
   // 1) accuracy and judgements count up
   const t0 = performance.now(), dur = instant ? 0 : 900;
@@ -8302,6 +8310,7 @@ function showStageClear() {
   // 4) the buttons, once the moment has landed
   clearLater(() => {
     $('cActions').classList.remove('wait');
+    if (card.scrollHeight > card.clientHeight + 4) card.scrollTo({ top: card.scrollHeight, behavior: instant ? 'auto' : 'smooth' });   // many badges: bring the buttons into view
     if (mode === 'stageClear') ($('clearNext').hidden ? $('clearAgain') : $('clearNext')).focus({ preventScroll: true });
   }, instant ? 0 : 1800);
 }
@@ -8327,7 +8336,7 @@ function pauseGame(now) {
   $('pBar').style.width = st ? `${G.stage.prog * 100}%` : '0';
   $('pBar').parentElement.hidden = !st;
   $('pNote').textContent = st ? T('이어하기를 누르면 3 · 2 · 1 뒤에 지금 행성에서 다시 시작해요') : T('이어하기를 누르면 3 · 2 · 1 뒤에 이어서 날아가요');
-  $('hint').hidden = true; $('pause').hidden = false; syncBotUI();
+  cardWin('pWin'); $('hint').hidden = true; $('pause').hidden = false; syncBotUI();
   $('pResume').focus({ preventScroll: true });
 }
 function resumeGame() {
@@ -10128,6 +10137,26 @@ const WORLDS = [
   { kind: 'endless', name: T('무한 궤도'), open: true, art: 'endless', hue: 222, sky: ['#b0cdf2', '#7193d3', '#2e4182'] },
 ];
 const worldOf = n => WORLDS.find(w => w.kind === 'stage' && w.n === n);
+// the window on top of the in-game cards: this world's menu island on its own sky (one still per world, made once)
+const winShots = {};
+function worldShot(w) {
+  const i = WORLDS.indexOf(w), key = i >= 0 ? i : 'a' + w.art;
+  if (winShots[key] !== undefined) return winShots[key];
+  let url = '';
+  try {
+    const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(240 * dpr), H = Math.round(180 * dpr);
+    if (M3 && i >= 0) url = M3.shot(i, W, H);
+    else { const c = document.createElement('canvas'); c.width = W; c.height = H; drawWorld(c.getContext('2d'), W / 2, H * 0.52, H * 0.9, w, 0, 1); url = c.toDataURL(); }
+  } catch (e) { url = ''; }
+  return winShots[key] = url;
+}
+const curWorld = () => mode === 'play' || (mode === 'paused' && pausedFrom === 'play') || mode === 'over' ? WORLDS[WORLDS.length - 1]
+  : worldOf(STAGE_N) || { ...STAGE_DEFS[STAGE_N].world, kind: 'stage', n: STAGE_N, open: true, name: STAGE_DEFS[STAGE_N].name };
+function cardWin(id) {
+  const el = $(id), w = curWorld(); if (!el || !w) return;
+  el.style.setProperty('--w1', w.sky[0]); el.style.setProperty('--w2', w.sky[1]);
+  const u = worldShot(w); el.querySelector('.isl').style.backgroundImage = u ? `url(${u})` : 'none';
+}
 let tutPick = clamp(+store.get('orbit.tutLv', 0) || 0, 0, DRILLS.length);   // the tutorial level chosen under the start button (0: the basics)
 function renderTutLv() {
   const tl = $('tutLv'), dn = store.get('orbit.tutLvDone', {});
@@ -11374,6 +11403,21 @@ const M3 = (() => {
       stages.r.render(stages.s, c);
     },
     snapTo(i) { stages.camX = i * stages.SP; },
+    // a still of island i alone, for the window on top of the in-game cards (drawn with the menu's own renderer)
+    shot(i, W, H) {
+      const r = stages.r, c = stages.c, cv = r.domElement, g = stages.islands[i]; if (!g) return '';
+      const keep = { pos: g.position.clone(), ry: g.rotation.y, cam: c.position.clone(), asp: c.aspect, dpr: r.getPixelRatio() };
+      stages.islands.forEach((h, j) => { h.visible = j === i; });
+      g.position.set(i * stages.SP, -0.15, 0); g.rotation.y = -0.62;
+      r.setPixelRatio(1); r.setSize(W, H, false); c.aspect = W / H; c.updateProjectionMatrix();
+      c.position.set(i * stages.SP, 1.55, 6.2); c.lookAt(i * stages.SP, 0.45, 0);
+      r.render(stages.s, c);
+      const out = document.createElement('canvas'); out.width = W; out.height = H; out.getContext('2d').drawImage(cv, 0, 0);
+      stages.islands.forEach(h => { h.visible = true; });
+      g.position.copy(keep.pos); g.rotation.y = keep.ry; c.position.copy(keep.cam); c.aspect = keep.asp; c.updateProjectionMatrix();
+      r.setPixelRatio(keep.dpr); cv.width = 1;   // the menu fits the canvas again on its next frame
+      return out.toDataURL();
+    },
     sync() {   // an island unlocked since it was built: build it again in colour
       stages.islands.forEach((g, i) => {
         if (g.userData.wasOpen === WORLDS[i].open) return;
