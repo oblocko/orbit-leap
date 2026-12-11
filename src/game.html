@@ -153,6 +153,12 @@ body.ult .w-sub{color:#ffd9b0}
 .w-note[hidden]{display:none}
 /* the stage pane keeps the same layout on every island: hidden controls keep their space so the button never moves */
 #practiceChk.ghost,#practiceNote.ghost{visibility:hidden}
+#practiceChk.gone,#practiceNote.gone{display:none}
+.tut-lv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%;max-width:336px;margin:10px auto 0}
+.tut-lv[hidden]{display:none}
+.tut-lv button{appearance:none;height:34px;border-radius:999px;border:1.5px solid rgba(255,255,255,.45);background:rgba(18,40,64,.28);color:#fff;font:inherit;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 8px;white-space:nowrap;overflow:hidden;text-shadow:0 1px 2px rgba(10,20,40,.5)}
+.tut-lv button[aria-pressed="true"]{border-color:#ffd68c;background:rgba(255,200,110,.28);box-shadow:0 0 0 1px rgba(255,214,140,.4) inset}
+.tut-lv .tl-ok{width:14px;height:14px;flex:none;color:#ffd68c}
 #worldSub{min-height:2.8em;display:flex;align-items:flex-start;justify-content:center}
 .pane-title{margin:3vh 0 0;font-family:var(--f-title);font-weight:400;font-size:34px;letter-spacing:.14em;text-shadow:0 0 22px rgba(255,255,255,.35),0 1px 8px rgba(20,40,110,.25)}
 .mlist{width:min(420px,100%);display:flex;flex-direction:column;gap:10px;margin-top:2.5vh;overflow-y:auto;min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:12px}
@@ -666,6 +672,7 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
       <button class="w-arrow" id="carNext" type="button" aria-label="다음 스테이지"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <p class="w-sub" id="worldSub"></p>
+    <div class="tut-lv" id="tutLv" role="group" aria-label="튜토리얼 레벨" hidden></div>
     <button id="practiceChk" class="toggle" type="button" aria-pressed="false" aria-describedby="practiceNote"><span class="knob" aria-hidden="true"></span>연습 모드</button>
     <p class="w-note" id="practiceNote">느린 속도 · 탭 4번마다 체크포인트 · 기록은 남지 않아요</p>
   </div>
@@ -870,6 +877,7 @@ h1{margin:.15em 0 0;font-family:var(--f-display);font-weight:400;font-size:clamp
       <li><b>탭</b><span>화살표가 다음 행성을 가리킬 때</span></li>
       <li><b>박에 맞춰</b><span>탭할 순간은 언제나 음악의 박자 위</span></li>
       <li><b>판정</b><span>완벽 ±50ms · 좋음 ±100ms</span></li>
+      <li><b>한 바퀴</b><span>선이 한 바퀴 이어지면 끝까지 돌고 누르기</span></li>
       <li><b>실패하면</b><span>바로 처음부터. 연습 모드는 느린 템포와 체크포인트로 연습해요</span></li>
     </ul>
     <button class="sbtn primary" id="tutGo" type="button">첫 공전 시작</button>
@@ -1605,7 +1613,40 @@ const EN = {
 "첫 공전 시작": "Start First Orbit",
 "다시 보기": "Play again",
 "처음이라면 여기부터": "Start here if you're new",
-"탭 · 박자 · 판정 · 멜로디, 네 단계로 익혀요 · 약 2분": "Tap · beat · timing · melody, in four steps · about 2 min",
+"탭 · 박자 · 판정 · 한 바퀴 · 멜로디, 다섯 단계 · 약 2분": "Tap · beat · timing · laps · melody, in five steps · about 2 min",
+"한 바퀴 돌기": "Going all the way round",
+"블랙홀": "Black Hole",
+"셋잇단": "Triplets",
+"쉼표": "Rests",
+"연날리기": "Kites",
+"기본": "Basics",
+"튜토리얼 레벨": "Tutorial levels",
+"거꾸로 도는 행성": "The planet that spins back",
+"분홍 고리가 닫히는 한 박 동안 뒤로 돌다가 다시 앞으로 돌아요. 누를 박은 그대로예요.": "While the pink ring closes, one beat, it spins backward, then forward again. The beat to press stays the same.",
+"보라 고리가 닫히면 두 배로 빨라져요. 빨라져도 누를 박은 그대로예요.": "When the violet ring closes it spins twice as fast. The beat to press stays the same.",
+"워프 게이트": "Warp gates",
+"날아가다 게이트에 들어가면 다른 곳으로 나와요. 다음 행성을 보고 평소처럼 박에 누르세요.": "Fly into a gate and you come out somewhere else. Watch the next planet and press on the beat as usual.",
+"도돌이표를 지나면 지나온 길을 좌우가 뒤집힌 채 한 번 더 가요.": "Past the repeat sign you fly the same road again, mirrored left to right.",
+"금·장미·하늘색 세 행성은 네 박을 셋으로 고르게 나눠요. 하나, 둘, 셋.": "Gold, rose and sky-blue planets split four beats into three even parts. One, two, three.",
+"음악이 멈춰도 박자는 계속돼요. 속으로 세면서 누르세요.": "When the music stops the beat goes on. Count it inside and press.",
+"트럼펫이 먼저 리듬을 불면, 불이 켜진 행성에서 같은 리듬으로 대답하세요.": "The trumpet plays a rhythm first; answer it with the same rhythm on the planets that lit up.",
+"삼태극 무늬 행성에 내려앉으면 꾹 누르고 있다가, 박에 맞춰 손을 떼세요.": "On a planet with the three-colour swirl, press and hold as you land, then let go on the beat.",
+"1박": "1 beat",
+"하나 · 둘 · 셋 · 탭": "one · two · three · tap",
+"꾹 누르고": "hold",
+"박에 떼기": "release on the beat",
+"튜토리얼 · 스테이지 {0}의 기믹": "Tutorial · the twist of stage {0}",
+"{0} 완료": "{0} done",
+"스테이지 {0}": "Stage {0}",
+"{0}에서 만나요": "Meet it in {0}",
+"다음 · {0}": "Next · {0}",
+"{0} · 완료": "{0} · done",
+"완료 {0} / {1}": "Done {0} / {1}",
+"스테이지 {0}의 기믹 · {1} · {2}": "The twist of stage {0} · {1} · {2}",
+"빛나는 선이 화살표를 지나 한 바퀴 이어지면, 선을 따라 끝까지 돈 다음 누르세요.": "When the glowing line runs past the arrow and all the way round, follow it to the end, then press.",
+"1바퀴": "1 lap",
+"한 바퀴": "Laps",
+"선이 한 바퀴 이어지면 끝까지 돌고 누르기": "If the line goes all the way round, ride it to the end, then press",
 "튜토리얼부터 시작해요": "Start with the tutorial",
 };
 function T(s, ...v) {
@@ -4044,24 +4085,70 @@ const STAGE1 = {
 //   3 rhythm: the real windows, two-beat and one-beat gaps            4 melody: a phrase with mixed gaps, as a stage plays
 // A card opens each lesson (the song holds while it is open); a miss restarts that lesson, not the whole tutorial.
 const STAGET = {
-  name: T('튜토리얼'), en: 'Tutorial', bpm: 90, endBeat: 80, tutorial: true,
+  name: T('튜토리얼'), en: 'Tutorial', bpm: 90, endBeat: 88, tutorial: true,
   world: { art: 'tutorial', hue: 196, sky: ['#bfe3e6', '#86b6cf', '#3d5f8e'] },
   early: 0.22, late: 0.25,
-  chart: [6, 10, 14, 20, 24, 28, 32, 38, 40, 42, 44, 46, 47, 48, 50, 56, 58, 60, 61, 62, 64, 66, 68, 69, 70, 72],
+  chart: [6, 10, 14, 20, 24, 28, 32, 38, 40, 42, 44, 46, 47, 48, 50, 56, 62, 64, 66, 68, 69, 70, 72, 74, 76, 77, 78, 80],
   lessons: [
     { from: 6, wait: true, learn: true },
     { from: 20, learn: true, ticks: true },
     { from: 38 },
-    { from: 56 },
+    { from: 56 },   // the lap: the fuse runs all the way round, past the arrow, before the tap
+    { from: 64 },
   ],
   styles: {
-    big: [6, 10, 14, 20, 38, 56],
-    flip: [24, 42, 62, 69],
-    small: [47, 61],
-    long: [32, 50, 66],
+    big: [6, 10, 14, 20, 38, 56, 62, 64],
+    lap: [56, 62],
+    flip: [24, 42, 70, 77],
+    small: [47, 69],
+    long: [32, 50, 74],
   },
   gems: [],
 };
+// Tutorial levels: one gimmick each (stages 2-9), slow and roomy, about half a minute at the tutorial's 90 BPM. They play
+// as the tutorial (number 0, no records): a card opens the first lesson; the second lesson (no card) is a checkpoint.
+// Each has its own path shape too, as the stages do.
+const TRI3 = a => [a, a + 4 / 3, a + 8 / 3];   // half-note triplets: four beats split in three
+const DRILL = o => Object.assign({ bpm: 90, tutorial: true, early: 0.22, late: 0.25, world: STAGET.world, gems: [] }, o);
+const DRILLS = [
+  DRILL({ key: 'rev', st: 2, name: T('역회전'), en: 'Reverse', hue: 300, endBeat: 52,
+    chart: [6, 10, 14, 18, 22, 24, 28, 32, 34, 36, 40, 44, 48],
+    lessons: [{ from: 6 }, { from: 28 }],
+    styles: { rev: [14, 22, 32, 40, 44], big: [14, 32, 44], flip: [18, 24, 34], side: [10, 24, 36], long: [28] } }),
+  DRILL({ key: 'swing', st: 3, name: T('블랙홀'), en: 'Black hole', hue: 268, endBeat: 52, swingMin: 2.0,
+    chart: [6, 10, 14, 18, 20, 24, 28, 30, 32, 36, 40, 44, 48],
+    lessons: [{ from: 6 }, { from: 28 }],
+    styles: { swing: [14, 24, 36, 40], up: [10, 18, 28], sweep: [20, 30, 32], long: [44] } }),
+  DRILL({ key: 'warp', st: 4, name: T('워프'), en: 'Warp', hue: 190, endBeat: 52,
+    chart: [6, 10, 14, 18, 20, 22, 26, 30, 32, 34, 38, 42, 44, 48],
+    lessons: [{ from: 6 }, { from: 26 }],
+    styles: { warp: [10, 18, 30, 38], short: [20, 32], small: [22, 34], big: [14, 26, 42] } }),
+  DRILL({ key: 'repeat', st: 5, name: T('도돌이표'), en: 'Repeat sign', hue: 150, endBeat: 52,
+    chart: [6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 44],
+    repeat: { from: 8, to: 24, until: 40 }, view: { mirror: [null, 39.5] },
+    lessons: [{ from: 6 }, { from: 24 }],
+    styles: { side: [8, 12, 16], up: [10, 14], sweep: [18, 20], big: [8, 40] } }),
+  DRILL({ key: 'trio', st: 6, name: T('셋잇단'), en: 'Triplets', hue: 40, endBeat: 52, sub: 12, minTw: 0.15,
+    chart: [6, 10, ...TRI3(12), 16, 20, ...TRI3(22), 26, 30, ...TRI3(32), 36, ...TRI3(38), 42, 46],
+    trios: [TRI3(12), TRI3(22), TRI3(32), TRI3(38)],
+    lessons: [{ from: 6 }, { from: 30 }],
+    styles: { big: [10, 20, 30, 42], small: [TRI3(12)[1], TRI3(22)[1], TRI3(32)[1], TRI3(38)[1]], flip: [16, 26, 36], long: [42] } }),
+  DRILL({ key: 'rest', st: 7, name: T('쉼표'), en: 'Rests', hue: 222, endBeat: 52,
+    chart: [6, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 48],
+    rests: [[20, 26], [36, 44]],
+    lessons: [{ from: 6 }, { from: 30 }],
+    styles: { up: [20, 22, 24, 36, 38, 40, 42], big: [20, 22, 24, 36, 38, 40, 42, 44], side: [12, 14, 28, 30], far: [24, 42] } }),
+  DRILL({ key: 'call', st: 8, name: T('주고받기'), en: 'Call and response', hue: 28, endBeat: 56, minTw: 0.15,
+    chart: [6, 10, 12, 16, 20, 21, 22, 24, 28, 32, 33, 33.5, 34, 36, 40, 44, 44.5, 45, 46, 48, 52],
+    calls: [[16, 20, 20], [28, 32, 32], [40, 44, 44]],
+    lessons: [{ from: 6 }, { from: 28 }],
+    styles: { big: [16, 28, 40], short: [21, 22, 33, 33.5, 34, 44.5, 45, 46], tiny: [33.5, 44.5], side: [24, 36, 48], long: [12] } }),
+  DRILL({ key: 'kite', st: 9, name: T('연날리기'), en: 'Kite flying', hue: 8, endBeat: 52, kiteStyle: 'joseon',
+    chart: [6, 10, 14, 16, 18, 22, 24, 26, 30, 32, 34, 38, 42, 44, 48],
+    kites: [14, 22, 30, 38, 48],
+    lessons: [{ from: 6 }, { from: 26 }],
+    styles: { big: [14, 22, 30, 38, 48], sweep: [16, 18, 24, 26], up: [32, 34], long: [42] } }),
+];
 // Stage 2: the star that spins backward. Faster, denser, and some planets reverse mid-orbit: you land,
 // the orbit runs backward for one beat, then flips on the beat and swings you round to the release.
 const STAGE2 = {
@@ -4932,7 +5019,7 @@ STAGE9.kiteStyle = 'joseon';   // each stage that flies kites gives them its own
 
 // stages still in the making: shown locked in the menu
 const PLANNED = [];
-return { buildStage, STAGET, DEFS: [STAGET, STAGE1, STAGE2, STAGE3, STAGE4, STAGE5, STAGE6, STAGE7, STAGE8, STAGE9, STAGEU], PLANNED, STAGE1, STAGE2, STAGE3, STAGE4, STAGE5, STAGE6, NOTE5, CH5, RT5, PH5, SEG5, seg5,
+return { buildStage, STAGET, DRILLS, DEFS: [STAGET, STAGE1, STAGE2, STAGE3, STAGE4, STAGE5, STAGE6, STAGE7, STAGE8, STAGE9, STAGEU], PLANNED, STAGE1, STAGE2, STAGE3, STAGE4, STAGE5, STAGE6, NOTE5, CH5, RT5, PH5, SEG5, seg5,
   SUB6, NOTE6, CH6, RT6, PH6, SEG6, END6, seg6, chordAtBeat6, STAGE7, NOTE7, CH7, RT7, PH7, SEG7, END7, seg7, RESTS7, restAt7, chordAt7, STAGE8, SUB8, NOTE8, chord8, PH8, SEG8, END8, seg8, chordAt8, callAt8, STAGE9, SUBK, E1, E2, NOTEK, PHK, SEGK, ENDK, segK, EOT, DRONEK, chordAtK, STAGEU, SUBU, NOTEU, CHU, RTU, PHU, SEGU, ENDU, segU, barOfU, chordAtU, RESTSU, CALLU, CALLU2, angDiff, flightBeats, warpThrough, warpBack, WARP_GATE };
 })();
 
@@ -4944,6 +5031,10 @@ const STAGE_U = STAGE_DEFS.findIndex(d => d && d.ultimate), STAGE_COUNT = STAGE_
 const stageKey = n => isU(n) ? 'orbit.stageU' : 'orbit.stage' + n;   // its record keeps its name whatever its number becomes
 const BUILT = [];
 const built = n => BUILT[n] || (BUILT[n] = SBUILD.buildStage(STAGE_DEFS[n]));
+// tutorial levels: the tutorial (number 0) runs one of these instead of its own lessons while TUT_LV > 0
+const DRILLS = SBUILD.DRILLS, BUILT_D = [];
+let TUT_LV = 0;
+const builtDrill = lv => BUILT_D[lv] || (BUILT_D[lv] = SBUILD.buildStage(DRILLS[lv - 1]));
 // SUB: grid steps per beat. 4 (sixteenth notes) unless a stage needs triplets too (12 holds both).
 let STAGE_N = 1, SB = built(1), SBEAT = SB.beat, SUB = SB.def.sub || 4, STEP = SBEAT / SUB;
 const SECTIONS1 = [
@@ -7223,16 +7314,18 @@ const SONGU = {
 /* ---- Tutorial song (90 BPM, C major): each lesson adds what it teaches. Lesson 1 is a pad and a music box (the song
    stops at every release anyway); lesson 2 puts a soft kick on every beat, so the beat is there to hear; lesson 3 adds
    claps on 2 and 4 and eighth hats; lesson 4 is the full band under the player's melody. */
-const BARST = ['C', 'G', 'Am', 'F', 'C', 'G', 'Am', 'F', 'C', 'G', 'Am', 'F', 'C', 'G', 'Am', 'F', 'F', 'G', 'C', 'C'];
-const chordAtT = bar => BARST[clamp(bar, 0, BARST.length - 1)];
+const BARST = ['C', 'G', 'Am', 'F', 'C', 'G', 'Am', 'F', 'C', 'G', 'Am', 'F', 'C', 'G', 'Am', 'F', 'C', 'G', 'F', 'G', 'C', 'C'];
+const chordAtT = bar => TUT_LV ? (bar >= Math.ceil(SB.def.endBeat / 4) - 2 ? 'C' : ['C', 'G', 'Am', 'F'][bar % 4]) : BARST[clamp(bar, 0, BARST.length - 1)];
 const SECTIONST = [{ at: 0, name: T('탭'), hue: 196, ph: 186 }, { at: 18, name: T('박에 맞춰'), hue: 210, ph: 200 }, { at: 36, name: T('리듬'), hue: 236, ph: 222 },
-  { at: 54, name: T('멜로디'), hue: 300, ph: 280 }, { at: 74, name: T('준비 끝'), hue: 400, ph: 40 }];
-const SKY_HUET = [[0, 196], [18, 206], [36, 230], [54, 290], [73.5, 320], [76, 400]];
-const PLANET_HUET = [[0, 186], [18, 196], [36, 216], [54, 280], [74, 400]];
-const tutSec = b => b < 18 ? 0 : b < 36 ? 1 : b < 54 ? 2 : b < 74 ? 3 : 4;
+  { at: 52, name: T('한 바퀴'), hue: 256, ph: 244 }, { at: 62, name: T('멜로디'), hue: 300, ph: 280 }, { at: 82, name: T('준비 끝'), hue: 400, ph: 40 }];
+const SKY_HUET = [[0, 196], [18, 206], [36, 230], [52, 250], [62, 290], [81.5, 320], [84, 400]];
+const PLANET_HUET = [[0, 186], [18, 196], [36, 216], [52, 240], [62, 280], [82, 400]];
+const tutSec = b => b < 18 ? 0 : b < 36 ? 1 : b < 62 ? 2 : b < 82 ? 3 : 4;
+// a tutorial level: a kick to count in, the rhythm band, the full band from its second lesson, and the closing chord
+const tsec = b => TUT_LV ? (b < 4 ? 1 : b >= SB.def.endBeat - 6 ? 4 : b < SB.def.lessons[1].from - 2 ? 2 : 3) : tutSec(b);
 function drumAtT(i) {
-  const b = i / 4, pos = i % 16, sec = tutSec(b), out = { kick: 0, clap: 0, hat: 0, rim: 0, crash: 0, snare: 0 };
-  if (b === 18 || b === 36 || b === 54 || b === 74) out.crash = 0.12;
+  const b = i / 4, pos = i % 16, sec = tsec(b), out = { kick: 0, clap: 0, hat: 0, rim: 0, crash: 0, snare: 0 };
+  if (TUT_LV ? b > 0 && Number.isInteger(b) && sec !== tsec(b - 1) : b === 18 || b === 36 || b === 62 || b === 82) out.crash = 0.12;
   if (sec === 1 && pos % 4 === 0) out.kick = pos === 0 ? 0.75 : 0.55;
   if (sec === 2) { if (pos === 0 || pos === 8) out.kick = 0.8; if (pos === 4 || pos === 12) out.clap = 0.2; if (pos % 2 === 0) out.hat = pos % 4 === 2 ? 0.06 : 0.03; }
   if (sec === 3) { if (pos % 4 === 0) out.kick = 0.85; if (pos === 4 || pos === 12) out.clap = 0.24; out.hat = pos % 4 === 2 ? 0.07 : pos % 2 === 0 ? 0.035 : 0; }
@@ -7241,13 +7334,13 @@ function drumAtT(i) {
 function playStepT(bus, i, t) {
   const b = i / 4, bar = Math.floor(i / 16), pos = i % 16;
   if (b >= SB.def.endBeat) return;
-  const sec = tutSec(b), name = chordAtT(bar), ch = CHORD[name], root = CROOT[name], d = drumAtT(i);
+  const sec = tsec(b), name = chordAtT(bar), ch = CHORD[name], root = CROOT[name], d = drumAtT(i);
   if (d.kick) vKick(bus, t, d.kick);
   if (d.clap) vNoise(bus, t, 0.16, 'bandpass', 1500, d.clap, 1.1);
   if (d.hat) vNoise(bus, t, 0.035, 'highpass', 7800, d.hat);
   if (d.crash) vCrash(bus, t, d.crash);
   if (pos === 0 && sec < 4) ch.forEach(m => vTone(bus, t, m, SBEAT * 4, 'triangle', sec === 0 ? 0.04 : 0.03, 1300, 0.3, mus.send));
-  if (sec === 4 && pos === 0 && b < 78) ch.forEach(m => vTone(bus, t, m, SBEAT * 6, 'triangle', 0.045, 1200, 0.4, mus.send));
+  if (sec === 4 && pos === 0 && b < SB.def.endBeat - 2) ch.forEach(m => vTone(bus, t, m, SBEAT * 6, 'triangle', 0.045, 1200, 0.4, mus.send));
   // a music box: quarter notes in the first lesson, eighths after
   const arp = [ch[0], ch[1], ch[2], ch[0] + 12, ch[2], ch[1]];
   if (sec < 4 && (sec === 0 ? pos % 4 === 0 : pos % 2 === 0)) box(bus, t, arp[((sec === 0 ? i >> 2 : i >> 1)) % 6] + 12, sec === 0 ? 0.045 : 0.03, 0.45, pos % 4 === 0 ? mus.send : null);
@@ -7266,14 +7359,31 @@ function melodyT() {
       for (const c of PENT) if (pcs.includes(c % 12) && Math.abs(c - m) < bd) { bd = Math.abs(c - m); best = c; }
       m = best; idx = PENT.indexOf(m);
     }
-    MEL.set(Math.round(b * 4), { m, dur: Math.min(gap, 2) * SBEAT * 0.85 });
+    MEL.set(Math.round(b * SUB), { m, dur: Math.min(gap, 2) * SBEAT * 0.85 });
   });
   return MEL;
 }
+// a tutorial level's song: the tutorial band (on a sixteenth grid, whatever the level's grid), silent in its rests with a
+// reverse swell before and a crash after, a brass call before each answer, and a tape spun back at the repeat sign
+function drillStep(bus, i, t) {
+  const d = SB.def, b = i / SUB, beat = SBEAT / mus.rate, R = d.rests || [];
+  for (const [a, z] of R) { if (b === a - 1) vNoiseSwell(bus, t, beat, 0.1, 600, 9000); if (b === z) vCrash(bus, t, 0.16); }
+  if (R.some(([a, z]) => b >= a && b < z)) return;
+  if (d.calls) {
+    if (!SB.callNotes) { SB.callNotes = new Map(); for (const p of SB.planets) if (p.answer) { const k = SB.planets.indexOf(p), mel = MELODY.get(Math.round(d.chart[k] * SUB)); if (mel) SB.callNotes.set(Math.round(p.answer.callB * SUB), mel.m); } }
+    const m = SB.callNotes.get(i); if (m != null) { vBrass5(bus, t, m, beat * 0.7, 0.05, mus.send); vBrass5(bus, t, m - 12, beat * 0.7, 0.025, null); }
+  }
+  if (SB.repeatT != null && i === Math.round((SB.repeatT / SBEAT - 0.75) * SUB)) vRewind5(bus, t, beat * 0.75);
+  const q = SUB / 4; if (i % q === 0) playStepT(bus, i / q, t);
+}
+const SONGD = {
+  key: 0, drum: i => { const q = SUB / 4; return i % q ? { kick: 0, clap: 0, hat: 0, rim: 0, crash: 0, snare: 0 } : drumAtT(i / q); }, step: (bus, i, t) => drillStep(bus, i, t),
+  melody: () => melodyT(), chordAt: bar => CHORD[chordAtT(bar)], voice: () => 'lead', spin: 1, kit: { giant: false, galaxy: false, shafts: false }, hint: HINT_STAGE,
+};
 const SONGT = {
   key: 0, drum: i => drumAtT(i), step: (bus, i, t) => playStepT(bus, i, t), melody: () => melodyT(), chordAt: bar => CHORD[chordAtT(bar)],
   voice: b => b < 54 ? 'tri' : 'lead',
-  bd: { aurora: [0, 36], dust: [36, 54], streak: [999, 999], drop: [54, 74], dawn: [72, 110] }, spin: 1, dropHue: 290, kit: { giant: false, galaxy: false, shafts: false },
+  bd: { aurora: [0, 36], dust: [36, 62], streak: [999, 999], drop: [62, 82], dawn: [80, 118] }, spin: 1, dropHue: 290, kit: { giant: false, galaxy: false, shafts: false },
   sections: SECTIONST, sky: SKY_HUET, planet: PLANET_HUET, hint: HINT_STAGE,
 };
 const SONGS = [SONGT, {
@@ -7304,7 +7414,13 @@ const SONGS = [SONGT, {
 }, SONG6, SONG7, SONG8, SONG9, SONGU];
 let SONG = SONGS[1];
 function useStage(n) {
-  STAGE_N = n; SB = built(n); SBEAT = SB.beat; SUB = SB.def.sub || 4; STEP = SBEAT / SUB; SONG = SONGS[n];
+  const lv = n === 0 ? TUT_LV : 0;
+  STAGE_N = n; SB = lv ? builtDrill(lv) : built(n); SBEAT = SB.beat; SUB = SB.def.sub || 4; STEP = SBEAT / SUB; SONG = lv ? SONGD : SONGS[n];
+  if (lv) {   // the level's own colours over the tutorial band
+    const d = SB.def, h = d.hue, e = d.endBeat;
+    Object.assign(SONGD, { sections: [{ at: 0, name: d.name, hue: h, ph: h - 10 }], sky: [[0, h], [e, h + 24]], planet: [[0, h - 10], [e, h + 14]], dropHue: h,
+      bd: { aurora: [0, 24], dust: [24, e - 6], streak: [999, 999], drop: [999, 999], dawn: [e - 4, e + 20] } });
+  }
   if (SONG.prewarm) SONG.prewarm();
   SECTIONS = SONG.sections; SKY_HUE = SONG.sky; PLANET_HUE = SONG.planet;
   STAGE_LATE = SB.def.late ?? 0.22; STAGE_EARLY = SB.def.early ?? 0.2;
@@ -7596,6 +7712,7 @@ const designAngle = (p, t) => p.goal ? p.thIn + p.dir * p.omega * (t - p.tc)
   : p.thRel - p.dir * p.omega * (p.tRel - t);
 const spinDir = (p, t) => p.revT && t < p.revT ? -p.dir : p.dir;
 function startStage(practice, n = STAGE_N) {
+  if (n !== 0) TUT_LV = 0;
   useStage(n);
   initAudio(); stopClearTimers(); $('stageHud').classList.remove('done'); $('clearTitle').classList.remove('show');
   mode = 'stage';
@@ -7793,7 +7910,8 @@ function stageCleared() {
   const s = G.stage, P = G.player; s.cleared = true; s.prog = 1;
   s.firstClearNow = !STG.practice && !stats1.firstClear;
   const nextW = worldOf(STAGE_N + 1), wasOpen = nextW ? nextW.open : true;
-  if (STG.tut) store.set('orbit.tutDone', Date.now());
+  if (STG.tut && !TUT_LV) store.set('orbit.tutDone', Date.now());
+  if (STG.tut && TUT_LV) { const dn = store.get('orbit.tutLvDone', {}); dn[SB.def.key] = Date.now(); store.set('orbit.tutLvDone', dn); }
   s.gemsNew = 0;
   if (!STG.practice) s.gemsRun.forEach((g, i) => { if (g && !stats1.gems[i]) { stats1.gems[i] = true; s.gemsNew++; } });
   if (!STG.practice) { stats1.clears++; if (!stats1.firstClear) stats1.firstClear = stats1.tries; stats1.best = 100; stats1.hist.push(100); }
@@ -7813,8 +7931,20 @@ const TUT_CARDS = [
   { t: T('탭으로 날아가기'), b: [T('화살표가 다음 행성을 가리킬 때 누르면 날아가요. 처음 한 번은 시간이 멈추고 기다려 줘요.')], fig: 'tap', keys: true },
   { t: T('박자에 맞추기'), b: [T('똑, 똑, 그리고 다음 박에 누르세요.')], fig: 'beat' },
   { t: T('판정'), b: [T('박에 가까울수록 완벽. 링이 고리에 겹칠 때 누르세요.')], fig: 'judge' },
+  { t: T('한 바퀴 돌기'), b: [T('빛나는 선이 화살표를 지나 한 바퀴 이어지면, 선을 따라 끝까지 돈 다음 누르세요.')], fig: 'lap' },
   { t: T('탭이 멜로디가 돼요'), b: [T('누를 때마다 한 음씩. 소리를 믿고 노래하듯 이어 가세요.')], fig: 'melody' },
 ];
+// the tutorial levels' cards: one line and one picture each
+const DRILL_CARDS = {
+  rev: { t: T('거꾸로 도는 행성'), b: [T('분홍 고리가 닫히는 한 박 동안 뒤로 돌다가 다시 앞으로 돌아요. 누를 박은 그대로예요.')], fig: 'rev' },
+  swing: { t: T('블랙홀'), b: [T('보라 고리가 닫히면 두 배로 빨라져요. 빨라져도 누를 박은 그대로예요.')], fig: 'swing' },
+  warp: { t: T('워프 게이트'), b: [T('날아가다 게이트에 들어가면 다른 곳으로 나와요. 다음 행성을 보고 평소처럼 박에 누르세요.')], fig: 'warp' },
+  repeat: { t: T('도돌이표'), b: [T('도돌이표를 지나면 지나온 길을 좌우가 뒤집힌 채 한 번 더 가요.')], fig: 'repeat' },
+  trio: { t: T('셋잇단'), b: [T('금·장미·하늘색 세 행성은 네 박을 셋으로 고르게 나눠요. 하나, 둘, 셋.')], fig: 'trio' },
+  rest: { t: T('쉼표'), b: [T('음악이 멈춰도 박자는 계속돼요. 속으로 세면서 누르세요.')], fig: 'rest' },
+  call: { t: T('주고받기'), b: [T('트럼펫이 먼저 리듬을 불면, 불이 켜진 행성에서 같은 리듬으로 대답하세요.')], fig: 'call' },
+  kite: { t: T('연날리기'), b: [T('삼태극 무늬 행성에 내려앉으면 꾹 누르고 있다가, 박에 맞춰 손을 떼세요.')], fig: 'kite' },
+};
 // how to press, drawn for the device: a finger on touch screens, the mouse and the space bar elsewhere
 const touchFirst = () => matchMedia('(pointer: coarse)').matches;
 const pressWord = () => touchFirst() ? T('탭') : T('클릭 · Space');
@@ -7829,15 +7959,25 @@ const TUT_FIGS = {
   tap: '<svg viewBox="0 0 240 92" aria-hidden="true"><circle cx="62" cy="50" r="18" fill="#3a6fb0"/><circle cx="62" cy="50" r="32" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5" stroke-dasharray="3 5"/><circle cx="188" cy="40" r="15" fill="#5a8fd0"/><circle cx="188" cy="40" r="27" fill="none" stroke="rgba(127,227,255,.7)" stroke-width="2"/><path d="M62 18 Q120 10 162 34" fill="none" stroke="rgba(255,214,140,.9)" stroke-width="2" stroke-dasharray="5 5"/><circle cx="62" cy="18" r="5" fill="#fff"/><circle cx="62" cy="18" r="11" fill="none" stroke="#ffd68c" stroke-width="2"/><path d="M74 18 l-7 -5 v10 z" fill="#7fe3ff"/></svg>',
   beat: '<svg viewBox="0 0 240 92" aria-hidden="true"><line x1="16" y1="62" x2="224" y2="62" stroke="rgba(255,255,255,.25)" stroke-width="1.5"/>' + [0, 1, 2, 3].map(i => `<line x1="${36 + i * 56}" y1="54" x2="${36 + i * 56}" y2="70" stroke="rgba(255,255,255,.5)" stroke-width="1.5"/>`).join('') + '<text x="92" y="40" fill="#cfe8ff" font-size="13" text-anchor="middle">똑</text><text x="148" y="40" fill="#cfe8ff" font-size="13" text-anchor="middle">똑</text><circle cx="204" cy="62" r="9" fill="#ffd68c"/><text x="204" y="40" fill="#ffd68c" font-size="13" font-weight="700" text-anchor="middle">탭</text></svg>',
   judge: '<svg viewBox="0 0 240 92" aria-hidden="true"><rect x="20" y="40" width="200" height="14" rx="7" fill="rgba(238,240,255,.14)"/><rect x="70" y="40" width="100" height="14" fill="rgba(127,227,255,.45)"/><rect x="95" y="40" width="50" height="14" fill="#ffc46b"/><line x1="120" y1="30" x2="120" y2="64" stroke="#fff" stroke-width="2"/><text x="120" y="24" fill="#fff" font-size="12" text-anchor="middle">박</text><text x="120" y="80" fill="#ffc46b" font-size="12" text-anchor="middle">완벽</text><text x="80" y="80" fill="#7fe3ff" font-size="12" text-anchor="middle">좋음</text><text x="160" y="80" fill="#7fe3ff" font-size="12" text-anchor="middle">좋음</text><text x="38" y="80" fill="#eef0ff" font-size="12" text-anchor="middle">아슬</text><text x="202" y="80" fill="#eef0ff" font-size="12" text-anchor="middle">아슬</text></svg>',
+  lap: '<svg viewBox="0 0 240 92" aria-hidden="true"><circle cx="120" cy="48" r="20" fill="#5a6fc0"/><circle cx="120" cy="48" r="34" fill="none" stroke="rgba(127,227,255,.75)" stroke-width="4" stroke-linecap="round" stroke-dasharray="190 24" transform="rotate(-80 120 48)"/><path d="M154 48 l-6 -8 l12 2 z" fill="#7fe3ff" transform="rotate(-40 154 48)"/><circle cx="114" cy="14" r="5" fill="#fff"/><path d="M128 15 a34 34 0 0 1 24 16" fill="none" stroke="#ffd68c" stroke-width="2" stroke-dasharray="3 4"/><text x="196" y="30" fill="#ffd68c" font-size="13" font-weight="700" text-anchor="middle">1바퀴</text><text x="196" y="74" fill="#ffd68c" font-size="13" font-weight="700" text-anchor="middle">탭</text><path d="M184 66 L160 56" stroke="rgba(255,214,140,.7)" stroke-width="1.5"/></svg>',
+  rev: '<svg viewBox="0 0 240 92" aria-hidden="true"><circle cx="120" cy="48" r="20" fill="#9a5fc0"/><path d="M120 14 a34 34 0 0 0 -30 18" fill="none" stroke="rgba(255,150,225,.9)" stroke-width="3.5" stroke-linecap="round"/><path d="M86 36 l2 -11 l8 8 z" fill="#ff96e1"/><path d="M120 14 a34 34 0 0 1 34 34" fill="none" stroke="rgba(127,227,255,.9)" stroke-width="3.5" stroke-linecap="round"/><path d="M154 52 l-7 -8 l12 -1 z" fill="#7fe3ff"/><circle cx="120" cy="14" r="5" fill="#fff"/><text x="62" y="20" fill="#ff96e1" font-size="12" text-anchor="middle">1박</text><text x="186" y="30" fill="#7fe3ff" font-size="12" text-anchor="middle">박</text></svg>',
+  swing: '<svg viewBox="0 0 240 92" aria-hidden="true"><circle cx="120" cy="48" r="18" fill="#0b0716"/><circle cx="120" cy="48" r="19" fill="none" stroke="#c8a0ff" stroke-width="2"/><circle cx="120" cy="48" r="30" fill="none" stroke="rgba(200,160,255,.75)" stroke-width="3"/><circle cx="120" cy="48" r="44" fill="none" stroke="rgba(200,160,255,.3)" stroke-width="1.5"/><path d="M150 48 a30 30 0 0 1 -14 25" fill="none" stroke="#ffd68c" stroke-width="3" stroke-linecap="round"/><text x="196" y="54" fill="#ffd68c" font-size="16" font-weight="700" text-anchor="middle">×2</text></svg>',
+  warp: '<svg viewBox="0 0 240 92" aria-hidden="true"><ellipse cx="80" cy="54" rx="10" ry="22" fill="none" stroke="#7fe3ff" stroke-width="3"/><ellipse cx="170" cy="34" rx="10" ry="22" fill="none" stroke="#7fe3ff" stroke-width="3"/><path d="M24 60 L76 55" stroke="rgba(255,214,140,.9)" stroke-width="2" stroke-dasharray="5 5"/><path d="M174 34 L222 30" stroke="rgba(255,214,140,.9)" stroke-width="2" stroke-dasharray="5 5"/><path d="M90 52 Q125 30 160 36" fill="none" stroke="rgba(127,227,255,.35)" stroke-width="1.5" stroke-dasharray="2 4"/><circle cx="24" cy="60" r="5" fill="#fff"/><path d="M222 30 l-8 -5 v10 z" fill="#ffd68c"/></svg>',
+  repeat: '<svg viewBox="0 0 240 92" aria-hidden="true"><path d="M30 26 v40 M36 26 v40" stroke="#eef0ff" stroke-width="2.5"/><circle cx="44" cy="40" r="3" fill="#eef0ff"/><circle cx="44" cy="52" r="3" fill="#eef0ff"/><path d="M60 46 h42 l-8 -6 M102 46 l-8 6" fill="none" stroke="#7fe3ff" stroke-width="2.5" stroke-linecap="round"/><path d="M180 46 h-42 l8 -6 M138 46 l8 6" fill="none" stroke="#8fe6b0" stroke-width="2.5" stroke-linecap="round"/><circle cx="196" cy="40" r="3" fill="#eef0ff"/><circle cx="196" cy="52" r="3" fill="#eef0ff"/><path d="M204 26 v40 M210 26 v40" stroke="#eef0ff" stroke-width="2.5"/></svg>',
+  trio: '<svg viewBox="0 0 240 92" aria-hidden="true"><path d="M70 66 L120 22 L170 66 Z" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1.5"/><circle cx="70" cy="66" r="12" fill="#ffc46b"/><circle cx="120" cy="22" r="12" fill="#ff8fb0"/><circle cx="170" cy="66" r="12" fill="#8fd4ff"/><text x="70" y="71" fill="#3a2a10" font-size="12" font-weight="700" text-anchor="middle">1</text><text x="120" y="27" fill="#3a1020" font-size="12" font-weight="700" text-anchor="middle">2</text><text x="170" y="71" fill="#10283a" font-size="12" font-weight="700" text-anchor="middle">3</text></svg>',
+  rest: '<svg viewBox="0 0 240 92" aria-hidden="true"><path d="M40 30 H200" stroke="rgba(255,255,255,.25)"/><rect x="52" y="30" width="22" height="9" fill="#eef0ff"/>' + [0, 1, 2, 3].map(i => `<circle cx="${110 + i * 26}" cy="62" r="${i === 3 ? 8 : 4}" fill="${i === 3 ? '#ffd68c' : 'rgba(238,240,255,.6)'}"/>`).join('') + '<text x="149" y="84" fill="#cfe8ff" font-size="11" text-anchor="middle">하나 · 둘 · 셋 · 탭</text></svg>',
+  call: '<svg viewBox="0 0 240 92" aria-hidden="true"><path d="M20 34 h14 l14 -9 v18 l-14 -9" fill="#ffc46b" stroke="#ffc46b" stroke-width="2" stroke-linejoin="round"/>' + [0, 1, 2].map(i => `<circle cx="${70 + i * 22}" cy="34" r="6" fill="#ffc46b"/>`).join('') + [0, 1, 2].map(i => `<circle cx="${140 + i * 22}" cy="64" r="9" fill="none" stroke="#7fe3ff" stroke-width="2.5"/>`).join('') + '<path d="M120 40 Q130 58 128 60" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.5" stroke-dasharray="3 3"/></svg>',
+  kite: '<svg viewBox="0 0 240 92" aria-hidden="true"><path d="M78 48 L78.0 26.0 A22 22 0 0 1 97.1 59.0 Z" fill="#d8443c"/><path d="M78 48 L97.1 59.0 A22 22 0 0 1 58.9 59.0 Z" fill="#f2c230"/><path d="M78 48 L58.9 59.0 A22 22 0 0 1 78.0 26.0 Z" fill="#2f5fb0"/><circle cx="78" cy="48" r="32" fill="none" stroke="#ffd68c" stroke-width="3" stroke-dasharray="150 60" transform="rotate(-90 78 48)"/><text x="160" y="34" fill="#eef0ff" font-size="13" text-anchor="middle">꾹 누르고</text><text x="160" y="66" fill="#ffd68c" font-size="13" font-weight="700" text-anchor="middle">박에 떼기</text></svg>',
   melody: '<svg viewBox="0 0 240 92" aria-hidden="true">' + [[30, 58], [62, 46], [94, 40], [110, 52], [126, 46], [158, 34], [190, 46], [206, 58]].map(([x, y], i, a) => (i ? `<line x1="${a[i - 1][0]}" y1="${a[i - 1][1]}" x2="${x}" y2="${y}" stroke="rgba(255,214,140,.45)" stroke-width="1.5"/>` : '') + `<circle cx="${x}" cy="${y}" r="${i % 3 === 0 ? 8 : 6}" fill="hsl(${290 + i * 14},70%,68%)"/>`).join('') + '<path d="M20 78 H220" stroke="rgba(255,255,255,.2)"/></svg>',
 };
 function tutHide() { if ($('tutCard')) { $('tutCard').hidden = true; $('tutPrompt').hidden = true; } }
+const tutCardOf = li => TUT_LV ? (li ? null : DRILL_CARDS[SB.def.key]) : TUT_CARDS[li];
 function tutCardOpen(li, t) {
-  const s = G.stage, c = TUT_CARDS[li], L = SB.def.lessons;
+  const s = G.stage, c = tutCardOf(li), L = SB.def.lessons;
   s.tutCard = li; s.tutCardAt = performance.now(); s.frozenT = t; musicStop(false); stagePlace(t);
-  $('tutStep').textContent = T`튜토리얼 · ${li + 1} / ${L.length}`;
+  $('tutStep').textContent = TUT_LV ? T`튜토리얼 · 스테이지 ${SB.def.st}의 기믹` : T`튜토리얼 · ${li + 1} / ${L.length}`;
   $('tutTitle').textContent = c.t;
-  const fig = (TUT_FIGS[c.fig] || '').replace(/>(똑|탭|박|완벽|좋음|아슬)</g, (m, w) => '>' + T(w) + '<');
+  const fig = (TUT_FIGS[c.fig] || '').replace(/>(똑|탭|박|완벽|좋음|아슬|1바퀴|1박|하나 · 둘 · 셋 · 탭|꾹 누르고|박에 떼기)</g, (m, w) => '>' + T(w) + '<');
   $('tutFig').innerHTML = (c.keys ? keysFig() : '') + fig; $('tutBody').textContent = '';
   $('tutGoTxt').textContent = touchFirst() ? T('탭해서 계속') : T('클릭 또는 Space로 계속');
   for (const para of c.b) { const e = document.createElement('p'); e.textContent = para; $('tutBody').appendChild(e); }
@@ -7859,17 +7999,31 @@ function tutResume(from) {
   if (mus.noAudio) mus.base = performance.now() / 1000 - off - from / mus.rate;
   else { const lat = AC.outputLatency || AC.baseLatency || 0; mus.t0 = AC.currentTime - lat - off - from / mus.rate; mus.lastA = undefined; }
 }
+let tutDoneHTML = null;
 function tutFinish() {
   mode = 'stageClear';
-  $('tutDone').hidden = false; $('tutGo').focus({ preventScroll: true });
+  const box = $('tutDone'), rc = box.querySelector('.tut-recap');
+  if (!tutDoneHTML) tutDoneHTML = { title: $('tutDoneTitle').textContent, recap: rc.innerHTML, go: $('tutGo').textContent };
+  if (TUT_LV) {   // a level: what it taught, and the next level
+    const d = SB.def, c = DRILL_CARDS[d.key], nx = DRILLS[TUT_LV];
+    $('tutDoneTitle').textContent = T`${d.name} 완료`;
+    rc.textContent = ''; const li = document.createElement('li'), bb = document.createElement('b'), sp = document.createElement('span');
+    bb.textContent = d.name; sp.textContent = c.b[0]; li.append(bb, sp); rc.appendChild(li);
+    const li2 = document.createElement('li'), b2 = document.createElement('b'), s2 = document.createElement('span');
+    b2.textContent = T`스테이지 ${d.st}`; s2.textContent = T`${STAGE_DEFS[d.st].name}에서 만나요`; li2.append(b2, s2); rc.appendChild(li2);
+    $('tutGo').textContent = nx ? T`다음 · ${nx.name}` : T('메뉴로');
+  } else { $('tutDoneTitle').textContent = tutDoneHTML.title; rc.innerHTML = tutDoneHTML.recap; $('tutGo').textContent = tutDoneHTML.go; }
+  $('tutMenu').hidden = !!TUT_LV && !DRILLS[TUT_LV];
+  box.hidden = false; $('tutGo').focus({ preventScroll: true });
 }
+function startTut(lv) { TUT_LV = lv || 0; startStage(false, 0); }
 $('tutCard').addEventListener('pointerdown', e => { e.preventDefault(); if (mode === 'stage') tutCardClose(); });
 // skip: straight into stage 1 (which still has its own first-steps help), and the tutorial counts as seen
 function tutSkip() { store.set('orbit.tutDone', Date.now()); tutHide(); uiSfx('play'); startStage(false, 1); }
 $('tutSkip').addEventListener('click', tutSkip);
 // a first visit lands in the tutorial itself, on its first card, instead of the menu
-function tutLand() { startStage(false, 0); tutCardOpen(0, 0); }
-$('tutGo').addEventListener('click', () => { $('tutDone').hidden = true; startStage(false, 1); });
+function tutLand() { startTut(0); tutCardOpen(0, 0); }
+$('tutGo').addEventListener('click', () => { $('tutDone').hidden = true; if (!TUT_LV) startStage(false, 1); else if (DRILLS[TUT_LV]) { tutPick = TUT_LV + 1; store.set('orbit.tutLv', tutPick); startTut(tutPick); } else toMenu(); });
 $('tutMenu').addEventListener('click', () => { $('tutDone').hidden = true; toMenu(); });
 $('tutAgain').addEventListener('click', () => { $('tutDone').hidden = true; startStage(false, 0); });
 // The finale: the comet spirals home, the goal ignites into a sun, light runs back along the route, fireworks on the beat.
@@ -8512,7 +8666,7 @@ function updateStage(dt) {
   if (!s.cleared && P.state === 'orbit' && s.pending != null && t >= P.p.tRel) { const d = s.pending; s.pending = null; stagePress(d); }
   if (STG.tut && !s.cleared && P.state === 'orbit' && !P.p.goal && s.tutCard == null && !s.tutWait) {
     const li = tutLesson(s.k), p = P.p;
-    if (!STG.tutSeen[li] && s.k === tutStartK(li) && t >= (s.k ? p.tc + 0.25 : 0.6)) tutCardOpen(li, t);
+    if (!STG.tutSeen[li] && s.k === tutStartK(li) && t >= (s.k ? p.tc + 0.25 : 0.6)) { if (tutCardOf(li)) tutCardOpen(li, t); else { STG.tutSeen[li] = true; STG.cpBeat = SB.def.lessons[li].from; } }
     else if (STG.tutSeen[li] && SB.def.lessons[li].wait && t >= p.tRel && s.pending == null) {   // hold the song on the release point until the tap
       s.tutWait = true; s.frozenT = p.tRel; musicStop(false); stagePlace(p.tRel); $('tutPrompt').textContent = touchFirst() ? T('지금 탭하세요') : T('지금 클릭 · Space'); $('tutPrompt').hidden = false;
     }
@@ -9950,6 +10104,19 @@ const WORLDS = [
   { kind: 'endless', name: T('무한 궤도'), open: true, art: 'endless', hue: 222, sky: ['#b0cdf2', '#7193d3', '#2e4182'] },
 ];
 const worldOf = n => WORLDS.find(w => w.kind === 'stage' && w.n === n);
+let tutPick = clamp(+store.get('orbit.tutLv', 0) || 0, 0, DRILLS.length);   // the tutorial level chosen under the start button (0: the basics)
+function renderTutLv() {
+  const tl = $('tutLv'), dn = store.get('orbit.tutLvDone', {});
+  const items = [{ name: T('기본'), done: tutDone() }, ...DRILLS.map(d => ({ name: d.name, done: !!dn[d.key] }))];
+  tl.textContent = '';
+  items.forEach((it, i) => {
+    const bt = document.createElement('button'); bt.type = 'button'; bt.setAttribute('aria-pressed', String(i === tutPick));
+    if (it.done) bt.insertAdjacentHTML('beforeend', '<svg class="tl-ok" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+    bt.append(it.name); if (it.done) bt.setAttribute('aria-label', T`${it.name} · 완료`);
+    bt.addEventListener('click', () => { if (tutPick === i) return; tutPick = i; store.set('orbit.tutLv', i); uiSfx('tab'); refreshMenu(); });
+    tl.appendChild(bt);
+  });
+}
 let menuSel = !store.get('orbit.tutDone', 0) && !STATS[1].tries ? 0 : 1, menuTab = 'home', menuDrag = null, menuSlide = 0;
 /* Developer mode. The secret: enter and leave a stage five times in a row, open Settings within 3 s of the
    fifth exit, then press "플레이 방법 보기" within 2 s. */
@@ -10097,13 +10264,15 @@ function refreshMenu() {
   $('worldTag').hidden = !w.tagline; $('worldTag').textContent = w.tagline || ''; $('worldTag').classList.toggle('hj', !w.ultimate && !!w.tagline);
   let pct = 0, label = '';
   if (w.kind === 'endless') { pct = Math.min(1, bestShown() / 100); label = T`최고 ${bestShown()}점`; }
-  else if (w.tut) { pct = tutDone() ? 1 : 0; label = tutDone() ? T('완료') : T('처음이라면 여기부터'); }
+  else if (w.tut) { const dn = store.get('orbit.tutLvDone', {}), c = (tutDone() ? 1 : 0) + DRILLS.filter(d => dn[d.key]).length, N = DRILLS.length + 1; pct = c / N; label = tutDone() ? T`완료 ${c} / ${N}` : T('처음이라면 여기부터'); }
   else if (w.open) { const st = STATS[w.n]; pct = st.best / 100; label = `${st.best}%` + (st.bestGrade ? ` · ${st.bestGrade}` : ''); }
   else label = T('잠김');
   if (w.kind === 'stage' && w.open && STATS[w.n] && !w.tut) label += `  ${STATS[w.n].gems.map(g => g ? '◆' : '◇').join('')}`;
   $('worldFill').style.width = `${pct * 100}%`; $('worldPct').textContent = label;
   $('gemCount').textContent = `${totalGems()}`;
-  $('worldSub').textContent = w.tut ? T('탭 · 박자 · 판정 · 멜로디, 네 단계로 익혀요 · 약 2분')
+  $('tutLv').hidden = !w.tut; if (w.tut) renderTutLv();
+  $('practiceChk').classList.toggle('gone', !!w.tut); $('practiceNote').classList.toggle('gone', !!w.tut);
+  $('worldSub').textContent = w.tut ? (tutPick ? T`스테이지 ${DRILLS[tutPick - 1].st}의 기믹 · ${DRILLS[tutPick - 1].name} · ${fmtLen(builtDrill(tutPick).total)}` : T('탭 · 박자 · 판정 · 한 바퀴 · 멜로디, 다섯 단계 · 약 2분'))
     : w.kind === 'endless' ? T('끝없이 이어지는 궤도 · 멀리 갈수록 음악이 쌓여요')
     : !w.open ? (w.needs || T('다음 업데이트에서 열려요'))
     : `${STAGE_DEFS[w.n].bpm} BPM · ${fmtLen(built(w.n).total)} · ${STATS[w.n].tries ? T`시도 ${STATS[w.n].tries}회` : T('첫 도전')}` + (w.ultimate ? T(' · 개발자 전용') : '');
@@ -10199,11 +10368,11 @@ function menuGo(d) {
 function startWorld() {
   const w = WORLDS[menuSel];
   if (!w.open) { uiSfx('locked'); menuSlide += 0.06; return; }
-  if (w.kind === 'endless') start(); else startStage(practiceOn(), w.n);
+  if (w.kind === 'endless') start(); else if (w.tut) startTut(tutPick); else startStage(practiceOn(), w.n);
 }
 // "Tap to start" on the home screen plays the newest open stage
 const newcomer = () => !tutDone() && !STATS[1].tries && !STATS[1].clears;   // never played: the home screen starts the tutorial
-function startSelected() { if (menuTab === 'stages') startWorld(); else if (newcomer()) startStage(false, 0); else startStage(practiceOn(), homeStage()); }
+function startSelected() { if (menuTab === 'stages') startWorld(); else if (newcomer()) startTut(0); else startStage(practiceOn(), homeStage()); }
 function enterMenu() {
   G = { menu: true, hue: 220, camY: 0, time: 0, shake: 0, stage: null, planets: [], parts: [], texts: [] };
   mode = 'title';
@@ -10272,7 +10441,7 @@ $('paneHome').addEventListener('click', e => {
   if (e.target.closest('button')) return; initAudio(); if (mode !== 'title') return;
   const hn = homeStage();
   if (needsPack(hn) && !packReady(hn)) { const wi = WORLDS.findIndex(w => w.kind === 'stage' && w.n === hn); if (wi >= 0) menuSel = wi; setTab('stages'); return; }   // its song is not here yet: show its download button
-  uiSfx('play'); if (newcomer()) startStage(false, 0); else startStage(practiceOn(), hn);
+  uiSfx('play'); if (newcomer()) startTut(0); else startStage(practiceOn(), hn);
 });
 // the launch: the button swells, a ring of light bursts out, then the stage begins
 let launching = false;
@@ -11217,7 +11386,7 @@ function frame(t) {
   if (LAND !== landWanted()) viewFit();   // into or out of a run on a wide screen
   update(dt); draw(); chromeTick(dt);
   { const bt = botOn && devMode && (mode === 'stage' || mode === 'play' || mode === 'paused'); if ($('botTag').hidden === bt) $('botTag').hidden = !bt; }
-  { const sk = !(mode === 'stage' && STG && STG.tut && G && G.stage && !G.stage.cleared); if ($('tutSkip').hidden !== sk) $('tutSkip').hidden = sk; }
+  { const sk = !(mode === 'stage' && STG && STG.tut && !TUT_LV && G && G.stage && !G.stage.cleared); if ($('tutSkip').hidden !== sk) $('tutSkip').hidden = sk; }
   if (window.ORBIT_PORTAL) { const pl = (mode === 'stage' || mode === 'play') && !!G && !!G.player && G.player.state !== 'dead' && !(G.stage && G.stage.cleared); if (pl !== portalPlaying) { portalPlaying = pl; portalSay('orbit-gameplay', pl); } }
   fpsN++; if (t - fpsT >= 500) { fpsVal = Math.round(fpsN * 1000 / (t - fpsT)); fpsN = 0; fpsT = t; showFps(); }
   if (mode === 'title' && menuTab === 'settings') drawSettingsPreviews(dt);
