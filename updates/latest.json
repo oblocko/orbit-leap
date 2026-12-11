@@ -1,12 +1,12 @@
 {
-  "id": "2026-12-11-tutorial-levels",
+  "id": "2026-12-11-memory-mode",
   "url": "https://oblocko.github.io/orbit-leap/",
   "ko": {
-    "title": "궤도 도약 · 기믹 연습 레벨",
-    "body": "튜토리얼에 스테이지마다 다른 기믹을 30초씩 익히는 레벨 8개가 생겼어요. 역회전부터 연날리기까지, 막혔던 스테이지가 있다면 여기서 먼저 손에 익혀 보세요."
+    "title": "궤도 도약 · 메모리 모드",
+    "body": "트럼펫이 먼저 부는 리듬을 기억했다가, 길잡이 없이 그대로 대답하는 새 모드가 생겼어요. 라운드마다 한 음씩 길어지고 전용 곡도 함께 쌓여요. 스테이지 8을 완주하면 홈 화면에서 열려요."
   },
   "en": {
-    "title": "Orbit Leap · Practice levels for every twist",
-    "body": "The tutorial now has eight short levels, one for each stage's twist, from reversing planets to kite flying. Stuck on a stage? Get the feel of it here first."
+    "title": "Orbit Leap · Memory mode",
+    "body": "A new mode: a trumpet plays a rhythm, then you answer it from memory with no guides. Each round adds a note, and its own song builds as you go. Unlocks on the home screen after clearing Stage 8."
   }
 }
